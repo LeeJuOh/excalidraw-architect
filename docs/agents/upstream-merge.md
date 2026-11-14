@@ -4,8 +4,8 @@
 
 - `.gitignore`의 `docs/` 무시 줄
 - `read_diagram_guide` 툴과 `design-guide.ts` (ADR-0006)
-- `docker.yml`·`Dockerfile*`·`docker-compose.yml`·`.dockerignore` (PRD 7-5d)
+- `docker.yml`·`Dockerfile*`·`docker-compose.yml`·`.dockerignore` (shim은 npm 게시본만 받으므로(ADR-0002) Docker 이미지를 받는 쪽이 없다)
 - CLI `start`·`stop`·`status`와 `--url`·`EXPRESS_SERVER_URL`·`EXCALIDRAW_NO_AUTOSTART`·`src/core/pidfile.ts`·`src/core/spawn.ts`·MCP 연결 직후 캔버스 자동 시작·`npm run canvas`·`production` 스크립트·`vite.config.js`의 `server.proxy` (ADR-0003)
-- `src/server.ts`의 `cors()` (이슈 11)
+- `src/server.ts`의 `cors()` (다른 사이트가 캔버스 서버를 읽고 쓰지 못하게 한다. `npm run test:origin`이 검사한다)
 - `sanitizeFilePath`·`ALLOWED_EXPORT_DIR`·`EXCALIDRAW_EXPORT_DIR` (ADR-0009)
 - `src/server.ts` export 경로의 찍기 전 `initial_elements` 재방송 (ADR-0010)
