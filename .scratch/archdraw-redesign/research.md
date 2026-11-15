@@ -227,6 +227,12 @@ System Design 101은 동작과 기술 비교를 설명하는 샘플로, Primer�
 | [유비쿼터스 언어](../../wiki/concepts/ubiquitous-language.md) | 그림의 이름과 관계를 공유하는 언어로 다룬다. 함께 모델을 고치는 활동에 주목한다. |
 | [시각적 피드백 계약](../../wiki/concepts/visual-feedback-contracts.md) | 사람이 고친 대상과 뜻을 다음 작업으로 잇는다. 열람·이해·승인·수정 완료를 구분한다. 여러 구현의 위키 종합이다. |
 | [의도 부채](../../wiki/concepts/intent-debt.md) | 코드만 읽어 복원할 수 없는 선택 이유를 남기는 문제. 개념 정리와 사고실험이다. |
+| [사람의 결정 큐](../../wiki/concepts/human-decision-queue.md) | 에이전트가 늘면 사람에게 오는 일의 단위가 결정 하나가 된다는 정리. "다음에 볼 곳" 제안 기준을 다룰 때 읽는다. 네 소스의 위키 종합이며 측정은 없다. |
+| [위험에 맞춘 리뷰 깊이](../../wiki/concepts/risk-based-review-depth.md) | 사람이 깊게 볼 곳을 실패 비용·되돌리기 어려움·실패 반경으로 고른다. 제안 기준 "틀리면 피해가 큰 것"의 구체 목록이다. 위키 종합이다. |
+| [Your coding agents made you a manager](../../wiki/summaries/coding-agents-made-you-a-manager-osmani.md) | 리뷰의 단위가 이해의 단위라는 주장(원문 클립 131행, 2026-11-08 게시). 그림 한 장의 범위를 정할 때 읽는다. 의견이다. |
+| [암시적 상태기계 감사](../../wiki/summaries/explicit-state-machine-audit-kuncheng.md) | 흩어진 상태를 찾아 변경 전후를 그림으로 보이고 사람이 결정하게 하는 프롬프트. 상태 그림과 변경 전후 비교를 정할 때 읽는다. 의견이며 원 게시일은 확인되지 않았다. |
+
+아래 네 행은 2026-11-15에 추가했다. 위키의 11-07 이후 새 페이지를 파일 이름과 색인 설명으로 거른 결과다. 위험에 맞춘 리뷰 깊이와 Osmani 글은 위키 페이지 앞부분만 읽었다.
 
 [공동 이해 참고 도구 비교](../../wiki/comparisons/shared-understanding-reference-tools.md)는 관련 구현을 더 찾을 때의 지도다. 그 문서가 가리키는 예전 프로젝트 선정 문서는 삭제됐으므로 현재 방향은 이 문서를 따른다.
 
@@ -285,6 +291,12 @@ System Design 101은 동작과 기술 비교를 설명하는 샘플로, Primer�
 | stack-diagram | `1ed53e3e` |
 | system-design-academy | `80850131` |
 
+2026-11-15에 원격 HEAD가 달라진 11개 복제본을 fast-forward로 갱신했다. 위 표와 조사표의 커밋, 이 문서의 `파일:줄`은 검수 시점 기준이다. 갱신 뒤 HEAD는 whiteboard `7268eb21`, archify `e3784882`, pstack `f905b88e`, diagram-design `f6db0dec`, pr-lens `d94e0b07`, drawio-skill `65504951`, answer-me-with-html `edccab07`, open-design `59e4f2ae`, Understand-Anything `b861852d`, stack-diagram `9175bde8`, system-design-academy `c6160c97`이다. 나머지 7개는 원격과 같았다.
+
+- 인용한 줄의 내용이 바뀐 곳은 answer-me-with-html 두 곳이다(`SKILL.md:163`, `docs/reference.md:284-302`). 목록에 `state`가 더해졌고 조사표의 서술은 그대로 맞다.
+- 줄 번호만 밀린 인용이 있다. whiteboard `http.ts:1138,1157`(+4)·`README.md`(+3), pr-lens `schema/README.md`(+2~3), diagram-design `SKILL.md:213`(+5), answer-me-with-html `er.js:364-387`(-16)이다. 스크립트로 대조했고 하나씩 다시 읽지 않았다. 스펙에 옮길 때 최신 줄로 바로잡는다.
+- answer-me-with-html에 `state`·`class`·`api` 컴포넌트가 생겼다(`skills/answer-me-with-html/SKILL.md:150-153`). `api`는 주소 아래에 `request [Type]`·`response STATUS [Type]` 구역과 `id string required` 형식의 필드를 둔다. 그림 종류를 정할 때 읽는다.
+
 각 레포의 README에서 관련 지침·소스·예제로 범위를 좁혀 읽었다. archify·stack-diagram·Effective HTML·Primer의 저장된 예시 이미지도 확인했다. 별도로 실행한 검사는 다음과 같다.
 
 | 대상 | 실행한 범위와 결과 |
@@ -309,6 +321,9 @@ System Design 101은 동작과 기술 비교를 설명하는 샘플로, Primer�
 ### 다음 행동
 
 1. **더할 것을 찾는다.** `wiki/index.md`에서 목적과 관련된 아티클(이해 병목, 리뷰 병목, AI-DLC, comprehension debt 등)과 참고 레포를 본다. 아래 "꼭 다룰 것" 8개가 놓친 할 일을 찾는다. 찾은 것마다 근거와 추천을 붙여 하나씩 묻는다. 질문마다 목적과의 관계를 먼저 말한다.
+   - 끝낸 일(11-15). 참고 자료를 최신화했다. 위키의 11-07 이후 새 페이지를 걸러 4개를 "문제와 목표를 이해할 위키"에 더했고, lavish-axi와 plannotator를 "피드백 왕복"에 읽을 때와 함께 적었고, 참고 레포 11개를 갱신했다("조사 근거").
+   - 할 일. "꼭 다룰 것" 8개에 빠진 기능을 찾는다. 아직 시작하지 않았다. 사용자에게는 "기능 목록에 깜빡하고 안 넣은 기능이 있는지 확인한다"로 설명해야 통했다. 후보 예시 하나만 말했고 정식으로 묻지 않았다(위험한 곳을 그림에 눈에 띄게 표시하기, 근거는 위키 `concepts/risk-based-review-depth.md`).
+   - 색인 설명만 보고 관련 여부를 판단하지 않은 위키 페이지가 있다. `language-lawyer-to-gestalt-unclebob`, `writing-as-thinking-tool-murat`, `elephant-goldfish-model`, `no-code-review-needed-harris`, `code-understanding-tools`, `svs-frontend-figma`, `artifact-guided-inquiry`, `human-authored-content-contracts`, Claude Whiteboards 발표 2건이다. 빠진 기능을 찾을 때 먼저 읽는다.
 2. **"다음에 정할 내용"을 닫는다.**
 3. **스펙을 쓴다.** `.scratch/archdraw-redesign/spec.md`에 쓰고, 구현 이슈는 같은 폴더 `issues/`에 둔다(`docs/agents/issue-tracker.md`).
 4. **기존 문서를 정리한다.** 아래 "기존 문서 정리 시점"대로 한다.
@@ -344,6 +359,8 @@ System Design 101은 동작과 기술 비교를 설명하는 샘플로, Primer�
 - 동시 수정. 에이전트가 읽은 뒤 그림이 바뀌었으면 에이전트의 쓰기를 거절한다. 에이전트는 최신 그림을 다시 읽고 다시 고친다. 사용자 수정이 말없이 사라지지 않게 하기 위해서다. 근거는 Claude Whiteboard 안내문과 dev.fast whiteboard의 버전 불일치 거절(`http.ts:434-438`)이다. 다른 방식은 drawio-skill의 필드 단위 병합(`scripts/diagram_ir.py:1181-1239`)이다. 거절이 잦으면 병합으로 바꾼다. 현재 서버는 읽은 시점을 비교하지 않고 덮어쓴다(`src/server.ts:398-404`). 브라우저 동기화 `POST /api/elements/sync`는 장면 전체를 지우고 교체한다(`src/server.ts:1017`). 둘 다 코드만 읽었다.
 - 고친 뒤 알리기. 고친 것과 안 고친 것·이유를 한두 줄로 알린다(예: "고침: publish 화살표 → Outbox. 안 고침: Kafka 위치(코드에 근거 없음)"). 가까운 근거는 drawio-skill의 `added`·`changed`·`removed`·`conflicts`(`diagram_ir.py:1402-1407`)다.
 - 나중에 참고할 것. open-design의 댓글 재탐색 상태 `anchored`·`reanchored`·`stale`·`lost`(`apps/web/src/comments/anchor.ts:56-82`)는 요소를 가리키는 기능을 더할 때 본다. answer-me-with-html의 "untouched: 추천"(`src/runtime/reply-text.js:14-18`)은 변경안(`proposed`) 표시를 정할 때 본다.
+- 변경 요약을 정할 때 볼 것. lavish-axi는 사람이 Excalidraw에서 고치기 전과 후의 요소를 비교해 `added`·`removed`·`moved`·`relabeled`·`drawn`으로 요약한다(`references/lavish-axi/src/whiteboard-core.js:765`, 커밋 `589681fe`). 원본이 Mermaid이고 Excalidraw는 편집 화면이라 그 구조는 가져오지 않는다. 조사 대상(`design-refs.txt`)에는 넣지 않는다(11-15 사용자 결정). 위키 요약과 grep만 봤고 실행하지 않았다.
+- 질문 형식을 정할 때 볼 것. plannotator는 에이전트의 질문 한 개에 선택지(`- [ ]`), 추천(`Recommended:`), 배경(`Context:`), 결정 기록 여부(`Decision:`), 대체하는 이전 질문(`Replaces:`)을 정해진 줄로 쓰게 한다(`references/plannotator/packages/core/question-block.ts:49-98`, 커밋 `47a2f0de`). 여러 세션의 질문을 모아 나중에 답하는 용도라 대화 중에 바로 묻는 archdraw와 쓰임이 다르다. 조사 대상(`design-refs.txt`)에는 넣지 않는다. 주석 줄만 읽었고 실행하지 않았다.
 - 현재 캔버스는 브라우저 선택을 에이전트에 넘기지 않는다. `src/core/canvas-state.ts:18`의 `selectedElements`를 채우는 코드가 없다(grep).
 
 **이름.** 그림의 이름은 DDD 유비쿼터스 언어의 문제로 다룬다.
