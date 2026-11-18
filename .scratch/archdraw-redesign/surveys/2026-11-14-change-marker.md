@@ -23,6 +23,9 @@
 | system-design-primer | `ae9bbd7` | 없음. 단계별 전체 스냅샷, 변경은 본문 불릿 | [img] `solutions/system_design/scaling_aws/scaling_aws_2.png`, [doc] `scaling_aws/README.md:154-252` | 섞음. DDL은 타입, API는 curl·JSON 예시 값 [doc] `pastebin/README.md:111-117,151-189` |
 | stack-diagram | `1ed53e3` | 없음. 점선은 개발·배포 관계 | [doc] `skills/stack-diagram/SKILL.md:34-37` | 없음 |
 | system-design-academy | `8085013` | 없음(README 색인) | [doc] `README.md:193` | 없음 |
+| sketchy | `c246cd47` | 없음. `edit_sketch`는 같은 id 줄을 교체하고 새 id를 더하고 `remove`로 지우지만, 무엇이 바뀌었는지 화면에 표시하지 않는다. 가까운 것: 비교 그림에서 같은 것은 `muted`(회색), 핵심 차이는 `accent`(노란 채움) | [code] `src/scene/patch.ts:7-8`, `src/patterns.ts:16,103-106`, `viewer/src/palette.ts:30-40`. 표시가 없다는 것은 [inf] `viewer/src/scene-view.ts`·`main.ts` grep | 없음. 라벨 1~4단어, 상세는 hover 글 [code] `src/patterns.ts:21` |
+
+2026-11-19에 sketchy 행을 더했다. 에이전트가 직접 읽었고 실행하지 않았다. 아래 "서로 다른 방식"과 "결정"은 바뀌지 않는다.
 
 ## 변경 표시의 서로 다른 방식
 

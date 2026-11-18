@@ -23,6 +23,9 @@
 | stack-diagram | `1ed53e3` | 없음. 화살표 라벨 1~2단어 | [doc] `skills/stack-diagram/references/geometry.md:53` |
 | system-design-academy | `8085013` | 없음(README 색인). 링크 글은 `Field | Description` 표 + JSON 예시 | [doc] systemdesign.one 접속 상태 글 |
 | anatomy | `1482e84` | 없음. 그림 안 라벨을 금지 | [doc] `SKILL.md:115` |
+| sketchy | `c246cd47` | 없음. 계약이나 필드를 보이는 블록이 없다. 가까운 것: 노드 상세는 hover 글(`~`), 코드 노드는 `file=` 절대 경로로 파일을 연다, 열 이름과 행만 받는 일반 표 `matrix` 블록 | [code] `src/patterns.ts:21,26,111,135` |
+
+2026-11-19에 sketchy 행을 더했다. 에이전트가 직접 읽었고 실행하지 않았다. 아래 "서로 다른 방식"과 "결정"은 바뀌지 않는다.
 
 ## 서로 다른 방식
 

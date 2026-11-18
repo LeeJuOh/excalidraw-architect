@@ -23,17 +23,20 @@
 | system-design-primer | `ae9bbd7` | 색: 규칙 없음. 이미지는 종류마다 채움색, 범례 없음. 글씨: 손글씨 느낌 만화체 하나 | [img] `images/jj3A5N8.png`, `images/MzExP06.png` |
 | stack-diagram | `1ed53e3` | 색: 중립 + 신호색 하나(주요 경로), 그룹은 옅은 tint, 범례, 다크 함께. 글씨: 이름 Geist sans 600, 역할·라벨 JetBrains Mono | [doc] `skills/stack-diagram/SKILL.md:35-37,54,82`, [code] `assets/template.html:20-33` |
 | system-design-academy | `8085013` | 없음(README 색인) | [doc] `README.md` |
+| sketchy | `c246cd47` | 색: 렌더러가 팔레트를 고정하고 장면은 다른 색을 넣지 못한다(회로 전선 9색 제외). 잉크 검정, 강조는 노란 형광 채움(`accent`, 1~2개), 맥락은 회색(`muted`), 콜아웃 파랑, 단계 강조는 빨간 펜 동그라미와 나머지 opacity 0.14, 그룹은 옅은 베이지 채움. 종류별 색과 범례가 없다. 라이트만 있다. 글씨: 손글씨 Kalam 하나, Excalidraw 내보내기는 Excalifont. mono가 없다 | [code] `viewer/src/palette.ts:3-16,30-40`, `viewer/src/styles.css:6-8,49-51`, `viewer/src/fonts.ts:13`, `viewer/src/excalidraw.ts:29`, `src/patterns.ts:23`. 범례와 mono가 없다는 것은 [inf] `viewer/src` grep |
+
+2026-11-19에 sketchy 행을 더했다. 에이전트가 직접 읽었고 실행하지 않았으며 이미지를 보지 않았다. 아래 목록에는 글씨체 4번과 색 1번에 sketchy를 더했다. "결정"은 바뀌지 않는다.
 
 ## 글씨체의 서로 다른 방식
 
 1. 이름 sans + 코드·타입 mono: stack-diagram, visual-explainer, answer-me-with-html, pr-lens. 제목 serif를 더하는 곳: diagram-design, whiteboard, Understand-Anything.
 2. mono 하나: archify, anatomy, excalidraw-diagram-skill.
 3. sans 하나: drawio-skill.
-4. 손글씨체: system-design-primer, open-design sticky, drawio-skill handdrawn 프리셋.
+4. 손글씨체: system-design-primer, open-design sticky, drawio-skill handdrawn 프리셋, sketchy(모든 글에 하나).
 
 ## 색(전역)의 서로 다른 방식
 
-1. 중립 + 강조 하나: diagram-design, visual-explainer, stack-diagram, anatomy, open-design.
+1. 중립 + 강조 하나: diagram-design, visual-explainer, stack-diagram, anatomy, open-design, sketchy(단계 강조용 빨간 펜을 따로 둔다).
 2. 상태색만, 나머지 중립: pr-lens.
 3. 종류별 고정 색 + 범례: archify, drawio-skill, Understand-Anything, excalidraw-diagram-skill, system-design-primer.
 - 상태색을 다른 색 쓰임과 분리한다: visual-explainer, effective-html, diagram-design.

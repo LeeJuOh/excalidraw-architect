@@ -18,3 +18,4 @@ system-design-101
 system-design-primer
 stack-diagram
 system-design-academy
+sketchy

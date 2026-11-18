@@ -24,6 +24,9 @@
 | system-design-primer | `ae9bbd7b` | 없음(그림 위). 그림 밖에 정해진 단계가 있다. "Step 4: Identify and address bottlenecks, given the constraints". 본문에 "The **Fanout Service** is a potential bottleneck"처럼 굵은 이름과 산문으로 적는다. 판단 절차는 Benchmark → Profile → 해결 → 반복. 주제 문서에 "Disadvantage(s)" 절 | [doc] `README.md:259-268,714-718`, `solutions/system_design/twitter/README.md:222-232,251`, [img] `solutions/system_design/twitter/twitter.png`, `scaling_aws/scaling_aws_3.png` |
 | stack-diagram | `9175bde8` | 없음. 선은 주요 흐름·보조 연결·개발 배포 관계 세 종류뿐이다. 강조색 하나는 주요 흐름에만 쓴다 | [doc] `skills/stack-diagram/SKILL.md:34-37`, [code] `skills/stack-diagram/assets/template.html:20,149` |
 | system-design-academy | `c6160c97` | 없음. README 색인뿐이다 | [doc] `README.md:96,269` |
+| sketchy | `c246cd47` | 없음. 위험이나 주의를 뜻하는 표시가 없다. 가까운 것: 강조 톤 `accent`를 핵심 요소 1~2개에만 준다(그림 위, 에이전트가 고름, 뜻은 "key"이고 위험이 아니다). 설명 단계마다 관련 요소에 빨간 펜 동그라미를 치고 나머지를 흐리게 해 그림 부분과 단계 글을 잇는다(3~7단계). 그린 뒤의 겹침·이탈 경고는 모델에게만 가고 독자에게 보이지 않는다 | [code] `src/patterns.ts:23,24,115`, `viewer/src/steps.ts:9-10`, `viewer/src/styles.css:49-51`, `src/server.ts:137-143` |
+
+2026-11-19에 sketchy 행을 더했다. 에이전트가 직접 읽었고 실행하지 않았다. 아래 목록에는 10번에 sketchy를 더했다.
 
 ## 찾은 서로 다른 방식
 
@@ -36,7 +39,7 @@
 7. 그림 밖 경고 콜아웃. archify `@callout warning`, answer-me-with-html `callout warn`.
 8. 그림에서 위험을 막기. archify는 별도 코드 분석 근거 없이 그림이 영향 범위나 위험을 말하지 않는다. pr-lens는 그림에 위험 필드를 두지 않고 리뷰 댓글로 분리한다.
 9. 사람이 다는 우려 표시. answer-me-with-html `concern`.
-10. 위험 표시가 아닌 가까운 장치. 노드별 복잡도 배지(Understand-Anything), 변경 범위 링(Understand-Anything), 논의 중인 부분 강조 하나(whiteboard `accent`, anatomy `lit`), 결정 기록(whiteboard Decision log), 불확실 표시(archify unknown, visual-explainer guess), 읽을 순서(whiteboard lens 순서, visual-explainer "most serious first").
+10. 위험 표시가 아닌 가까운 장치. 노드별 복잡도 배지(Understand-Anything), 변경 범위 링(Understand-Anything), 논의 중인 부분 강조 하나(whiteboard `accent`, anatomy `lit`), 핵심 요소 강조 1~2개와 단계별 동그라미(sketchy), 결정 기록(whiteboard Decision log), 불확실 표시(archify unknown, visual-explainer guess), 읽을 순서(whiteboard lens 순서, visual-explainer "most serious first").
 
 ## 위키에서 읽은 것
 
