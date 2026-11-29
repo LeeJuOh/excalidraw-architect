@@ -24,6 +24,9 @@
 | stack-diagram | `1ed53e3` | 없음. 점선은 개발·배포 관계 | [doc] `skills/stack-diagram/SKILL.md:34-37` | 없음 |
 | system-design-academy | `8085013` | 없음(README 색인) | [doc] `README.md:193` | 없음 |
 | sketchy | `c246cd47` | 없음. `edit_sketch`는 같은 id 줄을 교체하고 새 id를 더하고 `remove`로 지우지만, 무엇이 바뀌었는지 화면에 표시하지 않는다. 가까운 것: 비교 그림에서 같은 것은 `muted`(회색), 핵심 차이는 `accent`(노란 채움) | [code] `src/scene/patch.ts:7-8`, `src/patterns.ts:16,103-106`, `viewer/src/palette.ts:30-40`. 표시가 없다는 것은 [inf] `viewer/src/scene-view.ts`·`main.ts` grep | 없음. 라벨 1~4단어, 상세는 hover 글 [code] `src/patterns.ts:21` |
+| mellamopablo-skills | `72199a85` | summarize-pr. 그림은 전후 한 쌍에서만 표시한다. PR이 더한 박스·화살표는 `added`(초록 선과 글자), 뺀 것은 `removed`(빨강)다. 이름표가 바뀐 화살표는 Before에서 removed, Now에서 added다. 수정 표시가 없고 그대로인 것은 표시하지 않는다. 없어진 박스는 Now 그림에 removed로 남겨 자리를 지킨다. 테스트 목록은 초록 `+`·주황 `~`·빨강 `−`다. 코드는 split diff다 | [doc] `skills/summarize-pr/SKILL.md:383-385,389`, [code] `skills/summarize-pr/template.html:432-437` | 타입과 시그니처를 diff로 보인다. 예시 값은 PR의 테스트·eval에서 가져온다 [doc] `skills/summarize-pr/SKILL.md:52,73,145` |
+
+2026-11-29에 mellamopablo-skills 행을 더했다. 에이전트가 직접 읽었고 실행하지 않았다. 아래 "서로 다른 방식"과 "결정"은 바뀌지 않는다.
 
 2026-11-19에 sketchy 행을 더했다. 에이전트가 직접 읽었고 실행하지 않았다. 아래 "서로 다른 방식"과 "결정"은 바뀌지 않는다.
 

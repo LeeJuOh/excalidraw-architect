@@ -24,6 +24,9 @@
 | system-design-academy | `8085013` | 없음(README 색인). 링크 글은 `Field | Description` 표 + JSON 예시 | [doc] systemdesign.one 접속 상태 글 |
 | anatomy | `1482e84` | 없음. 그림 안 라벨을 금지 | [doc] `SKILL.md:115` |
 | sketchy | `c246cd47` | 없음. 계약이나 필드를 보이는 블록이 없다. 가까운 것: 노드 상세는 hover 글(`~`), 코드 노드는 `file=` 절대 경로로 파일을 연다, 열 이름과 행만 받는 일반 표 `matrix` 블록 | [code] `src/patterns.ts:21,26,111,135` |
+| mellamopablo-skills | `72199a85` | summarize-pr: 1. 코드 diff 블록. "Contract" 절에 움직이는 부분 사이의 타입과 시그니처를 split diff로 보인다(머리줄은 경로와 `↗` 링크). 계약의 양 끝(값을 만드는 곳과 읽는 곳)을 모두 보인다. 호출 예시는 별도 코드 블록이고 값은 PR의 테스트에서 가져온다. 카드형 계약 블록은 없다 | [doc] `skills/summarize-pr/SKILL.md:52,73,145,170,327,332,397` |
+
+2026-11-29에 mellamopablo-skills 행을 더했다. 에이전트가 직접 읽었고 실행하지 않았다. 아래 "서로 다른 방식"과 "결정"은 바뀌지 않는다.
 
 2026-11-19에 sketchy 행을 더했다. 에이전트가 직접 읽었고 실행하지 않았다. 아래 "서로 다른 방식"과 "결정"은 바뀌지 않는다.
 

@@ -24,6 +24,9 @@
 | stack-diagram | `1ed53e3` | 색: 중립 + 신호색 하나(주요 경로), 그룹은 옅은 tint, 범례, 다크 함께. 글씨: 이름 Geist sans 600, 역할·라벨 JetBrains Mono | [doc] `skills/stack-diagram/SKILL.md:35-37,54,82`, [code] `assets/template.html:20-33` |
 | system-design-academy | `8085013` | 없음(README 색인) | [doc] `README.md` |
 | sketchy | `c246cd47` | 색: 렌더러가 팔레트를 고정하고 장면은 다른 색을 넣지 못한다(회로 전선 9색 제외). 잉크 검정, 강조는 노란 형광 채움(`accent`, 1~2개), 맥락은 회색(`muted`), 콜아웃 파랑, 단계 강조는 빨간 펜 동그라미와 나머지 opacity 0.14, 그룹은 옅은 베이지 채움. 종류별 색과 범례가 없다. 라이트만 있다. 글씨: 손글씨 Kalam 하나, Excalidraw 내보내기는 Excalifont. mono가 없다 | [code] `viewer/src/palette.ts:3-16,30-40`, `viewer/src/styles.css:6-8,49-51`, `viewer/src/fonts.ts:13`, `viewer/src/excalidraw.ts:29`, `src/patterns.ts:23`. 범례와 mono가 없다는 것은 [inf] `viewer/src` grep |
+| mellamopablo-skills | `72199a85` | summarize-pr. 색: 중립 톤에 강조 하나(갈색 `#9a5208`), 추가 초록 `#1d7a3c`, 삭제 빨강 `#b02a2a`. 그림의 모양과 색은 템플릿이 정하고 에이전트는 `shape`·`color`·`fontname` 등을 쓰지 못한다(검사). 보조 박스는 `muted`(회색 가는 파선 테두리, 화살표 흐리게). 파선 화살표는 legacy·fallback 경로다. 범례가 없고 전후 그림에 색 설명 글을 두지 않는다. 색만으로 상태를 보이지 않고 글자나 기호를 같이 쓴다. 다크 모드가 있다. 글씨: 본문·제목 Geist, 코드와 작은 라벨 Geist Mono. 본문 16px, 작은 라벨 12px | [code] `skills/summarize-pr/template.html:9-23,25-38,427-437`, [doc] `skills/summarize-pr/SKILL.md:221-224,317,378,382,408`. 범례가 없다는 것은 [inf] `template.html`·`SKILL.md` grep |
+
+2026-11-29에 mellamopablo-skills 행을 더했다. 에이전트가 직접 읽었고 실행하지 않았으며 렌더된 화면을 보지 않았다. 아래 목록에는 더하지 않았다. "결정"은 바뀌지 않는다.
 
 2026-11-19에 sketchy 행을 더했다. 에이전트가 직접 읽었고 실행하지 않았으며 이미지를 보지 않았다. 아래 목록에는 글씨체 4번과 색 1번에 sketchy를 더했다. "결정"은 바뀌지 않는다.
 

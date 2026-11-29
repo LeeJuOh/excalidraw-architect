@@ -25,6 +25,9 @@
 | stack-diagram | `9175bde8` | 없음. 선은 주요 흐름·보조 연결·개발 배포 관계 세 종류뿐이다. 강조색 하나는 주요 흐름에만 쓴다 | [doc] `skills/stack-diagram/SKILL.md:34-37`, [code] `skills/stack-diagram/assets/template.html:20,149` |
 | system-design-academy | `c6160c97` | 없음. README 색인뿐이다 | [doc] `README.md:96,269` |
 | sketchy | `c246cd47` | 없음. 위험이나 주의를 뜻하는 표시가 없다. 가까운 것: 강조 톤 `accent`를 핵심 요소 1~2개에만 준다(그림 위, 에이전트가 고름, 뜻은 "key"이고 위험이 아니다). 설명 단계마다 관련 요소에 빨간 펜 동그라미를 치고 나머지를 흐리게 해 그림 부분과 단계 글을 잇는다(3~7단계). 그린 뒤의 겹침·이탈 경고는 모델에게만 가고 독자에게 보이지 않는다 | [code] `src/patterns.ts:23,24,115`, `viewer/src/steps.ts:9-10`, `viewer/src/styles.css:49-51`, `src/server.ts:137-143` |
+| mellamopablo-skills | `72199a85` | summarize-pr: 없음. 위험한 곳을 가리키는 표시가 없다. 가까운 것: 결정 카드. PR 설명의 "Decisions" 절에서 가져와 그 결정이 닿는 절 맨 위에 둔다(그림 밖, 접힌 카드). 논의 없이 구현 중에 정한 결정에만 회색 알약 라벨 "Implicit"을 붙인다. 설명에 없는 결정은 에이전트가 더하지 않고 사용자에게 알린다. 카드에 이유, Trade-off, 가정(파선 테두리 상자)을 둔다. 안전·되돌리기 주장은 그것을 참으로 만드는 코드 옆에 둔다. 없앤 안전망(try/catch, fallback)은 옛 코드로 보인다. 사람이 연 열린 리뷰 스레드는 항상 보인다. 보이는 줄은 PR의 20%까지다 | [doc] `skills/summarize-pr/SKILL.md:85,116-126,137,172,293,323`, [code] `skills/summarize-pr/template.html:197-205` |
+
+2026-11-29에 mellamopablo-skills 행을 더했다. 에이전트가 `SKILL.md` 전체를 직접 읽었고 실행하지 않았다. 아래 목록에는 더하지 않았다.
 
 2026-11-19에 sketchy 행을 더했다. 에이전트가 직접 읽었고 실행하지 않았다. 아래 목록에는 10번에 sketchy를 더했다.
 
