@@ -42,7 +42,7 @@
 - 요소 종류를 가르는 법. 모양(whiteboard, visual-explainer, drawio-skill, system-design-primer, engineering-handbook), 같은 박스에 색이나 아이콘(archify, pr-lens, stack-diagram, Understand-Anything), 같은 박스에 글자 태그(diagram-design, c4-model-skill의 "Type is always explicit"), 가르지 않음(mellamopablo-skills, humanlayer-skills).
 - 동기와 비동기. 파선(whiteboard, visual-explainer, diagram-design), 선은 그대로 두고 프로토콜과 동사(c4-model-skill), 정하지 않음(나머지).
 - 화살표 라벨. 의도 동사구와 프로토콜(c4-model-skill), 동사나 움직이는 것의 이름(mellamopablo-skills, visual-explainer), 프로토콜만(stack-diagram), 번호만 달고 본문에서 설명(system-design-primer, system-design-notes, system-design-101).
-- 개수 한도. 9(diagram-design), 약 12(visual-explainer, sketchy), 약 15(engineering-handbook), 15~20(c4-model-skill), 없음(archify).
+- 개수 한도. 9(diagram-design), 약 12(visual-explainer, sketchy), 약 15(engineering-handbook, Mermaid의 한도이고 더 큰 그림은 Excalidraw로 보낸다), 없음(archify). c4-model-skill의 15~20은 컨테이너 하나 안의 컴포넌트 수이고 그림의 한도가 아니다(`SKILL.md:225`, 12-02에 바로잡았다). c4-model-skill의 System Landscape는 시스템이 약 7~10개를 넘으면 도메인으로 나눈다(`supporting-diagrams.md:45`, 시스템 여러 개를 보는 그림의 수다).
 
 ## 다른 그림 종류의 지침이 있는 곳
 
