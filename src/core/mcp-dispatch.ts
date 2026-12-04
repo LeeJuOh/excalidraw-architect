@@ -539,12 +539,13 @@ export async function callExcalidrawTool(
           format: z.enum(['png', 'svg']),
           filePath: z.string().optional(),
           background: z.boolean().optional(),
-          force: z.boolean().optional()
-        }).parse(args);
+          force: z.boolean().optional(),
+          frame: z.string().optional()
+        }).strict().parse(args);
 
-        logger.info('Exporting to image via MCP', { format: params.format });
+        logger.info('Exporting to image via MCP', { format: params.format, frame: params.frame });
 
-        const result = await exportImage(params.format, params.background ?? true);
+        const result = await exportImage(params.format, params.background ?? true, params.frame);
 
         if (params.filePath) {
           const file = resolveFromProjectRoot(params.filePath);
@@ -553,10 +554,11 @@ export async function callExcalidrawTool(
             params.format === 'svg' ? result.data : Buffer.from(result.data, 'base64'),
             params.force ?? false
           );
+          const what = params.frame ? `Image of frame "${params.frame}"` : 'Image';
           return {
             content: [{
               type: 'text',
-              text: `Image exported to ${file} (format: ${params.format})`
+              text: `${what} exported to ${file} (format: ${params.format})`
             }]
           };
         }

@@ -258,11 +258,11 @@ export async function postFiles(files: any[]): Promise<void> {
   });
 }
 
-export async function exportImage(format: 'png' | 'svg', background = true): Promise<{ success: boolean; format: string; data: string }> {
+export async function exportImage(format: 'png' | 'svg', background = true, frame?: string): Promise<{ success: boolean; format: string; data: string }> {
   return requestJson('/api/export/image', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ format, background })
+    body: JSON.stringify({ format, background, frame })
   });
 }
 

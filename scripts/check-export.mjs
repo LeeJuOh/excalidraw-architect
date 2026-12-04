@@ -248,13 +248,16 @@ async function mcpImportsFromAnywhereRelativeToTheProjectRoot() {
   }
 }
 
-// Answers image export requests the way a canvas tab does, with fixed bytes.
+// Answers image export requests the way a canvas tab does, with fixed bytes,
+// and keeps each request in `requests`.
 async function openFakeTab(key) {
   const port = portOf(key);
   const socket = new WebSocket(`ws://127.0.0.1:${port}/`);
+  socket.requests = [];
   socket.on('message', raw => {
     const message = JSON.parse(raw.toString());
     if (message.type !== 'export_image_request') return;
+    socket.requests.push(message);
     const data = message.format === 'svg' ? '<svg xmlns="http://www.w3.org/2000/svg"/>' : Buffer.from('fake png').toString('base64');
     fetch(`http://127.0.0.1:${port}/api/export/image/result`, {
       method: 'POST',
@@ -314,6 +317,62 @@ async function mcpImageRefusesAnExistingFileUntilForced() {
     }
   } finally {
     await mcp.kill();
+  }
+}
+
+async function mcpImageOfOneFrameAsksTheTabForThatFrame() {
+  const mcp = await new McpClient().init();
+  try {
+    const key = await mcp.start();
+    addAll(key, scene);
+    const tab = await openFakeTab(key);
+    const out = name => join(outside, 'frame-image', name);
+    try {
+      const byName = await mcp.callOk('export_to_image', { format: 'png', frame: 'Order internals', filePath: out('by-name.png') });
+      assert.equal(tab.requests.at(-1).frameId, 'fb', 'a frame name reaches the tab as its id');
+      assert.match(byName, /Order internals/, `the result names the frame: ${byName}`);
+      await mcp.callOk('export_to_image', { format: 'svg', frame: 'fa', filePath: out('by-id.svg') });
+      assert.equal(tab.requests.at(-1).frameId, 'fa', 'a frame id works too');
+      await mcp.callOk('export_to_image', { format: 'png', filePath: out('whole.png') });
+      assert.equal('frameId' in tab.requests.at(-1), false, 'without frame the tab exports the whole canvas');
+
+      const sent = tab.requests.length;
+      const unknown = await mcp.call('export_to_image', { format: 'png', frame: 'Nope', filePath: out('nope.png') });
+      assert.equal(unknown.isError, true);
+      assert.match(unknown.text, /Nope/);
+      assert.equal(tab.requests.length, sent, 'an unknown frame never reaches the tab');
+      assert.equal(fs.existsSync(out('nope.png')), false);
+
+      const misnamed = await mcp.call('export_to_image', { format: 'png', frameId: 'fa', filePath: out('misnamed.png') });
+      assert.equal(misnamed.isError, true, 'frameId is refused, not dropped into a whole-canvas image');
+      assert.match(misnamed.text, /frameId/);
+      assert.equal(tab.requests.length, sent);
+    } finally {
+      tab.close();
+    }
+  } finally {
+    await mcp.kill();
+  }
+}
+
+async function cliScreenshotOfOneFrameAsksTheTabForThatFrame() {
+  const key = start();
+  addAll(key, scene);
+  const tab = await openFakeTab(key);
+  try {
+    const shot = await cliAsync(['screenshot', '--frame', 'Order flow', '--out', join(outside, 'frame-image', 'cli-a.png'), '--session', key]);
+    assert.equal(shot.status, 0, shot.stderr);
+    assert.equal(tab.requests.at(-1).frameId, 'fa');
+
+    const sent = tab.requests.length;
+    const target = join(outside, 'frame-image', 'cli-nope.png');
+    const unknown = await cliAsync(['screenshot', '--frame', 'Nope', '--out', target, '--session', key]);
+    assert.notEqual(unknown.status, 0);
+    assert.match(unknown.stderr, /Nope/);
+    assert.equal(tab.requests.length, sent, 'an unknown frame never reaches the tab');
+    assert.equal(fs.existsSync(target), false);
+  } finally {
+    tab.close();
   }
 }
 
@@ -901,6 +960,8 @@ const cases = [
   mcpImportsFromAnywhereRelativeToTheProjectRoot,
   cliScreenshotRefusesAnExistingFileUntilForced,
   mcpImageRefusesAnExistingFileUntilForced,
+  mcpImageOfOneFrameAsksTheTabForThatFrame,
+  cliScreenshotOfOneFrameAsksTheTabForThatFrame,
   cliExportsOneFrameByName,
   frameExportRefusesAnAmbiguousOrUnknownFrame,
   frameExportTakesLabelsWithTheirBox,
