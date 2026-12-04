@@ -1,0 +1,300 @@
+sync1 happened: true
+
+== agent batch create -> first tab sync (server form -> tab form)
+  ~ F frame
+      isDeleted: undefined -> false
+      fillStyle: undefined -> "solid"
+      strokeWidth: undefined -> 2
+      strokeStyle: undefined -> "solid"
+      roughness: undefined -> 1
+      opacity: undefined -> 100
+      angle: undefined -> 0
+      strokeColor: undefined -> "#1e1e1e"
+      backgroundColor: undefined -> "transparent"
+      groupIds: undefined -> []
+      frameId: undefined -> null
+      roundness: undefined -> null
+      boundElements: undefined -> []
+      link: undefined -> null
+      locked: undefined -> false
+  ~ A rectangle
+      label: {"text":"주문 서비스가 결제 요청을 받아 검증하고 큐에 넣는다","fontFamily":6,"fontSize":16} -> undefined
+      angle: undefined -> 0
+      strokeColor: undefined -> "#1e1e1e"
+      strokeWidth: undefined -> 2
+      strokeStyle: undefined -> "solid"
+      roughness: undefined -> 1
+      opacity: undefined -> 100
+      groupIds: undefined -> []
+      roundness: undefined -> null
+      isDeleted: undefined -> false
+      boundElements: undefined -> [{"type":"text","id":"6mCHZ-hKpVVoX8u5ZMShB"},{"id":"AB","type":"arrow"}]
+      link: undefined -> null
+      locked: undefined -> false
+  + 6mCHZ-hKpVVoX8u5ZMShB text (label of A) text="주문 서비스가 결제 요청을 받아 검증하고 큐에 넣는다"
+  ~ B rectangle
+      label: {"text":"billing","fontFamily":6,"fontSize":16} -> undefined
+      angle: undefined -> 0
+      strokeColor: undefined -> "#1e1e1e"
+      strokeWidth: undefined -> 2
+      strokeStyle: undefined -> "solid"
+      roughness: undefined -> 1
+      opacity: undefined -> 100
+      groupIds: undefined -> []
+      roundness: undefined -> null
+      isDeleted: undefined -> false
+      boundElements: undefined -> [{"type":"text","id":"gsE7hSQfWfU1z8tyF-gsb"},{"id":"AB","type":"arrow"}]
+      link: undefined -> null
+      locked: undefined -> false
+  + gsE7hSQfWfU1z8tyF-gsb text (label of B) text="billing"
+  ~ E ellipse
+      label: {"text":"users","fontFamily":6,"fontSize":16} -> undefined
+      angle: undefined -> 0
+      strokeColor: undefined -> "#1e1e1e"
+      backgroundColor: undefined -> "transparent"
+      fillStyle: undefined -> "solid"
+      strokeWidth: undefined -> 2
+      strokeStyle: undefined -> "solid"
+      roughness: undefined -> 1
+      opacity: undefined -> 100
+      groupIds: undefined -> []
+      roundness: undefined -> null
+      isDeleted: undefined -> false
+      boundElements: undefined -> [{"type":"text","id":"FV9A8lf0st4aK8K_f1sv3"},{"id":"ELB","type":"arrow"}]
+      link: undefined -> null
+      locked: undefined -> false
+  + FV9A8lf0st4aK8K_f1sv3 text (label of E) text="users"
+  ~ D diamond
+      label: {"text":"ok?","fontFamily":6,"fontSize":16} -> undefined
+      angle: undefined -> 0
+      strokeColor: undefined -> "#1e1e1e"
+      backgroundColor: undefined -> "transparent"
+      fillStyle: undefined -> "solid"
+      strokeWidth: undefined -> 2
+      strokeStyle: undefined -> "solid"
+      roughness: undefined -> 1
+      opacity: undefined -> 100
+      groupIds: undefined -> []
+      roundness: undefined -> null
+      isDeleted: undefined -> false
+      boundElements: undefined -> [{"type":"text","id":"fYmz-O-faNCCCRyXdJgtv"},{"id":"ELB","type":"arrow"}]
+      link: undefined -> null
+      locked: undefined -> false
+  + fYmz-O-faNCCCRyXdJgtv text (label of D) text="ok?"
+  ~ T1 text
+      width: undefined -> 56.5439453125
+      height: undefined -> 21.6
+      angle: undefined -> 0
+      strokeColor: undefined -> "#1e1e1e"
+      backgroundColor: undefined -> "transparent"
+      fillStyle: undefined -> "solid"
+      strokeWidth: undefined -> 2
+      strokeStyle: undefined -> "solid"
+      roughness: undefined -> 1
+      opacity: undefined -> 100
+      groupIds: undefined -> []
+      roundness: undefined -> null
+      isDeleted: undefined -> false
+      boundElements: undefined -> []
+      link: undefined -> null
+      locked: undefined -> false
+      textAlign: undefined -> "left"
+      verticalAlign: undefined -> "top"
+      containerId: undefined -> null
+      originalText: undefined -> "left text"
+      autoResize: undefined -> true
+      lineHeight: undefined -> 1.35
+  ~ T2 text
+      x: 400 -> 352.10404205322266
+      width: undefined -> 95.79191589355469
+      height: undefined -> 21.6
+      angle: undefined -> 0
+      strokeColor: undefined -> "#1e1e1e"
+      backgroundColor: undefined -> "transparent"
+      fillStyle: undefined -> "solid"
+      strokeWidth: undefined -> 2
+      strokeStyle: undefined -> "solid"
+      roughness: undefined -> 1
+      opacity: undefined -> 100
+      groupIds: undefined -> []
+      roundness: undefined -> null
+      isDeleted: undefined -> false
+      boundElements: undefined -> []
+      link: undefined -> null
+      locked: undefined -> false
+      verticalAlign: undefined -> "top"
+      containerId: undefined -> null
+      originalText: undefined -> "centered title"
+      autoResize: undefined -> true
+      lineHeight: undefined -> 1.35
+  ~ AB arrow
+      x: 248 -> 248.5
+      y: 70 -> 70.5
+      label: {"text":"pays","fontFamily":6,"fontSize":14} -> undefined
+      points: [[0,0],[104,1.4210854715202004e-14]] -> [[0,0],[103,-0.9999999999999858]]
+      start: {"id":"A"} -> undefined
+      end: {"id":"B"} -> undefined
+      width: undefined -> 103
+      height: undefined -> 0.9999999999999858
+      angle: undefined -> 0
+      strokeColor: undefined -> "#1e1e1e"
+      backgroundColor: undefined -> "transparent"
+      fillStyle: undefined -> "solid"
+      strokeWidth: undefined -> 2
+      strokeStyle: undefined -> "solid"
+      roughness: undefined -> 1
+      opacity: undefined -> 100
+      groupIds: undefined -> []
+      roundness: undefined -> null
+      isDeleted: undefined -> false
+      boundElements: undefined -> [{"type":"text","id":"HTxJ6n_v1l_h4SWUIffpa"}]
+      link: undefined -> null
+      locked: undefined -> false
+      lastCommittedPoint: undefined -> null
+      startBinding: undefined -> {"elementId":"A","focus":-5.612177666534699e-16,"gap":8}
+      endBinding: undefined -> {"elementId":"B","focus":-5.612177666534699e-16,"gap":8}
+      startArrowhead: undefined -> null
+      endArrowhead: undefined -> "arrow"
+      elbowed: undefined -> false
+  + HTxJ6n_v1l_h4SWUIffpa text (label of AB) text="pays"
+  ~ EL arrow
+      x: 640 -> 640.5
+      y: 60 -> 60.5
+      points: [[0,0],[120,80]] -> [[0,0],[59.5,0],[59.5,79],[119,79]]
+      width: undefined -> 119
+      height: undefined -> 79
+      angle: undefined -> 0
+      strokeColor: undefined -> "#1e1e1e"
+      backgroundColor: undefined -> "transparent"
+      fillStyle: undefined -> "solid"
+      strokeWidth: undefined -> 2
+      strokeStyle: undefined -> "solid"
+      roughness: undefined -> 1
+      opacity: undefined -> 100
+      groupIds: undefined -> []
+      roundness: undefined -> null
+      isDeleted: undefined -> false
+      boundElements: undefined -> []
+      link: undefined -> null
+      locked: undefined -> false
+      lastCommittedPoint: undefined -> null
+      startBinding: undefined -> null
+      endBinding: undefined -> null
+      startArrowhead: undefined -> null
+      endArrowhead: undefined -> "arrow"
+      fixedSegments: undefined -> null
+      startIsSpecial: undefined -> null
+      endIsSpecial: undefined -> null
+  ~ ELB arrow
+      x: 247.94184373191854 -> 248.44184373191854
+      y: 251.32399779670143 -> 251.82399779670143
+      points: [[0,0],[111.31389695646499,5.390496253291104]] -> [[0,0],[110.31389695646499,4.390496253291104]]
+      start: {"id":"E"} -> undefined
+      end: {"id":"D"} -> undefined
+      width: undefined -> 110.31389695646499
+      height: undefined -> 4.390496253291104
+      angle: undefined -> 0
+      strokeColor: undefined -> "#1e1e1e"
+      backgroundColor: undefined -> "transparent"
+      fillStyle: undefined -> "solid"
+      strokeWidth: undefined -> 2
+      strokeStyle: undefined -> "solid"
+      roughness: undefined -> 1
+      opacity: undefined -> 100
+      groupIds: undefined -> []
+      roundness: undefined -> null
+      isDeleted: undefined -> false
+      boundElements: undefined -> []
+      link: undefined -> null
+      locked: undefined -> false
+      lastCommittedPoint: undefined -> null
+      startBinding: undefined -> {"elementId":"E","fixedPoint":[1.0397092186595926,0.522066629945024],"focus":0,"
+      endBinding: undefined -> {"elementId":"D","fixedPoint":[-0.0037212965580823722,0.4589311756249067],"focus
+      startArrowhead: undefined -> null
+      endArrowhead: undefined -> "arrow"
+      fixedSegments: undefined -> null
+      startIsSpecial: undefined -> false
+      endIsSpecial: undefined -> false
+  ~ L line
+      width: undefined -> 100
+      height: undefined -> 0
+      angle: undefined -> 0
+      strokeColor: undefined -> "#1e1e1e"
+      backgroundColor: undefined -> "transparent"
+      fillStyle: undefined -> "solid"
+      strokeWidth: undefined -> 2
+      strokeStyle: undefined -> "solid"
+      roughness: undefined -> 1
+      opacity: undefined -> 100
+      groupIds: undefined -> []
+      roundness: undefined -> null
+      isDeleted: undefined -> false
+      boundElements: undefined -> []
+      link: undefined -> null
+      locked: undefined -> false
+      lastCommittedPoint: undefined -> null
+      startBinding: undefined -> null
+      endBinding: undefined -> null
+      startArrowhead: undefined -> null
+      endArrowhead: undefined -> null
+sync2 happened: true
+
+== agent label update on B -> tab sync
+  ~ B rectangle
+      boundElements: [{"id":"AB","type":"arrow"}] -> [{"id":"AB","type":"arrow"},{"type":"text","id":"9ZllZRkEUh19ywnLdHl4x"}]
+      label: {"text":"billing v2","fontFamily":6,"fontSize":16} -> undefined
+  + 9ZllZRkEUh19ywnLdHl4x text (label of B) text="billing v2"
+  ~ T2 text
+      x: 352.10404205322266 -> 304.2080841064453
+  ~ AB arrow
+      x: 248.5 -> 249
+      y: 70.5 -> 70
+      width: 103 -> 102
+      height: 0.9999999999999858 -> 1.4210854715202004e-14
+      points: [[0,0],[103,-0.9999999999999858]] -> [[0,0],[102,1.4210854715202004e-14]]
+  ~ HTxJ6n_v1l_h4SWUIffpa text
+      x: 285.26502227783203 -> 270.53004455566406
+      y: 60.55 -> 51.099999999999994
+  ~ EL arrow
+      x: 640.5 -> 641
+      width: 119 -> 118
+      points: [[0,0],[59.5,0],[59.5,79],[119,79]] -> [[0,0],[59,0],[59,79],[118,79]]
+      fixedSegments: null -> []
+      startIsSpecial: null -> false
+      endIsSpecial: null -> false
+  ~ ELB arrow
+      x: 248.44184373191854 -> 248.94184373191854
+      y: 251.82399779670143 -> 252.32399779670143
+      width: 110.31389695646499 -> 109.31389695646499
+      height: 4.390496253291104 -> 3.3904962532911043
+      points: [[0,0],[110.31389695646499,4.390496253291104]] -> [[0,0],[109.31389695646499,3.3904962532911043]]
+      fixedSegments: null -> []
+sync3 happened: true
+
+== agent move A -> tab sync
+  ~ 6mCHZ-hKpVVoX8u5ZMShB text
+      x: 48.6080322265625 -> 88.6080322265625
+  ~ T2 text
+      x: 304.2080841064453 -> 256.31212615966797
+  ~ AB arrow
+      x: 249 -> 249.5
+      y: 70 -> 70.5
+      width: 102 -> 101
+      height: 1.4210854715202004e-14 -> 0.9999999999999858
+      points: [[0,0],[102,1.4210854715202004e-14]] -> [[0,0],[101,-0.9999999999999858]]
+  ~ HTxJ6n_v1l_h4SWUIffpa text
+      x: 270.53004455566406 -> 255.7950668334961
+      y: 51.099999999999994 -> 41.64999999999999
+  ~ EL arrow
+      x: 641 -> 641.5
+      width: 118 -> 117
+      points: [[0,0],[59,0],[59,79],[118,79]] -> [[0,0],[58.5,0],[58.5,79],[117,79]]
+  ~ ELB arrow
+      x: 248.94184373191854 -> 249.44184373191854
+      y: 252.32399779670143 -> 252.82399779670143
+      width: 109.31389695646499 -> 108.31389695646499
+      height: 3.3904962532911043 -> 2.3904962532911043
+      points: [[0,0],[109.31389695646499,3.3904962532911043]] -> [[0,0],[108.31389695646499,2.3904962532911043]]
+sync4 happened (no agent write): true
+
+== no write, just another tab sync
