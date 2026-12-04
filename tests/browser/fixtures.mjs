@@ -19,6 +19,22 @@ export function frameScene() {
   ];
 }
 
+// Two drawings of different sizes, side by side, each holding one text.
+export function twoFrameScene() {
+  const frame = (id, name, x, width, height) => ({ ...base, id, type: 'frame', name, x, width, height });
+  const text = (id, frameId, x, value) => ({
+    ...base, id, type: 'text', x, y: 60, width: 160, height: 24, text: value, originalText: value,
+    fontSize: 18, fontFamily: 5, textAlign: 'left', verticalAlign: 'top', containerId: null,
+    boundElements: null, autoResize: true, lineHeight: 1.3, frameId,
+  });
+  return [
+    frame('frame-a', 'Frame A', 0, 600, 300),
+    text('text-a', 'frame-a', 60, 'Alpha only'),
+    frame('frame-b', 'Frame B', 700, 400, 200),
+    text('text-b', 'frame-b', 760, 'Bravo only'),
+  ].map((element, i) => ({ ...element, index: `a${i}` }));
+}
+
 export function mixedScene() {
   return [
     { ...base, id: 'shape', type: 'rectangle', x: 450, width: 140, height: 80,
