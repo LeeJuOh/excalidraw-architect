@@ -56,6 +56,7 @@ import {
 import { recordSave, recordSnapshot, saveStateReport } from './core/save-state.js';
 import { assertEvidence, findEvidenceProblems } from './core/evidence.js';
 import { layoutProblemsFor } from './core/layout-check.js';
+import { DrawingRevisions, Revisions, frameOf } from './core/drawing-revisions.js';
 
 // Load environment variables
 dotenv.config();
@@ -325,6 +326,52 @@ const UpdateElementSchema = z.object({
   scale: z.tuple([z.number(), z.number()]).optional(),
 }).passthrough();
 
+const drawingRevisions = new DrawingRevisions();
+const BaseRevisionsSchema = z.record(z.number()).optional();
+
+// Takes the revisions a write was based on out of its body before the element
+// schemas see it: they pass unknown keys through, and PUT would store them.
+function takeBaseRevisions(req: Request): Revisions | undefined {
+  if (!req.body || typeof req.body !== 'object' || Array.isArray(req.body)) return undefined;
+  const { baseRevisions, ...body } = req.body;
+  req.body = body;
+  return BaseRevisionsSchema.parse(baseRevisions);
+}
+
+// The drawings a write touches: the frame of each element before and after it.
+function framesOf(els: (ServerElement | undefined)[]): Set<string> {
+  const frames = new Set<string>();
+  for (const el of els) {
+    const frameId = el && frameOf(el);
+    if (frameId) frames.add(frameId);
+  }
+  return frames;
+}
+
+// A write to a drawing the user changed in the browser after the caller last
+// read it would undo or ignore that change. Answers 409; nothing is stored.
+function refuseStaleWrite(res: Response, base: Revisions | undefined, touched: Set<string>): boolean {
+  const frameId = drawingRevisions.staleFrame(base, touched);
+  if (!frameId) return false;
+  const name = elements.get(frameId)?.name;
+  res.status(409).json({
+    success: false,
+    error: 'stale_drawing',
+    frameId,
+    message: `The user changed the drawing ${name ? `"${name}" ` : ''}(frame ${frameId}) in the browser after you last read it, ` +
+      'so nothing was written. Read it again with describe_scene (CLI: describe), ' +
+      'then redo your change on top of the user\'s change.'
+  });
+  return true;
+}
+
+// Call after the write changed the store. Returns the revisions of the
+// drawings it touched, which the caller has now seen.
+function revisionsAfterWrite(touched: Set<string>): Revisions {
+  drawingRevisions.afterAgentWrite(elements, touched);
+  return drawingRevisions.revisionsOf(touched);
+}
+
 // API Routes
 
 // Get all elements
@@ -334,7 +381,8 @@ app.get('/api/elements', (req: Request, res: Response) => {
     res.json({
       success: true,
       elements: elementsArray,
-      count: elementsArray.length
+      count: elementsArray.length,
+      revisions: drawingRevisions.all()
     });
   } catch (error) {
     logger.error('Error fetching elements:', error);
@@ -348,11 +396,15 @@ app.get('/api/elements', (req: Request, res: Response) => {
 // Create new element
 app.post('/api/elements', (req: Request, res: Response) => {
   try {
+    const base = takeBaseRevisions(req);
     const params = CreateElementSchema.parse(req.body);
     logger.info('Creating element via API', { type: params.type });
 
     const element = buildCreatedElement(params);
+    const touched = framesOf([element, elements.get(element.id)]);
+    if (refuseStaleWrite(res, base, touched)) return;
     const grownFrames = storeCreatedElements([element]);
+    const revisions = revisionsAfterWrite(touched);
 
     // Broadcast to all connected clients
     const message: ElementCreatedMessage = {
@@ -365,7 +417,8 @@ app.post('/api/elements', (req: Request, res: Response) => {
     res.json({
       success: true,
       element: element,
-      layoutProblems: layoutProblemsFor([element.id], elements)
+      layoutProblems: layoutProblemsFor([element.id], elements),
+      revisions
     });
   } catch (error) {
     logger.error('Error creating element:', error);
@@ -380,6 +433,7 @@ app.post('/api/elements', (req: Request, res: Response) => {
 app.put('/api/elements/:id', (req: Request, res: Response) => {
   try {
     const { id } = req.params;
+    const base = takeBaseRevisions(req);
     const body = req.body && typeof req.body === 'object' ? req.body : {};
     const updates = UpdateElementSchema.parse({ id, ...body });
 
@@ -397,6 +451,9 @@ app.put('/api/elements/:id', (req: Request, res: Response) => {
         error: `Element with ID ${id} not found`
       });
     }
+    const touched = framesOf([existingElement]);
+    if (typeof updates.frameId === 'string') touched.add(updates.frameId);
+    if (refuseStaleWrite(res, base, touched)) return;
 
     const { label: labelUpdate, ...otherUpdates } = updates;
     const updatedElement: ServerElement = {
@@ -509,11 +566,13 @@ app.put('/api/elements/:id', (req: Request, res: Response) => {
     const resized = [...moved.values()];
     if (updatedElement.type !== 'frame' && touches(FRAME_FIT_KEYS)) resized.push(updatedElement);
     broadcastUpdated(growFramesOf(resized));
+    const revisions = revisionsAfterWrite(touched);
 
     res.json({
       success: true,
       element: updatedElement,
-      layoutProblems: layoutProblemsFor([id, ...moved.keys()], elements)
+      layoutProblems: layoutProblemsFor([id, ...moved.keys()], elements),
+      revisions
     });
   } catch (error) {
     logger.error('Error updating element:', error);
@@ -529,6 +588,7 @@ app.delete('/api/elements/clear', (req: Request, res: Response) => {
   try {
     const count = elements.size;
     elements.clear();
+    drawingRevisions.afterAgentWrite(elements, new Set());
 
     broadcast({
       type: 'canvas_cleared',
@@ -555,6 +615,7 @@ app.delete('/api/elements/clear', (req: Request, res: Response) => {
 app.delete('/api/elements/:id', (req: Request, res: Response) => {
   try {
     const { id } = req.params;
+    const base = takeBaseRevisions(req);
 
     if (!id) {
       return res.status(400).json({
@@ -570,6 +631,8 @@ app.delete('/api/elements/:id', (req: Request, res: Response) => {
         error: `Element with ID ${id} not found`
       });
     }
+    const touched = framesOf([target]);
+    if (refuseStaleWrite(res, base, touched)) return;
 
     // A frame takes its drawing with it. Children go first: a child announced
     // after its frame would point at a missing frame in the browser. Labels
@@ -589,11 +652,12 @@ app.delete('/api/elements/:id', (req: Request, res: Response) => {
       message: members.length > 0
         ? `Element ${id} and its ${members.length} children deleted successfully`
         : `Element ${id} deleted successfully`,
-      deletedIds: [...members.map(el => el.id), id]
+      deletedIds: [...members.map(el => el.id), id],
+      revisions: revisionsAfterWrite(touched)
     });
   } catch (error) {
     logger.error('Error deleting element:', error);
-    res.status(500).json({
+    res.status(error instanceof z.ZodError ? 400 : 500).json({
       success: false,
       error: (error as Error).message
     });
@@ -638,7 +702,8 @@ app.get('/api/elements/search', (req: Request, res: Response) => {
     res.json({
       success: true,
       elements: results,
-      count: results.length
+      count: results.length,
+      revisions: drawingRevisions.revisionsOf(framesOf(results))
     });
   } catch (error) {
     logger.error('Error querying elements:', error);
@@ -672,7 +737,8 @@ app.get('/api/elements/:id', (req: Request, res: Response) => {
 
     res.json({
       success: true,
-      element: element
+      element: element,
+      revisions: drawingRevisions.revisionsOf(framesOf([element]))
     });
   } catch (error) {
     logger.error('Error fetching element:', error);
@@ -914,6 +980,7 @@ function broadcastUpdated(changed: ServerElement[]): void {
 // Batch create elements
 app.post('/api/elements/batch', (req: Request, res: Response) => {
   try {
+    const base = takeBaseRevisions(req);
     const { elements: elementsToCreate, copy } = req.body;
 
     if (!Array.isArray(elementsToCreate)) {
@@ -925,8 +992,11 @@ app.post('/api/elements/batch', (req: Request, res: Response) => {
 
     const createdElements: ServerElement[] = elementsToCreate
       .map(elementData => buildCreatedElement(CreateElementSchema.parse(elementData)));
+    const touched = framesOf(createdElements.flatMap(el => [el, elements.get(el.id)]));
+    if (refuseStaleWrite(res, base, touched)) return;
     const staleEvidence = copy === true ? findEvidenceProblems(createdElements, PROJECT_ROOT!) : [];
     const grownFrames = storeCreatedElements(createdElements, { copy: copy === true });
+    const revisions = revisionsAfterWrite(touched);
 
     // Broadcast to all connected clients
     const message: BatchCreatedMessage = {
@@ -942,7 +1012,8 @@ app.post('/api/elements/batch', (req: Request, res: Response) => {
       elements: createdElements,
       count: createdElements.length,
       staleEvidence,
-      layoutProblems: copy === true ? [] : layoutProblemsFor(createdElements.map(el => el.id), elements)
+      layoutProblems: copy === true ? [] : layoutProblemsFor(createdElements.map(el => el.id), elements),
+      revisions
     });
   } catch (error) {
     logger.error('Error batch creating elements:', error);
@@ -1023,9 +1094,10 @@ app.post('/api/elements/sync', (req: Request, res: Response) => {
     elements.clear();
     logger.info(`Cleared existing elements: ${beforeCount} elements removed`);
 
-    // 2. Batch write new data
+    // 2. Batch write new data. One timestamp for the whole sync: reading the
+    // clock for each element took about a millisecond on a large scene.
     let successCount = 0;
-    const processedElements: ServerElement[] = [];
+    const syncedAt = new Date().toISOString();
 
     frontendElements.forEach((element: any, index: number) => {
       try {
@@ -1037,7 +1109,7 @@ app.post('/api/elements/sync', (req: Request, res: Response) => {
         const processedElement: ServerElement = {
           ...browserElement,
           id: elementId,
-          syncedAt: new Date().toISOString(),
+          syncedAt,
           source: 'frontend_sync',
           syncTimestamp: timestamp,
           version: 1
@@ -1046,7 +1118,6 @@ app.post('/api/elements/sync', (req: Request, res: Response) => {
 
         // Store to memory
         elements.set(elementId, processedElement);
-        processedElements.push(processedElement);
         successCount++;
 
       } catch (elementError) {
@@ -1054,6 +1125,7 @@ app.post('/api/elements/sync', (req: Request, res: Response) => {
       }
     });
 
+    drawingRevisions.afterSync(elements);
     logger.info(`Sync completed: ${successCount}/${frontendElements.length} elements synced`);
 
     // 3. Broadcast sync event to all WebSocket clients

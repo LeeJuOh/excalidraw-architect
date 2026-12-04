@@ -6,9 +6,10 @@ import {
   startCanvasSession,
   endCanvasSession,
   formatSessionList,
-  unknownSessionError
+  unknownSessionError,
+  readSeenRevisions
 } from '../../core/sessions.js';
-import { setCanvasTarget } from '../../core/canvas-client.js';
+import { setCanvasTarget, rememberRevisions } from '../../core/canvas-client.js';
 
 const USAGE = 'session start --project <path> | session list | session end <key>';
 
@@ -66,8 +67,9 @@ export const sessionUsage = USAGE;
  * Point the canvas client at the session named by --session. Every command
  * that touches a canvas must name one: there is no default, because a guess
  * could draw on another project's canvas without any error (ADR-0003).
+ * Returns the key, with what earlier CLI calls saw in that session loaded.
  */
-export async function selectSession(key: string | undefined): Promise<void> {
+export async function selectSession(key: string | undefined): Promise<string> {
   const live = await listLiveSessions();
   if (!key) {
     throw new CliUsageError(
@@ -83,4 +85,6 @@ export async function selectSession(key: string | undefined): Promise<void> {
     throw error;
   }
   setCanvasTarget({ key: session.key, url: session.url });
+  rememberRevisions(readSeenRevisions(session.key));
+  return session.key;
 }

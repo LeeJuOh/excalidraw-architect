@@ -14,7 +14,10 @@ import {
   createElementOnCanvas,
   batchCreateElementsOnCanvas,
   getElements,
-  searchElements,
+  getElementsWithRevisions,
+  searchElementsWithRevisions,
+  getElementWithRevisions,
+  rememberRevisions,
   clearCanvas,
   exportImage,
   setViewport,
@@ -240,7 +243,8 @@ export async function callExcalidrawTool(
           }
 
           // Query elements from HTTP server
-          const results = await searchElements(queryParams);
+          const { elements: results, revisions } = await searchElementsWithRevisions(queryParams);
+          rememberRevisions(revisions);
 
           return {
             content: [{ type: 'text', text: JSON.stringify(results, null, 2) }]
@@ -268,9 +272,9 @@ export async function callExcalidrawTool(
             try {
               requireAttachedCanvas();
               // Get elements from HTTP server
-              result = {
-                elements: await getElements()
-              };
+              const { elements, revisions } = await getElementsWithRevisions();
+              rememberRevisions(revisions);
+              result = { elements };
             } catch (error) {
               throw new Error(`Failed to get elements: ${(error as Error).message}`);
             }
@@ -456,10 +460,8 @@ export async function callExcalidrawTool(
         const params = ElementIdSchema.parse(args);
         const { id } = params;
 
-        const element = await getElementFromCanvas(id);
-        if (!element) {
-          throw new Error(`Element ${id} not found`);
-        }
+        const { element, revisions } = await getElementWithRevisions(id);
+        rememberRevisions(revisions);
 
         return {
           content: [{ type: 'text', text: JSON.stringify(element, null, 2) }]
@@ -487,7 +489,7 @@ export async function callExcalidrawTool(
 
         logger.info('Exporting scene via MCP');
 
-        const { scene, elementCount, frameIds, canvasElements } = await buildSceneFile({ frame: params.frame });
+        const { scene, elementCount, frameIds, canvasElements, revisions } = await buildSceneFile({ frame: params.frame });
 
         if (params.filePath) {
           const file = resolveFromProjectRoot(params.filePath);
@@ -496,6 +498,7 @@ export async function callExcalidrawTool(
             ? wrapSceneAsObsidianMd(scene)
             : JSON.stringify(scene, null, 2);
           writeOutputFile(file, output, params.force ?? false);
+          rememberRevisions(revisions);
           await recordSave(file, frameIds, canvasElements);
           return {
             content: [{
@@ -505,6 +508,7 @@ export async function callExcalidrawTool(
           };
         }
 
+        rememberRevisions(revisions);
         return {
           content: [{
             type: 'text',
@@ -632,7 +636,8 @@ export async function callExcalidrawTool(
       case 'describe_scene': {
         logger.info('Describing scene via MCP');
 
-        const allElements = await getElements();
+        const { elements: allElements, revisions } = await getElementsWithRevisions();
+        rememberRevisions(revisions);
 
         return {
           content: [{ type: 'text', text: describeScene(allElements) }]
