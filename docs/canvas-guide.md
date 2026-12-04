@@ -13,10 +13,11 @@ Essentials is repeated below.
 Bind every arrow — pass `startElementId` / `endElementId` and let the server
 route it. Never compute arrow coordinates by hand. Boxes are 200x60. When you
 draw a new diagram on empty canvas, give each node a (column, row) cell and
-place it with `x = column * 320 + 40`, `y = row * 180 + 40`, measured from that
+place it with `x = column * 320 + 40`, `y = row * 180 + 160`, measured from that
 diagram's own top-left origin — one node per cell, one flow direction per
-diagram. Set `fillStyle: "solid"` on every filled shape and keep body text at
-16px or larger.
+diagram. The rows above the first cell hold a title (`x = 40`, `y = 40`) and,
+under it, a one-sentence gist that states the point of the diagram. Set
+`fillStyle: "solid"` on every filled shape and keep body text at 16px or larger.
 
 Place elements once. Do not do arithmetic in prose, do not re-inspect and nudge
 coordinates after placing, and do not align or distribute a fresh diagram to
@@ -24,22 +25,39 @@ tidy it up. When you add to a diagram that already exists, drop the formula and
 put the new element beside its neighbour at the same gaps; the user may have
 moved things, and their placement wins.
 
-Dashed (`strokeStyle: "dashed"`) means one thing: the relationship is not
-confirmed. Do not use dashed or dotted strokes for async, optional, or weak
-links — the arrowhead and the label carry that. Every diagram gets a small
-legend for the notation it used.
+A box or an arrow carries its words in its own label, in two lines: what it is
+or does, then its kind and technology or its contract —
+`"주문 알림\nservice · order-api"`, `"결제 요청\nPOST /payments"`. A separate
+text element stays behind when the user moves the box.
+
+Color marks change status and badges, nothing else. Dashed means asynchronous:
+the sender does not wait for a reply, and the label says `async`. A
+relationship you could not confirm in code stays solid, and its label gets the
+line `unknown: <what>`. Every diagram gets a small legend for the marks it
+used.
 
 Draw in this order: shapes with their labels, then arrows bound to them, then
 standalone annotations.
 
-The full guide — palette, sizing, line notation — is the resource
-`guide://canvas`.
+The full guide — palette, sizing, marks, notation per diagram kind — is the
+resource `guide://canvas`.
 <!-- instructions:end -->
 
 ## Placing a new diagram
 
 A canvas holds several diagrams side by side. Pick the origin of a new diagram
 clear of what is already on the canvas.
+
+A diagram reads from top to bottom:
+
+1. The title and the gist.
+2. One info line under the gist, 14px: the date and commit the diagram was
+   drawn from (`2026-12-04 · 3f1f574`), then `example: <situation>` or
+   `proposed` when either applies, joined by ` · `.
+3. The diagram itself.
+4. To its right, the list of badge reasons.
+5. Below it, the step notes first, then the contract cards.
+6. At the bottom, under a thin line, the legend.
 
 A box keeps its size whatever the label says. Do not size a box to its name —
 variable widths force a per-column width pass and that is exactly the
@@ -51,95 +69,279 @@ the neighbours it now overlaps, by the gap.
 Formalising a user's sketch counts as adding to an existing diagram: follow the
 placement that is already there.
 
+Past roughly twelve boxes, fold or split the diagram. Leave nothing out to stay
+under the limit.
+
+## Labels
+
+Everything that has to stay with a box or an arrow goes in that element's
+label. A label is one text element, so its lines share one font and one color.
+Free text is for what belongs to no single element: the title, the gist, the
+info line, the badge list, the step notes, the legend, and the inside of a
+card.
+
+- **Box.** Line 1 is a display name that says what the thing does. Line 2 is
+  `kind · technology or code name`: `DB · PostgreSQL`, `queue · Kafka`,
+  `service · order-api`, or just `external`. Outside a box, a code name goes
+  in parentheses after the display name: `주문 알림 (OrderEventPublisher)`.
+- **Arrow.** Line 1 says what the call does (`결제 요청`). Line 2 is the
+  contract name (`POST /payments`, `async · payment.paid`).
+- A change mark is the last word of line 1: `결제 승인 NEW`.
+- A step number starts line 1 (`1. 결제 요청`) and a contract number starts
+  line 2 (`① POST /payments`).
+- `unknown: <what>` and `no test: <what>` are the label's last line.
+- Only when the work spans repositories does a box get a third line,
+  `repo · <name>`. Then every box in that diagram is 200x80.
+
 ## Sizes and text
 
 - Shapes other than nodes: at least 120x60.
 - Every shape has a label.
-- Font size: titles 20 or more, small labels 14 or more.
-- Font: Nunito (`fontFamily: "nunito"`) for all text; the server fills it in
-  when you leave `fontFamily` out. Code and contract notes use the monospace
-  font Comic Shanns (`fontFamily: "comic shanns"`). Never use the fonts
-  Excalidraw marks old: Virgil, Helvetica, Cascadia.
+- Font size: the title 22, the gist 16, small text 14 or more.
+- Font: Nunito (`fontFamily: "nunito"`) for names and prose, labels included;
+  the server fills it in when you leave `fontFamily` out. Code names, types
+  and contract fields in free text and in cards use the monospace font Comic
+  Shanns (`fontFamily: "comic shanns"`). Never use the fonts Excalidraw marks
+  old: Virgil, Helvetica, Cascadia.
 - Leave 20px of padding inside a shape around its text.
 - Same-role shapes keep identical dimensions.
 
+## Shapes
+
+A box's kind shows in its shape and its second line, never in its color.
+
+| Kind | Shape |
+|---|---|
+| Person | ellipse |
+| Our service, scheduler, job | box (`scheduler · cron` for something that starts a flow on a timer) |
+| External system | box filled `#e9ecef` |
+| Store, queue | box; the second line names the kind until the canvas has cylinder and queue parts |
+
+An ellipse means a person in every kind of diagram.
+
 ## Colors
 
-Color means change status and nothing else. Everything that is not changing is
-a white box (`#ffffff`) with black borders and text (`#1e1e1e`) — whatever kind
-of thing it is, and whether it is a success or a failure path. A failure shows
-in the line and the status-code text, not in a color.
+Everything that is not changing is a white box (`#ffffff`) with a black 1px
+border and black text (`#1e1e1e`) — whatever kind of thing it is, and whether
+it is a success or a failure path. To make one thing stand out, use a thicker
+line (`strokeWidth: 2`), not a color.
 
-### Change status
+| Use | Value |
+|---|---|
+| Ink: borders, labels, arrows | `#1e1e1e` |
+| Box fill | `#ffffff` |
+| External system fill | `#e9ecef` |
+| Group fill / border | `#f1f3f5` / `#ced4da` |
+| Group name | `#868e96` |
+| Info line, notes, badge list, legend text | `#495057` |
+| Response line (sequence), lifeline, thin rules | `#868e96`, `#adb5bd`, `#dee2e6` |
 
-| Status   | Fill      | Stroke    | Label        |
-|----------|-----------|-----------|--------------|
-| Added    | `#ebfbee` | `#2f9e44` | `[added]`    |
-| Removed  | `#fff5f5` | `#e03131` | `[removed]`  |
-| Modified | `#fff9db` | `#f08c00` | `[modified]` |
+The changes and the badges below are the only other colors. When the user asks
+for a color, choose one that is none of them. If the request clashes with their
+meaning, say why in one line and offer another.
 
-- A changed box takes the fill and the stroke of its status, and its label
-  follows the box's name on a line of its own. The labels are fixed strings,
-  like those in the line-notation table.
-- A changed arrow takes the stroke color, and its label follows the arrow's
-  own label. Arrows are only ever added or removed: even an arrow that is only
-  renamed stays as a removed arrow and gets an added one beside it.
-- Modified is for a box that stays and does something different inside.
+### Change marks
+
+Mark each element or field that changes; an unchanged one stays black. Do not
+pick one status for a whole diagram.
+
+| Change | Stroke | Mark | Field row |
+|---|---|---|---|
+| Added | `#2f9e44` | `NEW` | `+` |
+| Changed | `#1971c2` | `CHANGED` | `~` |
+| Removed | `#e03131`, `strokeStyle: "dashed"`, `opacity: 60` | `REMOVED` | `−` |
+
+These marks are fixed strings: write them exactly as shown, in English,
+whatever language the conversation is in.
+
+- A box or an arrow takes the stroke of its change, and the mark ends the
+  first line of its label.
 - A removed element stays on the canvas, so the reader sees what goes away.
-- The legend names each status the diagram used.
-- When the user asks for a color, choose one that is none of these three. If
-  the request clashes with their meaning, say why in one line and offer
-  another.
+  Excalidraw has no strikethrough; the color, the dash and `REMOVED` say it.
+- A changed type is written `old → new` (`amount: int → long`).
+- A design that is not in the code yet uses the same marks, and the info line
+  says `proposed` once for the whole diagram.
 
-### Contract note
+### Badges
 
-A contract is written on a note: fill `#f1f3f5`, no border
-(`strokeColor: "transparent"`), and the body in a monospace font. The gray is a
-plain background, not a status, and it never changes — never yellow, even in a
-change proposal.
+A badge points the reader at something they must judge.
 
-A changed contract is shown line by line, as a diff:
+| Badge | Meaning | Stroke | Fill |
+|---|---|---|---|
+| `AGENT` | You decided it; the user did not say | `#7048e8` | `#e5dbff` |
+| `RISK` | Costly if wrong or hard to undo; the user should check the code | `#e67700` | `#fff3bf` |
+| `DEFECT` | A defect you found while reading the code | `#c2255c` | `#ffdeeb` |
 
-- A line that goes away starts with `-` and is written in the Removed stroke.
-- A line that is new starts with `+` and is written in the Added stroke.
-- A contract that is new as a whole has every line `+`; one that goes away as a
-  whole has every line `-`.
-- A text element has one color, so each changed line is its own text element.
-- The note carries no change-status label; the `-` and `+` say it without
-  color.
+- A badge is a 96x28 box with the badge as its 14px label, `AGENT · A`. The
+  letters run across the diagram (A, B, C), whatever the kind.
+- It sits on the top-right corner of the element it marks, with its bottom
+  edge on the element's top edge, and shares a `groupIds` entry with that
+  element so a drag moves both.
+- At most three badges on the diagram. The list to the right gives each badge
+  one line of reason, a fact the code shows. Badges past three go under a
+  heading "others" in the list, with their kind and where they are. A decision
+  of yours with no element in the diagram goes last, under "not in the
+  diagram", with `AGENT`.
+- `RISK` always applies to schemas and migrations, external interfaces,
+  authentication, stored state, actions that cannot be undone, and payment
+  and release paths; add others when you judge them risky.
+- One `AGENT` badge on the diagram covers domain groups you inferred.
 
 ## Arrows
 
-- Label the arrow with `text` when the relationship is not obvious from the two
-  boxes.
+- Each kind of diagram gives its arrows one meaning (the table under Notation
+  per diagram kind). The legend says it in one line.
 - An arrow between two boxes needs at least 80px of run, 120px when it carries
   a label. The cell formula already allows for this.
 
 ### Line notation
 
-| Situation                    | Line and arrowhead                       | Visible label                  |
-|------------------------------|------------------------------------------|--------------------------------|
-| Confirmed synchronous call   | solid, `endArrowhead: "triangle"` (filled)| call name + `[sync]`          |
-| Confirmed asynchronous event | solid, `endArrowhead: "arrow"` (open)     | event name + `[async]`        |
-| Confirmed response           | solid, `endArrowhead: "arrow"` (open)     | `response: <result>`          |
-| Inferred relationship        | dashed                                    | relationship name + `inferred`|
+| Relationship | Line | Label |
+|---|---|---|
+| The sender waits for the reply | solid | what it does, then the contract |
+| The sender does not wait (asynchronous) — to and from a queue too | dashed | what it does, then `async · <contract>` |
+| A line the diagram kind's standard draws dashed | dashed | the label says what it is (`implements`, `batch`, `no FK`) |
+| Not confirmed in code | solid | its usual label, then `unknown: <what>` |
 
-These label strings are fixed — write them exactly as shown, in English,
-whatever language the conversation is in. Only the names you fill in (the call,
-the event, the result) come from the code.
+- Pick the line for each arrow by one question: does the sender wait for the
+  reply?
+- Every dashed line carries a label.
+- Never use a dashed line for a guess. A plan's line that is not in the code
+  yet stays solid and takes its change mark.
+- A removed element is dashed as well; its red stroke and `REMOVED` tell it
+  apart.
+- Arrowheads: `endArrowhead: "arrow"` unless the diagram kind says otherwise.
 
-- An inferred, dashed line keeps its arrowhead and its `[sync]` / `[async]` or
-  response label.
-- If you could not confirm how two things communicate, leave the marker off.
-  Do not guess one.
-- A line whose evidence is a plan rather than code stays solid and takes its
-  change-status color — added, or removed for a line the plan takes out.
+## Marks
 
-Responses are drawn solid here. That differs from UML, and it is deliberate:
-dashed stays free to mean "unconfirmed".
+These are fixed strings too. Put one only where the user has to judge
+something; what you ran or read in the code carries no mark.
+
+| Mark | When | Where |
+|---|---|---|
+| `unknown: <what>` | A relationship you could not confirm in code | last line of that arrow's label; the line stays solid |
+| `example: <situation>` | A diagram with made-up values | the info line. A structure diagram never holds made-up values: draw the example as its own diagram |
+| `no test: <what>` | The user asked whether tests cover it, and the diagram shows implemented behavior | last line of the label of the transition or branch with no test |
+| `proposed` | A design not in the code yet | the info line |
+
+## Contracts
+
+A contract is the shape of something that crosses a boundary: an API, a message
+topic, a table, a setting.
+
+- An unchanged contract shows only its name, on the arrow's second line.
+- A changed or added contract, or one the user asked about, shows its fields.
+  Its arrow says only the number and the name (`① POST /payments`), and its
+  card goes below the diagram.
+- A field shows its type. Add a value only where the type alone cannot decide
+  it — a unit, the allowed values — and only a value found in code, tests or
+  logs.
+
+A card is a white box with a black 1px border. A `#f1f3f5` band across its top
+holds the number, the name and a short type summary on the left
+(`① POST /payments`) and the kind (`API`, `topic`, `table`, `config`) on the
+right. Below come the sections `REQUEST` and `RESPONSE 200`, one field per row,
+in Comic Shanns. A field row starts with its change sign and takes its color.
+Give all of a card's elements one `groupIds` entry.
+
+A table or a setting is a table card. A row reads change sign, key chip (`PK`,
+`FK`, `UQ`), name, type; `type?` allows NULL. Fold the unchanged columns into
+one row, `+ N unchanged columns`. A `CONSTRAINTS` section lists only the
+constraints that change or that the reader needs to judge. The card is the same
+whatever the store. Never put the DDL or the entity code on the canvas.
+
+## Groups
+
+A group is a `#f1f3f5` rounded box (`roundness: { "type": 3 }`) with a
+`#ced4da` border, drawn behind its members; its name is 14px `#868e96` text
+inside its top-left corner. What a group means depends on the kind of diagram:
+a domain, a layer, a zone, a system boundary, a lane.
+
+## Step numbers
+
+When the user asks how something behaves, number the arrows (`1. 결제 요청`)
+and write one line per step, in order, under the diagram. A diagram that only
+answers what the structure is has no step numbers. A step number is `1.`; a
+contract number is `①`.
+
+## Legend
+
+Under everything, a thin `#dee2e6` line, and under it one row: a short sample of
+each mark the diagram uses, followed by one or two words, left to right. Only
+the marks this diagram uses. When the row is full, continue on a second row in
+the same place.
+
+## Notation per diagram kind
+
+| Kind | Arrow means |
+|---|---|
+| Use case | who starts the job → the job |
+| System structure | where a request or a message goes |
+| Code structure | dependency: user → used |
+| Data model | no arrows; relationship lines |
+| Deployment | network path |
+| Sequence | where a request or a message goes |
+| Flow and branch | the next step |
+| State | a transition |
+| Timeline | none; the horizontal axis is time |
+| Data flow | where the data moves |
+| Concept | depends on the concept |
+| Work order | the earlier job must finish before the later one starts |
+
+- **Sequence.** Requests are black solid, responses `#868e96` solid,
+  asynchronous messages black dashed with `async`. Draw only three responses:
+  the last one back to the starter, one that causes a failure or a branch, and
+  one that returns a value a later step uses. Lifelines are thin `#adb5bd`
+  solid lines. A branch or a loop is a frame with its condition in words
+  (`condition: the payment provider approves`) — never `alt`, `opt` or `loop`.
+  No activation bars. The notes under the diagram hold only what the labels
+  could not say, such as transaction boundaries.
+- **State.** A state is a rounded box whose second line is the stored value
+  (`status = 'PAID'`). The start is a filled dot; a state with no way out has a
+  double border. A transition that can happen from any state is one line under
+  the diagram.
+- **Flow and branch.** A step is a box, a branch a diamond with a condition on
+  each outgoing arrow, at most three. The start is a filled dot, an end a
+  ringed dot. Two or more actors get lanes.
+- **Use case.** A job the system does for someone is a rounded box named with
+  a verb. No `include` or `extend`.
+- **Code structure.** The outer layer sits on top, so normal dependencies point
+  down. The label word and the arrowhead tell the relationships apart: calls
+  (solid, `arrow`), implements (dashed, `triangle_outline`), extends (solid,
+  `triangle_outline`), owns (solid, `startArrowhead: "diamond"` at the owner).
+  Only implements is dashed. List at most five public methods. A dependency
+  that breaks the layer rule gets a `DEFECT` badge.
+- **Data model.** Tables are table cards. A relationship line carries the
+  counts at both ends as crow's feet (`crowfoot_one`, `crowfoot_many`,
+  `crowfoot_one_or_many`) and its label is the delete rule. A reference the
+  database does not enforce is dashed and labelled `no FK`. A NOT NULL column
+  being added says in `CONSTRAINTS` how existing rows get a value.
+- **Deployment.** A zone is a group named `kind · name` (`subnet · private`).
+  A box's second line is `kind ×replicas · technology` (`pod ×3 · EKS`). An
+  arrow's second line is `protocol:port`. One diagram per environment. A
+  single point of failure gets a `RISK` badge.
+- **Timeline.** Time runs left to right. One lane per actor; a span is a bar,
+  an instant a dot. Working spans are white bars, waiting spans hatched
+  (`fillStyle: "hachure"`). Every bar states its length; made-up lengths mean
+  `example:` on the info line, measured ones get a source line. A changed bar
+  is drawn at its new place with the changed mark, and its old place stays on
+  the row below as removed.
+- **Data flow.** An arrow's first line is the data's name, its second line the
+  shape and sensitivity (`orders row · PII`). A batch move is dashed with
+  `batch`. No branches or loops.
+- **Concept.** No fixed shape: draw a shape that moves the way the concept
+  does, with the real names and values from the system.
+- **Work order.** A job is a box whose second line says where it changes code
+  (`order-service · OrderService`). Draw left to right: a job with nothing
+  before it goes in the leftmost column, and every other job goes one column
+  right of the rightmost job it waits for, so jobs in one column can run in
+  parallel. No arrow labels, no dates or durations. When the jobs form a
+  single chain, do not draw it; answer with a numbered list. Mark only what
+  changed since the plan the user last saw (`NEW`, `REMOVED`); no `proposed`.
+  How each job is checked stays in the plan's text.
 
 ## Drawing order
 
-Background zones, if the diagram uses them, go before the shapes — large
-rectangles with an outline and no fill. The standalone annotations are titles,
-the legend, and the "not drawn" line.
+Groups go before the shapes they hold. The standalone annotations are the
+title, the gist, the info line, the badge list, the step notes, the cards and
+the legend.
