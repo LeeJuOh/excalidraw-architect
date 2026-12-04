@@ -1,0 +1,11 @@
+CLI run against this branch's dist/bin.js (sandbox HOME, one canvas session), 12-04.
+a: 200x60 box at (40,40) with the long Korean label; b: 200x60 box "재고 서비스" at (40,120).
+
+$ excalidraw-architect add add.json --session <key>
+layoutProblems: [{"kind":"overlap","ids":["a","b"]},{"kind":"label_overflow","id":"a"}]
+
+$ excalidraw-architect apply p.json --session <key>      # {"update":[{"id":"b","y":200}]}
+layoutProblems: []
+
+$ excalidraw-architect update a --set '{"x":60}' --session <key>
+layoutProblems: [{"kind":"label_overflow","id":"a"}]
