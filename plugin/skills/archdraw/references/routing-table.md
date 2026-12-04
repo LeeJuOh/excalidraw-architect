@@ -12,7 +12,7 @@ Each situation document carries:
 - **Diagram** — the notation.
 - **Required elements** — every one of these carries a value in the finished
   diagram: the real value read from code, *none confirmed*, or *not confirmed*
-  (dashed). Never drop an item to avoid filling it.
+  (marked as `guide://canvas` says). Never drop an item to avoid filling it.
 - **Routing exceptions** — conditions that send the utterance to another
   situation.
 - **Drawing rules**, where the situation has any.

@@ -23,7 +23,7 @@ appending a suffix, and do not report a failed save as a success.
 
 **Unconfirmed values do not block a save.** If required elements are still
 *not confirmed* when the user says "save this", save immediately, keep the
-dashes and the markers, and tell them which items are unconfirmed. Never make
+marks, and tell them which items are unconfirmed. Never make
 filling a value a precondition for saving.
 
 **Snapshots** are kept on disk with no TTL: say that a snapshot survives the
