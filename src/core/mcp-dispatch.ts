@@ -37,6 +37,7 @@ import {
 import { buildSceneFile, importScene, writeOutputFile } from './scene-io.js';
 import { wrapSceneAsObsidianMd } from './obsidian-md.js';
 import { describeScene } from './describe.js';
+import { PART_KINDS } from './parts.js';
 import { describeStaleEvidence } from './evidence.js';
 import { describeLayoutProblems } from './layout-check.js';
 import { exportToExcalidrawUrl } from './share-url.js';
@@ -71,6 +72,8 @@ const ElementSchema = z.object({
   link: z.string().nullable().optional(),
   // The canvas server checks the shape, so MCP and CLI refuse the same way.
   evidence: z.unknown().optional(),
+  // This schema drops customData, so a part's kind comes in as its own field.
+  part: z.enum(PART_KINDS).optional(),
   locked: z.boolean().optional(),
   strokeStyle: z.string().optional(),
   roundness: z.object({ type: z.number(), value: z.number().optional() }).nullable().optional(),
