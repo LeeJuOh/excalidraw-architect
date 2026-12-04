@@ -5,6 +5,7 @@ import { CANVAS_SERVICE_NAME, CanvasHealth } from './sessions.js';
 import type { SaveState } from './save-state.js';
 import type { EvidenceProblem } from './evidence.js';
 import type { LayoutProblem } from './layout-check.js';
+import { mergeRevisions, type Revisions } from './drawing-revisions.js';
 
 // The canvas session every request goes to. The CLI sets it from --session,
 // the MCP process from session_start / session_attach. There is no default.
@@ -17,9 +18,32 @@ let target: CanvasTarget | null = null;
 // How to get a canvas back, worded for the caller's path (CLI or MCP).
 let restartHint = '`session start --project <path>`';
 
+// Revisions of the drawings the agent has been shown or has written in this
+// session. Every write sends them, so the canvas can refuse one that would
+// overwrite a change the user made in the browser since.
+let seen: Revisions = {};
+let seenKey: string | null = null;
+
 export function setCanvasTarget(next: CanvasTarget | null): void {
   target = next;
   identityVerifiedAt = 0;
+  // Detaching sets null; attaching again to the same session keeps what was seen.
+  if (next && next.key !== seenKey) {
+    seen = {};
+    seenKey = next.key;
+  }
+}
+
+// Writes remember their own revisions. Otherwise call this only where the
+// content of a read reaches the agent (describe, query, get, export): a read
+// inside a write path (update, align, apply) must not, or no write would ever
+// be stale.
+export function rememberRevisions(revisions: Revisions | undefined): void {
+  if (revisions) mergeRevisions(seen, revisions);
+}
+
+export function seenRevisions(): Revisions {
+  return { ...seen };
 }
 
 export function setRestartHint(hint: string): void {
@@ -73,6 +97,7 @@ export interface ApiResponse {
   count?: number;
   staleEvidence?: EvidenceProblem[];
   layoutProblems?: LayoutProblem[];
+  revisions?: Revisions;
 }
 
 export interface SyncResponse {
@@ -95,9 +120,14 @@ export interface WrittenElement {
 }
 
 // Helper functions to sync with Express server (canvas)
-// The canvas answered and refused the request (e.g. an invalid frameId): the
-// agent needs the reason, not "HTTP server unavailable".
-class CanvasRejectedError extends Error {}
+// The canvas answered with an error status. 400 (e.g. an invalid frameId) and
+// 409 (a drawing the user changed) carry a reason the agent needs, not
+// "HTTP server unavailable".
+class CanvasHttpError extends Error {
+  constructor(message: string, readonly status: number) {
+    super(message);
+  }
+}
 
 export async function syncToCanvas(operation: string, data: any): Promise<SyncResponse | null> {
   if (!ENABLE_CANVAS_SYNC) {
@@ -105,68 +135,33 @@ export async function syncToCanvas(operation: string, data: any): Promise<SyncRe
     return null;
   }
 
+  let request: [path: string, method: string, body: object];
+  switch (operation) {
+    case 'create':
+      request = ['/api/elements', 'POST', data];
+      break;
+    case 'update':
+      request = [`/api/elements/${data.id}`, 'PUT', data];
+      break;
+    case 'delete':
+      request = [`/api/elements/${data.id}`, 'DELETE', {}];
+      break;
+    case 'batch_create':
+    case 'batch_copy':
+      request = ['/api/elements/batch', 'POST', { elements: data, copy: operation === 'batch_copy' }];
+      break;
+    default:
+      logger.warn(`Unknown sync operation: ${operation}`);
+      return null;
+  }
+
   try {
-    let pathname: string;
-    let options: any;
-
-    switch (operation) {
-      case 'create':
-        pathname = '/api/elements';
-        options = {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(data)
-        };
-        break;
-
-      case 'update':
-        pathname = `/api/elements/${data.id}`;
-        options = {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(data)
-        };
-        break;
-
-      case 'delete':
-        pathname = `/api/elements/${data.id}`;
-        options = { method: 'DELETE' };
-        break;
-
-      case 'batch_create':
-      case 'batch_copy':
-        pathname = '/api/elements/batch';
-        options = {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ elements: data, copy: operation === 'batch_copy' })
-        };
-        break;
-
-      default:
-        logger.warn(`Unknown sync operation: ${operation}`);
-        return null;
-    }
-
-    await assertCanvasIdentity();
-
-    logger.debug(`Syncing to canvas: ${operation}`, { pathname, data });
-    const response = await canvasFetch(pathname, options);
-
-    // Parse JSON response regardless of HTTP status
-    const result = await response.json() as ApiResponse;
-
-    if (!response.ok) {
-      logger.warn(`Canvas sync returned error status: ${response.status}`, result);
-      const message = result.error || `Canvas sync failed: ${response.status} ${response.statusText}`;
-      throw response.status === 400 ? new CanvasRejectedError(message) : new Error(message);
-    }
-
+    logger.debug(`Syncing to canvas: ${operation}`, { pathname: request[0], data });
+    const result = await writeJson(...request);
     logger.debug(`Canvas sync successful: ${operation}`, result);
     return result as SyncResponse;
-
   } catch (error) {
-    if (error instanceof CanvasRejectedError) throw error;
+    if (error instanceof CanvasHttpError && (error.status === 400 || error.status === 409)) throw error;
     logger.warn(`Canvas sync failed for ${operation}:`, (error as Error).message);
     // Don't throw - we want MCP operations to work even if canvas is unavailable
     return null;
@@ -236,19 +231,45 @@ async function requestJson<T>(path: string, init?: RequestInit): Promise<T> {
   const response = await canvasFetch(path, init);
   const data = await response.json().catch(() => null) as any;
   if (!response.ok) {
-    throw new Error(data?.error || `HTTP server error: ${response.status} ${response.statusText}`);
+    const message = data?.error === 'stale_drawing' ? data.message : data?.error;
+    throw new CanvasHttpError(message || `HTTP server error: ${response.status} ${response.statusText}`, response.status);
   }
   return data as T;
 }
 
-export async function getElements(): Promise<ServerElement[]> {
+// Every write goes through here. It sends the revisions seen so far and
+// remembers the ones it gets back: the agent wrote those drawings itself.
+async function writeJson(path: string, method: string, body: object): Promise<ApiResponse> {
+  const data = await requestJson<ApiResponse>(path, {
+    method,
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ ...body, baseRevisions: seen })
+  });
+  rememberRevisions(data?.revisions);
+  return data;
+}
+
+export interface ElementsWithRevisions {
+  elements: ServerElement[];
+  revisions: Revisions;
+}
+
+export async function getElementsWithRevisions(): Promise<ElementsWithRevisions> {
   const data = await requestJson<ApiResponse>('/api/elements');
-  return data.elements || [];
+  return { elements: data.elements || [], revisions: data.revisions ?? {} };
+}
+
+export async function getElements(): Promise<ServerElement[]> {
+  return (await getElementsWithRevisions()).elements;
+}
+
+export async function searchElementsWithRevisions(queryParams: URLSearchParams): Promise<ElementsWithRevisions> {
+  const data = await requestJson<ApiResponse>(`/api/elements/search?${queryParams}`);
+  return { elements: data.elements || [], revisions: data.revisions ?? {} };
 }
 
 export async function searchElements(queryParams: URLSearchParams): Promise<ServerElement[]> {
-  const data = await requestJson<ApiResponse>(`/api/elements/search?${queryParams}`);
-  return data.elements || [];
+  return (await searchElementsWithRevisions(queryParams)).elements;
 }
 
 export async function clearCanvas(): Promise<ApiResponse> {
@@ -337,45 +358,32 @@ export async function sendMermaid(mermaidDiagram: string, config?: Record<string
 // syncToCanvas deliberately swallows errors so MCP tools degrade gracefully;
 // the CLI wants hard failures with real error messages instead.
 
-export async function createElementStrict(element: ServerElement): Promise<ServerElement> {
-  const data = await requestJson<ApiResponse>('/api/elements', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(element)
-  });
-  return data.element!;
-}
-
 export async function updateElementStrict(element: Partial<ServerElement> & { id: string }): Promise<WrittenElement> {
-  const data = await requestJson<ApiResponse>(`/api/elements/${element.id}`, {
-    method: 'PUT',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(element)
-  });
+  const data = await writeJson(`/api/elements/${element.id}`, 'PUT', element);
   return { element: data.element!, layoutProblems: data.layoutProblems ?? [] };
 }
 
 export async function deleteElementStrict(id: string): Promise<ApiResponse> {
-  return requestJson<ApiResponse>(`/api/elements/${id}`, { method: 'DELETE' });
+  return writeJson(`/api/elements/${id}`, 'DELETE', {});
 }
 
-export async function getElementStrict(id: string): Promise<ServerElement> {
+export async function getElementWithRevisions(id: string): Promise<{ element: ServerElement; revisions: Revisions }> {
   const data = await requestJson<ApiResponse>(`/api/elements/${id}`);
   if (!data.element) {
     throw new Error(`Element ${id} not found`);
   }
-  return data.element;
+  return { element: data.element, revisions: data.revisions ?? {} };
+}
+
+export async function getElementStrict(id: string): Promise<ServerElement> {
+  return (await getElementWithRevisions(id)).element;
 }
 
 export async function batchCreateElementsStrict(
   elements: ServerElement[],
   options: { copy?: boolean } = {}
 ): Promise<CreatedBatch> {
-  const data = await requestJson<ApiResponse>('/api/elements/batch', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ elements, copy: options.copy === true })
-  });
+  const data = await writeJson('/api/elements/batch', 'POST', { elements, copy: options.copy === true });
   return { elements: data.elements || [], staleEvidence: data.staleEvidence ?? [], layoutProblems: data.layoutProblems ?? [] };
 }
 

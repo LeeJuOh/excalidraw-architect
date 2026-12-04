@@ -6,6 +6,8 @@ import { printJson, note, requireBrowserClient } from '../util.js';
 import {
   canvasUrl,
   getElements,
+  getElementsWithRevisions,
+  rememberRevisions,
   clearCanvas,
   exportImage,
   sendMermaid,
@@ -24,7 +26,8 @@ async function readTextFileOrStdin(inputPath: string | undefined): Promise<strin
 
 export async function describe(argv: string[]): Promise<void> {
   parseArgs(argv, {});
-  const elements = await getElements();
+  const { elements, revisions } = await getElementsWithRevisions();
+  rememberRevisions(revisions);
   // Plain text by design: this is the human/agent-readable scene summary
   process.stdout.write(describeScene(elements) + '\n');
 }
@@ -82,7 +85,7 @@ export async function exportCmd(argv: string[]): Promise<void> {
     throw new CliUsageError('--format must be json or obsidian');
   }
 
-  const { scene, elementCount, frameIds, canvasElements } = await buildSceneFile({ frame: flags.frame as string | undefined });
+  const { scene, elementCount, frameIds, canvasElements, revisions } = await buildSceneFile({ frame: flags.frame as string | undefined });
   const output = format === 'obsidian'
     ? wrapSceneAsObsidianMd(scene)
     : JSON.stringify(scene, null, 2);
@@ -90,11 +93,13 @@ export async function exportCmd(argv: string[]): Promise<void> {
   if (outPath) {
     const resolved = path.resolve(outPath);
     writeOutputFile(resolved, output, Boolean(flags.force));
+    rememberRevisions(revisions);
     await recordSave(resolved, frameIds, canvasElements);
     printJson({ success: true, file: resolved, elements: elementCount, format });
     return;
   }
 
+  rememberRevisions(revisions);
   process.stdout.write(output + '\n');
 }
 

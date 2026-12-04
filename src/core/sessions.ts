@@ -3,7 +3,9 @@ import path from 'path';
 import crypto from 'crypto';
 import { spawn } from 'child_process';
 import { fileURLToPath } from 'url';
+import { z } from 'zod';
 import { pluginDataDir } from './data-dir.js';
+import { mergeRevisions, type Revisions } from './drawing-revisions.js';
 
 // Identity marker the canvas server puts in /health
 export const CANVAS_SERVICE_NAME = 'mcp-excalidraw-canvas';
@@ -54,6 +56,11 @@ function recordPath(key: string): string {
   return path.join(sessionsDir(), `${key}.json`);
 }
 
+// Not .json: every .json file in the folder is read as a server record.
+function revisionsPath(key: string): string {
+  return path.join(sessionsDir(), `${key}.revisions`);
+}
+
 export function sessionUrl(port: number): string {
   return `http://127.0.0.1:${port}`;
 }
@@ -80,9 +87,34 @@ export function claimSessionRecord(
 }
 
 export function removeSessionRecord(key: string): void {
+  for (const file of [recordPath(key), revisionsPath(key)]) {
+    try {
+      fs.unlinkSync(file);
+    } catch { /* already gone */ }
+  }
+}
+
+// The revisions the CLI has seen in a session. Each CLI call is a new
+// process, so they live in a file next to the session record.
+export function readSeenRevisions(key: string): Revisions {
   try {
-    fs.unlinkSync(recordPath(key));
-  } catch { /* already gone */ }
+    const parsed = z.record(z.number()).safeParse(JSON.parse(fs.readFileSync(revisionsPath(key), 'utf-8')));
+    return parsed.success ? parsed.data : {};
+  } catch {
+    return {};
+  }
+}
+
+// Another CLI call may have written in the meantime, so the file is merged,
+// not overwritten, and replaced in one rename.
+export function writeSeenRevisions(key: string, revisions: Revisions): void {
+  const merged = readSeenRevisions(key);
+  mergeRevisions(merged, revisions);
+  const file = revisionsPath(key);
+  const temp = `${file}.${process.pid}.tmp`;
+  fs.mkdirSync(sessionsDir(), { recursive: true });
+  fs.writeFileSync(temp, JSON.stringify(merged) + '\n');
+  fs.renameSync(temp, file);
 }
 
 function readSessionRecords(): SessionRecord[] {

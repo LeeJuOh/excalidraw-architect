@@ -6,6 +6,8 @@ import { snapshot } from './commands/snapshot.js';
 import { arrange } from './commands/arrange.js';
 import { guide } from './commands/guide.js';
 import { session, sessionUsage, selectSession } from './commands/session.js';
+import { seenRevisions } from '../core/canvas-client.js';
+import { writeSeenRevisions } from '../core/sessions.js';
 
 interface Command {
   handler: (argv: string[]) => Promise<void>;
@@ -125,8 +127,13 @@ export async function runCli(argv: string[]): Promise<void> {
   try {
     if (command.canvas) {
       const { key, remaining } = takeSessionFlag(rest);
-      await selectSession(key);
-      await command.handler(remaining);
+      const selected = await selectSession(key);
+      try {
+        await command.handler(remaining);
+      } finally {
+        // Also after an error: the reads and writes that finished still count.
+        writeSeenRevisions(selected, seenRevisions());
+      }
     } else {
       await command.handler(rest);
     }

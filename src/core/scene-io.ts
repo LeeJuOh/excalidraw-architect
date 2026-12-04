@@ -3,6 +3,7 @@ import path from 'path';
 import { generateId, ServerElement } from '../types.js';
 import {
   getElements,
+  getElementsWithRevisions,
   getFiles,
   postFiles,
   batchCreateElementsOnCanvas,
@@ -12,6 +13,7 @@ import { isObsidianExcalidrawMd, extractSceneJsonFromObsidianMd } from './obsidi
 import { expandElementsForExport } from './expand-elements.js';
 import { FRAME_MARGIN, elementBounds, findFrame, fitFrame, frameMembers, union } from './frames.js';
 import type { EvidenceProblem } from './evidence.js';
+import { revisionsFor, type Revisions } from './drawing-revisions.js';
 
 function createdAt(file: string): string {
   try { return fs.statSync(file).mtime.toISOString(); } catch { return 'unknown'; }
@@ -73,6 +75,8 @@ export interface ExportedScene {
   // Absent for the whole canvas.
   frameIds?: string[];
   canvasElements: ServerElement[];
+  // Of the exported drawings, read with the elements.
+  revisions: Revisions;
 }
 
 // Build a .excalidraw scene JSON from the current canvas state.
@@ -81,7 +85,7 @@ export interface ExportedScene {
 // fully on excalidraw.com and in the Obsidian Excalidraw plugin — with
 // deterministic ids/seeds so re-exporting an unchanged scene is byte-stable.
 export async function buildSceneFile(options: { frame?: string } = {}): Promise<ExportedScene> {
-  const sceneElements = await getElements();
+  const { elements: sceneElements, revisions } = await getElementsWithRevisions();
   const expanded = expandElementsForExport(sceneElements, { deterministic: true });
   const frameId = options.frame ? findFrame(expanded, options.frame).id : undefined;
   const exportElements = frameId ? onlyFrame(expanded, frameId) : expanded;
@@ -108,7 +112,13 @@ export async function buildSceneFile(options: { frame?: string } = {}): Promise<
     ...(Object.keys(sceneFiles).length > 0 ? { files: sceneFiles } : {})
   };
 
-  return { scene: excalidrawScene, elementCount: exportElements.length, frameIds: frameId ? [frameId] : undefined, canvasElements: sceneElements };
+  return {
+    scene: excalidrawScene,
+    elementCount: exportElements.length,
+    frameIds: frameId ? [frameId] : undefined,
+    canvasElements: sceneElements,
+    revisions: revisionsFor(exportElements as ServerElement[], revisions)
+  };
 }
 
 const COPY_SUFFIX = ' (복사)';
