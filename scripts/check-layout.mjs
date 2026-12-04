@@ -17,7 +17,7 @@ const repoRoot = join(dirname(fileURLToPath(import.meta.url)), '..');
 const dist = join(repoRoot, 'dist');
 const { findLayoutProblems, layoutProblemsFor, layoutProblemIds, describeLayoutProblems } =
   await import(pathToFileURL(join(dist, 'core', 'layout-check.js')).href);
-const { prepareElement } = await import(pathToFileURL(join(dist, 'core', 'normalize.js')).href);
+const { prepareElement, prepareElementUpdate } = await import(pathToFileURL(join(dist, 'core', 'normalize.js')).href);
 
 const sandbox = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'archdraw-layout-')));
 const port = 38000 + Math.floor(Math.random() * 2000);
@@ -55,9 +55,16 @@ async function api(method, route, body) {
 
 const clear = () => api('DELETE', '/api/elements/clear');
 const all = async () => (await api('GET', '/api/elements')).json.elements;
+const get = async id => (await api('GET', `/api/elements/${id}`)).json.element;
 const create = (inputs, extra = {}) => api('POST', '/api/elements/batch', { elements: inputs.map(prepareElement), ...extra });
+const update = async (id, updates) => {
+  const existing = await get(id);
+  const { id: _id, ...body } = prepareElementUpdate(id, updates, existing.type);
+  return api('PUT', `/api/elements/${id}`, body);
+};
 const syncScene = elements => api('POST', '/api/elements/sync', { elements });
 
+const box = (id, x, y, extra = {}) => ({ id, type: 'rectangle', x, y, width: 200, height: 60, ...extra });
 const frame = (id, x, y, width, height) => ({ id, type: 'frame', name: id, x, y, width, height });
 
 // ---- fixtures ----
@@ -136,6 +143,78 @@ async function arrowFixtureMeetsTheBar() {
   assert.deepEqual(s.missed, [], 'the one not found is reported as arrow_unchecked');
   assert.equal(s.unchecked.length, 1);
   assert.deepEqual(s.falseFinds, [], 'no false finding');
+}
+
+// ---- draw responses ----
+
+async function batchReportsItsOverlap() {
+  const res = await create([frame('f', 0, 0, 800, 400), box('a', 40, 40, { text: 'Order', frameId: 'f' }), box('b', 200, 60, { text: 'Payment', frameId: 'f' })]);
+  assert.equal(res.status, 200, JSON.stringify(res.json));
+  assert.deepEqual(res.json.layoutProblems, [{ kind: 'overlap', ids: ['a', 'b'] }]);
+
+  const fixed = await update('b', { x: 400 });
+  assert.deepEqual(fixed.json.layoutProblems, [], 'an update that fixes the overlap reports nothing');
+  const again = await update('b', { x: 220 });
+  assert.deepEqual(again.json.layoutProblems, [{ kind: 'overlap', ids: ['a', 'b'] }]);
+}
+
+async function untouchedProblemsAreNotRepeated() {
+  await create([frame('f', 0, 0, 1200, 600), box('a', 40, 40, { frameId: 'f' }), box('b', 200, 60, { frameId: 'f' })]);
+  const elsewhere = await create([box('e', 800, 400, { text: 'Ledger', frameId: 'f' })]);
+  assert.deepEqual(elsewhere.json.layoutProblems, [], 'a write elsewhere in the drawing leaves the user placement alone');
+  const single = await api('POST', '/api/elements', prepareElement(box('g', 800, 200, { frameId: 'f' })));
+  assert.deepEqual(single.json.layoutProblems, []);
+  const touching = await update('a', { strokeColor: '#1971c2' });
+  assert.deepEqual(touching.json.layoutProblems, [{ kind: 'overlap', ids: ['a', 'b'] }], 'a write to one of them reports it');
+  const otherDrawing = await create([box('h', 40, 40)]);
+  assert.deepEqual(otherDrawing.json.layoutProblems, [], 'elements of another drawing are not compared');
+}
+
+async function copiesReportNothing() {
+  const res = await create([box('a', 0, 0), box('b', 100, 20)], { copy: true });
+  assert.equal(res.status, 200, JSON.stringify(res.json));
+  assert.deepEqual(res.json.layoutProblems, []);
+}
+
+async function labelGrowthAndFrameClipAreReported() {
+  const long = 'Payment gateway adapter for card and bank transfers';
+  const res = await create([frame('f', 0, 0, 600, 300), box('a', 40, 40, { text: long, frameId: 'f' }), box('b', 40, 112, { frameId: 'f' })]);
+  assert.deepEqual(res.json.layoutProblems, [
+    { kind: 'overlap', ids: ['a', 'b'] },
+    { kind: 'label_overflow', id: 'a' }
+  ]);
+  // The user drags b past the border; a write that does not move b keeps the frame.
+  await syncScene((await all()).map(el => el.id === 'b' ? { ...el, x: 500 } : el));
+  const recoloured = await update('b', { strokeColor: '#1971c2' });
+  assert.deepEqual(recoloured.json.layoutProblems, [{ kind: 'outside_frame', id: 'b', frameId: 'f' }]);
+}
+
+// The form a browser sync stores: the box has no `label`, its label is a bound
+// text with a measured size, and the box already has the height the tab gave it.
+async function syncedFormIsReadOnce() {
+  const long = 'Payment gateway adapter for card and bank transfers';
+  await syncScene([
+    frame('sf', 0, 0, 600, 400),
+    { ...box('c', 40, 40, { frameId: 'sf', height: 75 }), boundElements: [{ id: 'c-text', type: 'text' }] },
+    { id: 'c-text', type: 'text', x: 46.5, y: 45.1, width: 187, height: 64.8, text: 'Payment gateway adapter\nfor card and bank\ntransfers', originalText: long,
+      containerId: 'c', frameId: 'sf', fontSize: 16, fontFamily: 6, lineHeight: 1.35, textAlign: 'center', verticalAlign: 'middle' },
+    { ...box('n', 40, 135, { frameId: 'sf' }), boundElements: [{ id: 'n-text', type: 'text' }] },
+    { id: 'n-text', type: 'text', x: 113, y: 154.2, width: 54, height: 21.6, text: 'Ledger', originalText: 'Ledger',
+      containerId: 'n', frameId: 'sf', fontSize: 16, fontFamily: 6, lineHeight: 1.35, textAlign: 'center', verticalAlign: 'middle' }
+  ]);
+  assert.deepEqual(findLayoutProblems(await all()), [], 'a clean synced drawing has no problem');
+  assert.deepEqual((await update('n', { strokeColor: '#1971c2' })).json.layoutProblems, []);
+
+  const close = await update('n', { y: 80 });
+  assert.deepEqual(close.json.layoutProblems, [
+    { kind: 'overlap', ids: ['c', 'n'] },
+    { kind: 'text_overlap', textId: 'c', otherId: 'n' }
+  ], 'the grown box overlaps; each label counts once');
+
+  // The stored label keeps its old position after a server move; the box
+  // places it.
+  const away = await update('c', { x: 360 });
+  assert.deepEqual(away.json.layoutProblems, []);
 }
 
 // ---- one write against the full check ----
@@ -263,6 +342,11 @@ function agentTextSaysWhatToDo() {
 const cases = [
   ['33-case fixture: all 20 problems found, at most 1 false', boxFixtureMeetsTheBar],
   ['34-case arrow fixture: 13 of 14 found, the other unchecked, none false', arrowFixtureMeetsTheBar],
+  ['a batch reports its overlap; the fixing update reports none', batchReportsItsOverlap],
+  ['problems among untouched elements are not repeated', untouchedProblemsAreNotRepeated],
+  ['a copy (restore, import) reports nothing', copiesReportNothing],
+  ['label growth and a member past the frame border are reported', labelGrowthAndFrameClipAreReported],
+  ['the synced form is read once, with the grown box', syncedFormIsReadOnce],
   ['one write reports the full check filtered to what it touched', oneWriteMatchesTheFullCheck],
   ['the agent text names each problem and what to do', agentTextSaysWhatToDo]
 ];

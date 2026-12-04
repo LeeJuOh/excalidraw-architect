@@ -10,6 +10,7 @@ import {
   searchElements
 } from '../../core/canvas-client.js';
 import { ServerElement } from '../../types.js';
+import { LayoutProblem, layoutProblemIds } from '../../core/layout-check.js';
 
 // apply: primary mutation command — {create:[], update:[], delete:[]} in one
 // invocation; a bare JSON array is shorthand for {create: [...]}.
@@ -45,8 +46,12 @@ export async function apply(argv: string[]): Promise<void> {
 
 
   let created: ServerElement[] = [];
+  let layoutProblems: LayoutProblem[] = [];
+  // A later write reports every problem of the element it wrote, as it now
+  // stands, so earlier reports about that element are dropped.
+  const without = (id: string): LayoutProblem[] => layoutProblems.filter(p => !layoutProblemIds(p).includes(id));
   if (patch.create?.length) {
-    created = (await batchCreateElementsStrict(patch.create.map(el => prepareElement(el)))).elements;
+    ({ elements: created, layoutProblems } = await batchCreateElementsStrict(patch.create.map(el => prepareElement(el))));
   }
 
   const updated: ServerElement[] = [];
@@ -57,9 +62,11 @@ export async function apply(argv: string[]): Promise<void> {
       const existingType = typeById.get(id);
       if (!existingType) throw new Error(`Element ${id} not found`);
 
-      const element = await updateElementStrict(prepareElementUpdate(id, updates, existingType));
-      typeById.set(id, element.type);
-      updated.push(element);
+      const written = await updateElementStrict(prepareElementUpdate(id, updates, existingType));
+      typeById.set(id, written.element.type);
+      updated.push(written.element);
+      const reported = new Set(written.layoutProblems.map(p => JSON.stringify(p)));
+      layoutProblems = [...without(id).filter(p => !reported.has(JSON.stringify(p))), ...written.layoutProblems];
     }
   }
 
@@ -67,6 +74,7 @@ export async function apply(argv: string[]): Promise<void> {
   for (const id of patch.delete || []) {
     await deleteElementStrict(id);
     deleted.push(id);
+    layoutProblems = without(id);
   }
 
   printJson({
@@ -74,7 +82,8 @@ export async function apply(argv: string[]): Promise<void> {
     created: created.length,
     updated: updated.length,
     deleted: deleted.length,
-    elements: created
+    elements: created,
+    layoutProblems
   });
 }
 
@@ -95,8 +104,8 @@ export async function add(argv: string[]): Promise<void> {
     elements = Array.isArray(input) ? input : [input];
   }
 
-  const { elements: created } = await batchCreateElementsStrict(elements.map(el => prepareElement(el)));
-  printJson({ success: true, count: created.length, elements: created });
+  const { elements: created, layoutProblems } = await batchCreateElementsStrict(elements.map(el => prepareElement(el)));
+  printJson({ success: true, count: created.length, elements: created, layoutProblems });
 }
 
 export async function update(argv: string[]): Promise<void> {
@@ -117,8 +126,8 @@ export async function update(argv: string[]): Promise<void> {
 
   // Fetch the real type so text→label conversion skips text elements
   const existing = await getElementStrict(id);
-  const element = await updateElementStrict(prepareElementUpdate(id, updates, existing.type));
-  printJson({ success: true, element });
+  const { element, layoutProblems } = await updateElementStrict(prepareElementUpdate(id, updates, existing.type));
+  printJson({ success: true, element, layoutProblems });
 }
 
 export async function del(argv: string[]): Promise<void> {
