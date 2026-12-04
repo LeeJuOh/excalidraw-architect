@@ -269,6 +269,28 @@ function App(): JSX.Element {
       return
     }
 
+    // Until a server change is applied, a sync would send the scene from
+    // before it, undo it on the server and read as the user's edit.
+    const holdsAutoSync = SCENE_MUTATIONS.has(data.type)
+    if (holdsAutoSync) {
+      suppressAutoSyncCountRef.current += 1
+      if (autoSyncTimerRef.current) {
+        clearTimeout(autoSyncTimerRef.current)
+        autoSyncTimerRef.current = null
+      }
+    }
+    try {
+      await applyWebSocketMessage(excalidrawAPI, data)
+    } finally {
+      if (holdsAutoSync) {
+        setTimeout(() => {
+          suppressAutoSyncCountRef.current = Math.max(0, suppressAutoSyncCountRef.current - 1)
+        }, 0)
+      }
+    }
+  }
+
+  const applyWebSocketMessage = async (excalidrawAPI: ExcalidrawAPIRefValue, data: WebSocketMessage): Promise<void> => {
     if (FONT_GATED_MESSAGES.has(data.type)) {
       await waitForSceneFonts(data.elements ?? (data.element ? [data.element] : []))
     }
