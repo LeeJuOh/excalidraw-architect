@@ -1,0 +1,6 @@
+{"repo":"excalidraw-architect-main-perf","sceneElements":2731,"timed":30,"medianMs":0.45,"p90Ms":0.51,"maxMs":0.59,"layoutProblems":"absent"}
+{"repo":"excalidraw-architect-no5","sceneElements":2731,"timed":30,"medianMs":0.52,"p90Ms":0.62,"maxMs":0.66,"layoutProblems":0}
+{"repo":"excalidraw-architect-main-perf","sceneElements":2731,"timed":30,"medianMs":0.44,"p90Ms":0.53,"maxMs":0.57,"layoutProblems":"absent"}
+{"repo":"excalidraw-architect-no5","sceneElements":2731,"timed":30,"medianMs":0.51,"p90Ms":0.64,"maxMs":0.66,"layoutProblems":0}
+{"repo":"excalidraw-architect-main-perf","sceneElements":2731,"timed":30,"medianMs":0.44,"p90Ms":0.51,"maxMs":0.54,"layoutProblems":"absent"}
+{"repo":"excalidraw-architect-no5","sceneElements":2731,"timed":30,"medianMs":0.51,"p90Ms":0.57,"maxMs":0.65,"layoutProblems":0}

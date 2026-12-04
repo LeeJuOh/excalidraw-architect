@@ -1,0 +1,10 @@
+=== npm run type-check
+exit 0
+=== npm run type-check:frontend
+exit 0
+=== npm run build
+exit 0
+=== npm test
+exit 0
+=== env CANVAS_TEST_PORT=51930 npx playwright test
+exit 0
