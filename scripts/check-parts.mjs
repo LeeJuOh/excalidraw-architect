@@ -148,7 +148,7 @@ const capHeight = line => {
 };
 
 // Each live body has one locked line drawn inside its own box, and no line is
-// left without its body. A cylinder line fills the body's box with a 20px cap;
+// left without its body. A cylinder line fills the body's box with a 16px cap;
 // a queue line is three bars on the right that span the body's height.
 function assertParts(elements) {
   const bodies = elements.filter(el => el.customData?.archdraw?.part);
@@ -164,7 +164,7 @@ function assertParts(elements) {
     if (body.customData.archdraw.part === 'cylinder') {
       near(b.x, body.x, `${body.id} line x`); near(b.y, body.y, `${body.id} line y`);
       near(b.w, body.width, `${body.id} line width`); near(b.h, body.height, `${body.id} line height`);
-      near(capHeight(line), 20, `${body.id} cap`);
+      near(capHeight(line), 16, `${body.id} cap`);
       assert.equal(order, -1, 'a cylinder line sits right under its body');
       assert.equal(body.strokeColor, 'transparent');
       assert.equal(body.backgroundColor, 'transparent');
