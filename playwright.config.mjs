@@ -1,10 +1,24 @@
 import { defineConfig } from '@playwright/test';
 import { mkdtempSync } from 'node:fs';
+import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-// Never attach these destructive fixture tests to an existing user's canvas.
-const port = Number(process.env.CANVAS_TEST_PORT || 51910);
+function freePort() {
+  return new Promise((resolve, reject) => {
+    const probe = createServer();
+    probe.once('error', reject);
+    probe.listen(0, '127.0.0.1', () => {
+      const { port } = probe.address();
+      probe.close(() => resolve(port));
+    });
+  });
+}
+
+// Never attach these destructive fixture tests to an existing user's canvas, or to
+// another run's server. Workers inherit the runner's env, so they reuse its port.
+process.env.CANVAS_TEST_PORT ||= String(await freePort());
+const port = Number(process.env.CANVAS_TEST_PORT);
 const baseURL = `http://127.0.0.1:${port}`;
 // The canvas server writes its session record under HOME; keep it out of the real one.
 const home = mkdtempSync(join(tmpdir(), 'archdraw-playwright-'));
