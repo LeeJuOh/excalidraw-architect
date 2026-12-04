@@ -1,0 +1,620 @@
+import { ServerElement, DEFAULT_FONT_SIZE, defaultLabelFontSize } from '../types.js';
+import { Box, layoutArrowLabel, layoutBoxLabel, lineHeightOf, measureLines } from './text-layout.js';
+
+// Layout problems a draw request leaves on the canvas: boxes that overlap,
+// labels that do not fit, members the frame cuts off, text on top of other
+// things, and arrows through boxes or text. The canvas server computes them
+// from the stored scene, the way the tab will lay it out, so the agent can fix
+// them before it shows the drawing. One drawing is one frame (or all elements
+// outside frames); elements of different drawings are never compared.
+
+// Every id is an element id the agent can pass to update_element. A box label
+// is reported by its container, an arrow label by its arrow.
+export type LayoutProblem =
+  | { kind: 'overlap'; ids: [string, string] }
+  | { kind: 'label_overflow'; id: string }
+  | { kind: 'outside_frame'; id: string; frameId: string }
+  | { kind: 'text_overlap'; textId: string; otherId: string }
+  | { kind: 'arrow_label_overlap'; arrowId: string; otherId: string }
+  | { kind: 'arrow_through_shape'; arrowId: string; shapeId: string }
+  | { kind: 'arrow_through_text'; arrowId: string; textId: string }
+  | { kind: 'arrow_unchecked'; arrowId: string };
+
+// ---- scene model ----
+
+type Point = [number, number];
+type Outline = 'rect' | 'ellipse' | 'diamond';
+
+interface Shape extends Box {
+  id: string;
+  outline: Outline;
+  groups: string[];
+}
+
+interface Text extends Box {
+  // The free text itself, or the container or arrow that owns the label.
+  id: string;
+  role: 'free' | 'box' | 'arrow';
+  groups: string[];
+  // Line-height padding above and below the glyphs.
+  pad: number;
+}
+
+interface Arrow {
+  id: string;
+  points: Point[];
+  // The path the tab draws; null when the tab reroutes the arrow itself.
+  line: Point[] | null;
+  ends: Set<string>;
+  startBound: boolean;
+  endBound: boolean;
+  groups: string[];
+  label: Text | null;
+}
+
+interface LabelFit {
+  id: string;
+  grew: number;
+  midword: boolean;
+}
+
+interface Member extends Box {
+  id: string;
+}
+
+interface ElementModel {
+  shape?: Shape;
+  text?: Text;
+  arrow?: Arrow;
+  fit?: LabelFit;
+  member?: Member;
+  frame?: Member;
+  extent: Box | null;
+}
+
+interface SceneModel {
+  shapes: Shape[];
+  texts: Text[];
+  arrows: Arrow[];
+  fits: LabelFit[];
+  members: Member[];
+  frame: Member | null;
+}
+
+type Lookup = (id: string) => ServerElement | undefined;
+
+// Arrow fields the store keeps but ServerElement does not name.
+interface LinearFields {
+  elbowed?: boolean;
+  startBinding?: { elementId?: string } | null;
+  endBinding?: { elementId?: string } | null;
+}
+
+const SHAPE_TYPES = new Set(['rectangle', 'ellipse', 'diamond', 'image']);
+const LINEAR_TYPES = new Set(['arrow', 'line', 'freedraw']);
+
+const isLive = (el: ServerElement | undefined): el is ServerElement => !!el && !el.isDeleted;
+
+function ownerOf(el: ServerElement, get: Lookup): ServerElement | undefined {
+  if (!el.containerId) return undefined;
+  const owner = get(el.containerId);
+  return isLive(owner) ? owner : undefined;
+}
+
+// The bound text of a box or arrow, the form a browser sync stores a label in.
+function boundLabelOf(el: ServerElement, get: Lookup): ServerElement | undefined {
+  for (const bound of el.boundElements ?? []) {
+    if (bound.type !== 'text') continue;
+    const text = get(bound.id);
+    if (isLive(text) && text.containerId === el.id) return text;
+  }
+  return undefined;
+}
+
+// Frame id of the drawing an element belongs to; '' for elements outside
+// frames. A bound text goes wherever its frameId says: it is read through its
+// container, never on its own.
+const drawingOf = (el: ServerElement): string => (el.type === 'frame' ? el.id : el.frameId ?? '');
+
+function boxOfPoints(points: Point[]): Box {
+  let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+  for (const [x, y] of points) {
+    if (x < minX) minX = x;
+    if (y < minY) minY = y;
+    if (x > maxX) maxX = x;
+    if (y > maxY) maxY = y;
+  }
+  return { x: minX, y: minY, w: maxX - minX, h: maxY - minY };
+}
+
+function unionBoxes(boxes: Box[]): Box | null {
+  if (boxes.length === 0) return null;
+  const x = Math.min(...boxes.map(b => b.x));
+  const y = Math.min(...boxes.map(b => b.y));
+  return { x, y, w: Math.max(...boxes.map(b => b.x + b.w)) - x, h: Math.max(...boxes.map(b => b.y + b.h)) - y };
+}
+
+const textPad = (fontSize: number, fontFamily: string | number | undefined): number =>
+  Math.max(0, ((lineHeightOf(fontFamily) - 1) * fontSize) / 2);
+
+function absolutePoints(el: ServerElement): Point[] {
+  const raw: unknown[] = Array.isArray(el.points) ? el.points : [];
+  return raw.map(p => {
+    const [px, py] = Array.isArray(p) ? p as Point : [(p as { x: number }).x, (p as { y: number }).y];
+    return [el.x + px, el.y + py] as Point;
+  });
+}
+
+const isOrthogonal = (P: Point[]): boolean =>
+  P.every((p, i) => i === 0 || Math.abs(p[0] - P[i - 1]![0]) < 0.6 || Math.abs(p[1] - P[i - 1]![1]) < 0.6);
+
+type Cubic = [Point, Point, Point, Point];
+
+// rough.js draws a curved arrow as a Catmull-Rom spline: one cubic per segment.
+function curveSegments(P: Point[]): Cubic[] {
+  const out: Cubic[] = [];
+  for (let i = 0; i < P.length - 1; i++) {
+    const p0 = P[i - 1] ?? P[i]!, p1 = P[i]!, p2 = P[i + 1]!, p3 = P[i + 2] ?? P[i + 1]!;
+    out.push([p1, [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6], [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6], p2]);
+  }
+  return out;
+}
+
+function onCubic([a, b, c, d]: Cubic, t: number): Point {
+  const u = 1 - t;
+  const at = (k: 0 | 1): number => u * u * u * a[k] + 3 * u * u * t * b[k] + 3 * u * t * t * c[k] + t * t * t * d[k];
+  return [at(0), at(1)];
+}
+
+function cubicMidpoint(seg: Cubic): Point {
+  const N = 40;
+  const samples: Array<[number, Point]> = [[0, seg[0]]];
+  let length = 0;
+  let prev = seg[0];
+  for (let i = 1; i <= N; i++) {
+    const p = onCubic(seg, i / N);
+    length += Math.hypot(p[0] - prev[0], p[1] - prev[1]);
+    samples.push([length, p]);
+    prev = p;
+  }
+  for (const [l, p] of samples) if (l >= length / 2) return p;
+  return seg[3];
+}
+
+function arrowModel(el: ServerElement, get: Lookup): ElementModel {
+  const P = absolutePoints(el);
+  if (P.length < 2) return { extent: null };
+  const linear = el as ServerElement & LinearFields;
+  const startId = el.start?.id ?? linear.startBinding?.elementId;
+  const endId = el.end?.id ?? linear.endBinding?.elementId;
+  const ends = new Set([startId, endId].filter((id): id is string => !!id));
+  const startBound = !!(el.start?.id || linear.startBinding);
+  const endBound = !!(el.end?.id || linear.endBinding);
+  const groups = el.groupIds ?? [];
+  // The tab reroutes an unbound elbow arrow whose points are not orthogonal;
+  // its real path never reaches the server.
+  if (linear.elbowed && !startBound && !endBound && !isOrthogonal(P)) {
+    const member = { id: el.id, ...boxOfPoints(P) };
+    return { arrow: { id: el.id, points: P, line: null, ends, startBound, endBound, groups, label: null }, member, extent: member };
+  }
+  const curved = !!el.roundness && !linear.elbowed && P.length > 2;
+  let line = P;
+  if (curved) {
+    line = [P[0]!];
+    for (const seg of curveSegments(P)) for (let i = 1; i <= 12; i++) line.push(onCubic(seg, i / 12));
+  }
+  const n = P.length;
+  let anchor: Point;
+  if (n % 2 === 1) anchor = P[(n - 1) / 2]!;
+  else {
+    const i = n / 2 - 1;
+    anchor = curved ? cubicMidpoint(curveSegments(P)[i]!) : [(P[i]![0] + P[i + 1]![0]) / 2, (P[i]![1] + P[i + 1]![1]) / 2];
+  }
+  let label: Text | null = null;
+  const synced = el.label ? undefined : boundLabelOf(el, get);
+  const text = el.label?.text ?? synced?.originalText ?? synced?.text;
+  if (text) {
+    const fontSize = el.label?.fontSize ?? synced?.fontSize ?? defaultLabelFontSize('arrow');
+    const fontFamily = el.label?.fontFamily ?? synced?.fontFamily;
+    const width = boxOfPoints(P).w;
+    label = { ...layoutArrowLabel(anchor, width, text, fontSize, fontFamily), id: el.id, role: 'arrow', groups, pad: textPad(fontSize, fontFamily) };
+  }
+  const member = { id: el.id, ...boxOfPoints(line) };
+  return {
+    arrow: { id: el.id, points: P, line, ends, startBound, endBound, groups, label },
+    member,
+    ...(label ? { text: label } : {}),
+    extent: unionBoxes(label ? [member, label] : [member])
+  };
+}
+
+function shapeModel(el: ServerElement, get: Lookup): ElementModel {
+  const outline: Outline = el.type === 'ellipse' ? 'ellipse' : el.type === 'diamond' ? 'diamond' : 'rect';
+  const groups = el.groupIds ?? [];
+  const width = el.width ?? 0;
+  let height = el.height ?? 0;
+  // A box label is stored either as `label` (agent write) or as a bound text
+  // (browser sync). Either way the tab lays it out for the box's current size.
+  const synced = el.label ? undefined : boundLabelOf(el, get);
+  const text = el.label?.text ?? synced?.originalText ?? synced?.text;
+  let label: Text | undefined;
+  let fit: LabelFit | undefined;
+  if (text) {
+    const fontSize = el.label?.fontSize ?? synced?.fontSize ?? defaultLabelFontSize(el.type);
+    const fontFamily = el.label?.fontFamily ?? synced?.fontFamily;
+    const layout = layoutBoxLabel({ type: el.type, x: el.x, y: el.y, width, height }, text, fontSize, fontFamily);
+    fit = { id: el.id, grew: layout.height - height, midword: layout.midword };
+    height = layout.height;
+    label = { ...layout.box, id: el.id, role: 'box', groups, pad: textPad(fontSize, fontFamily) };
+  }
+  const shape: Shape = { id: el.id, outline, groups, x: el.x, y: el.y, w: width, h: height };
+  return {
+    shape,
+    member: { id: el.id, x: shape.x, y: shape.y, w: shape.w, h: shape.h },
+    ...(label ? { text: label, fit } : {}),
+    extent: unionBoxes(label ? [shape, label] : [shape])
+  };
+}
+
+function freeTextModel(el: ServerElement): ElementModel {
+  const fontSize = el.fontSize ?? DEFAULT_FONT_SIZE;
+  let w = el.width ?? 0;
+  let h = el.height ?? 0;
+  if (!w || !h) {
+    const size = measureLines(String(el.text ?? '').split('\n'), fontSize, el.fontFamily);
+    w = w || size.width;
+    h = h || size.height;
+  }
+  const text: Text = { id: el.id, role: 'free', groups: el.groupIds ?? [], pad: textPad(fontSize, el.fontFamily), x: el.x, y: el.y, w, h };
+  return { text, member: { id: el.id, x: el.x, y: el.y, w, h }, extent: text };
+}
+
+function elementModel(el: ServerElement, get: Lookup): ElementModel {
+  if (el.type === 'frame') {
+    const frame = { id: el.id, x: el.x, y: el.y, w: el.width ?? 0, h: el.height ?? 0 };
+    return { frame, extent: frame };
+  }
+  if (el.type === 'text') {
+    if (ownerOf(el, get)) return { extent: null };
+    return freeTextModel(el);
+  }
+  if (SHAPE_TYPES.has(el.type)) return shapeModel(el, get);
+  if (el.type === 'arrow') return arrowModel(el, get);
+  if (LINEAR_TYPES.has(el.type)) {
+    const P = absolutePoints(el);
+    if (P.length === 0) return { extent: null };
+    const member = { id: el.id, ...boxOfPoints(P) };
+    return { member, extent: member };
+  }
+  return { extent: null };
+}
+
+const containsBox = (o: Box, i: Box, tol = 0.5): boolean =>
+  i.x >= o.x - tol && i.y >= o.y - tol && i.x + i.w <= o.x + o.w + tol && i.y + i.h <= o.y + o.h + tol;
+
+function buildModel(models: ElementModel[]): SceneModel {
+  const model: SceneModel = { shapes: [], texts: [], arrows: [], fits: [], members: [], frame: null };
+  for (const m of models) {
+    if (m.shape) model.shapes.push(m.shape);
+    if (m.text) model.texts.push(m.text);
+    if (m.arrow) model.arrows.push(m.arrow);
+    if (m.fit) model.fits.push(m.fit);
+    if (m.member) model.members.push(m.member);
+    if (m.frame) model.frame = m.frame;
+  }
+  return model;
+}
+
+// ---- geometry ----
+
+const shareGroup = (a: { groups: string[] }, b: { groups: string[] }): boolean =>
+  a.groups.length > 0 && a.groups.some(g => b.groups.includes(g));
+
+const overlapOf = (a: Box, b: Box): [number, number] => [
+  Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x),
+  Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y)
+];
+
+const meets = (a: Box, b: Box): boolean => {
+  const [w, h] = overlapOf(a, b);
+  return w >= 1 && h >= 1;
+};
+
+// Visits each pair whose boxes overlap, sweeping over x.
+function pairs<T extends Box>(list: T[], visit: (a: T, b: T) => void): void {
+  const s = [...list].sort((a, b) => a.x - b.x);
+  for (let i = 0; i < s.length; i++) {
+    const a = s[i]!;
+    for (let j = i + 1; j < s.length && s[j]!.x < a.x + a.w; j++) {
+      const b = s[j]!;
+      if (b.y < a.y + a.h && a.y < b.y + b.h) visit(a, b);
+    }
+  }
+}
+
+const grow = (b: Box, d: number): Box => ({ x: b.x - d, y: b.y - d, w: b.w + 2 * d, h: b.h + 2 * d });
+
+// A box meets an ellipse or a diamond: the point of the box nearest the
+// centre lies inside the outline.
+function boxMeetsOutline(r: Box, s: Shape): boolean {
+  if (!meets(r, s)) return false;
+  if (s.outline === 'rect') return true;
+  const rx = s.w / 2, ry = s.h / 2, cx = s.x + rx, cy = s.y + ry;
+  const gap = (v: number, lo: number, len: number): number => Math.max(0, lo - v, v - (lo + len));
+  const dx = gap(cx, r.x, r.w) / rx, dy = gap(cy, r.y, r.h) / ry;
+  return s.outline === 'ellipse' ? dx * dx + dy * dy < 1 : dx + dy < 1;
+}
+
+// Clockwise on screen; an ellipse as a 32-gon.
+function polygonOf(s: Box, outline: Outline): Point[] {
+  const cx = s.x + s.w / 2, cy = s.y + s.h / 2;
+  if (outline === 'diamond') return [[cx, s.y], [s.x + s.w, cy], [cx, s.y + s.h], [s.x, cy]];
+  if (outline === 'rect') return [[s.x, s.y], [s.x + s.w, s.y], [s.x + s.w, s.y + s.h], [s.x, s.y + s.h]];
+  const N = 32;
+  return Array.from({ length: N }, (_, k) => [cx + (s.w / 2) * Math.cos((2 * Math.PI * k) / N), cy + (s.h / 2) * Math.sin((2 * Math.PI * k) / N)] as Point);
+}
+
+// Separating-axis test on the two outlines.
+function outlinesMeet(a: Shape, b: Shape): boolean {
+  if (a.outline === 'rect') return boxMeetsOutline(a, b);
+  if (b.outline === 'rect') return boxMeetsOutline(b, a);
+  const pa = polygonOf(a, a.outline), pb = polygonOf(b, b.outline);
+  for (const poly of [pa, pb]) {
+    for (let i = 0; i < poly.length; i++) {
+      const p = poly[i]!, q = poly[(i + 1) % poly.length]!;
+      const nx = q[1] - p[1], ny = p[0] - q[0];
+      const project = (pts: Point[]): [number, number] => {
+        let lo = Infinity, hi = -Infinity;
+        for (const v of pts) { const d = v[0] * nx + v[1] * ny; if (d < lo) lo = d; if (d > hi) hi = d; }
+        return [lo, hi];
+      };
+      const [aLo, aHi] = project(pa), [bLo, bHi] = project(pb);
+      if (aHi < bLo || bHi < aLo) return false;
+    }
+  }
+  return true;
+}
+
+// ---- checks ----
+
+type Check = (model: SceneModel) => LayoutProblem[];
+
+const sorted = (a: string, b: string): [string, string] => (a <= b ? [a, b] : [b, a]);
+
+const overlaps: Check = ({ shapes }) => {
+  const out: LayoutProblem[] = [];
+  pairs(shapes, (a, b) => {
+    if (shareGroup(a, b) || !meets(a, b)) return;
+    if (containsBox(a, b) || containsBox(b, a)) return;
+    if (!outlinesMeet(a, b)) return;
+    out.push({ kind: 'overlap', ids: sorted(a.id, b.id) });
+  });
+  return out;
+};
+
+// The tab grows the box or breaks a Latin word between two letters.
+const labelOverflows: Check = ({ fits }) =>
+  fits.filter(f => f.grew > 0.5 || f.midword).map(f => ({ kind: 'label_overflow', id: f.id }));
+
+// Excalidraw clips a frame's members at its border.
+const outsideFrame: Check = ({ frame, members }) => {
+  if (!frame) return [];
+  return members
+    .filter(m => Math.max(frame.x - m.x, frame.y - m.y, m.x + m.w - (frame.x + frame.w), m.y + m.h - (frame.y + frame.h)) >= 1)
+    .map(m => ({ kind: 'outside_frame', id: m.id, frameId: frame.id }));
+};
+
+type Placed = Box & ({ shape: Shape; text?: undefined } | { shape?: undefined; text: Text });
+
+// Arrow labels are left to the arrow checks.
+const textOverlaps: Check = ({ shapes, texts }) => {
+  const out: LayoutProblem[] = [];
+  const placed: Placed[] = [
+    ...shapes.map(shape => ({ x: shape.x, y: shape.y, w: shape.w, h: shape.h, shape })),
+    ...texts.filter(t => t.role !== 'arrow').map(text => ({ x: text.x, y: text.y, w: text.w, h: text.h, text }))
+  ];
+  pairs(placed, (a, b) => {
+    if (a.shape && b.shape) return;
+    if (shareGroup(a.shape ?? a.text!, b.shape ?? b.text!) || !meets(a, b)) return;
+    if (a.text && b.text) {
+      const [textId, otherId] = a.text.role === b.text.role ? sorted(a.text.id, b.text.id)
+        : a.text.role === 'free' ? [a.text.id, b.text.id] : [b.text.id, a.text.id];
+      out.push({ kind: 'text_overlap', textId, otherId });
+      return;
+    }
+    const t = (a.text ?? b.text)!;
+    const s = (a.shape ?? b.shape)!;
+    // A label against any box is the overlap check's job.
+    if (t.role === 'box') return;
+    if (containsBox(s, t) || !boxMeetsOutline(t, s)) return;
+    out.push({ kind: 'text_overlap', textId: t.id, otherId: s.id });
+  });
+  return out;
+};
+
+const CHECKS: Check[] = [
+  overlaps,
+  labelOverflows,
+  outsideFrame,
+  textOverlaps
+];
+
+const KIND_ORDER: LayoutProblem['kind'][] = [
+  'overlap', 'label_overflow', 'outside_frame', 'text_overlap',
+  'arrow_label_overlap', 'arrow_through_shape', 'arrow_through_text', 'arrow_unchecked'
+];
+
+export function layoutProblemIds(p: LayoutProblem): string[] {
+  switch (p.kind) {
+    case 'overlap': return p.ids;
+    case 'label_overflow': return [p.id];
+    case 'outside_frame': return [p.id, p.frameId];
+    case 'text_overlap': return [p.textId, p.otherId];
+    case 'arrow_label_overlap': return [p.arrowId, p.otherId];
+    case 'arrow_through_shape': return [p.arrowId, p.shapeId];
+    case 'arrow_through_text': return [p.arrowId, p.textId];
+    case 'arrow_unchecked': return [p.arrowId];
+  }
+}
+
+const keyOf = (p: LayoutProblem): string => `${p.kind}\u0000${layoutProblemIds(p).join('\u0000')}`;
+
+// Deduplicated, in a stable order.
+function finish(problems: LayoutProblem[]): LayoutProblem[] {
+  const unique = new Map<string, LayoutProblem>();
+  for (const p of problems) unique.set(keyOf(p), p);
+  return [...unique.entries()]
+    .sort(([ka, a], [kb, b]) => KIND_ORDER.indexOf(a.kind) - KIND_ORDER.indexOf(b.kind) || (ka < kb ? -1 : ka > kb ? 1 : 0))
+    .map(([, p]) => p);
+}
+
+function runChecks(model: SceneModel): LayoutProblem[] {
+  return CHECKS.flatMap(check => check(model));
+}
+
+// Every problem in the given elements, drawing by drawing.
+export function findLayoutProblems(elements: ServerElement[]): LayoutProblem[] {
+  const byId = new Map(elements.map(el => [el.id, el]));
+  const get: Lookup = id => byId.get(id);
+  const drawings = new Map<string, ElementModel[]>();
+  for (const el of elements) {
+    if (!isLive(el)) continue;
+    const key = drawingOf(el);
+    const list = drawings.get(key) ?? [];
+    list.push(elementModel(el, get));
+    drawings.set(key, list);
+  }
+  const problems: LayoutProblem[] = [];
+  for (const models of drawings.values()) problems.push(...runChecks(buildModel(models)));
+  return finish(problems);
+}
+
+// ---- problems of one write ----
+
+const touches = (a: Box, b: Box): boolean =>
+  a.x <= b.x + b.w && b.x <= a.x + a.w && a.y <= b.y + b.h && b.y <= a.y + a.h;
+
+// Whether an element's model can touch the query box, from a few stored
+// fields, so a far element is skipped without laying its text out. Runs for
+// every member of the drawing, so it reads as little as it can. A label only
+// grows a box downward; text without a measured size only runs right and
+// down; a curve stays within a sixth of its span around its points; an arrow
+// label spreads at most half its wrap width sideways, up or down.
+function mayReach(el: ServerElement, q: Box, get: Lookup): boolean {
+  const right = q.x + q.w, bottom = q.y + q.h;
+  const type = el.type;
+  if (type === 'arrow' || type === 'line' || type === 'freedraw') {
+    const points: unknown[] = Array.isArray(el.points) ? el.points : [];
+    if (points.length === 0) return false;
+    let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+    for (const p of points) {
+      const px = Array.isArray(p) ? p[0] as number : (p as { x: number }).x;
+      const py = Array.isArray(p) ? p[1] as number : (p as { y: number }).y;
+      if (px < minX) minX = px;
+      if (px > maxX) maxX = px;
+      if (py < minY) minY = py;
+      if (py > maxY) maxY = py;
+    }
+    let dx = 0, dy = 0;
+    if (el.roundness && points.length > 2) { dx = (maxX - minX) / 6; dy = (maxY - minY) / 6; }
+    const label = type === 'arrow' ? el.label ?? boundLabelOf(el, get) : undefined;
+    if (label) {
+      dx += Math.max(0.7 * (maxX - minX), 11 * (label.fontSize ?? defaultLabelFontSize('arrow'))) / 2;
+      dy = Infinity;
+    }
+    return el.x + minX - dx <= right && el.x + maxX + dx >= q.x && el.y + minY - dy <= bottom && el.y + maxY + dy >= q.y;
+  }
+  const x = el.x, y = el.y;
+  if (x > right || y > bottom) return false;
+  if (type === 'text') return !(el.width && el.height) || (x + el.width >= q.x && y + el.height >= q.y);
+  if (!SHAPE_TYPES.has(type) || x + (el.width ?? 0) < q.x) return false;
+  return y + (el.height ?? 0) >= q.y || !!el.label?.text || !!boundLabelOf(el, get);
+}
+
+// Elements that may relate to a written one lie within this margin of it.
+const NEAR = 14;
+
+function problemsNear(frameId: string, drawing: ServerElement[], written: ServerElement[], get: Lookup): LayoutProblem[] {
+  const models = new Map<ServerElement, ElementModel>();
+  const modelOf = (el: ServerElement): ElementModel => {
+    let m = models.get(el);
+    if (!m) { m = elementModel(el, get); models.set(el, m); }
+    return m;
+  };
+  const selected = new Set<ServerElement>(written);
+  const pickNear = (q: Box | null): void => {
+    if (!q) return;
+    for (const el of drawing) {
+      if (!mayReach(el, q, get) || selected.has(el) || el.isDeleted) continue;
+      const extent = modelOf(el).extent;
+      if (extent && touches(extent, q)) selected.add(el);
+    }
+  };
+  const frame = get(frameId);
+  // A written frame relates to every member, wherever the member is.
+  if (written.some(el => el.type === 'frame')) for (const el of drawing) { if (!el.isDeleted) selected.add(el); }
+  else {
+    const query = unionBoxes(written.flatMap(el => { const e = modelOf(el).extent; return e ? [e] : []; }));
+    pickNear(query && grow(query, NEAR));
+  }
+  if (isLive(frame) && frame.type === 'frame') selected.add(frame);
+
+  return runChecks(buildModel([...selected].map(modelOf)));
+}
+
+const involves = (p: LayoutProblem, ids: Set<string>): boolean => layoutProblemIds(p).some(id => ids.has(id));
+
+// Problems that involve an element the write created or changed. Problems
+// among untouched elements are not repeated: the user's placement wins. A
+// written label counts as its container or arrow.
+export function layoutProblemsFor(writtenIds: Iterable<string>, store: Map<string, ServerElement>): LayoutProblem[] {
+  const get: Lookup = id => store.get(id);
+  const written = new Map<string, ServerElement>();
+  const byDrawing = new Map<string, ServerElement[]>();
+  for (const id of writtenIds) {
+    const el = store.get(id);
+    if (!isLive(el)) continue;
+    const owner = ownerOf(el, get) ?? el;
+    if (written.has(owner.id)) continue;
+    written.set(owner.id, owner);
+    const key = drawingOf(owner);
+    byDrawing.set(key, [...(byDrawing.get(key) ?? []), owner]);
+  }
+  if (written.size === 0) return [];
+  // The members of each drawing, in one pass that reads one field of most
+  // elements. A frame is not a member of its own drawing here.
+  const members = new Map<string, ServerElement[]>([...byDrawing.keys()].map(key => [key, []]));
+  const unframed = members.get('');
+  store.forEach(el => {
+    const frameId = el.frameId;
+    if (frameId) members.get(frameId)?.push(el);
+    else if (unframed && el.type !== 'frame') unframed.push(el);
+  });
+  const problems: LayoutProblem[] = [];
+  for (const [key, drawing] of members) problems.push(...problemsNear(key, drawing, byDrawing.get(key)!, get));
+  const ids = new Set(written.keys());
+  return finish(problems.filter(p => involves(p, ids)));
+}
+
+// ---- agent text ----
+
+function describeProblem(p: LayoutProblem): string {
+  switch (p.kind) {
+    case 'overlap': return `- ${p.ids[0]} and ${p.ids[1]} overlap`;
+    case 'label_overflow': return `- the label of ${p.id} does not fit its box: the canvas grows the box or breaks a word mid-word`;
+    case 'outside_frame': return `- ${p.id} sticks out of frame ${p.frameId}; the canvas cuts it off at the frame border`;
+    case 'text_overlap': return `- the text of ${p.textId} overlaps ${p.otherId}`;
+    case 'arrow_label_overlap': return `- the label of arrow ${p.arrowId} overlaps ${p.otherId}`;
+    case 'arrow_through_shape': return `- arrow ${p.arrowId} passes through ${p.shapeId}`;
+    case 'arrow_through_text': return `- arrow ${p.arrowId} crosses the text of ${p.textId}`;
+    case 'arrow_unchecked': return `- arrow ${p.arrowId} was not checked: the canvas reroutes an unbound elbow arrow, so its path is unknown here`;
+  }
+}
+
+export function describeLayoutProblems(problems: LayoutProblem[]): string {
+  if (problems.length === 0) return '';
+  return [
+    `Layout problems (${problems.length}). Fix them, then check the canvas, before you show the drawing:`,
+    ...problems.map(describeProblem)
+  ].join('\n') + '\n\n';
+}
