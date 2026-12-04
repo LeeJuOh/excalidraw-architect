@@ -363,6 +363,36 @@ test('first load measures text after its font file arrives', async ({ page, requ
   expect(Math.abs(stored.width - measured)).toBeLessThan(2);
 });
 
+test('an autosync waits for a server change that is still loading its font', async ({ page, request }) => {
+  const fonts = join(dirname(fileURLToPath(import.meta.url)), '../../node_modules/@excalidraw/excalidraw/dist/prod/fonts');
+  let releaseFont;
+  const fontHeld = new Promise(resolve => { releaseFont = resolve; });
+  await page.route('https://esm.sh/**/fonts/**', async route => {
+    const [family, file] = new URL(route.request().url()).pathname.split('/').slice(-2);
+    if (family === 'ComicShanns') await fontHeld;
+    await route.fulfill({ body: readFileSync(join(fonts, family, file)), contentType: 'font/woff2' });
+  });
+  expect((await request.post('/api/elements', {
+    data: { id: 'box', type: 'rectangle', x: 0, y: 0, width: 200, height: 60, label: { text: 'before' } },
+  })).ok()).toBeTruthy();
+  await page.goto('/');
+  await expect(syncButton(page)).toBeEnabled();
+  const writes = [];
+  page.on('request', r => {
+    if (r.method() === 'POST' && r.url().endsWith('/api/elements/sync')) writes.push(r);
+  });
+  // The click arms the 1200 ms autosync. The tab applies the change only after
+  // its font arrives, so a sync before that would carry the old label back.
+  await page.mouse.click(850, 650);
+  expect((await request.put('/api/elements/box', { data: { label: { text: 'after', fontFamily: 8 } } })).ok()).toBeTruthy();
+  await page.waitForTimeout(2000);
+  expect(writes).toHaveLength(0);
+  expect((await serverScene(request)).find(e => e.id === 'box').label.text).toBe('after');
+  releaseFont();
+  await expect.poll(async () => (await sync(page, request))
+    .filter(e => e.type === 'text' && e.containerId === 'box').map(e => e.text)).toEqual(['after']);
+});
+
 async function codeEvidenceArrow(request) {
   const { projectRoot } = await (await request.get('/health')).json();
   const quote = 'await callPayments(order)';
