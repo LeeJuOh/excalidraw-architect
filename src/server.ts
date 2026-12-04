@@ -48,6 +48,7 @@ import {
   assertFrameMembership,
   assertFramesHaveContent,
   clampFrameSize,
+  findFrame,
   fitFrame,
   frameMembers,
   moveFrameMembers
@@ -1126,13 +1127,22 @@ const pendingExports = new Map<string, PendingExport>();
 
 app.post('/api/export/image', (req: Request, res: Response) => {
   try {
-    const { format, background } = req.body;
+    const { format, background, frame } = req.body;
 
     if (!format || !['png', 'svg'].includes(format)) {
       return res.status(400).json({
         success: false,
         error: 'format must be "png" or "svg"'
       });
+    }
+
+    let frameId: string | undefined;
+    if (frame !== undefined) {
+      try {
+        frameId = findFrame([...elements.values()], String(frame)).id;
+      } catch (error) {
+        return res.status(400).json({ success: false, error: (error as Error).message });
+      }
     }
 
     if (clients.size === 0) {
@@ -1163,7 +1173,8 @@ app.post('/api/export/image', (req: Request, res: Response) => {
       type: 'export_image_request',
       requestId,
       format,
-      background: background ?? true
+      background: background ?? true,
+      ...(frameId && { frameId })
     });
 
     exportPromise

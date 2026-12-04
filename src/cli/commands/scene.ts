@@ -33,6 +33,7 @@ export async function screenshot(argv: string[]): Promise<void> {
   const { flags } = parseArgs(argv, {
     out: { takesValue: true },
     format: { takesValue: true },
+    frame: { takesValue: true },
     'no-background': { takesValue: false },
     force: { takesValue: false }
   });
@@ -44,7 +45,7 @@ export async function screenshot(argv: string[]): Promise<void> {
 
   await requireBrowserClient('screenshot');
 
-  const result = await exportImage(format, !flags['no-background']);
+  const result = await exportImage(format, !flags['no-background'], flags.frame as string | undefined);
 
   let outPath = flags.out as string | undefined;
   if (!outPath && format === 'svg') {

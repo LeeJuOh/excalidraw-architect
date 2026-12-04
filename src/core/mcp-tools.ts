@@ -403,7 +403,7 @@ export const tools: Tool[] = [
   },
   {
     name: 'export_to_image',
-    description: 'Export the current canvas to PNG or SVG image. Requires the canvas frontend to be open in a browser. A file that already exists is refused (with when it was made) unless force is true.',
+    description: 'Export the whole canvas, or one frame, to PNG or SVG image. Requires the canvas frontend to be open in a browser. A file that already exists is refused (with when it was made) unless force is true.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -411,6 +411,10 @@ export const tools: Tool[] = [
           type: 'string',
           enum: ['png', 'svg'],
           description: 'Image format'
+        },
+        frame: {
+          type: 'string',
+          description: 'Export only this frame: its name or id as describe_scene shows it. The image is the frame\'s own area, without its outline or name. Without it the whole canvas is exported.'
         },
         filePath: {
           type: 'string',

@@ -271,6 +271,7 @@ export interface ExportImageRequestMessage extends WebSocketMessage {
   requestId: string;
   format: 'png' | 'svg';
   background?: boolean;
+  frameId?: string;
 }
 
 // Viewport control types

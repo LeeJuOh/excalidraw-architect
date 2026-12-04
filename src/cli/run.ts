@@ -25,7 +25,7 @@ const COMMANDS: Record<string, Command> = {
   get: { handler: elements.get, summary: 'Get one element by id', usage: 'get <id>', canvas: true },
   query: { handler: elements.query, summary: 'Query elements (server + typed client-side filters)', usage: 'query [--type rectangle] [--bbox x0,y0,x1,y1] [--filter locked=true] [--filter-json \'{...}\']', canvas: true },
   describe: { handler: scene.describe, summary: 'AI-readable scene description (plain text)', usage: 'describe', canvas: true },
-  screenshot: { handler: scene.screenshot, summary: 'Capture the canvas (needs an open browser tab)', usage: 'screenshot [--out file.png] [--format png|svg] [--no-background] [--force]', canvas: true },
+  screenshot: { handler: scene.screenshot, summary: 'Capture the canvas (needs an open browser tab)', usage: 'screenshot [--out file.png] [--format png|svg] [--frame <name|id>] [--no-background] [--force]', canvas: true },
   export: { handler: scene.exportCmd, summary: 'Export the scene as .excalidraw JSON or Obsidian .excalidraw.md', usage: 'export [--out scene.excalidraw | note.excalidraw.md] [--format json|obsidian] [--frame <name|id>] [--force] (a .excalidraw.md out path implies obsidian)', canvas: true },
   import: { handler: scene.importCmd, summary: 'Load a .excalidraw, .excalidraw.md or .json file as a copy on the canvas, beside what is there', usage: 'import [scene.excalidraw|note.excalidraw.md|scene.json|-] (or stdin)', canvas: true },
   mermaid: { handler: scene.mermaid, summary: 'Render a Mermaid diagram onto the canvas (needs a browser tab)', usage: 'mermaid [diagram.mmd|-] (or stdin)', canvas: true },
