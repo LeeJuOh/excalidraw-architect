@@ -5,7 +5,8 @@ import {
   CaptureUpdateAction,
   elementsOverlappingBBox,
   exportToBlob,
-  exportToSvg
+  exportToSvg,
+  hashElementsVersion
 } from '@excalidraw/excalidraw'
 import type { ExcalidrawElement } from '@excalidraw/excalidraw/element/types'
 import type { ExcalidrawImperativeAPI } from '@excalidraw/excalidraw/types'
@@ -88,6 +89,8 @@ function App(): JSX.Element {
   const autoSyncTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const syncInFlightRef = useRef<boolean>(false)
   const suppressAutoSyncCountRef = useRef<number>(0)
+  // The scene as this tab last set it itself, from the server or a part fit.
+  const appliedSceneRef = useRef<number | null>(null)
   const userInteractedRef = useRef<boolean>(false)
   const [sceneLoadStatus, setSceneLoadStatus] = useState<SceneLoadStatus>('loading')
   const sceneLoadStatusRef = useRef<SceneLoadStatus>('loading')
@@ -128,6 +131,7 @@ function App(): JSX.Element {
     suppressAutoSyncCountRef.current += 1
     try {
       api.updateScene(scene)
+      appliedSceneRef.current = hashElementsVersion(api.getSceneElementsIncludingDeleted())
     } finally {
       setTimeout(() => {
         suppressAutoSyncCountRef.current = Math.max(0, suppressAutoSyncCountRef.current - 1)
@@ -815,12 +819,16 @@ function App(): JSX.Element {
                   console.warn('Failed to save theme to localStorage:', error)
                 }
               }
+              // React reports a scene change after the suppression count may
+              // have run out, so a change that leaves the scene as this tab set
+              // it is not a user edit and must not sync.
+              const api = excalidrawAPIRef.current
+              if (api && hashElementsVersion(api.getSceneElementsIncludingDeleted()) === appliedSceneRef.current) return
               scheduleAutoSync()
               // A server scene arrives with its parts fitted. A user edit is
               // fitted here, after the sync above is scheduled, and the fit
               // itself schedules none.
-              const api = excalidrawAPIRef.current
-              if (!api || sceneLoadStatusRef.current !== 'ready' || suppressAutoSyncCountRef.current > 0) return
+              if (!api || sceneLoadStatusRef.current !== 'ready') return
               const fitted = fitParts(api.getSceneElementsIncludingDeleted())
               if (fitted) applySceneUpdateWithoutAutoSync(api, { elements: fitted, captureUpdate: CaptureUpdateAction.NEVER })
             }}
