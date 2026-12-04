@@ -127,13 +127,14 @@ try {
   const at = (x, y) => ({ x: origin.x + x, y: origin.y + y });
   const { body } = drawn;
 
-  // 3. Enlarge with the bottom-right handle: +240 wide, +140 high.
+  // 3. Enlarge with the bottom-right handle: +80 wide, +160 high, which keeps
+  // the cylinder clear of a box one cell to its right.
   const centre = at(body.x + body.width / 2, body.y + body.height / 2);
   await page.mouse.click(centre.x, centre.y);
   const handle = at(body.x + body.width + 8, body.y + body.height + 8);
   await page.mouse.move(handle.x, handle.y);
   await page.mouse.down();
-  await page.mouse.move(handle.x + 240, handle.y + 140, { steps: 12 });
+  await page.mouse.move(handle.x + 80, handle.y + 160, { steps: 12 });
   await page.mouse.up();
   await sleep(2500);
   await page.mouse.click(at(1300, 800).x, at(1300, 800).y); // empty canvas, clear of the help button

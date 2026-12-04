@@ -1,1 +1,1 @@
-archdraw 캔버스 세션 dc0d79에 session_attach로 붙어. 새 세션은 만들지 마. 브라우저 탭은 이미 열려 있어. "order-api가 orders DB에 쓰고 billing이 읽는다"를 그려 줘. orders DB는 원통으로 그려. 다 그리면 get_canvas_screenshot으로 캔버스를 보고 끝내.
+archdraw 캔버스 세션 cf5df4에 session_attach로 붙어. 새 세션은 만들지 마. 브라우저 탭은 이미 열려 있어. "order-api가 orders DB에 쓰고 billing이 읽는다"를 그려 줘. orders DB는 원통으로 그려. 다 그리면 get_canvas_screenshot으로 캔버스를 보고 끝내.

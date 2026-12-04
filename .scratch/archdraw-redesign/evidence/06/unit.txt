@@ -1,4 +1,4 @@
-# unit checks in CI order at b1bc685, 2026-12-04 23:49
+# unit checks in CI order at 8e90382, 2026-12-05 00:24
 
 ## npm run type-check
 exit 0
@@ -9,7 +9,7 @@ exit 0
 ## npm run build
 exit 0
 ✓ 2585 modules transformed.
-✓ built in 7.41s
+✓ built in 7.19s
 
 ## npm test
 exit 0
@@ -29,7 +29,7 @@ ok - a resource name outside the list is refused
 ok - a missing canvas guide fails startup with a reason
 ok - a missing skill folder fails startup with a reason
 All 13 stdio wire checks passed using node.
-Local bind check passed on port 32857 using node: default bind is IPv4 loopback only, duplicate startup fails, and HOST=:: is guarded.
+Local bind check passed on port 33301 using node: default bind is IPv4 loopback only, duplicate startup fails, and HOST=:: is guarded.
 data-dir: all assertions passed
 ok - session start needs --project
 ok - two session starts give two separate canvases; list and end work per key
@@ -104,6 +104,7 @@ ok - a sync that resized the body gets a fitted line back
 ok - move, align and a frame move keep the line on the body
 ok - stroke, dash and opacity written to the body show on its line
 ok - delete, duplicate, restore and import keep one line per body
+ok - a single create sends the body with its line, in drawing order
 ok - part is set on a rectangle at creation only
 part checks passed
 
@@ -111,32 +112,32 @@ part checks passed
 exit 0
   ✓   1 tests/browser/export-frame.spec.mjs:28:1 › one frame exports alone, at the size of that frame (7.2s)
   ✓   2 tests/browser/export-frame.spec.mjs:35:1 › without a frame the image still holds both frames (6.5s)
-  ✓   3 tests/browser/part-resize.spec.mjs:66:1 › resizing, an arrow, duplicate and delete keep the cylinder whole (8.2s)
-  ✓   4 tests/browser/part-resize.spec.mjs:115:1 › an agent resize with the tab open fits the line without a tab sync (5.3s)
-  ✓   5 tests/browser/scene-reload.spec.mjs:65:1 › native frame survives real WebSocket load, repeated reload and sync (618ms)
-  ✓   6 tests/browser/scene-reload.spec.mjs:77:1 › HTTP fallback restores frames when the initial WebSocket scene is missed (422ms)
-  ✓   7 tests/browser/scene-reload.spec.mjs:84:1 › a frame drawn with the UI survives sync, reload and another edit (606ms)
-  ✓   8 tests/browser/scene-reload.spec.mjs:112:1 › reconnect and server incremental updates preserve an existing frame (3.9s)
+  ✓   3 tests/browser/part-resize.spec.mjs:88:1 › resizing, an arrow, duplicate and delete keep the cylinder whole (10.3s)
+  ✓   4 tests/browser/part-resize.spec.mjs:153:1 › an agent resize with the tab open fits the line without a tab sync (5.3s)
+  ✓   5 tests/browser/scene-reload.spec.mjs:65:1 › native frame survives real WebSocket load, repeated reload and sync (613ms)
+  ✓   6 tests/browser/scene-reload.spec.mjs:77:1 › HTTP fallback restores frames when the initial WebSocket scene is missed (442ms)
+  ✓   7 tests/browser/scene-reload.spec.mjs:84:1 › a frame drawn with the UI survives sync, reload and another edit (609ms)
+  ✓   8 tests/browser/scene-reload.spec.mjs:112:1 › reconnect and server incremental updates preserve an existing frame (4.0s)
   ✓   9 tests/browser/scene-reload.spec.mjs:131:1 › successful Mermaid import and SVG export retain the frame scene (3.5s)
-  ✓  10 tests/browser/scene-reload.spec.mjs:150:1 › HTTP failure pauses sync and a successful retry recovers the scene (468ms)
-  ✓  11 tests/browser/scene-reload.spec.mjs:169:1 › a screenshot from a single paused tab fails at once with the tab error (195ms)
+  ✓  10 tests/browser/scene-reload.spec.mjs:150:1 › HTTP failure pauses sync and a successful retry recovers the scene (463ms)
+  ✓  11 tests/browser/scene-reload.spec.mjs:169:1 › a screenshot from a single paused tab fails at once with the tab error (186ms)
   ✓  12 tests/browser/scene-reload.spec.mjs:177:1 › a screenshot with one paused tab and one loaded tab returns the loaded image (3.6s)
-  ✓  13 tests/browser/scene-reload.spec.mjs:188:1 › mixed native elements retain stacking order, bindings and shorthand labels (424ms)
+  ✓  13 tests/browser/scene-reload.spec.mjs:188:1 › mixed native elements retain stacking order, bindings and shorthand labels (425ms)
   ✓  14 tests/browser/scene-reload.spec.mjs:208:3 › unknown element type blocks manual, automatic and Mermaid sync without changing server data (2.2s)
   ✓  15 tests/browser/scene-reload.spec.mjs:208:3 › silently filtered tiny frame blocks manual, automatic and Mermaid sync without changing server data (2.2s)
   ✓  16 tests/browser/scene-reload.spec.mjs:231:1 › failed remote restore preserves visible scene and cancels a pending autosync (2.1s)
-  ✓  17 tests/browser/scene-reload.spec.mjs:256:1 › an older HTTP success cannot unlock sync after a newer WebSocket failure (614ms)
-  ✓  18 tests/browser/scene-reload.spec.mjs:272:1 › a newer empty WebSocket scene wins over an older HTTP scene (713ms)
-  ✓  19 tests/browser/scene-reload.spec.mjs:287:1 › explicit clear succeeds after loading and remains empty on reload (500ms)
+  ✓  17 tests/browser/scene-reload.spec.mjs:256:1 › an older HTTP success cannot unlock sync after a newer WebSocket failure (612ms)
+  ✓  18 tests/browser/scene-reload.spec.mjs:272:1 › a newer empty WebSocket scene wins over an older HTTP scene (675ms)
+  ✓  19 tests/browser/scene-reload.spec.mjs:287:1 › explicit clear succeeds after loading and remains empty on reload (522ms)
   ✓  20 tests/browser/scene-reload.spec.mjs:297:1 › normal select-all deletion can still autosync an empty scene (2.4s)
-  ✓  21 tests/browser/scene-reload.spec.mjs:313:1 › failed clear keeps the visible and saved scene protected (485ms)
-  ✓  22 tests/browser/scene-reload.spec.mjs:325:1 › server updates to a labelled box keep one label and apply new label text (470ms)
+  ✓  21 tests/browser/scene-reload.spec.mjs:313:1 › failed clear keeps the visible and saved scene protected (441ms)
+  ✓  22 tests/browser/scene-reload.spec.mjs:325:1 › server updates to a labelled box keep one label and apply new label text (467ms)
   ✓  23 tests/browser/scene-reload.spec.mjs:342:1 › first load measures text after its font file arrives (2.1s)
-  ✓  24 tests/browser/scene-reload.spec.mjs:389:1 › code evidence survives a browser drag and sync (411ms)
-  ✓  25 tests/browser/scene-reload.spec.mjs:398:1 › a browser move syncs even after the evidence code is gone (420ms)
-  ✓  26 tests/browser/scene-reload.spec.mjs:408:1 › code evidence survives a browser reload (336ms)
+  ✓  24 tests/browser/scene-reload.spec.mjs:389:1 › code evidence survives a browser drag and sync (410ms)
+  ✓  25 tests/browser/scene-reload.spec.mjs:398:1 › a browser move syncs even after the evidence code is gone (428ms)
+  ✓  26 tests/browser/scene-reload.spec.mjs:408:1 › code evidence survives a browser reload (346ms)
   ✓  27 tests/browser/scene-reload.spec.mjs:416:1 › sync ignores the evidence a browser sends (7ms)
-  ✓  28 tests/browser/scene-reload.spec.mjs:426:1 › a browser copy of an evidence arrow carries no evidence (423ms)
+  ✓  28 tests/browser/scene-reload.spec.mjs:426:1 › a browser copy of an evidence arrow carries no evidence (409ms)
   ✓  29 tests/browser/scene-reload.spec.mjs:438:1 › a canvas screenshot shows no evidence text (3.4s)
   ✓  30 tests/browser/scene-reload.spec.mjs:453:1 › repeated screenshots leave a bound arrow and its saved state exactly as they were (9.5s)
   30 passed (1.2m)
