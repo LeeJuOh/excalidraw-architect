@@ -3,6 +3,7 @@ import {
   Excalidraw,
   convertToExcalidrawElements,
   CaptureUpdateAction,
+  elementsOverlappingBBox,
   exportToBlob,
   exportToSvg
 } from '@excalidraw/excalidraw'
@@ -21,6 +22,7 @@ interface WebSocketMessage {
   type: string;
   format?: 'png' | 'svg';
   background?: boolean;
+  frameId?: string;
   element?: ServerElement;
   elements?: ServerElement[];
   elementId?: string;
@@ -369,9 +371,18 @@ function App(): JSX.Element {
           if (data.requestId) {
             try {
               if (!canSyncScene()) throw new Error('Scene is not fully loaded; export is paused')
-              const elements = excalidrawAPI.getSceneElements()
+              let elements = excalidrawAPI.getSceneElements()
               const appState = excalidrawAPI.getAppState()
               const files = excalidrawAPI.getFiles()
+              const found = data.frameId ? elements.find(el => el.id === data.frameId) : undefined
+              const exportingFrame = found?.type === 'frame' ? found : undefined
+              if (data.frameId && !exportingFrame) throw new Error(`Frame ${data.frameId} is not in this tab's scene`)
+              if (exportingFrame) {
+                // With "Embed scene" on, exportToSvg embeds every element it is given,
+                // so pass only this frame's, picked as Excalidraw's own frame export does.
+                elements = elementsOverlappingBBox({ elements, bounds: exportingFrame, type: 'overlap' })
+                  .filter((el: ExcalidrawElement) => !el.frameId || el.frameId === exportingFrame.id)
+              }
 
               if (data.format === 'svg') {
                 const svg = await exportToSvg({
@@ -380,7 +391,8 @@ function App(): JSX.Element {
                     ...appState,
                     exportBackground: data.background !== false
                   },
-                  files
+                  files,
+                  exportingFrame
                 })
                 const svgString = new XMLSerializer().serializeToString(svg)
                 await fetch('/api/export/image/result', {
@@ -400,7 +412,8 @@ function App(): JSX.Element {
                     exportBackground: data.background !== false
                   },
                   files,
-                  mimeType: 'image/png'
+                  mimeType: 'image/png',
+                  exportingFrame
                 })
                 const reader = new FileReader()
                 reader.onload = async () => {
