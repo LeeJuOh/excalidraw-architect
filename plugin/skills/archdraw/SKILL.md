@@ -101,7 +101,7 @@ Before you act in a turn, look at the canvas with `get_canvas_screenshot`
 - **Stop repairing after two tries.** If the same problem (overlapping labels,
   evidence you cannot find) is no better after two fixes, stop and say so:
   "I cannot get these labels apart, please move them" / "I cannot find the
-  code for order → payment, so I drew it as an inferred line."
+  code for order → payment, so I marked that line as not confirmed."
 - **Deleting a label is not a repair.** An overlapping arrow label gets moved
   or shortened, never removed: the label carries the meaning, and without it
   the diagram states something false. The only exception is a label whose
@@ -109,9 +109,9 @@ Before you act in a turn, look at the canvas with `get_canvas_screenshot`
 - **The "not drawn" line.** Under the diagram, one line of text: what you left
   out *on purpose at this level* — say, event subscriptions omitted from a
   module-boundary diagram. Not what the level's own rules exclude, and not the
-  dashed lines; those are already visible. Leave the line out when there is
-  nothing to say. It goes on the canvas, so it survives screenshots and saves.
-  If the user says "draw that too", add it to this diagram when it is the same
+  lines marked as not confirmed; those are already visible. Leave the line out
+  when there is nothing to say. It goes on the canvas, so it survives
+  screenshots and saves. If the user says "draw that too", add it to this diagram when it is the same
   type, and draw a new diagram beside it when it is not.
 
 ## 6. Pick the diagram from the question
@@ -144,9 +144,9 @@ Three rules cut across every diagram: **one type per diagram**, **real names**,
 
 Each row lists the elements that diagram must carry. Every one of them has a
 value in the finished picture: the real value read from code, *none confirmed*,
-or *not confirmed* (drawn dashed). **Never drop an item** to avoid filling it.
-Value lists the skill does not fix — default backoff intervals, severity grades
-— come from the project, not from here.
+or *not confirmed* (marked as `guide://canvas` says). **Never drop an item**
+to avoid filling it. Value lists the skill does not fix — default backoff
+intervals, severity grades — come from the project, not from here.
 
 ## 7. Zoom levels
 
@@ -162,8 +162,8 @@ Two rules from that file are worth repeating here, because they are what makes
 a diagram true:
 
 - A build file proves *depends on*. Drawing "calls" or "subscribes to" needs
-  the calling or subscribing line of code; a dependency declaration alone is an
-  inference, and an inference is dashed.
+  the calling or subscribing line of code; a dependency declaration alone
+  leaves the line not confirmed.
 - Lines that are not in the code yet — a change proposal, a migration plan, a
   contract under negotiation — take the `design` evidence tag and are drawn as
   the line notation in `guide://canvas` says. Tagged `code`, they are refused:
@@ -171,16 +171,13 @@ a diagram true:
 
 ## 8. Notation
 
-Dashed means exactly one thing: this line or this value is not confirmed. How
-two things communicate is read from the arrowhead and the label, independently.
-The exact strings — for a synchronous call, an asynchronous event, a response,
-an inference — are fixed English, and they live in the
-line-notation table of `guide://canvas`. Read them there and write them
+What a line style, a color or a mark means, and the exact strings of the
+marks, live in `guide://canvas`. Read them there and write the fixed strings
 verbatim, whatever language the conversation is in. The names you fill in (the
 call, the event, the result) come from the code.
 
-- If you could not confirm how two things communicate, leave the marker off
-  rather than guessing one.
+- If you could not confirm how two things communicate, mark the line as not
+  confirmed rather than guessing.
 - Give every diagram a legend for the notation it actually used.
 - Past roughly ten to fifteen main nodes, split into an overview diagram plus
   one diagram per group (`references/zoom-levels.md`).
@@ -220,16 +217,16 @@ only in the subject:
   decision and is checking, *before* delegating the implementation, that you
   understood the same thing. Put both in one diagram: the **current structure
   read from the code** (`code` tags) and **what changes** as you understood the
-  user (`design` tags, change-status colors). Only the change, or only the
+  user (`design` tags, change marks). Only the change, or only the
   current state, fails the purpose. When the user then fixes an arrow you drew
-  in a change-status color, the next turn continues from their version.
+  with a change mark, the next turn continues from their version.
 - **Draft start.** The user roughs out the big picture first — a hand drawing,
   a photo, boxes dropped on the canvas — and says "let's talk about this
   draft". Read the draft from the screenshot and draw the formal diagram
   **beside it**, keeping their arrangement and order; the draft itself stays
   until they say to remove it. Pick the single zoom level the draft sits at and
   name it. Check each draft box against the code: what exists gets the `code`
-  tag, what does not gets the `design` tag and its change-status color. If you
+  tag, what does not gets the `design` tag and its change mark. If you
   cannot tell what a box corresponds to, ask. Later turns go box by box:
   "inside this new module it will look like this" draws that box's inner
   diagram beside it, as a reference — never lower-level elements inside the

@@ -101,12 +101,12 @@ Three lines, in order:
 1. Find the file where the dependency is **declared** — the build file, the
    module decorator.
 2. Failing that, the **directory convention**.
-3. Failing that, **infer it from imports** — and draw it dashed.
+3. Failing that, **infer it from imports** — and mark it as not confirmed.
 
 **A declaration file or a convention proves "depends on" and nothing more.**
 "Calls", "subscribes to", "handles the failure of" are solid only when the
 calling, subscribing or handling line of code is the evidence. A dependency
-declaration alone makes it an inferred, dashed line.
+declaration alone leaves the line not confirmed.
 
 Work out the architecture style the same way: package names and ArchUnit rules,
 then convention, then ask.
@@ -124,8 +124,9 @@ field:
   nothing is created or changed. Then do one of two things: correct the
   quote — when it appears more than once, add the text right next to it — or,
   if you cannot confirm the relationship in code, remove the `code` evidence
-  and draw the line as an inference, dashed. A relationship you expect in the
-  code but cannot find is an inference, not `design`. The server checks only
+  and mark the line as not confirmed, the way `guide://canvas` says. A
+  relationship you expect in the code but cannot find is not confirmed, not
+  `design`. The server checks only
   that the text is there, never whether it proves the relationship. That
   judgement is yours.
 - **`design`** — something agreed or under discussion that is not in the code
