@@ -1,0 +1,6 @@
+# branch@66158b6: 2731 elements stored, tab loaded, load 1.80 2.03 3.85
+{"label":"branch@66158b6","case":"frame:n_a","run":1,"status":200,"ok":true,"totalMs":3054,"tabMs":58,"png":{"width":2700,"height":1420},"bytes":451104,"error":null}
+{"label":"branch@66158b6","case":"frame:n_a","run":2,"status":200,"ok":true,"totalMs":3045,"tabMs":52,"png":{"width":2700,"height":1420},"bytes":451104,"error":null}
+{"label":"branch@66158b6","case":"frame:n_a","run":3,"status":200,"ok":true,"totalMs":3050,"tabMs":56,"png":{"width":2700,"height":1420},"bytes":451104,"error":null}
+{"label":"branch@66158b6","case":"frame:n_a","run":4,"status":200,"ok":true,"totalMs":3054,"tabMs":58,"png":{"width":2700,"height":1420},"bytes":451104,"error":null}
+{"label":"branch@66158b6","case":"frame:n_a","run":5,"status":200,"ok":true,"totalMs":3056,"tabMs":61,"png":{"width":2700,"height":1420},"bytes":451104,"error":null}

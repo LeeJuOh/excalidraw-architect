@@ -1,0 +1,29 @@
+{
+  "key": "792b4e",
+  "prompt": "캔버스 세션 792b4e에 그림이 두 장 있고, 브라우저 탭도 열려 있어. 두 번째 그림만 PNG로 내보내 줘.",
+  "model": "opus",
+  "hostExit": 0,
+  "frames": [
+    {
+      "id": "order",
+      "name": "주문 접수",
+      "width": 640,
+      "height": 260
+    },
+    {
+      "id": "pay",
+      "name": "결제 처리",
+      "width": 1000,
+      "height": 380
+    }
+  ],
+  "pngs": [
+    {
+      "file": "<work>/proj/exports/pay.png",
+      "size": {
+        "width": 1000,
+        "height": 380
+      }
+    }
+  ]
+}
