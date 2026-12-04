@@ -1,0 +1,1345 @@
+{
+  "stored": {
+    "afterSync": {
+      "A": {
+        "id": "A",
+        "type": "rectangle",
+        "x": 340,
+        "y": 280,
+        "w": 320,
+        "h": 100,
+        "groupIds": []
+      },
+      "A#label": {
+        "id": "1UTIo2AOJiaNLt5V3gR6H",
+        "type": "text",
+        "x": 435,
+        "y": 308,
+        "w": 129,
+        "h": 43,
+        "text": "주문 알림\nservice · order-api",
+        "fontSize": 16,
+        "containerId": "A",
+        "groupIds": []
+      },
+      "AL": {
+        "id": "AL",
+        "type": "rectangle",
+        "x": 590,
+        "y": 160,
+        "w": 200,
+        "h": 75,
+        "groupIds": []
+      },
+      "AL#label": {
+        "id": "zcXwg2Rnbb7zlygjH-WP9",
+        "type": "text",
+        "x": 614,
+        "y": 165,
+        "w": 151,
+        "h": 65,
+        "text": "주문 알림\nservice ·\nOrderEventPublisher",
+        "fontSize": 16,
+        "containerId": "AL",
+        "groupIds": []
+      },
+      "B": {
+        "id": "B",
+        "type": "rectangle",
+        "x": 840,
+        "y": 280,
+        "w": 333,
+        "h": 100,
+        "groupIds": [
+          "gB"
+        ]
+      },
+      "B-name": {
+        "id": "B-name",
+        "type": "text",
+        "x": 863,
+        "y": 295,
+        "w": 99,
+        "h": 36,
+        "text": "주문 알림",
+        "fontSize": 26.666666666666668,
+        "containerId": null,
+        "groupIds": [
+          "gB"
+        ]
+      },
+      "B-sub": {
+        "id": "B-sub",
+        "type": "text",
+        "x": 863,
+        "y": 338,
+        "w": 237,
+        "h": 29,
+        "text": "service · order-api",
+        "fontSize": 23.333333333333336,
+        "containerId": null,
+        "groupIds": [
+          "gB"
+        ]
+      },
+      "B0": {
+        "id": "B0",
+        "type": "rectangle",
+        "x": 1090,
+        "y": 280,
+        "w": 200,
+        "h": 60,
+        "groupIds": []
+      },
+      "B0-sub": {
+        "id": "B0-sub",
+        "type": "text",
+        "x": 1104,
+        "y": 195,
+        "w": 142,
+        "h": 18,
+        "text": "service · order-api",
+        "fontSize": 14,
+        "containerId": null,
+        "groupIds": []
+      },
+      "BL": {
+        "id": "BL",
+        "type": "rectangle",
+        "x": 1340,
+        "y": 160,
+        "w": 200,
+        "h": 60,
+        "groupIds": [
+          "gBL"
+        ]
+      },
+      "BL-sub": {
+        "id": "BL-sub",
+        "type": "text",
+        "x": 1354,
+        "y": 195,
+        "w": 219,
+        "h": 18,
+        "text": "service · OrderEventPublisher",
+        "fontSize": 14,
+        "containerId": null,
+        "groupIds": [
+          "gBL"
+        ]
+      },
+      "C": {
+        "id": "C",
+        "type": "rectangle",
+        "x": 1590,
+        "y": 280,
+        "w": 333,
+        "h": 100,
+        "groupIds": [
+          "gC"
+        ]
+      },
+      "C#label": {
+        "id": "AuZ_YWhCa8bUOHPoM8nen",
+        "type": "text",
+        "x": 1707,
+        "y": 312,
+        "w": 99,
+        "h": 36,
+        "text": "주문 알림",
+        "fontSize": 26.666666666666668,
+        "containerId": "C",
+        "groupIds": []
+      },
+      "C-sub": {
+        "id": "C-sub",
+        "type": "text",
+        "x": 1613,
+        "y": 343,
+        "w": 237,
+        "h": 29,
+        "text": "service · order-api",
+        "fontSize": 23.333333333333336,
+        "containerId": null,
+        "groupIds": [
+          "gC"
+        ]
+      },
+      "AA": {
+        "id": "AA",
+        "type": "arrow",
+        "x": 548,
+        "y": 492,
+        "w": 304,
+        "h": 48,
+        "groupIds": []
+      },
+      "AA#label": {
+        "id": "8hsT3qj_fnkIG4dstIoMZ",
+        "type": "text",
+        "x": 594,
+        "y": 392,
+        "w": 106,
+        "h": 38,
+        "text": "결제 요청\nPOST /payments",
+        "fontSize": 14,
+        "containerId": "AA",
+        "groupIds": []
+      },
+      "AB": {
+        "id": "AB",
+        "type": "arrow",
+        "x": 548,
+        "y": 732,
+        "w": 304,
+        "h": 48,
+        "groupIds": [
+          "gAB"
+        ]
+      },
+      "AB#label": {
+        "id": "VjivbJiHKrm2ypdWuDJ3m",
+        "type": "text",
+        "x": 648,
+        "y": 651,
+        "w": 52,
+        "h": 19,
+        "text": "정산 요청",
+        "fontSize": 14,
+        "containerId": "AB",
+        "groupIds": []
+      },
+      "AB-sub": {
+        "id": "AB-sub",
+        "type": "text",
+        "x": 650,
+        "y": 684,
+        "w": 131,
+        "h": 18,
+        "text": "POST /settlements",
+        "fontSize": 14,
+        "containerId": null,
+        "groupIds": [
+          "gAB"
+        ]
+      }
+    }
+  },
+  "tab": {
+    "drawn": {
+      "A": {
+        "id": "A",
+        "type": "rectangle",
+        "x": 340,
+        "y": 160,
+        "w": 200,
+        "h": 60,
+        "color": "#1e1e1e",
+        "groupIds": []
+      },
+      "A#label": {
+        "id": "1UTIo2AOJiaNLt5V3gR6H",
+        "type": "text",
+        "x": 375,
+        "y": 168,
+        "w": 129,
+        "h": 43,
+        "text": "주문 알림\nservice · order-api",
+        "fontSize": 16,
+        "fontFamily": 6,
+        "color": "#1e1e1e",
+        "containerId": "A",
+        "groupIds": []
+      },
+      "AL": {
+        "id": "AL",
+        "type": "rectangle",
+        "x": 590,
+        "y": 160,
+        "w": 200,
+        "h": 75,
+        "color": "#1e1e1e",
+        "groupIds": []
+      },
+      "AL#label": {
+        "id": "zcXwg2Rnbb7zlygjH-WP9",
+        "type": "text",
+        "x": 614,
+        "y": 165,
+        "w": 151,
+        "h": 65,
+        "text": "주문 알림\nservice ·\nOrderEventPublisher",
+        "fontSize": 16,
+        "fontFamily": 6,
+        "color": "#1e1e1e",
+        "containerId": "AL",
+        "groupIds": []
+      },
+      "B": {
+        "id": "B",
+        "type": "rectangle",
+        "x": 840,
+        "y": 160,
+        "w": 200,
+        "h": 60,
+        "color": "#1e1e1e",
+        "groupIds": [
+          "gB"
+        ]
+      },
+      "B-name": {
+        "id": "B-name",
+        "type": "text",
+        "x": 854,
+        "y": 169,
+        "w": 60,
+        "h": 22,
+        "text": "주문 알림",
+        "fontSize": 16,
+        "fontFamily": 6,
+        "color": "#1e1e1e",
+        "containerId": null,
+        "groupIds": [
+          "gB"
+        ]
+      },
+      "B-sub": {
+        "id": "B-sub",
+        "type": "text",
+        "x": 854,
+        "y": 195,
+        "w": 142,
+        "h": 18,
+        "text": "service · order-api",
+        "fontSize": 14,
+        "fontFamily": 8,
+        "color": "#868e96",
+        "containerId": null,
+        "groupIds": [
+          "gB"
+        ]
+      },
+      "B0": {
+        "id": "B0",
+        "type": "rectangle",
+        "x": 1090,
+        "y": 160,
+        "w": 200,
+        "h": 60,
+        "color": "#1e1e1e",
+        "groupIds": []
+      },
+      "B0-sub": {
+        "id": "B0-sub",
+        "type": "text",
+        "x": 1104,
+        "y": 195,
+        "w": 142,
+        "h": 18,
+        "text": "service · order-api",
+        "fontSize": 14,
+        "fontFamily": 8,
+        "color": "#868e96",
+        "containerId": null,
+        "groupIds": []
+      },
+      "BL": {
+        "id": "BL",
+        "type": "rectangle",
+        "x": 1340,
+        "y": 160,
+        "w": 200,
+        "h": 60,
+        "color": "#1e1e1e",
+        "groupIds": [
+          "gBL"
+        ]
+      },
+      "BL-sub": {
+        "id": "BL-sub",
+        "type": "text",
+        "x": 1354,
+        "y": 195,
+        "w": 219,
+        "h": 18,
+        "text": "service · OrderEventPublisher",
+        "fontSize": 14,
+        "fontFamily": 8,
+        "color": "#868e96",
+        "containerId": null,
+        "groupIds": [
+          "gBL"
+        ]
+      },
+      "C": {
+        "id": "C",
+        "type": "rectangle",
+        "x": 1590,
+        "y": 160,
+        "w": 200,
+        "h": 60,
+        "color": "#1e1e1e",
+        "groupIds": [
+          "gC"
+        ]
+      },
+      "C#label": {
+        "id": "AuZ_YWhCa8bUOHPoM8nen",
+        "type": "text",
+        "x": 1660,
+        "y": 179,
+        "w": 60,
+        "h": 22,
+        "text": "주문 알림",
+        "fontSize": 16,
+        "fontFamily": 6,
+        "color": "#1e1e1e",
+        "containerId": "C",
+        "groupIds": []
+      },
+      "C-sub": {
+        "id": "C-sub",
+        "type": "text",
+        "x": 1604,
+        "y": 198,
+        "w": 142,
+        "h": 18,
+        "text": "service · order-api",
+        "fontSize": 14,
+        "fontFamily": 8,
+        "color": "#868e96",
+        "containerId": null,
+        "groupIds": [
+          "gC"
+        ]
+      },
+      "AA": {
+        "id": "AA",
+        "type": "arrow",
+        "x": 549,
+        "y": 430,
+        "w": 302,
+        "h": 0,
+        "color": "#1e1e1e",
+        "groupIds": [],
+        "start": "T1",
+        "end": "T2",
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            302,
+            0
+          ]
+        ]
+      },
+      "AA#label": {
+        "id": "8hsT3qj_fnkIG4dstIoMZ",
+        "type": "text",
+        "x": 594,
+        "y": 392,
+        "w": 106,
+        "h": 38,
+        "text": "결제 요청\nPOST /payments",
+        "fontSize": 14,
+        "fontFamily": 6,
+        "color": "#1e1e1e",
+        "containerId": "AA",
+        "groupIds": []
+      },
+      "AB": {
+        "id": "AB",
+        "type": "arrow",
+        "x": 549,
+        "y": 670,
+        "w": 302,
+        "h": 0,
+        "color": "#1e1e1e",
+        "groupIds": [
+          "gAB"
+        ],
+        "start": "T3",
+        "end": "T4",
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            302,
+            0
+          ]
+        ]
+      },
+      "AB#label": {
+        "id": "VjivbJiHKrm2ypdWuDJ3m",
+        "type": "text",
+        "x": 648,
+        "y": 651,
+        "w": 52,
+        "h": 19,
+        "text": "정산 요청",
+        "fontSize": 14,
+        "fontFamily": 6,
+        "color": "#1e1e1e",
+        "containerId": "AB",
+        "groupIds": []
+      },
+      "AB-sub": {
+        "id": "AB-sub",
+        "type": "text",
+        "x": 650,
+        "y": 684,
+        "w": 131,
+        "h": 18,
+        "text": "POST /settlements",
+        "fontSize": 14,
+        "fontFamily": 8,
+        "color": "#868e96",
+        "containerId": null,
+        "groupIds": [
+          "gAB"
+        ]
+      }
+    },
+    "afterDrag": {
+      "A": {
+        "id": "A",
+        "type": "rectangle",
+        "x": 340,
+        "y": 280,
+        "w": 200,
+        "h": 60,
+        "color": "#1e1e1e",
+        "groupIds": []
+      },
+      "A#label": {
+        "id": "1UTIo2AOJiaNLt5V3gR6H",
+        "type": "text",
+        "x": 375,
+        "y": 288,
+        "w": 129,
+        "h": 43,
+        "text": "주문 알림\nservice · order-api",
+        "fontSize": 16,
+        "fontFamily": 6,
+        "color": "#1e1e1e",
+        "containerId": "A",
+        "groupIds": []
+      },
+      "AL": {
+        "id": "AL",
+        "type": "rectangle",
+        "x": 590,
+        "y": 160,
+        "w": 200,
+        "h": 75,
+        "color": "#1e1e1e",
+        "groupIds": []
+      },
+      "AL#label": {
+        "id": "zcXwg2Rnbb7zlygjH-WP9",
+        "type": "text",
+        "x": 614,
+        "y": 165,
+        "w": 151,
+        "h": 65,
+        "text": "주문 알림\nservice ·\nOrderEventPublisher",
+        "fontSize": 16,
+        "fontFamily": 6,
+        "color": "#1e1e1e",
+        "containerId": "AL",
+        "groupIds": []
+      },
+      "B": {
+        "id": "B",
+        "type": "rectangle",
+        "x": 840,
+        "y": 280,
+        "w": 200,
+        "h": 60,
+        "color": "#1e1e1e",
+        "groupIds": [
+          "gB"
+        ]
+      },
+      "B-name": {
+        "id": "B-name",
+        "type": "text",
+        "x": 854,
+        "y": 289,
+        "w": 60,
+        "h": 22,
+        "text": "주문 알림",
+        "fontSize": 16,
+        "fontFamily": 6,
+        "color": "#1e1e1e",
+        "containerId": null,
+        "groupIds": [
+          "gB"
+        ]
+      },
+      "B-sub": {
+        "id": "B-sub",
+        "type": "text",
+        "x": 854,
+        "y": 315,
+        "w": 142,
+        "h": 18,
+        "text": "service · order-api",
+        "fontSize": 14,
+        "fontFamily": 8,
+        "color": "#868e96",
+        "containerId": null,
+        "groupIds": [
+          "gB"
+        ]
+      },
+      "B0": {
+        "id": "B0",
+        "type": "rectangle",
+        "x": 1090,
+        "y": 280,
+        "w": 200,
+        "h": 60,
+        "color": "#1e1e1e",
+        "groupIds": []
+      },
+      "B0-sub": {
+        "id": "B0-sub",
+        "type": "text",
+        "x": 1104,
+        "y": 195,
+        "w": 142,
+        "h": 18,
+        "text": "service · order-api",
+        "fontSize": 14,
+        "fontFamily": 8,
+        "color": "#868e96",
+        "containerId": null,
+        "groupIds": []
+      },
+      "BL": {
+        "id": "BL",
+        "type": "rectangle",
+        "x": 1340,
+        "y": 160,
+        "w": 200,
+        "h": 60,
+        "color": "#1e1e1e",
+        "groupIds": [
+          "gBL"
+        ]
+      },
+      "BL-sub": {
+        "id": "BL-sub",
+        "type": "text",
+        "x": 1354,
+        "y": 195,
+        "w": 219,
+        "h": 18,
+        "text": "service · OrderEventPublisher",
+        "fontSize": 14,
+        "fontFamily": 8,
+        "color": "#868e96",
+        "containerId": null,
+        "groupIds": [
+          "gBL"
+        ]
+      },
+      "C": {
+        "id": "C",
+        "type": "rectangle",
+        "x": 1590,
+        "y": 280,
+        "w": 200,
+        "h": 60,
+        "color": "#1e1e1e",
+        "groupIds": [
+          "gC"
+        ]
+      },
+      "C#label": {
+        "id": "AuZ_YWhCa8bUOHPoM8nen",
+        "type": "text",
+        "x": 1660,
+        "y": 299,
+        "w": 60,
+        "h": 22,
+        "text": "주문 알림",
+        "fontSize": 16,
+        "fontFamily": 6,
+        "color": "#1e1e1e",
+        "containerId": "C",
+        "groupIds": []
+      },
+      "C-sub": {
+        "id": "C-sub",
+        "type": "text",
+        "x": 1604,
+        "y": 318,
+        "w": 142,
+        "h": 18,
+        "text": "service · order-api",
+        "fontSize": 14,
+        "fontFamily": 8,
+        "color": "#868e96",
+        "containerId": null,
+        "groupIds": [
+          "gC"
+        ]
+      },
+      "AA": {
+        "id": "AA",
+        "type": "arrow",
+        "x": 548,
+        "y": 492,
+        "w": 304,
+        "h": 48,
+        "color": "#1e1e1e",
+        "groupIds": [],
+        "start": "T1",
+        "end": "T2",
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            304,
+            -47.98340542420914
+          ]
+        ]
+      },
+      "AA#label": {
+        "id": "8hsT3qj_fnkIG4dstIoMZ",
+        "type": "text",
+        "x": 594,
+        "y": 392,
+        "w": 106,
+        "h": 38,
+        "text": "결제 요청\nPOST /payments",
+        "fontSize": 14,
+        "fontFamily": 6,
+        "color": "#1e1e1e",
+        "containerId": "AA",
+        "groupIds": []
+      },
+      "AB": {
+        "id": "AB",
+        "type": "arrow",
+        "x": 548,
+        "y": 732,
+        "w": 304,
+        "h": 48,
+        "color": "#1e1e1e",
+        "groupIds": [
+          "gAB"
+        ],
+        "start": "T3",
+        "end": "T4",
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            304,
+            -47.983405424209195
+          ]
+        ]
+      },
+      "AB#label": {
+        "id": "VjivbJiHKrm2ypdWuDJ3m",
+        "type": "text",
+        "x": 648,
+        "y": 651,
+        "w": 52,
+        "h": 19,
+        "text": "정산 요청",
+        "fontSize": 14,
+        "fontFamily": 6,
+        "color": "#1e1e1e",
+        "containerId": "AB",
+        "groupIds": []
+      },
+      "AB-sub": {
+        "id": "AB-sub",
+        "type": "text",
+        "x": 650,
+        "y": 684,
+        "w": 131,
+        "h": 18,
+        "text": "POST /settlements",
+        "fontSize": 14,
+        "fontFamily": 8,
+        "color": "#868e96",
+        "containerId": null,
+        "groupIds": [
+          "gAB"
+        ]
+      }
+    },
+    "afterResize": {
+      "A": {
+        "id": "A",
+        "type": "rectangle",
+        "x": 340,
+        "y": 280,
+        "w": 320,
+        "h": 100,
+        "color": "#1e1e1e",
+        "groupIds": []
+      },
+      "A#label": {
+        "id": "1UTIo2AOJiaNLt5V3gR6H",
+        "type": "text",
+        "x": 435,
+        "y": 308,
+        "w": 129,
+        "h": 43,
+        "text": "주문 알림\nservice · order-api",
+        "fontSize": 16,
+        "fontFamily": 6,
+        "color": "#1e1e1e",
+        "containerId": "A",
+        "groupIds": []
+      },
+      "AL": {
+        "id": "AL",
+        "type": "rectangle",
+        "x": 590,
+        "y": 160,
+        "w": 200,
+        "h": 75,
+        "color": "#1e1e1e",
+        "groupIds": []
+      },
+      "AL#label": {
+        "id": "zcXwg2Rnbb7zlygjH-WP9",
+        "type": "text",
+        "x": 614,
+        "y": 165,
+        "w": 151,
+        "h": 65,
+        "text": "주문 알림\nservice ·\nOrderEventPublisher",
+        "fontSize": 16,
+        "fontFamily": 6,
+        "color": "#1e1e1e",
+        "containerId": "AL",
+        "groupIds": []
+      },
+      "B": {
+        "id": "B",
+        "type": "rectangle",
+        "x": 840,
+        "y": 280,
+        "w": 333,
+        "h": 100,
+        "color": "#1e1e1e",
+        "groupIds": [
+          "gB"
+        ]
+      },
+      "B-name": {
+        "id": "B-name",
+        "type": "text",
+        "x": 863,
+        "y": 295,
+        "w": 99,
+        "h": 36,
+        "text": "주문 알림",
+        "fontSize": 26.666666666666668,
+        "fontFamily": 6,
+        "color": "#1e1e1e",
+        "containerId": null,
+        "groupIds": [
+          "gB"
+        ]
+      },
+      "B-sub": {
+        "id": "B-sub",
+        "type": "text",
+        "x": 863,
+        "y": 338,
+        "w": 237,
+        "h": 29,
+        "text": "service · order-api",
+        "fontSize": 23.333333333333336,
+        "fontFamily": 8,
+        "color": "#868e96",
+        "containerId": null,
+        "groupIds": [
+          "gB"
+        ]
+      },
+      "B0": {
+        "id": "B0",
+        "type": "rectangle",
+        "x": 1090,
+        "y": 280,
+        "w": 200,
+        "h": 60,
+        "color": "#1e1e1e",
+        "groupIds": []
+      },
+      "B0-sub": {
+        "id": "B0-sub",
+        "type": "text",
+        "x": 1104,
+        "y": 195,
+        "w": 142,
+        "h": 18,
+        "text": "service · order-api",
+        "fontSize": 14,
+        "fontFamily": 8,
+        "color": "#868e96",
+        "containerId": null,
+        "groupIds": []
+      },
+      "BL": {
+        "id": "BL",
+        "type": "rectangle",
+        "x": 1340,
+        "y": 160,
+        "w": 200,
+        "h": 60,
+        "color": "#1e1e1e",
+        "groupIds": [
+          "gBL"
+        ]
+      },
+      "BL-sub": {
+        "id": "BL-sub",
+        "type": "text",
+        "x": 1354,
+        "y": 195,
+        "w": 219,
+        "h": 18,
+        "text": "service · OrderEventPublisher",
+        "fontSize": 14,
+        "fontFamily": 8,
+        "color": "#868e96",
+        "containerId": null,
+        "groupIds": [
+          "gBL"
+        ]
+      },
+      "C": {
+        "id": "C",
+        "type": "rectangle",
+        "x": 1590,
+        "y": 280,
+        "w": 333,
+        "h": 100,
+        "color": "#1e1e1e",
+        "groupIds": [
+          "gC"
+        ]
+      },
+      "C#label": {
+        "id": "AuZ_YWhCa8bUOHPoM8nen",
+        "type": "text",
+        "x": 1707,
+        "y": 312,
+        "w": 99,
+        "h": 36,
+        "text": "주문 알림",
+        "fontSize": 26.666666666666668,
+        "fontFamily": 6,
+        "color": "#1e1e1e",
+        "containerId": "C",
+        "groupIds": []
+      },
+      "C-sub": {
+        "id": "C-sub",
+        "type": "text",
+        "x": 1613,
+        "y": 343,
+        "w": 237,
+        "h": 29,
+        "text": "service · order-api",
+        "fontSize": 23.333333333333336,
+        "fontFamily": 8,
+        "color": "#868e96",
+        "containerId": null,
+        "groupIds": [
+          "gC"
+        ]
+      },
+      "AA": {
+        "id": "AA",
+        "type": "arrow",
+        "x": 548,
+        "y": 492,
+        "w": 304,
+        "h": 48,
+        "color": "#1e1e1e",
+        "groupIds": [],
+        "start": "T1",
+        "end": "T2",
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            304,
+            -47.98340542420914
+          ]
+        ]
+      },
+      "AA#label": {
+        "id": "8hsT3qj_fnkIG4dstIoMZ",
+        "type": "text",
+        "x": 594,
+        "y": 392,
+        "w": 106,
+        "h": 38,
+        "text": "결제 요청\nPOST /payments",
+        "fontSize": 14,
+        "fontFamily": 6,
+        "color": "#1e1e1e",
+        "containerId": "AA",
+        "groupIds": []
+      },
+      "AB": {
+        "id": "AB",
+        "type": "arrow",
+        "x": 548,
+        "y": 732,
+        "w": 304,
+        "h": 48,
+        "color": "#1e1e1e",
+        "groupIds": [
+          "gAB"
+        ],
+        "start": "T3",
+        "end": "T4",
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            304,
+            -47.983405424209195
+          ]
+        ]
+      },
+      "AB#label": {
+        "id": "VjivbJiHKrm2ypdWuDJ3m",
+        "type": "text",
+        "x": 648,
+        "y": 651,
+        "w": 52,
+        "h": 19,
+        "text": "정산 요청",
+        "fontSize": 14,
+        "fontFamily": 6,
+        "color": "#1e1e1e",
+        "containerId": "AB",
+        "groupIds": []
+      },
+      "AB-sub": {
+        "id": "AB-sub",
+        "type": "text",
+        "x": 650,
+        "y": 684,
+        "w": 131,
+        "h": 18,
+        "text": "POST /settlements",
+        "fontSize": 14,
+        "fontFamily": 8,
+        "color": "#868e96",
+        "containerId": null,
+        "groupIds": [
+          "gAB"
+        ]
+      }
+    },
+    "afterReload": {
+      "A": {
+        "id": "A",
+        "type": "rectangle",
+        "x": 340,
+        "y": 280,
+        "w": 320,
+        "h": 100,
+        "color": "#1e1e1e",
+        "groupIds": []
+      },
+      "A#label": {
+        "id": "1UTIo2AOJiaNLt5V3gR6H",
+        "type": "text",
+        "x": 435,
+        "y": 308,
+        "w": 129,
+        "h": 43,
+        "text": "주문 알림\nservice · order-api",
+        "fontSize": 16,
+        "fontFamily": 6,
+        "color": "#1e1e1e",
+        "containerId": "A",
+        "groupIds": []
+      },
+      "AL": {
+        "id": "AL",
+        "type": "rectangle",
+        "x": 590,
+        "y": 160,
+        "w": 200,
+        "h": 75,
+        "color": "#1e1e1e",
+        "groupIds": []
+      },
+      "AL#label": {
+        "id": "zcXwg2Rnbb7zlygjH-WP9",
+        "type": "text",
+        "x": 614,
+        "y": 165,
+        "w": 151,
+        "h": 65,
+        "text": "주문 알림\nservice ·\nOrderEventPublisher",
+        "fontSize": 16,
+        "fontFamily": 6,
+        "color": "#1e1e1e",
+        "containerId": "AL",
+        "groupIds": []
+      },
+      "B": {
+        "id": "B",
+        "type": "rectangle",
+        "x": 840,
+        "y": 280,
+        "w": 333,
+        "h": 100,
+        "color": "#1e1e1e",
+        "groupIds": [
+          "gB"
+        ]
+      },
+      "B-name": {
+        "id": "B-name",
+        "type": "text",
+        "x": 863,
+        "y": 295,
+        "w": 99,
+        "h": 36,
+        "text": "주문 알림",
+        "fontSize": 26.666666666666668,
+        "fontFamily": 6,
+        "color": "#1e1e1e",
+        "containerId": null,
+        "groupIds": [
+          "gB"
+        ]
+      },
+      "B-sub": {
+        "id": "B-sub",
+        "type": "text",
+        "x": 863,
+        "y": 338,
+        "w": 237,
+        "h": 29,
+        "text": "service · order-api",
+        "fontSize": 23.333333333333336,
+        "fontFamily": 8,
+        "color": "#868e96",
+        "containerId": null,
+        "groupIds": [
+          "gB"
+        ]
+      },
+      "B0": {
+        "id": "B0",
+        "type": "rectangle",
+        "x": 1090,
+        "y": 280,
+        "w": 200,
+        "h": 60,
+        "color": "#1e1e1e",
+        "groupIds": []
+      },
+      "B0-sub": {
+        "id": "B0-sub",
+        "type": "text",
+        "x": 1104,
+        "y": 195,
+        "w": 142,
+        "h": 18,
+        "text": "service · order-api",
+        "fontSize": 14,
+        "fontFamily": 8,
+        "color": "#868e96",
+        "containerId": null,
+        "groupIds": []
+      },
+      "BL": {
+        "id": "BL",
+        "type": "rectangle",
+        "x": 1340,
+        "y": 160,
+        "w": 200,
+        "h": 60,
+        "color": "#1e1e1e",
+        "groupIds": [
+          "gBL"
+        ]
+      },
+      "BL-sub": {
+        "id": "BL-sub",
+        "type": "text",
+        "x": 1354,
+        "y": 195,
+        "w": 219,
+        "h": 18,
+        "text": "service · OrderEventPublisher",
+        "fontSize": 14,
+        "fontFamily": 8,
+        "color": "#868e96",
+        "containerId": null,
+        "groupIds": [
+          "gBL"
+        ]
+      },
+      "C": {
+        "id": "C",
+        "type": "rectangle",
+        "x": 1590,
+        "y": 280,
+        "w": 333,
+        "h": 100,
+        "color": "#1e1e1e",
+        "groupIds": [
+          "gC"
+        ]
+      },
+      "C#label": {
+        "id": "AuZ_YWhCa8bUOHPoM8nen",
+        "type": "text",
+        "x": 1707,
+        "y": 312,
+        "w": 99,
+        "h": 36,
+        "text": "주문 알림",
+        "fontSize": 26.666666666666668,
+        "fontFamily": 6,
+        "color": "#1e1e1e",
+        "containerId": "C",
+        "groupIds": []
+      },
+      "C-sub": {
+        "id": "C-sub",
+        "type": "text",
+        "x": 1613,
+        "y": 343,
+        "w": 237,
+        "h": 29,
+        "text": "service · order-api",
+        "fontSize": 23.333333333333336,
+        "fontFamily": 8,
+        "color": "#868e96",
+        "containerId": null,
+        "groupIds": [
+          "gC"
+        ]
+      },
+      "AA": {
+        "id": "AA",
+        "type": "arrow",
+        "x": 549,
+        "y": 492,
+        "w": 303,
+        "h": 47,
+        "color": "#1e1e1e",
+        "groupIds": [],
+        "start": "T1",
+        "end": "T2",
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            303,
+            -46.98340542420914
+          ]
+        ]
+      },
+      "AA#label": {
+        "id": "8hsT3qj_fnkIG4dstIoMZ",
+        "type": "text",
+        "x": 542,
+        "y": 373,
+        "w": 106,
+        "h": 38,
+        "text": "결제 요청\nPOST /payments",
+        "fontSize": 14,
+        "fontFamily": 6,
+        "color": "#1e1e1e",
+        "containerId": "AA",
+        "groupIds": []
+      },
+      "AB": {
+        "id": "AB",
+        "type": "arrow",
+        "x": 549,
+        "y": 732,
+        "w": 303,
+        "h": 47,
+        "color": "#1e1e1e",
+        "groupIds": [
+          "gAB"
+        ],
+        "start": "T3",
+        "end": "T4",
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            303,
+            -46.983405424209195
+          ]
+        ]
+      },
+      "AB#label": {
+        "id": "VjivbJiHKrm2ypdWuDJ3m",
+        "type": "text",
+        "x": 622,
+        "y": 642,
+        "w": 52,
+        "h": 19,
+        "text": "정산 요청",
+        "fontSize": 14,
+        "fontFamily": 6,
+        "color": "#1e1e1e",
+        "containerId": "AB",
+        "groupIds": []
+      },
+      "AB-sub": {
+        "id": "AB-sub",
+        "type": "text",
+        "x": 650,
+        "y": 684,
+        "w": 131,
+        "h": 18,
+        "text": "POST /settlements",
+        "fontSize": 14,
+        "fontFamily": 8,
+        "color": "#868e96",
+        "containerId": null,
+        "groupIds": [
+          "gAB"
+        ]
+      }
+    }
+  },
+  "after": {},
+  "describe": "## Canvas Description\nTotal elements: 29\nTypes: rectangle(10), text(17), arrow(2)\nBounding box: (340, 160) to (1923, 780) = 1583x620\n\n### Connections:\n  T1 --> T2 (arrow: AA)\n  T3 --> T4 (arrow: AB)\n\n### Groups:\n  Group gB: [B, B-name, B-sub]\n  Group gBL: [BL, BL-name, BL-sub]\n  Group gC: [C, C-sub]\n  Group gAB: [AB, AB-sub]\n\n### Elements (top-to-bottom, left-to-right):\n    [AL] rectangle | at (590, 160) | size 200x75 | label: \"주문 알림\nservice ·\nOrderEventPublisher\" | bg: #ffffff | stroke: #1e1e1e\n    [B0-name] text | at (1104, 169) | size 60x22 | text: \"주문 알림\" | stroke: #1e1e1e\n    [B0-sub] text | at (1104, 195) | size 142x18 | text: \"service · order-api\" | stroke: #868e96\n    [BL] rectangle | at (1340, 160) | size 200x60 | bg: #ffffff | stroke: #1e1e1e | groups: [gBL]\n    [BL-name] text | at (1354, 169) | size 60x22 | text: \"주문 알림\" | stroke: #1e1e1e | groups: [gBL]\n    [BL-sub] text | at (1354, 195) | size 219x18 | text: \"service · OrderEventPublisher\" | stroke: #868e96 | groups: [gBL]\n    [A] rectangle | at (340, 280) | size 320x100 | label: \"주문 알림\nservice · order-api\" | bg: #ffffff | stroke: #1e1e1e\n    [B] rectangle | at (840, 280) | size 333x100 | bg: #ffffff | stroke: #1e1e1e | groups: [gB]\n    [B-name] text | at (863, 295) | size 99x36 | text: \"주문 알림\" | stroke: #1e1e1e | groups: [gB]\n    [B0] rectangle | at (1090, 280) | size 200x60 | bg: #ffffff | stroke: #1e1e1e\n    [C] rectangle | at (1590, 280) | size 333x100 | label: \"주문 알림\" | bg: #ffffff | stroke: #1e1e1e | groups: [gC]\n    [B-sub] text | at (863, 338) | size 237x29 | text: \"service · order-api\" | stroke: #868e96 | groups: [gB]\n    [C-sub] text | at (1613, 343) | size 237x29 | text: \"service · order-api\" | stroke: #868e96 | groups: [gC]\n    [T2] rectangle | at (860, 400) | size 200x60 | label: \"pg\" | bg: #ffffff | stroke: #1e1e1e\n    [T1] rectangle | at (340, 480) | size 200x60 | label: \"payment\" | bg: #ffffff | stroke: #1e1e1e\n    [AA] arrow | at (548, 492) | size 304x48 | label: \"결제 요청\nPOST /payments\" | stroke: #1e1e1e\n    [T4] rectangle | at (860, 640) | size 200x60 | label: \"ledger\" | bg: #ffffff | stroke: #1e1e1e\n    [AB-sub] text | at (650, 684) | size 131x18 | text: \"POST /settlements\" | stroke: #868e96 | groups: [gAB]\n    [T3] rectangle | at (340, 720) | size 200x60 | label: \"billing\" | bg: #ffffff | stroke: #1e1e1e\n    [AB] arrow | at (548, 732) | size 304x48 | label: \"정산 요청\" | stroke: #1e1e1e | groups: [gAB]",
+  "export": "Image exported to /private/tmp/claude-501/-Users-leejuo-Desktop-project-excalidraw-architect/7ce744d7-b969-4178-9615-91c79398637d/scratchpad/proto-second-line/shots/5-export-1796371686449.png (format: png)"
+}
