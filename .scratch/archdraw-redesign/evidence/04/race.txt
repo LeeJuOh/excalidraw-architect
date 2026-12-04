@@ -1,0 +1,24 @@
+# race-check.mjs at ede4660 (before the tab fix), no font delay
+{"offsetMs":700,"fontDelayMs":0,"fontFiles":1,"firstRefused":false,"tabSyncs":0,"serverHasFirstWriteAfterSync":true,"secondRefused":false}
+{"offsetMs":900,"fontDelayMs":0,"fontFiles":1,"firstRefused":false,"tabSyncs":0,"serverHasFirstWriteAfterSync":true,"secondRefused":false}
+{"offsetMs":1000,"fontDelayMs":0,"fontFiles":1,"firstRefused":false,"tabSyncs":1,"serverHasFirstWriteAfterSync":false,"secondRefused":true}
+{"offsetMs":1100,"fontDelayMs":0,"fontFiles":0,"firstRefused":true,"tabSyncs":2,"serverHasFirstWriteAfterSync":false,"secondRefused":true}
+{"offsetMs":1150,"fontDelayMs":0,"fontFiles":1,"firstRefused":false,"tabSyncs":1,"serverHasFirstWriteAfterSync":false,"secondRefused":true}
+{"offsetMs":1180,"fontDelayMs":0,"fontFiles":0,"firstRefused":true,"tabSyncs":3,"serverHasFirstWriteAfterSync":false,"secondRefused":true}
+# before the tab fix, fonts held 1500 ms
+{"offsetMs":700,"fontDelayMs":1500,"fontFiles":1,"firstRefused":false,"tabSyncs":2,"serverHasFirstWriteAfterSync":false,"secondRefused":true}
+{"offsetMs":900,"fontDelayMs":1500,"fontFiles":0,"firstRefused":true,"tabSyncs":2,"serverHasFirstWriteAfterSync":false,"secondRefused":true}
+{"offsetMs":1000,"fontDelayMs":1500,"fontFiles":1,"firstRefused":false,"tabSyncs":2,"serverHasFirstWriteAfterSync":false,"secondRefused":true}
+{"offsetMs":1100,"fontDelayMs":1500,"fontFiles":0,"firstRefused":true,"tabSyncs":2,"serverHasFirstWriteAfterSync":false,"secondRefused":true}
+# after the tab fix, no font delay
+{"offsetMs":700,"fontDelayMs":0,"fontFiles":1,"firstRefused":false,"tabSyncs":0,"serverHasFirstWriteAfterSync":true,"secondRefused":false}
+{"offsetMs":900,"fontDelayMs":0,"fontFiles":1,"firstRefused":false,"tabSyncs":0,"serverHasFirstWriteAfterSync":true,"secondRefused":false}
+{"offsetMs":1000,"fontDelayMs":0,"fontFiles":1,"firstRefused":false,"tabSyncs":0,"serverHasFirstWriteAfterSync":true,"secondRefused":false}
+{"offsetMs":1100,"fontDelayMs":0,"fontFiles":1,"firstRefused":false,"tabSyncs":0,"serverHasFirstWriteAfterSync":true,"secondRefused":false}
+{"offsetMs":1150,"fontDelayMs":0,"fontFiles":1,"firstRefused":false,"tabSyncs":0,"serverHasFirstWriteAfterSync":true,"secondRefused":false}
+{"offsetMs":1180,"fontDelayMs":0,"fontFiles":1,"firstRefused":false,"tabSyncs":0,"serverHasFirstWriteAfterSync":true,"secondRefused":false}
+# after the tab fix, fonts held 1500 ms
+{"offsetMs":700,"fontDelayMs":1500,"fontFiles":1,"firstRefused":false,"tabSyncs":0,"serverHasFirstWriteAfterSync":true,"secondRefused":false}
+{"offsetMs":900,"fontDelayMs":1500,"fontFiles":1,"firstRefused":false,"tabSyncs":0,"serverHasFirstWriteAfterSync":true,"secondRefused":false}
+{"offsetMs":1000,"fontDelayMs":1500,"fontFiles":1,"firstRefused":false,"tabSyncs":0,"serverHasFirstWriteAfterSync":true,"secondRefused":false}
+{"offsetMs":1100,"fontDelayMs":1500,"fontFiles":1,"firstRefused":false,"tabSyncs":0,"serverHasFirstWriteAfterSync":true,"secondRefused":false}
