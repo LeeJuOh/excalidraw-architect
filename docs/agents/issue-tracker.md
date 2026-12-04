@@ -6,8 +6,8 @@ Issues and specs for this repo live as markdown files in `.scratch/`.
 
 - One feature per directory: `.scratch/<feature-slug>/`
 - The spec is `.scratch/<feature-slug>/spec.md`
-- Implementation issues are one file per ticket at `.scratch/<feature-slug>/issues/<NN>-<slug>.md`, numbered from `01`, never a single combined tickets file
-- Triage state is recorded as a `Status:` line near the top of each issue file (see `triage-labels.md` for the role strings)
+- The implementation plan is `.scratch/<feature-slug>/plan.md`, one file written with the pstack multi-phase plan playbook: one section per PR, in landing order. When a skill asks for implementation tickets (such as `to-tickets`), write or update this plan instead
+- Triage state is recorded as a `Status:` line near the top of `spec.md` and `plan.md` (see `triage-labels.md` for the role strings)
 - Comments and conversation history append to the bottom of the file under a `## Comments` heading
 
 ## When a skill says "publish to the issue tracker"

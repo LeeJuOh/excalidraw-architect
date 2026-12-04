@@ -15,7 +15,7 @@
 
 | 언제 | 무엇 | 어디 |
 |---|---|---|
-| 구현 착수 전 | 스펙(PRD)과 구현 순서 표, 이슈 티켓 | `.scratch/<feature-slug>/` |
+| 구현 착수 전 | 스펙(PRD)과 구현 계획(`plan.md`) | `.scratch/<feature-slug>/` |
 | archdraw 재개편을 이어서 하거나, 목표·사용 장면·그림 표현·스킬 범위를 정하거나, 참고 레포를 비교할 때 | 다음 행동·정한 것·진행 방식("이어서 하기" 절), 레포별 적용 판단·검수 근거 | `.scratch/archdraw-redesign/research.md` |
 | 업스트림을 머지한 뒤 | 되살아나면 다시 지울 파일·설정 목록 | `docs/agents/upstream-merge.md` |
 
@@ -23,11 +23,11 @@
 
 ### Issue tracker
 
-이슈는 `.scratch/<feature-slug>/` 아래 로컬 마크다운 파일이다. 이슈 파일을 만들거나 읽을 때 `docs/agents/issue-tracker.md`를 본다.
+스펙과 구현 계획은 `.scratch/<feature-slug>/` 아래 로컬 마크다운 파일이다. 구현 계획은 이슈 파일로 나누지 않고 pstack 멀티페이즈 플랜으로 `plan.md` 한 파일에 쓴다. 스펙이나 구현 계획을 쓰거나 읽을 때 `docs/agents/issue-tracker.md`를 본다.
 
 ### Triage labels
 
-라벨 문자열은 기본 5종(`needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`)이다. 이슈의 `Status:`를 바꿀 때 `docs/agents/triage-labels.md`를 본다.
+라벨 문자열은 기본 5종(`needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`)이다. 스펙이나 구현 계획의 `Status:`를 바꿀 때 `docs/agents/triage-labels.md`를 본다.
 
 ### Domain docs
 

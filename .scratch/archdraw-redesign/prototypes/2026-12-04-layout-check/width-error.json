@@ -1,0 +1,39 @@
+{
+ "current": {
+  "freeTexts": 1544,
+  "widthErrPx": {
+   "median": 14.7,
+   "p95": 83.2,
+   "max": 362.2,
+   "over6px": 1228
+  },
+  "heightErrPx": {
+   "median": 1.4,
+   "max": 2.8
+  },
+  "labels": 32,
+  "labelLineCountMiss": 0,
+  "labelBoxHeightErrMax": 0
+ },
+ "table": {
+  "freeTexts": 1544,
+  "widthErrPx": {
+   "median": 0,
+   "p95": 4.2,
+   "max": 11.7,
+   "over6px": 18
+  },
+  "heightErrPx": {
+   "median": 0,
+   "max": 0
+  },
+  "labels": 32,
+  "labelLineCountMiss": 0,
+  "labelBoxHeightErrMax": 0
+ },
+ "labelsThatGrewInTab": 0,
+ "grownBox": {
+  "tabHeight": 75,
+  "storedHeight": 60
+ }
+}

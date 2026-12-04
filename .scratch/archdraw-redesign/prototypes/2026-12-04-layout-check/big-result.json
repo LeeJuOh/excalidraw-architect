@@ -1,0 +1,81 @@
+{
+ "getElementsMs": 5.7978330000000255,
+ "frame": {
+  "id": "n_a",
+  "members": 168
+ },
+ "A_current": {
+  "wholeMs": 2.06979199999995,
+  "frameMs": 0.06691699999998946,
+  "wholeFindings": 19,
+  "frameFindings": 0,
+  "byKind": {
+   "overlap": 5,
+   "text": 14
+  }
+ },
+ "A_table": {
+  "wholeMs": 2.252042000000017,
+  "frameMs": 0.09266600000000835,
+  "wholeFindings": 16,
+  "frameFindings": 0,
+  "byKind": {
+   "overlap": 5,
+   "text": 11
+  }
+ },
+ "B_firstLoadMs": 585,
+ "B": {
+  "wholeMs": 1.7999999523162842,
+  "frameMs": 0.20000004768371582,
+  "wholeFindings": 16,
+  "frameFindings": 0,
+  "byKind": {
+   "overlap": 5,
+   "text": 11
+  },
+  "findingsBytes": 1050,
+  "geoBytes": 89210,
+  "fonts": [
+   true,
+   true
+  ]
+ },
+ "agree_current": {
+  "both": 16,
+  "onlyA": 3,
+  "onlyB": 0,
+  "onlyAKinds": {
+   "text": 3
+  },
+  "onlyBKinds": {}
+ },
+ "agree_table": {
+  "both": 16,
+  "onlyA": 0,
+  "onlyB": 0,
+  "onlyAKinds": {},
+  "onlyBKinds": {}
+ },
+ "B_e2e_frame": {
+  "batchHttpMs": 8,
+  "appliedMs": 40,
+  "detectMs": 0,
+  "postMs": 2,
+  "totalMs": 42,
+  "findings": 0,
+  "elements": 169
+ },
+ "A_e2e_frame": {
+  "detectMs": 0.09091699999999037
+ },
+ "exportRoundTripOneTabMs": {
+  "ms": 3014,
+  "status": 200
+ },
+ "exportNoTab": {
+  "ms": 5,
+  "status": 503,
+  "error": "No frontend client connected. Open the canvas in a browser first."
+ }
+}

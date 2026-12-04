@@ -1,0 +1,55 @@
+--- /Users/leejuo/Desktop/project/excalidraw-architect/frontend/src/App.tsx	2026-10-10 23:52:55
++++ /private/tmp/claude-501/-Users-leejuo-Desktop-project-excalidraw-architect/7d328429-f16b-42d4-98e7-5a92ee3d42d7/scratchpad/proto-06/fe/src/App.tsx	2026-12-04 09:53:52
+@@ -4,8 +4,34 @@
+   convertToExcalidrawElements,
+   CaptureUpdateAction,
+   exportToBlob,
+-  exportToSvg
++  exportToSvg,
++  newElementWith
+ } from '@excalidraw/excalidraw'
++// PROTO-06 (throwaway): derived part decorations
++import { planRefit, decoGeometry, decoStyle } from './utils/parts.mjs'
++
++// PROTO-06: keep every part body's deco line fitted to the body.
++const refitParts = (api: ExcalidrawImperativeAPI): void => {
++  if ((window as any).__refitDisabled) return
++  const all = api.getSceneElementsIncludingDeleted() as any[]
++  const plan = planRefit(all)
++  if (plan.empty) return
++  const next: any[] = all.map(el => {
++    if (plan.remove.includes(el.id)) return newElementWith(el, { isDeleted: true } as any)
++    const g = plan.update.get(el.id)
++    return g ? newElementWith(el, g as any) : el
++  })
++  for (const body of plan.create) {
++    const style = decoStyle(body)
++    const g = decoGeometry(body)
++    const [deco] = convertToExcalidrawElements([{ ...style, ...g, id: `${body.id}~deco` } as any], { regenerateIds: false }) as any[]
++    const full = { ...deco, ...g, customData: style.customData, locked: true, index: null }
++    const i = next.findIndex(e => e.id === body.id)
++    next.splice(body.customData.archdrawPart.kind === 'cylinder' ? i : i + 1, 0, full)
++  }
++  ;(window as any).__refitCount = ((window as any).__refitCount || 0) + 1
++  api.updateScene({ elements: next, captureUpdate: CaptureUpdateAction.NEVER })
++}
+ import type { ExcalidrawElement } from '@excalidraw/excalidraw/element/types'
+ import type { ExcalidrawImperativeAPI } from '@excalidraw/excalidraw/types'
+ import { convertMermaidToExcalidraw, DEFAULT_MERMAID_CONFIG } from './utils/mermaidConverter'
+@@ -64,6 +90,7 @@
+   const excalidrawAPIRef = useRef<ExcalidrawAPIRefValue | null>(null)
+   useEffect(() => {
+     excalidrawAPIRef.current = excalidrawAPI
++    ;(window as any).__api = excalidrawAPI
+   }, [excalidrawAPI])
+   const [isConnected, setIsConnected] = useState<boolean>(false)
+   const websocketRef = useRef<WebSocket | null>(null)
+@@ -794,6 +821,8 @@
+             viewModeEnabled={sceneLoadStatus !== 'ready'}
+             excalidrawAPI={(api: ExcalidrawAPIRefValue) => setExcalidrawAPI(api)}
+             onChange={(_elements, appState) => {
++              const refitApi = excalidrawAPIRef.current
++              if (refitApi) refitParts(refitApi)
+               if (appState?.theme && appState.theme !== theme) {
+                 setTheme(appState.theme)
+                 try {

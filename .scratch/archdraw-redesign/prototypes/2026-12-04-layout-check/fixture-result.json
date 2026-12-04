@@ -1,0 +1,1022 @@
+{
+ "rows": [
+  {
+   "case": "S1",
+   "expect": "overlap",
+   "A_current": "overlap",
+   "A_table": "overlap",
+   "B": "overlap"
+  },
+  {
+   "case": "S2",
+   "expect": "overlap",
+   "A_current": "overlap",
+   "A_table": "overlap",
+   "B": "overlap"
+  },
+  {
+   "case": "S3",
+   "expect": "-",
+   "A_current": "-",
+   "A_table": "-",
+   "B": "-"
+  },
+  {
+   "case": "S4",
+   "expect": "-",
+   "A_current": "-",
+   "A_table": "-",
+   "B": "-"
+  },
+  {
+   "case": "S5",
+   "expect": "-",
+   "A_current": "overlap",
+   "A_table": "overlap",
+   "B": "overlap"
+  },
+  {
+   "case": "S6",
+   "expect": "-",
+   "A_current": "-",
+   "A_table": "-",
+   "B": "-"
+  },
+  {
+   "case": "S9",
+   "expect": "overlap+label",
+   "A_current": "label+overlap+text",
+   "A_table": "label+overlap",
+   "B": "label+overlap"
+  },
+  {
+   "case": "S10",
+   "expect": "label",
+   "A_current": "label",
+   "A_table": "label",
+   "B": "label"
+  },
+  {
+   "case": "L1",
+   "expect": "-",
+   "A_current": "-",
+   "A_table": "-",
+   "B": "-"
+  },
+  {
+   "case": "L2",
+   "expect": "-",
+   "A_current": "-",
+   "A_table": "-",
+   "B": "-"
+  },
+  {
+   "case": "L2b",
+   "expect": "-",
+   "A_current": "-",
+   "A_table": "-",
+   "B": "-"
+  },
+  {
+   "case": "L3",
+   "expect": "label",
+   "A_current": "label",
+   "A_table": "label",
+   "B": "label"
+  },
+  {
+   "case": "L4",
+   "expect": "label",
+   "A_current": "label",
+   "A_table": "label",
+   "B": "label"
+  },
+  {
+   "case": "L5",
+   "expect": "-",
+   "A_current": "label",
+   "A_table": "-",
+   "B": "-"
+  },
+  {
+   "case": "L6",
+   "expect": "label",
+   "A_current": "-",
+   "A_table": "label",
+   "B": "label"
+  },
+  {
+   "case": "L7",
+   "expect": "label",
+   "A_current": "label",
+   "A_table": "label",
+   "B": "label"
+  },
+  {
+   "case": "L8",
+   "expect": "-",
+   "A_current": "label",
+   "A_table": "-",
+   "B": "-"
+  },
+  {
+   "case": "T1",
+   "expect": "-",
+   "A_current": "-",
+   "A_table": "-",
+   "B": "-"
+  },
+  {
+   "case": "T1b",
+   "expect": "-",
+   "A_current": "-",
+   "A_table": "-",
+   "B": "-"
+  },
+  {
+   "case": "T2",
+   "expect": "text",
+   "A_current": "text",
+   "A_table": "text",
+   "B": "text"
+  },
+  {
+   "case": "T3",
+   "expect": "text",
+   "A_current": "text",
+   "A_table": "text",
+   "B": "text"
+  },
+  {
+   "case": "T4",
+   "expect": "-",
+   "A_current": "text",
+   "A_table": "-",
+   "B": "-"
+  },
+  {
+   "case": "T5",
+   "expect": "text",
+   "A_current": "-",
+   "A_table": "text",
+   "B": "text"
+  },
+  {
+   "case": "T6a",
+   "expect": "-",
+   "A_current": "text",
+   "A_table": "-",
+   "B": "-"
+  },
+  {
+   "case": "T6b",
+   "expect": "text",
+   "A_current": "text",
+   "A_table": "text",
+   "B": "text"
+  },
+  {
+   "case": "T7",
+   "expect": "text",
+   "A_current": "text",
+   "A_table": "text",
+   "B": "text"
+  },
+  {
+   "case": "T8",
+   "expect": "text",
+   "A_current": "text",
+   "A_table": "text",
+   "B": "text"
+  },
+  {
+   "case": "T9",
+   "expect": "-",
+   "A_current": "-",
+   "A_table": "-",
+   "B": "-"
+  },
+  {
+   "case": "F1",
+   "expect": "frame",
+   "A_current": "frame",
+   "A_table": "frame",
+   "B": "frame"
+  },
+  {
+   "case": "F2",
+   "expect": "frame",
+   "A_current": "-",
+   "A_table": "frame",
+   "B": "frame"
+  },
+  {
+   "case": "F4",
+   "expect": "frame+label",
+   "A_current": "frame+label",
+   "A_table": "frame+label",
+   "B": "frame+label"
+  },
+  {
+   "case": "F5",
+   "expect": "-",
+   "A_current": "-",
+   "A_table": "-",
+   "B": "-"
+  },
+  {
+   "case": "F6",
+   "expect": "label",
+   "A_current": "frame+label",
+   "A_table": "label",
+   "B": "label"
+  }
+ ],
+ "A_current": [
+  {
+   "kind": "overlap",
+   "ids": [
+    "s1a",
+    "s1b"
+   ],
+   "by": [
+    40,
+    60
+   ]
+  },
+  {
+   "kind": "overlap",
+   "ids": [
+    "s9a",
+    "s9b"
+   ],
+   "by": [
+    200,
+    30
+   ]
+  },
+  {
+   "kind": "overlap",
+   "ids": [
+    "s2a",
+    "s2b"
+   ],
+   "by": [
+    140,
+    20
+   ]
+  },
+  {
+   "kind": "overlap",
+   "ids": [
+    "s5a",
+    "s5b"
+   ],
+   "by": [
+    20,
+    20
+   ]
+  },
+  {
+   "kind": "label",
+   "ids": [
+    "s9a"
+   ],
+   "grew": 50,
+   "midword": false
+  },
+  {
+   "kind": "label",
+   "ids": [
+    "s10a"
+   ],
+   "grew": 10,
+   "midword": false
+  },
+  {
+   "kind": "label",
+   "ids": [
+    "l3"
+   ],
+   "grew": 10,
+   "midword": false
+  },
+  {
+   "kind": "label",
+   "ids": [
+    "l4"
+   ],
+   "grew": 10,
+   "midword": false
+  },
+  {
+   "kind": "label",
+   "ids": [
+    "l5"
+   ],
+   "grew": 10,
+   "midword": false
+  },
+  {
+   "kind": "label",
+   "ids": [
+    "l7"
+   ],
+   "grew": 0,
+   "midword": true
+  },
+  {
+   "kind": "label",
+   "ids": [
+    "l8"
+   ],
+   "grew": 0,
+   "midword": true
+  },
+  {
+   "kind": "label",
+   "ids": [
+    "f4b"
+   ],
+   "grew": 110,
+   "midword": false
+  },
+  {
+   "kind": "label",
+   "ids": [
+    "f6b"
+   ],
+   "grew": 50,
+   "midword": false
+  },
+  {
+   "kind": "frame",
+   "ids": [
+    "f1b"
+   ],
+   "frame": "fF1",
+   "by": 60
+  },
+  {
+   "kind": "frame",
+   "ids": [
+    "f4b"
+   ],
+   "frame": "fF4",
+   "by": 70
+  },
+  {
+   "kind": "frame",
+   "ids": [
+    "f6b"
+   ],
+   "frame": "fF6",
+   "by": 4
+  },
+  {
+   "kind": "text",
+   "ids": [
+    "t6u",
+    "t6c"
+   ],
+   "by": [
+    44,
+    18
+   ]
+  },
+  {
+   "kind": "text",
+   "ids": [
+    "s9a#label",
+    "s9b#label"
+   ],
+   "by": [
+    86,
+    5
+   ]
+  },
+  {
+   "kind": "text",
+   "ids": [
+    "t3t",
+    "t3b"
+   ],
+   "by": [
+    69,
+    20
+   ]
+  },
+  {
+   "kind": "text",
+   "ids": [
+    "t7a",
+    "t7b"
+   ],
+   "by": [
+    75,
+    10
+   ]
+  },
+  {
+   "kind": "text",
+   "ids": [
+    "t4t",
+    "t4b"
+   ],
+   "by": [
+    37,
+    20
+   ]
+  },
+  {
+   "kind": "text",
+   "ids": [
+    "t6t",
+    "t6b"
+   ],
+   "by": [
+    11,
+    18
+   ]
+  },
+  {
+   "kind": "text",
+   "ids": [
+    "t2t",
+    "t2b"
+   ],
+   "by": [
+    95,
+    20
+   ]
+  },
+  {
+   "kind": "text",
+   "ids": [
+    "t8b#label",
+    "t8t"
+   ],
+   "by": [
+    73,
+    20
+   ]
+  }
+ ],
+ "A_table": [
+  {
+   "kind": "overlap",
+   "ids": [
+    "s1a",
+    "s1b"
+   ],
+   "by": [
+    40,
+    60
+   ]
+  },
+  {
+   "kind": "overlap",
+   "ids": [
+    "s9a",
+    "s9b"
+   ],
+   "by": [
+    200,
+    17
+   ]
+  },
+  {
+   "kind": "overlap",
+   "ids": [
+    "s2a",
+    "s2b"
+   ],
+   "by": [
+    140,
+    20
+   ]
+  },
+  {
+   "kind": "overlap",
+   "ids": [
+    "s5a",
+    "s5b"
+   ],
+   "by": [
+    20,
+    20
+   ]
+  },
+  {
+   "kind": "label",
+   "ids": [
+    "s9a"
+   ],
+   "grew": 37,
+   "midword": false
+  },
+  {
+   "kind": "label",
+   "ids": [
+    "s10a"
+   ],
+   "grew": 15,
+   "midword": false
+  },
+  {
+   "kind": "label",
+   "ids": [
+    "l3"
+   ],
+   "grew": 15,
+   "midword": false
+  },
+  {
+   "kind": "label",
+   "ids": [
+    "l4"
+   ],
+   "grew": 15,
+   "midword": false
+  },
+  {
+   "kind": "label",
+   "ids": [
+    "l6"
+   ],
+   "grew": 15,
+   "midword": false
+  },
+  {
+   "kind": "label",
+   "ids": [
+    "l7"
+   ],
+   "grew": 0,
+   "midword": true
+  },
+  {
+   "kind": "label",
+   "ids": [
+    "f4b"
+   ],
+   "grew": 80,
+   "midword": false
+  },
+  {
+   "kind": "label",
+   "ids": [
+    "f6b"
+   ],
+   "grew": 37,
+   "midword": false
+  },
+  {
+   "kind": "frame",
+   "ids": [
+    "f1b"
+   ],
+   "frame": "fF1",
+   "by": 60
+  },
+  {
+   "kind": "frame",
+   "ids": [
+    "f2t"
+   ],
+   "frame": "fF2",
+   "by": 30
+  },
+  {
+   "kind": "frame",
+   "ids": [
+    "f4b"
+   ],
+   "frame": "fF4",
+   "by": 40
+  },
+  {
+   "kind": "text",
+   "ids": [
+    "t5t",
+    "t5b"
+   ],
+   "by": [
+    24,
+    22
+   ]
+  },
+  {
+   "kind": "text",
+   "ids": [
+    "t6u",
+    "t6c"
+   ],
+   "by": [
+    33,
+    18
+   ]
+  },
+  {
+   "kind": "text",
+   "ids": [
+    "t3t",
+    "t3b"
+   ],
+   "by": [
+    40,
+    22
+   ]
+  },
+  {
+   "kind": "text",
+   "ids": [
+    "t7a",
+    "t7b"
+   ],
+   "by": [
+    51,
+    12
+   ]
+  },
+  {
+   "kind": "text",
+   "ids": [
+    "t2t",
+    "t2b"
+   ],
+   "by": [
+    95,
+    22
+   ]
+  },
+  {
+   "kind": "text",
+   "ids": [
+    "t8b#label",
+    "t8t"
+   ],
+   "by": [
+    65,
+    21
+   ]
+  }
+ ],
+ "B": [
+  {
+   "kind": "overlap",
+   "ids": [
+    "s1a",
+    "s1b"
+   ],
+   "by": [
+    40,
+    60
+   ]
+  },
+  {
+   "kind": "overlap",
+   "ids": [
+    "s9a",
+    "s9b"
+   ],
+   "by": [
+    200,
+    17
+   ]
+  },
+  {
+   "kind": "overlap",
+   "ids": [
+    "s2a",
+    "s2b"
+   ],
+   "by": [
+    140,
+    20
+   ]
+  },
+  {
+   "kind": "overlap",
+   "ids": [
+    "s5a",
+    "s5b"
+   ],
+   "by": [
+    20,
+    20
+   ]
+  },
+  {
+   "kind": "label",
+   "ids": [
+    "s9a"
+   ],
+   "grew": 37,
+   "midword": false
+  },
+  {
+   "kind": "label",
+   "ids": [
+    "s10a"
+   ],
+   "grew": 15,
+   "midword": false
+  },
+  {
+   "kind": "label",
+   "ids": [
+    "l3"
+   ],
+   "grew": 15,
+   "midword": false
+  },
+  {
+   "kind": "label",
+   "ids": [
+    "l4"
+   ],
+   "grew": 15,
+   "midword": false
+  },
+  {
+   "kind": "label",
+   "ids": [
+    "l6"
+   ],
+   "grew": 15,
+   "midword": false
+  },
+  {
+   "kind": "label",
+   "ids": [
+    "l7"
+   ],
+   "grew": 0,
+   "midword": true
+  },
+  {
+   "kind": "label",
+   "ids": [
+    "f4b"
+   ],
+   "grew": 80,
+   "midword": false
+  },
+  {
+   "kind": "label",
+   "ids": [
+    "f6b"
+   ],
+   "grew": 37,
+   "midword": false
+  },
+  {
+   "kind": "frame",
+   "ids": [
+    "f1b"
+   ],
+   "frame": "fF1",
+   "by": 60
+  },
+  {
+   "kind": "frame",
+   "ids": [
+    "f2t"
+   ],
+   "frame": "fF2",
+   "by": 28
+  },
+  {
+   "kind": "frame",
+   "ids": [
+    "f4b"
+   ],
+   "frame": "fF4",
+   "by": 40
+  },
+  {
+   "kind": "text",
+   "ids": [
+    "t5t",
+    "t5b"
+   ],
+   "by": [
+    22,
+    22
+   ]
+  },
+  {
+   "kind": "text",
+   "ids": [
+    "t6u",
+    "t6c"
+   ],
+   "by": [
+    33,
+    18
+   ]
+  },
+  {
+   "kind": "text",
+   "ids": [
+    "t3t",
+    "t3b"
+   ],
+   "by": [
+    40,
+    22
+   ]
+  },
+  {
+   "kind": "text",
+   "ids": [
+    "t7a",
+    "t7b"
+   ],
+   "by": [
+    51,
+    12
+   ]
+  },
+  {
+   "kind": "text",
+   "ids": [
+    "t2t",
+    "t2b"
+   ],
+   "by": [
+    95,
+    22
+   ]
+  },
+  {
+   "kind": "text",
+   "ids": [
+    "t8b#label",
+    "t8t"
+   ],
+   "by": [
+    65,
+    21
+   ]
+  }
+ ],
+ "labels": [
+  {
+   "c": "s1a",
+   "lines": 1,
+   "text": "Order API"
+  },
+  {
+   "c": "s1b",
+   "lines": 1,
+   "text": "Payment API"
+  },
+  {
+   "c": "s2a",
+   "lines": 1,
+   "text": "Gateway"
+  },
+  {
+   "c": "s2b",
+   "lines": 1,
+   "text": "구매자"
+  },
+  {
+   "c": "s3a",
+   "lines": 1,
+   "text": "Stock"
+  },
+  {
+   "c": "s3b",
+   "lines": 1,
+   "text": "Ledger"
+  },
+  {
+   "c": "s4x",
+   "lines": 1,
+   "text": "Order API"
+  },
+  {
+   "c": "s4y",
+   "lines": 1,
+   "text": "Stock API"
+  },
+  {
+   "c": "s5a",
+   "lines": 1,
+   "text": "구매자"
+  },
+  {
+   "c": "s5b",
+   "lines": 1,
+   "text": "판매자"
+  },
+  {
+   "c": "s6a",
+   "lines": 1,
+   "text": "A"
+  },
+  {
+   "c": "s6b",
+   "lines": 1,
+   "text": "B"
+  },
+  {
+   "c": "s9a",
+   "lines": 4,
+   "text": "주문이 확정되면 재고를 차감\n하고 결제 결과를 기다린 뒤 실\n패하면 보상 트랜잭션으로 재\n고를 되돌리는 오케스트레이터"
+  },
+  {
+   "c": "s9b",
+   "lines": 1,
+   "text": "Inventory"
+  },
+  {
+   "c": "s10a",
+   "lines": 3,
+   "text": "Payment gateway adapter\nfor card and bank\ntransfers"
+  },
+  {
+   "c": "s10b",
+   "lines": 1,
+   "text": "Ledger"
+  },
+  {
+   "c": "l1",
+   "lines": 1,
+   "text": "주문 알림 서비스"
+  },
+  {
+   "c": "l2",
+   "lines": 1,
+   "text": "Order Notification Service"
+  },
+  {
+   "c": "l2b",
+   "lines": 2,
+   "text": "주문 알림\nservice · order-api"
+  },
+  {
+   "c": "l3",
+   "lines": 3,
+   "text": "Payment gateway adapter\nfor card and bank\ntransfers"
+  },
+  {
+   "c": "l4",
+   "lines": 3,
+   "text": "결제 승인 결과를 주문 서비스\n에 다시 알려 주는 비동기 알림\n처리기"
+  },
+  {
+   "c": "l5",
+   "lines": 2,
+   "text": "주문 상태 변경 이벤트를 모아\n묶어서 보내는 알림 서비스"
+  },
+  {
+   "c": "l6",
+   "lines": 3,
+   "text": "WAREHOUSE\nINVENTORY MOVEMENT\nWORKER"
+  },
+  {
+   "c": "l7",
+   "lines": 2,
+   "text": "OrderEventPublisherServi\nceImpl"
+  },
+  {
+   "c": "l8",
+   "lines": 1,
+   "text": "NotificationDispatcher"
+  },
+  {
+   "c": "t8b",
+   "lines": 1,
+   "text": "Order API"
+  },
+  {
+   "c": "t9b",
+   "lines": 1,
+   "text": "Order API"
+  },
+  {
+   "c": "f1a",
+   "lines": 1,
+   "text": "Order API"
+  },
+  {
+   "c": "f1b",
+   "lines": 1,
+   "text": "Dragged"
+  },
+  {
+   "c": "f4b",
+   "lines": 6,
+   "text": "Collects order events,\nbatches them per tenant,\nretries failed deliveries\nwith backoff and reports\ndead letters to the\noperator console"
+  },
+  {
+   "c": "f6b",
+   "lines": 4,
+   "text": "주문이 확정되면 재고를 차감\n하고 결제 결과를 기다린 뒤 실\n패하면 보상 트랜잭션으로 재\n고를 되돌리는 오케스트레이터"
+  }
+ ]
+}
