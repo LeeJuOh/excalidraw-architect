@@ -26,6 +26,9 @@ export class OutputFileExistsError extends Error {
   }
 }
 
+// Paths are not fenced: the calling agent already has the host's file access.
+// File types are, so a wrong path can only create, or with force overwrite,
+// a drawing file.
 const WRITABLE_TYPES = ['.excalidraw', '.excalidraw.md', '.png', '.svg'];
 const READABLE_TYPES = ['.excalidraw', '.excalidraw.md', '.json'];
 
@@ -201,7 +204,8 @@ export interface ImportResult {
 }
 
 // Loads a .excalidraw JSON file, an Obsidian .excalidraw.md file, or raw JSON
-// data as an independent copy on top of the canvas (ADR-0007).
+// data as an independent copy on top of the canvas. Every id is new, so a copy
+// placed beside its original (a before/after pair) never overwrites it.
 export async function importScene(options: {
   filePath?: string;
   data?: string;

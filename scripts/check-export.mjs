@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Export to any path the user names and load files back as copies (issue 06
-// slices 6b, 6c; ADR-0007, ADR-0009). Drives the real build — `dist/bin.js`
+// slices 6b, 6c). Drives the real build — `dist/bin.js`
 // for the CLI, `dist/index.js` over stdio for MCP — and the canvas servers
 // they spawn. HOME points at a sandbox. A WebSocket client stands in for the
 // browser tab that renders images. POSIX only. An argument runs only the

@@ -7,7 +7,7 @@
 //     document with the four fields (spec §1, index and per-situation documents)
 //   - the skill never copies the canvas spec: no hex colors, no px, no
 //     dimensions — it points at the resource guide://canvas (ADR-0006)
-//   - the skill never copies the fixed canvas label strings (ADR-0012)
+//   - the skill never copies the fixed canvas label strings (ADR-0006)
 //   - the replaced upstream skill and its install command stay gone (spec 7-4)
 //   - the canvas session steps are there and the upstream single-server
 //     hints stay gone (issue 04)
@@ -111,8 +111,8 @@ for (const name of DRAWING_FILES) {
   );
 }
 
-// The fixed labels distinctive enough to grep for: two of ADR-0012's four,
-// and the change-status labels (ADR-0015). The other two ("response:",
+// The fixed labels distinctive enough to grep for: two of the canvas spec's
+// four line labels, and its change-status labels. The other two ("response:",
 // "inferred") are ordinary English, so they are read for, not checked here.
 const FIXED_LABELS = ['[sync]', '[async]', '[added]', '[removed]', '[modified]'];
 for (const [name, text] of Object.entries(FILES)) {
