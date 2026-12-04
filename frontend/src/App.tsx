@@ -378,8 +378,8 @@ function App(): JSX.Element {
               const exportingFrame = found?.type === 'frame' ? found : undefined
               if (data.frameId && !exportingFrame) throw new Error(`Frame ${data.frameId} is not in this tab's scene`)
               if (exportingFrame) {
-                // With "Embed scene" on, exportToSvg embeds every element it is given,
-                // so pass only this frame's, picked as Excalidraw's own frame export does.
+                // With "Embed scene" on, the PNG and the SVG embed every element they are
+                // given, so pass only this frame's, picked as Excalidraw's own frame export does.
                 elements = elementsOverlappingBBox({ elements, bounds: exportingFrame, type: 'overlap' })
                   .filter((el: ExcalidrawElement) => !el.frameId || el.frameId === exportingFrame.id)
               }
