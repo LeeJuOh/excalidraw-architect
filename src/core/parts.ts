@@ -1,7 +1,8 @@
 // A part is one rectangle, the body, plus one locked line that draws its
 // shape. The body holds the label and the arrow bindings and is the only
 // element anyone addresses. The line is a pure function of the body, so the
-// canvas server and the browser tab both rebuild it after any change.
+// canvas server and the browser tab both rebuild it after any change
+// (ADR-0016).
 //
 // No imports: the tab bundles this file as well as the server.
 
@@ -73,7 +74,7 @@ export interface PartsPlan {
 }
 
 // The cap of a cylinder stays this tall however the body is resized.
-export const CYLINDER_CAP = 20;
+export const CYLINDER_CAP = 16;
 export const PART_SIZE: Record<PartKind, { width: number; height: number }> = {
   cylinder: { width: 200, height: 80 },
   queue: { width: 200, height: 60 }

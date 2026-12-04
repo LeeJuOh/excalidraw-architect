@@ -30,7 +30,7 @@ const capHeight = line => {
   return Math.max(...ys) - Math.min(...ys);
 };
 
-// Every cylinder body has one line that fills its box with a 20px cap.
+// Every cylinder body has one line that fills its box with a 16px cap.
 function cylinders(elements) {
   const bodies = elements.filter(e => e.customData?.archdraw?.part === 'cylinder');
   const lines = elements.filter(e => e.customData?.archdraw?.decorationOf);
@@ -38,7 +38,7 @@ function cylinders(elements) {
     const own = lines.filter(l => l.customData.archdraw.decorationOf === body.id);
     expect(own, `lines of ${body.id}`).toHaveLength(1);
     const box = lineBox(own[0]);
-    for (const [a, b] of [[box.x, body.x], [box.y, body.y], [box.w, body.width], [box.h, body.height], [capHeight(own[0]), 20]]) {
+    for (const [a, b] of [[box.x, body.x], [box.y, body.y], [box.w, body.width], [box.h, body.height], [capHeight(own[0]), 16]]) {
       expect(a).toBeCloseTo(b, 1);
     }
     expect(own[0].locked).toBe(true);
