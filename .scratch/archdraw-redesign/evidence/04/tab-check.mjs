@@ -164,8 +164,7 @@ try {
   }
   await page.screenshot({ path: path.join(out, 'part1-end.png') });
 
-  // Part 2: the user moves N and rewrites its label in the tab. N has no
-  // arrow across its lower left, where the double click lands.
+  // Part 2: the user moves N and rewrites its label in the tab.
   const scene = async () => (await (await fetch(`${url}/api/elements`)).json()).elements;
   const n = (await scene()).find(el => el.id === 'N');
   const centre = toScreen(n.x + n.width / 2, n.y + n.height / 2);
@@ -174,7 +173,8 @@ try {
   await page.mouse.down();
   for (let i = 1; i <= 10; i++) { await page.mouse.move(centre.x + i * 6, centre.y + i * 4); await sleep(20); }
   await page.mouse.up();
-  await page.mouse.dblclick(centre.x + 60 - 60, centre.y + 40 + 15);
+  // The dragged box stays selected; Enter opens its label.
+  await page.keyboard.press('Enter');
   await page.locator('textarea.excalidraw-wysiwyg').waitFor({ timeout: 5000 });
   await page.keyboard.press('ControlOrMeta+a');
   await page.keyboard.type('사용자가 고친 알림 서비스');
