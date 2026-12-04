@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Snapshots on disk per project (issue 06, ADR-0009). Drives the real build —
+// Snapshots on disk per project (issue 06). Drives the real build —
 // `dist/bin.js` for the CLI, `dist/index.js` over stdio for MCP — and the
 // canvas servers they spawn. HOME points at a sandbox, so snapshots land in
 // <sandbox>/home/.excalidraw-architect/snapshots. POSIX only, like check-data-dir.
