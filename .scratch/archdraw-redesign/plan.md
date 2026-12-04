@@ -1,6 +1,6 @@
 # archdraw 재개편 구현 계획
 
-Status: needs-triage
+Status: ready-for-agent
 
 [spec.md](spec.md)를 구현하는 PR 열 개와 사람이 하는 평가 단계 하나를 정한다. 사용자가 시작하라고 하면 `Status:`를 `ready-for-agent`로 바꾸고 01부터 진행한다. 형식은 pstack 멀티페이즈 플랜이다(12-04, 사용자). 표기의 값은 [notation.md](notation.md), 결정의 근거는 [research.md](research.md)에 있다.
 
@@ -70,14 +70,14 @@ Status: needs-triage
 - [ ] 기준(12-04, 사용자. domain-modeling 스킬). 코드가 기준이고, ADR에는 코드가 보여 주지 못하는 이유만 남긴다. 남기는 ADR은 세 기준을 모두 넘는다. 되돌리기 어렵다. 맥락 없이 보면 놀랍다. 실제 대안 사이에서 골랐다. 한 ADR은 1~3문장이다. 기각한 안은 기각 이유가 놀라울 때만 한 줄씩 둔다. 개정 경위와 구현 세부(여백 값, 파일 이름 형식 등)는 지운다. 그것은 코드와 git 기록이 가진다. 용어집은 domain-modeling의 `GLOSSARY-FORMAT.md`를 따른다. 이 프로젝트만의 말만 두고, 무엇인지 한두 문장으로 적고, 파일·함수·도구 이름을 빼고, `_Avoid_`를 단다.
 - [ ] 이 PR은 덜어내기만 한다. 재개편이 바꾸거나 없애는 ADR과 용어도 여기서 지운다. 02와 08이 머지되기 전까지 그 규칙은 코드와 검사 스크립트가 가진다. 새 표기의 ADR과 용어는 그 표기를 코드에 넣는 PR(02, 08)이 더한다.
 - [ ] 첫 단계. ADR 열다섯 개의 전문을 그 ADR이 가리키는 코드와 대조한다. ADR마다 세 기준과 "코드가 보여 주나"를 표로 채우고 남김, 줄임, 지움을 정한다. 이 표가 PR 본문이다.
-- [ ] ADR 추정 분류. ADR의 첫 문단과 0008~0010의 전문만 읽고 정했다. 첫 단계에서 확정한다.
-  - 지운다(여섯). 0004(줌 레벨. 08이 그림 종류 열둘로 바꾼다), 0009와 0010(코드와 스킬 글이 가진다), 0012와 0015(고정 라벨과 색. 02가 바꾼다), 0014(0006에 합친다).
-  - 1~3문장으로 줄인다(아홉). 0001, 0002, 0003, 0005, 0006(0014를 합침), 0007, 0008, 0011, 0013. 줄인 글에는 바뀔 이름(resource 이름, 라벨 글자)을 적지 않는다. 그래야 02와 08이 이 ADR을 다시 고치지 않는다.
+- [x] ADR 분류. 12-04에 전문을 코드와 대조해 확정했다. 추정(여섯 지움, 아홉 줄임)과 다른 것은 0007 하나다.
+  - 지운다(일곱). 0004(줌 레벨. 08이 그림 종류 열둘로 바꾼다), 0007(불러오기는 복사. 함수 하나라 되돌리기 쉽다. 이유는 `src/core/scene-io.ts` 주석으로 옮겼다), 0009와 0010(코드와 스킬 글이 가진다), 0012(재개편 표기가 `상류`, `하류` 같은 한국어 고정 글자를 캔버스에 둔다), 0015(02가 색을 바꾼다), 0014(0006에 합친다).
+  - 1~3문장으로 줄인다(여덟). 0001, 0002, 0003, 0005, 0006(0014를 합침), 0008, 0011, 0013. 줄인 글에는 바뀔 이름(resource 이름, 라벨 글자)을 적지 않는다. 그래야 02와 08이 이 ADR을 다시 고치지 않는다.
   - 번호는 다시 쓰지 않는다. 다음 ADR은 0016이다. 옛 커밋과 `spec.md`가 지운 번호를 옛 뜻으로 가리키기 때문이다.
 - [ ] 용어집. 재개편이 바꾸는 말(점선, 줌 레벨 여섯, 상황, 필수요소, 라우팅 예외, 경로 그림, 개요 그림, "안 그림" 줄, 계약, 변경 상태 색)과 구현의 말(server path, browser edit, frame, frame 밖 요소, label, 세션 키)을 지운다. 나머지는 형식에 맞게 줄인다. 근거 등급처럼 정하기 어려운 말은 notation.md 12절과 대조해 정한다.
-- [ ] 고칠 파일. `docs/adr/` 전부, `GLOSSARY.md`, 지운 ADR을 가리키는 주석과 문서(`scripts/check-skill-docs.mjs`, `scripts/check-snapshots.mjs`, `scripts/check-export.mjs`, `docs/agents/upstream-merge.md`). 검사 스크립트는 주석만 고치고 단언은 바꾸지 않는다.
+- [ ] 고칠 파일. `docs/adr/` 전부, `GLOSSARY.md`, 지운 ADR을 가리키는 주석과 문서(`scripts/check-skill-docs.mjs`, `scripts/check-snapshots.mjs`, `scripts/check-export.mjs`, `docs/agents/upstream-merge.md`, `src/core/scene-io.ts`의 주석, `docs/agents/domain.md`의 예시 번호). 검사 스크립트는 주석만 고치고 단언은 바꾸지 않는다.
 - [ ] 보이는 결과. ADR과 용어집에 지금 코드가 하지 않는 일을 적은 줄이 없다. 남은 ADR은 모두 1~3문장이다.
-- [ ] 단위. 공통 단위 확인이 통과한다. 동작은 바뀌지 않는다. `rg -n 'ADR-00(04|09|10|12|14|15)' --glob '!.scratch'`의 결과가 비어 있다.
+- [ ] 단위. 공통 단위 확인이 통과한다. 동작은 바뀌지 않는다. `rg -n 'ADR-00(04|07|09|10|12|14|15)' --glob '!.scratch'`의 결과가 비어 있다.
 - [ ] 실제. 해당 없음. 동작이 바뀌지 않는다. 남길 ADR은 에이전트가 정하고, PR 본문의 표에 ADR마다 근거(세 기준, 코드가 보여 주나)를 적는다. 사용자는 고르지 않는다(12-04, 사용자). PR은 `open-pr`로 올린다.
 - [ ] 성능. 해당 없음. 문서와 주석만 바뀐다.
 - README는 08에서 바꾼다. README는 사용자가 읽는 사용법이라 스킬이 바뀌는 PR과 함께 바꾼다. 스펙의 "기존 문서는 한 번에 정리한다"와 다른 점이고, 캔버스 규격과 스킬 문서도 이미 02와 08로 나뉘어 있다.
@@ -215,7 +215,7 @@ declare function decorationFor(body: PartBody): Pick<LineElement, 'x' | 'y' | 'w
 - [ ] 먼저 머지될 PR. 02~07. 스킬이 03~07의 도구 동작을 설명한다.
 - [ ] 고칠 파일. `plugin/skills/archdraw/SKILL.md`(진입점. `disable-model-invocation: true`를 지우고 디스크립션을 스펙대로 영어 세 부분으로 쓴다), `plugin/skills/archdraw/agents/openai.yaml`(`allow_implicit_invocation: true`), 새 `references/templates/` 열두 파일, `references/situations/` 23개와 `references/routing-table.md`, `references/zoom-levels.md` 삭제, `references/canvas-ops.md`와 `references/saving.md`(새 도구 동작), `scripts/check-skill-docs.mjs`, `README.md`, `README.ko.md`.
 - [ ] 용어집. 이 PR이 넣는 말(그림 종류 열둘, 확대 그림)을 더한다.
-- 참고 문서 resource의 이름은 경로를 따라 바뀐다(ADR-0006. 01이 0014를 합쳤다). `src/core/skill-guide.ts`는 `references/`를 통째로 읽으므로 코드는 바뀌지 않는다. `scripts/check-mcp-stdio.mjs`는 이 이름을 검사하지 않는다(`rg`로 확인).
+- 참고 문서 resource의 이름은 경로를 따라 바뀐다(`src/core/skill-guide.ts`. 01이 0014를 0006에 합치며 이름 규칙은 ADR에서 뺐다). `src/core/skill-guide.ts`는 `references/`를 통째로 읽으므로 코드는 바뀌지 않는다. `scripts/check-mcp-stdio.mjs`는 이 이름을 검사하지 않는다(`rg`로 확인).
 - [ ] 만드는 변경. 자동으로 호출되는 진입 스킬 하나와 그림 종류마다 템플릿 하나로 바꾼다. 템플릿의 칸은 답하는 질문, 꼭 그릴 것, 그 종류만의 표기, 한도, 예시 그림이다.
 - [ ] 보이는 결과. 사용자가 부르지 않아도 구조나 흐름을 물으면 스킬이 나선다. 에이전트는 글로 먼저 답하고 그릴지 한 줄로 묻는다.
 - [ ] 단위. 공통 단위 확인과 `npm run test:manifests`가 통과한다. `check-skill-docs`는 템플릿 열두 개가 있고 모두 "꼭 그릴 것" 칸을 가지는지, 스킬에 표기의 값이 없는지, 진입점과 `openai.yaml`이 자동 호출을 허용하는지 본다.
