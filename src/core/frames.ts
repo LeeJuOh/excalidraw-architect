@@ -1,4 +1,5 @@
 import { ServerElement } from '../types.js';
+import { measureLines } from './text-layout.js';
 
 // Frame rules for the server path (issue 05, ADR-0008): one drawing = one
 // frame. The REST layer calls these so MCP, CLI and the geometry helpers all
@@ -13,18 +14,16 @@ export interface Bounds {
   maxY: number;
 }
 
-const HANGUL = /[ᄀ-ᇿ㄰-㆏ꥠ-꥿가-힣ힰ-퟿]/;
-
-// Agent-created text has no measured size until a browser renders it. Hangul
-// glyphs are about as wide as they are tall, Latin about 0.6 of that.
-export function estimateTextSize(text: string, fontSize: number): { width: number; height: number } {
-  const lines = String(text).split('\n');
-  const lineWidth = (line: string): number =>
-    [...line].reduce((sum, ch) => sum + (HANGUL.test(ch) ? 1 : 0.6), 0);
-  const longest = Math.max(1, ...lines.map(lineWidth));
+// Agent-created text has no measured size until a browser renders it.
+export function estimateTextSize(
+  text: string,
+  fontSize: number,
+  fontFamily?: string | number
+): { width: number; height: number } {
+  const size = measureLines(String(text).split('\n'), fontSize, fontFamily);
   return {
-    width: Math.ceil(longest * fontSize),
-    height: Math.ceil(lines.length * fontSize * 1.25)
+    width: Math.ceil(Math.max(fontSize, size.width)),
+    height: Math.ceil(size.height)
   };
 }
 
@@ -43,7 +42,7 @@ export function elementBounds(el: ServerElement): Bounds {
   let width = el.width || 0;
   let height = el.height || 0;
   if (el.type === 'text' && (!width || !height)) {
-    const estimate = estimateTextSize(el.text ?? '', el.fontSize ?? 20);
+    const estimate = estimateTextSize(el.text ?? '', el.fontSize ?? 20, el.fontFamily);
     width = width || estimate.width;
     height = height || estimate.height;
   }

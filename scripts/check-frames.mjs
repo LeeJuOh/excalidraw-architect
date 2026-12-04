@@ -215,7 +215,7 @@ async function estimatesUnmeasuredText() {
   await batch([{ id: 't', type: 'text', x: 300, y: 100, text, fontSize: 20, frameId: 'f' }]);
   const f = await get('f');
   const estimate = estimateTextSize(text, 20);
-  assert.ok(estimate.width >= text.replace(/[^가-힣]/g, '').length * 20, 'Hangul counts as 1.0 x fontSize');
+  assert.ok(estimate.width >= text.replace(/[^가-힣]/g, '').length * 0.86 * 20, 'Hangul counts as the measured 0.865 x fontSize, not the 0.6 Latin average');
   assert.equal(right(f), 300 + estimate.width + MARGIN);
 
   // An arrow bend outside the frame grows it.
