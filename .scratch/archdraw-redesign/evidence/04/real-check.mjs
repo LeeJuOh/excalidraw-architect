@@ -80,12 +80,13 @@ try {
   const idle = { x: canvas.x + canvas.width - 250, y: canvas.y + canvas.height - 160 };
   await page.mouse.click(idle.x, idle.y);
 
-  // A user who keeps the tab open and moves the mouse now and then: each move
-  // makes the tab sync 1200 ms later, carrying the agent's writes in tab form.
+  // A user who keeps the tab open and clicks on empty canvas now and then:
+  // each click makes the tab sync 1200 ms later, carrying the agent's writes
+  // in tab form. A bare mouse move over empty canvas does not.
   let wiggling = true;
   const wiggle = (async () => {
     for (let i = 0; wiggling; i++) {
-      await page.mouse.move(idle.x - (i % 5) * 4, idle.y - (i % 5) * 3);
+      await page.mouse.click(idle.x - (i % 5) * 4, idle.y - (i % 5) * 3);
       await sleep(2500);
     }
   })();
@@ -116,20 +117,24 @@ try {
   // The user drags A and rewrites its label.
   const before = await scene();
   const a = boxByLabel(before, '주문 API');
-  // Put A at a known place on screen: zoom 1, A's corner at (40, 80) of the canvas.
+  // Zoom 1 with the scene origin at the canvas corner, so scene and screen
+  // differ only by the canvas offset.
   const viewport = await fetch(`${url}/api/viewport`, {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ zoom: 1, offsetX: 40 - a.x, offsetY: 80 - a.y })
+    body: JSON.stringify({ zoom: 1, offsetX: 0, offsetY: 0 })
   });
   if (!viewport.ok) throw new Error(`viewport: ${viewport.status}`);
   await sleep(500);
-  const centre = { x: canvas.x + 40 + a.width / 2, y: canvas.y + 80 + a.height / 2 };
+  const centre = { x: canvas.x + a.x + a.width / 2, y: canvas.y + a.y + a.height / 2 };
   await page.mouse.click(idle.x, idle.y);
   await page.mouse.move(centre.x, centre.y);
   await page.mouse.down();
   for (let i = 1; i <= 10; i++) { await page.mouse.move(centre.x + i * 6, centre.y + i * 8); await sleep(20); }
   await page.mouse.up();
-  await page.mouse.dblclick(centre.x + 60, centre.y + 80);
+  await page.screenshot({ path: path.join(work, 'step3-after-drag.png') });
+  // The dragged box stays selected; Enter opens its label. A double click
+  // can land on the style panel that opens over the left of the canvas.
+  await page.keyboard.press('Enter');
   await page.locator('textarea.excalidraw-wysiwyg').waitFor({ timeout: 5000 });
   await page.keyboard.press('ControlOrMeta+a');
   await page.keyboard.type('사용자가 고친 주문 API');
