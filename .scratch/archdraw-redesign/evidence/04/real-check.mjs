@@ -168,7 +168,8 @@ try {
   result.pass = {
     consecutiveWritesNotRefused: !result.refusals.some(r => r.step === '2-consecutive'),
     secondDrawingNotRefused: !result.refusals.some(r => r.step === '3-second-drawing'),
-    bLabelChanged: result.final.B?.label === '결제 서비스',
+    // The host may keep its own second line (the kind of box) under the name.
+    bLabelChanged: result.final.B?.label?.split('\n')[0] === '결제 서비스',
     aKeptUserPosition: finalA.x === userA.x && finalA.y === userA.y,
     aKeptUserLabel: result.final.A.label === '사용자가 고친 주문 API'
   };
