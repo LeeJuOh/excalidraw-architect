@@ -205,7 +205,7 @@ A badge points the reader at something they must judge.
 
 - Pick the line for each arrow by one question: does the sender wait for the
   reply?
-- Every dashed line carries a label.
+- Every dashed arrow carries a label.
 - Never use a dashed line for a guess. A plan's line that is not in the code
   yet stays solid and takes its change mark.
 - A removed element is dashed as well; its red stroke and `REMOVED` tell it
@@ -267,8 +267,9 @@ contract number is `①`.
 ## Legend
 
 Under everything, a thin `#dee2e6` line, and under it one row: a short sample of
-each mark the diagram uses, followed by one or two words, left to right. Only
-the marks this diagram uses. When the row is full, continue on a second row in
+each mark the diagram uses, followed by one or two words in free text, left to
+right. A line sample is a short `line` element in that line's style, never an
+arrow. Only the marks this diagram uses. When the row is full, continue on a second row in
 the same place.
 
 ## Notation per diagram kind
