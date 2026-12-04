@@ -1,0 +1,108 @@
+{
+  "part1": [
+    {
+      "what": "label of B",
+      "tool": "update_element",
+      "refused": false,
+      "tabSyncedAfter": true
+    },
+    {
+      "what": "move A",
+      "tool": "update_element",
+      "refused": false,
+      "tabSyncedAfter": true
+    },
+    {
+      "what": "resize labelled A",
+      "tool": "update_element",
+      "refused": false,
+      "tabSyncedAfter": true
+    },
+    {
+      "what": "free text",
+      "tool": "update_element",
+      "refused": false,
+      "tabSyncedAfter": true
+    },
+    {
+      "what": "centered text",
+      "tool": "update_element",
+      "refused": false,
+      "tabSyncedAfter": true
+    },
+    {
+      "what": "delete labelled ellipse",
+      "tool": "delete_element",
+      "refused": false,
+      "tabSyncedAfter": true
+    },
+    {
+      "what": "create box",
+      "tool": "create_element",
+      "refused": false,
+      "tabSyncedAfter": true
+    },
+    {
+      "what": "create bound arrow",
+      "tool": "batch_create_elements",
+      "refused": false,
+      "tabSyncedAfter": true
+    },
+    {
+      "what": "align",
+      "tool": "align_elements",
+      "refused": false,
+      "tabSyncedAfter": true
+    },
+    {
+      "what": "move frame",
+      "tool": "update_element",
+      "refused": false,
+      "tabSyncedAfter": true
+    },
+    {
+      "what": "second drawing",
+      "tool": "update_element",
+      "refused": false,
+      "tabSyncedAfter": true
+    },
+    {
+      "what": "color of B",
+      "tool": "update_element",
+      "refused": false,
+      "tabSyncedAfter": true
+    }
+  ],
+  "part2": {
+    "userN": {
+      "x": 500,
+      "y": 500,
+      "label": "사용자가 고친 알림 서비스",
+      "movedBy": [
+        60,
+        40
+      ]
+    },
+    "writeAfterUserEdit": {
+      "refused": true,
+      "text": "Error: The user changed the drawing \"주문 흐름\" (frame F1) in the browser after you last read it, so nothing was written. Read it again with describe_scene (CLI: describe), then redo your change on top of the user's change."
+    },
+    "writeToOtherDrawing": {
+      "refused": false
+    },
+    "describeOk": true,
+    "writeAfterRead": {
+      "refused": false
+    },
+    "final": {
+      "N": {
+        "x": 500,
+        "y": 500,
+        "label": "사용자가 고친 알림 서비스"
+      },
+      "B": "billing v3",
+      "C": "ledger v3"
+    }
+  },
+  "syncs": 16
+}
