@@ -1,0 +1,507 @@
+{
+ "scenes": [
+  {
+   "scene": "session31-q12-steps-v1.excalidraw",
+   "elements": 2731,
+   "arrows": 316,
+   "labelledArrows": 0,
+   "frames": 37,
+   "a": 0,
+   "naive_a": 0,
+   "b": 0,
+   "naive_b": 350,
+   "b2": 0,
+   "naive_b2": 2
+  },
+  {
+   "scene": "session13-q1-risk-marking-v3.excalidraw",
+   "elements": 85,
+   "arrows": 12,
+   "labelledArrows": 12,
+   "frames": 1,
+   "a": 0,
+   "naive_a": 0,
+   "b": 0,
+   "naive_b": 0,
+   "b2": 0,
+   "naive_b2": 0
+  },
+  {
+   "scene": "session14-own-decision-design-v1.excalidraw",
+   "elements": 14,
+   "arrows": 3,
+   "labelledArrows": 3,
+   "frames": 1,
+   "a": 0,
+   "naive_a": 0,
+   "b": 0,
+   "naive_b": 0,
+   "b2": 0,
+   "naive_b2": 0
+  },
+  {
+   "scene": "session14-own-decision-how-v1.excalidraw",
+   "elements": 27,
+   "arrows": 4,
+   "labelledArrows": 1,
+   "frames": 2,
+   "a": 0,
+   "naive_a": 0,
+   "b": 0,
+   "naive_b": 0,
+   "b2": 0,
+   "naive_b2": 0
+  },
+  {
+   "scene": "session14-own-decision-shape-v1.excalidraw",
+   "elements": 45,
+   "arrows": 9,
+   "labelledArrows": 9,
+   "frames": 3,
+   "a": 0,
+   "naive_a": 0,
+   "b": 0,
+   "naive_b": 0,
+   "b2": 0,
+   "naive_b2": 0
+  },
+  {
+   "scene": "session14-own-decision-yesno-v1.excalidraw",
+   "elements": 22,
+   "arrows": 4,
+   "labelledArrows": 2,
+   "frames": 2,
+   "a": 0,
+   "naive_a": 0,
+   "b": 0,
+   "naive_b": 0,
+   "b2": 0,
+   "naive_b2": 0
+  },
+  {
+   "scene": "session15-before-defect-finding.excalidraw",
+   "elements": 45,
+   "arrows": 9,
+   "labelledArrows": 9,
+   "frames": 3,
+   "a": 0,
+   "naive_a": 0,
+   "b": 0,
+   "naive_b": 0,
+   "b2": 0,
+   "naive_b2": 0
+  },
+  {
+   "scene": "session15-defect-finding-v2.excalidraw",
+   "elements": 106,
+   "arrows": 18,
+   "labelledArrows": 10,
+   "frames": 6,
+   "a": 0,
+   "naive_a": 0,
+   "b": 0,
+   "naive_b": 0,
+   "b2": 0,
+   "naive_b2": 0
+  },
+  {
+   "scene": "session15-numbering-v2.excalidraw",
+   "elements": 60,
+   "arrows": 6,
+   "labelledArrows": 6,
+   "frames": 2,
+   "a": 0,
+   "naive_a": 0,
+   "b": 0,
+   "naive_b": 0,
+   "b2": 0,
+   "naive_b2": 0
+  },
+  {
+   "scene": "session16-legend-shape-v1.excalidraw",
+   "elements": 98,
+   "arrows": 15,
+   "labelledArrows": 15,
+   "frames": 3,
+   "a": 0,
+   "naive_a": 0,
+   "b": 0,
+   "naive_b": 0,
+   "b2": 0,
+   "naive_b2": 0
+  },
+  {
+   "scene": "session16-legend-who-v1.excalidraw",
+   "elements": 37,
+   "arrows": 7,
+   "labelledArrows": 7,
+   "frames": 3,
+   "a": 0,
+   "naive_a": 0,
+   "b": 0,
+   "naive_b": 0,
+   "b2": 0,
+   "naive_b2": 0
+  },
+  {
+   "scene": "session17-badge-color-v1.excalidraw",
+   "elements": 60,
+   "arrows": 6,
+   "labelledArrows": 6,
+   "frames": 2,
+   "a": 0,
+   "naive_a": 0,
+   "b": 0,
+   "naive_b": 0,
+   "b2": 0,
+   "naive_b2": 0
+  },
+  {
+   "scene": "session17-badge-count-v1.excalidraw",
+   "elements": 90,
+   "arrows": 10,
+   "labelledArrows": 10,
+   "frames": 2,
+   "a": 0,
+   "naive_a": 0,
+   "b": 0,
+   "naive_b": 0,
+   "b2": 0,
+   "naive_b2": 0
+  },
+  {
+   "scene": "session17-before-badge-color.excalidraw",
+   "elements": 37,
+   "arrows": 7,
+   "labelledArrows": 7,
+   "frames": 3,
+   "a": 0,
+   "naive_a": 0,
+   "b": 0,
+   "naive_b": 0,
+   "b2": 0,
+   "naive_b2": 0
+  },
+  {
+   "scene": "session18-badge-limit-v1.excalidraw",
+   "elements": 88,
+   "arrows": 10,
+   "labelledArrows": 10,
+   "frames": 2,
+   "a": 0,
+   "naive_a": 0,
+   "b": 0,
+   "naive_b": 0,
+   "b2": 0,
+   "naive_b2": 0
+  },
+  {
+   "scene": "session18-keep-user-edits-v1.excalidraw",
+   "elements": 41,
+   "arrows": 13,
+   "labelledArrows": 13,
+   "frames": 3,
+   "a": 0,
+   "naive_a": 0,
+   "b": 0,
+   "naive_b": 0,
+   "b2": 0,
+   "naive_b2": 0
+  },
+  {
+   "scene": "session18-no-place-decision-v1.excalidraw",
+   "elements": 92,
+   "arrows": 10,
+   "labelledArrows": 10,
+   "frames": 2,
+   "a": 0,
+   "naive_a": 0,
+   "b": 0,
+   "naive_b": 0,
+   "b2": 0,
+   "naive_b2": 0
+  },
+  {
+   "scene": "session18-not-exhaustive-note-v1.excalidraw",
+   "elements": 93,
+   "arrows": 10,
+   "labelledArrows": 10,
+   "frames": 2,
+   "a": 0,
+   "naive_a": 0,
+   "b": 0,
+   "naive_b": 0,
+   "b2": 0,
+   "naive_b2": 0
+  },
+  {
+   "scene": "session18-ran-mark-v1.excalidraw",
+   "elements": 22,
+   "arrows": 8,
+   "labelledArrows": 8,
+   "frames": 2,
+   "a": 0,
+   "naive_a": 0,
+   "b": 0,
+   "naive_b": 0,
+   "b2": 0,
+   "naive_b2": 0
+  },
+  {
+   "scene": "session18-stale-drawing-v1.excalidraw",
+   "elements": 31,
+   "arrows": 10,
+   "labelledArrows": 10,
+   "frames": 2,
+   "a": 0,
+   "naive_a": 0,
+   "b": 0,
+   "naive_b": 0,
+   "b2": 0,
+   "naive_b2": 0
+  },
+  {
+   "scene": "session18-wrap-up-list-v1.excalidraw",
+   "elements": 25,
+   "arrows": 8,
+   "labelledArrows": 8,
+   "frames": 2,
+   "a": 0,
+   "naive_a": 0,
+   "b": 0,
+   "naive_b": 0,
+   "b2": 0,
+   "naive_b2": 0
+  },
+  {
+   "scene": "session19-edit-mark-v1.excalidraw",
+   "elements": 30,
+   "arrows": 10,
+   "labelledArrows": 10,
+   "frames": 2,
+   "a": 0,
+   "naive_a": 0,
+   "b": 0,
+   "naive_b": 5,
+   "b2": 0,
+   "naive_b2": 0
+  },
+  {
+   "scene": "session19-example-value-v2.excalidraw",
+   "elements": 22,
+   "arrows": 8,
+   "labelledArrows": 8,
+   "frames": 2,
+   "a": 0,
+   "naive_a": 0,
+   "b": 0,
+   "naive_b": 0,
+   "b2": 0,
+   "naive_b2": 0
+  },
+  {
+   "scene": "session19-new-topic-v1.excalidraw",
+   "elements": 31,
+   "arrows": 11,
+   "labelledArrows": 11,
+   "frames": 2,
+   "a": 0,
+   "naive_a": 0,
+   "b": 0,
+   "naive_b": 2,
+   "b2": 0,
+   "naive_b2": 0
+  },
+  {
+   "scene": "session19-post-draw-check-v2.excalidraw",
+   "elements": 14,
+   "arrows": 4,
+   "labelledArrows": 4,
+   "frames": 2,
+   "a": 0,
+   "naive_a": 0,
+   "b": 0,
+   "naive_b": 0,
+   "b2": 0,
+   "naive_b2": 0
+  },
+  {
+   "scene": "session19-steps-v1.excalidraw",
+   "elements": 22,
+   "arrows": 8,
+   "labelledArrows": 8,
+   "frames": 2,
+   "a": 0,
+   "naive_a": 0,
+   "b": 0,
+   "naive_b": 0,
+   "b2": 0,
+   "naive_b2": 0
+  },
+  {
+   "scene": "session19-title-lead-v1.excalidraw",
+   "elements": 23,
+   "arrows": 8,
+   "labelledArrows": 8,
+   "frames": 2,
+   "a": 0,
+   "naive_a": 0,
+   "b": 0,
+   "naive_b": 0,
+   "b2": 0,
+   "naive_b2": 0
+  },
+  {
+   "scene": "session19-zoom-v1.excalidraw",
+   "elements": 27,
+   "arrows": 9,
+   "labelledArrows": 9,
+   "frames": 2,
+   "a": 0,
+   "naive_a": 0,
+   "b": 0,
+   "naive_b": 4,
+   "b2": 0,
+   "naive_b2": 0
+  }
+ ],
+ "totals": {
+  "a": 0,
+  "b": 0,
+  "b2": 0,
+  "naive_a": 0,
+  "naive_b": 361,
+  "naive_b2": 2,
+  "frames": 99,
+  "labelledArrows": 224,
+  "arrows": 553,
+  "framesS31": 37,
+  "framesLabelled": 62
+ },
+ "loo": {
+  "outline": {
+   "a": 0,
+   "b": 0,
+   "b2": 0
+  },
+  "inferEnds": {
+   "a": 0,
+   "b": 0,
+   "b2": 0
+  },
+  "groupMates": {
+   "a": 0,
+   "b": 0,
+   "b2": 0
+  },
+  "containers": {
+   "a": 0,
+   "b": 0,
+   "b2": 0
+  },
+  "minChord": {
+   "a": 0,
+   "b": 0,
+   "b2": 0
+  },
+  "inset": {
+   "a": 0,
+   "b": 0,
+   "b2": 0
+  },
+  "skipElbow": {
+   "a": 0,
+   "b": 0,
+   "b2": 0
+  },
+  "curve": {
+   "a": 0,
+   "b": 0,
+   "b2": 0
+  },
+  "regions": {
+   "a": 0,
+   "b": 1,
+   "b2": 0
+  },
+  "glyphPad": {
+   "a": 0,
+   "b": 0,
+   "b2": 0
+  }
+ },
+ "timing": [
+  {
+   "label": "session31",
+   "elements": 2731,
+   "counts": {
+    "a": 0,
+    "b": 0,
+    "b2": 0,
+    "arrows": 316,
+    "labels": 0
+   },
+   "build": {
+    "median": 2.13,
+    "min": 1.81,
+    "max": 3.94
+   },
+   "a": {
+    "median": 0.28,
+    "min": 0.24,
+    "max": 0.96
+   },
+   "b": {
+    "median": 0.96,
+    "min": 0.8,
+    "max": 1.35
+   },
+   "b2": {
+    "median": 1.51,
+    "min": 1.26,
+    "max": 2.37
+   },
+   "total": {
+    "median": 4.82,
+    "min": 4.16,
+    "max": 6.76
+   }
+  },
+  {
+   "label": "labelled scenes side by side",
+   "elements": 1287,
+   "counts": {
+    "a": 0,
+    "b": 0,
+    "b2": 0,
+    "arrows": 237,
+    "labels": 224
+   },
+   "build": {
+    "median": 1.38,
+    "min": 1.33,
+    "max": 2.09
+   },
+   "a": {
+    "median": 0.42,
+    "min": 0.41,
+    "max": 0.68
+   },
+   "b": {
+    "median": 0.28,
+    "min": 0.28,
+    "max": 0.61
+   },
+   "b2": {
+    "median": 0.45,
+    "min": 0.44,
+    "max": 0.76
+   },
+   "total": {
+    "median": 2.56,
+    "min": 2.48,
+    "max": 3.38
+   }
+  }
+ ]
+}
