@@ -122,7 +122,7 @@ export function expandElementsForExport(
       // and re-imported scenes carry it back into the store — zero-size text
       // renders invisible in consumers that trust stored dimensions.
       if (!base.width || !base.height) {
-        const estimate = estimateTextSize(base.text, base.fontSize);
+        const estimate = estimateTextSize(base.text, base.fontSize, rest.fontFamily);
         base.width = base.width || estimate.width;
         base.height = base.height || estimate.height;
       }
