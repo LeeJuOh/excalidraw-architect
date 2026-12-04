@@ -79,6 +79,9 @@ interface SceneModel {
   fits: LabelFit[];
   members: Member[];
   frame: Member | null;
+  // A shape that holds another shape: a boundary or a domain box.
+  isRegion: (shape: Shape) => boolean;
+  groupsOf: (id: string) => string[];
 }
 
 type Lookup = (id: string) => ServerElement | undefined;
@@ -291,9 +294,27 @@ function elementModel(el: ServerElement, get: Lookup): ElementModel {
 
 const containsBox = (o: Box, i: Box, tol = 0.5): boolean =>
   i.x >= o.x - tol && i.y >= o.y - tol && i.x + i.w <= o.x + o.w + tol && i.y + i.h <= o.y + o.h + tol;
+const holds = (o: Shape, i: Shape): boolean => i !== o && i.w * i.h < o.w * o.h && containsBox(o, i);
 
-function buildModel(models: ElementModel[]): SceneModel {
-  const model: SceneModel = { shapes: [], texts: [], arrows: [], fits: [], members: [], frame: null };
+// Shapes that fully hold another shape, by a sweep over x.
+function findRegions(shapes: Shape[]): Set<string> {
+  const byX = [...shapes].sort((a, b) => a.x - b.x);
+  const regions = new Set<string>();
+  for (const o of byX) {
+    let lo = 0, hi = byX.length;
+    while (lo < hi) { const m = (lo + hi) >> 1; if (byX[m]!.x < o.x - 0.5) lo = m + 1; else hi = m; }
+    for (let k = lo; k < byX.length; k++) {
+      const i = byX[k]!;
+      if (i.x > o.x + o.w) break;
+      if (holds(o, i)) { regions.add(o.id); break; }
+    }
+  }
+  return regions;
+}
+
+function buildModel(models: ElementModel[], isRegion: (shape: Shape) => boolean, get: Lookup): SceneModel {
+  const groupsOf = (id: string): string[] => get(id)?.groupIds ?? [];
+  const model: SceneModel = { shapes: [], texts: [], arrows: [], fits: [], members: [], frame: null, isRegion, groupsOf };
   for (const m of models) {
     if (m.shape) model.shapes.push(m.shape);
     if (m.text) model.texts.push(m.text);
@@ -330,6 +351,24 @@ function pairs<T extends Box>(list: T[], visit: (a: T, b: T) => void): void {
       if (b.y < a.y + a.h && a.y < b.y + b.h) visit(a, b);
     }
   }
+}
+
+// The items whose boxes touch a query box.
+function spatialIndex<T extends Box>(list: T[]): (box: Box) => T[] {
+  const s = [...list].sort((a, b) => a.x - b.x);
+  const maxW = Math.max(0, ...s.map(t => t.w));
+  return box => {
+    const out: T[] = [];
+    let lo = 0, hi = s.length;
+    const x0 = box.x - maxW;
+    while (lo < hi) { const m = (lo + hi) >> 1; if (s[m]!.x < x0) lo = m + 1; else hi = m; }
+    for (let i = lo; i < s.length; i++) {
+      const t = s[i]!;
+      if (t.x > box.x + box.w) break;
+      if (t.x + t.w >= box.x && t.y <= box.y + box.h && t.y + t.h >= box.y) out.push(t);
+    }
+    return out;
+  };
 }
 
 const grow = (b: Box, d: number): Box => ({ x: b.x - d, y: b.y - d, w: b.w + 2 * d, h: b.h + 2 * d });
@@ -374,6 +413,57 @@ function outlinesMeet(a: Shape, b: Shape): boolean {
   }
   return true;
 }
+
+// The part [t0, t1] of segment a->b inside an outline, or null.
+function clipSegment(a: Point, b: Point, s: Box, outline: Outline): [number, number] | null {
+  const dx = b[0] - a[0], dy = b[1] - a[1];
+  if (outline === 'ellipse') {
+    const rx = s.w / 2, ry = s.h / 2;
+    if (rx <= 0 || ry <= 0) return null;
+    const cx = s.x + rx, cy = s.y + ry;
+    const ox = (a[0] - cx) / rx, oy = (a[1] - cy) / ry, vx = dx / rx, vy = dy / ry;
+    const A = vx * vx + vy * vy, B = 2 * (ox * vx + oy * vy), C = ox * ox + oy * oy - 1;
+    if (A === 0) return C <= 0 ? [0, 1] : null;
+    const D = B * B - 4 * A * C;
+    if (D <= 0) return null;
+    const r = Math.sqrt(D);
+    const t0 = Math.max(0, (-B - r) / (2 * A)), t1 = Math.min(1, (-B + r) / (2 * A));
+    return t1 > t0 ? [t0, t1] : null;
+  }
+  const poly = polygonOf(s, outline);
+  let t0 = 0, t1 = 1;
+  for (let i = 0; i < poly.length; i++) {
+    const p = poly[i]!, q = poly[(i + 1) % poly.length]!;
+    const nx = q[1] - p[1], ny = p[0] - q[0];
+    const num = nx * (p[0] - a[0]) + ny * (p[1] - a[1]), den = nx * dx + ny * dy;
+    if (den === 0) { if (num < 0) return null; continue; }
+    const t = num / den;
+    if (den < 0) t0 = Math.max(t0, t); else t1 = Math.min(t1, t);
+    if (t0 >= t1) return null;
+  }
+  return [t0, t1];
+}
+
+// Length of the path that runs inside an outline.
+function lengthInside(line: Point[], s: Box, outline: Outline): number {
+  let length = 0;
+  for (let i = 0; i < line.length - 1; i++) {
+    const a = line[i]!, b = line[i + 1]!;
+    const r = clipSegment(a, b, s, outline);
+    if (r) length += (r[1] - r[0]) * Math.hypot(b[0] - a[0], b[1] - a[1]);
+  }
+  return length;
+}
+
+function pointNear(p: Point, s: Box, outline: Outline, pad: number): boolean {
+  const g = grow(s, pad);
+  const rx = g.w / 2, ry = g.h / 2;
+  if (outline === 'ellipse') return rx > 0 && ry > 0 && ((p[0] - g.x - rx) / rx) ** 2 + ((p[1] - g.y - ry) / ry) ** 2 <= 1;
+  if (outline === 'diamond') return rx > 0 && ry > 0 && Math.abs(p[0] - g.x - rx) / rx + Math.abs(p[1] - g.y - ry) / ry <= 1;
+  return p[0] >= g.x && p[0] <= g.x + g.w && p[1] >= g.y && p[1] <= g.y + g.h;
+}
+
+const glyphsOf = (t: Text): Box => ({ x: t.x, y: t.y + t.pad, w: t.w, h: Math.max(0, t.h - 2 * t.pad) });
 
 // ---- checks ----
 
@@ -432,11 +522,101 @@ const textOverlaps: Check = ({ shapes, texts }) => {
   return out;
 };
 
+const unboundEnds = (a: Arrow): Point[] => [
+  ...(a.startBound ? [] : [a.points[0]!]),
+  ...(a.endBound ? [] : [a.points[a.points.length - 1]!])
+];
+
+// The end shapes of an arrow, plus the shapes the rules treat as its ends: a
+// shape within 12 px of an unbound end, and shapes grouped with an end.
+function endShapes(a: Arrow, near: (box: Box) => Shape[], model: SceneModel, withGroupMates: boolean): Set<string> {
+  const ends = new Set(a.ends);
+  const candidates = near(grow(boxOfPoints(a.points), 14));
+  for (const p of unboundEnds(a)) for (const s of candidates) if (pointNear(p, s, s.outline, 12)) ends.add(s.id);
+  if (withGroupMates) {
+    const groups = new Set(a.groups);
+    for (const id of ends) for (const g of model.groupsOf(id)) groups.add(g);
+    for (const s of candidates) if (s.groups.some(g => groups.has(g))) ends.add(s.id);
+  }
+  return ends;
+}
+
+const arrowsThroughShapes: Check = model => {
+  const near = spatialIndex(model.shapes);
+  const out: LayoutProblem[] = [];
+  for (const a of model.arrows) {
+    if (!a.line) continue;
+    const ends = endShapes(a, near, model, true);
+    for (const s of near(grow(boxOfPoints(a.line), 1))) {
+      if (ends.has(s.id) || lengthInside(a.line, s, s.outline) <= 0) continue;
+      // Crossing the border of a boundary is a line crossing, not a problem.
+      if (!model.isRegion(s)) out.push({ kind: 'arrow_through_shape', arrowId: a.id, shapeId: s.id });
+    }
+  }
+  return out;
+};
+
+const arrowsThroughText: Check = model => {
+  const near = spatialIndex(model.texts);
+  const nearShapes = spatialIndex(model.shapes);
+  const out: LayoutProblem[] = [];
+  for (const a of model.arrows) {
+    if (!a.line) continue;
+    const ends = endShapes(a, nearShapes, model, true);
+    const endGroups = new Set(a.groups);
+    for (const id of ends) for (const g of model.groupsOf(id)) endGroups.add(g);
+    const points = unboundEnds(a);
+    for (const t of near(grow(boxOfPoints(a.line), 1))) {
+      // Excalidraw cuts the line under its own label.
+      if (t.role === 'arrow' && t.id === a.id) continue;
+      if (t.role === 'box' && ends.has(t.id)) continue;
+      if (t.groups.some(g => endGroups.has(g))) continue;
+      // An arrow that points at a text.
+      if (points.some(p => pointNear(p, t, 'rect', 12))) continue;
+      if (lengthInside(a.line, glyphsOf(t), 'rect') > 0) out.push({ kind: 'arrow_through_text', arrowId: a.id, textId: t.id });
+    }
+  }
+  return out;
+};
+
+const arrowLabelOverlaps: Check = model => {
+  const nearShapes = spatialIndex(model.shapes);
+  const nearTexts = spatialIndex(model.texts);
+  const out: LayoutProblem[] = [];
+  for (const a of model.arrows) {
+    if (!a.label || !a.line) continue;
+    const L = glyphsOf(a.label);
+    const ends = endShapes(a, nearShapes, model, false);
+    for (const s of nearShapes(L)) {
+      if (s.groups.some(g => a.groups.includes(g))) continue;
+      if (!boxMeetsOutline(L, s)) continue;
+      // A label inside a boundary the arrow runs in is fine.
+      if (!ends.has(s.id) && containsBox(s, L)) continue;
+      out.push({ kind: 'arrow_label_overlap', arrowId: a.id, otherId: s.id });
+    }
+    for (const t of nearTexts(L)) {
+      if (t.role === 'arrow' && t.id === a.id) continue;
+      if (t.groups.some(g => a.groups.includes(g))) continue;
+      if (!meets(L, glyphsOf(t))) continue;
+      const [arrowId, otherId] = t.role === 'arrow' ? sorted(a.id, t.id) : [a.id, t.id];
+      out.push({ kind: 'arrow_label_overlap', arrowId, otherId });
+    }
+  }
+  return out;
+};
+
+const uncheckedArrows: Check = ({ arrows }) =>
+  arrows.filter(a => !a.line).map(a => ({ kind: 'arrow_unchecked', arrowId: a.id }));
+
 const CHECKS: Check[] = [
   overlaps,
   labelOverflows,
   outsideFrame,
-  textOverlaps
+  textOverlaps,
+  arrowLabelOverlaps,
+  arrowsThroughShapes,
+  arrowsThroughText,
+  uncheckedArrows
 ];
 
 const KIND_ORDER: LayoutProblem['kind'][] = [
@@ -459,11 +639,14 @@ export function layoutProblemIds(p: LayoutProblem): string[] {
 
 const keyOf = (p: LayoutProblem): string => `${p.kind}\u0000${layoutProblemIds(p).join('\u0000')}`;
 
-// Deduplicated, in a stable order.
+// Deduplicated, in a stable order. An arrow through a box also crosses that
+// box's label; only the box is reported.
 function finish(problems: LayoutProblem[]): LayoutProblem[] {
   const unique = new Map<string, LayoutProblem>();
   for (const p of problems) unique.set(keyOf(p), p);
+  const throughShape = new Set([...unique.values()].filter(p => p.kind === 'arrow_through_shape').map(p => `${p.arrowId}\u0000${p.shapeId}`));
   return [...unique.entries()]
+    .filter(([, p]) => !(p.kind === 'arrow_through_text' && throughShape.has(`${p.arrowId}\u0000${p.textId}`)))
     .sort(([ka, a], [kb, b]) => KIND_ORDER.indexOf(a.kind) - KIND_ORDER.indexOf(b.kind) || (ka < kb ? -1 : ka > kb ? 1 : 0))
     .map(([, p]) => p);
 }
@@ -485,7 +668,10 @@ export function findLayoutProblems(elements: ServerElement[]): LayoutProblem[] {
     drawings.set(key, list);
   }
   const problems: LayoutProblem[] = [];
-  for (const models of drawings.values()) problems.push(...runChecks(buildModel(models)));
+  for (const models of drawings.values()) {
+    const regions = findRegions(models.flatMap(m => (m.shape ? [m.shape] : [])));
+    problems.push(...runChecks(buildModel(models, shape => regions.has(shape.id), get)));
+  }
   return finish(problems);
 }
 
@@ -531,7 +717,8 @@ function mayReach(el: ServerElement, q: Box, get: Lookup): boolean {
   return y + (el.height ?? 0) >= q.y || !!el.label?.text || !!boundLabelOf(el, get);
 }
 
-// Elements that may relate to a written one lie within this margin of it.
+// Every rule that relates two elements needs them within 14 px: the 12 px end
+// rule and the 1 px tolerance of the others.
 const NEAR = 14;
 
 function problemsNear(frameId: string, drawing: ServerElement[], written: ServerElement[], get: Lookup): LayoutProblem[] {
@@ -542,10 +729,11 @@ function problemsNear(frameId: string, drawing: ServerElement[], written: Server
     return m;
   };
   const selected = new Set<ServerElement>(written);
-  const pickNear = (q: Box | null): void => {
+  const pickNear = (q: Box | null, shapesOnly: boolean): void => {
     if (!q) return;
     for (const el of drawing) {
       if (!mayReach(el, q, get) || selected.has(el) || el.isDeleted) continue;
+      if (shapesOnly && !SHAPE_TYPES.has(el.type)) continue;
       const extent = modelOf(el).extent;
       if (extent && touches(extent, q)) selected.add(el);
     }
@@ -555,11 +743,29 @@ function problemsNear(frameId: string, drawing: ServerElement[], written: Server
   if (written.some(el => el.type === 'frame')) for (const el of drawing) { if (!el.isDeleted) selected.add(el); }
   else {
     const query = unionBoxes(written.flatMap(el => { const e = modelOf(el).extent; return e ? [e] : []; }));
-    pickNear(query && grow(query, NEAR));
+    pickNear(query && grow(query, NEAR), false);
+    // An untouched arrow's inferred end shapes decide which shapes it may cross.
+    const ends = [...selected].flatMap(el => {
+      const arrow = written.includes(el) ? undefined : modelOf(el).arrow;
+      return arrow ? unboundEnds(arrow).map(([x, y]) => ({ x: x - 12.5, y: y - 12.5, w: 25, h: 25 })) : [];
+    });
+    pickNear(unionBoxes(ends), true);
   }
   if (isLive(frame) && frame.type === 'frame') selected.add(frame);
 
-  return runChecks(buildModel([...selected].map(modelOf)));
+  const regions = new Map<Shape, boolean>();
+  const isRegion = (o: Shape): boolean => {
+    let region = regions.get(o);
+    if (region === undefined) {
+      region = drawing.some(el => SHAPE_TYPES.has(el.type) && !el.isDeleted &&
+        el.x >= o.x - 0.5 && el.x + (el.width ?? 0) <= o.x + o.w + 0.5 &&
+        el.y >= o.y - 0.5 && el.y + (el.height ?? 0) <= o.y + o.h + 0.5 &&
+        holds(o, modelOf(el).shape!));
+      regions.set(o, region);
+    }
+    return region;
+  };
+  return runChecks(buildModel([...selected].map(modelOf), isRegion, get));
 }
 
 const involves = (p: LayoutProblem, ids: Set<string>): boolean => layoutProblemIds(p).some(id => ids.has(id));

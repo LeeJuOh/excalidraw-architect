@@ -11,6 +11,7 @@ import os from 'node:os';
 import path, { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import * as boxFixture from './layout-fixture.mjs';
+import * as arrowFixture from './layout-fixture-arrows.mjs';
 
 const repoRoot = join(dirname(fileURLToPath(import.meta.url)), '..');
 const dist = join(repoRoot, 'dist');
@@ -103,6 +104,7 @@ const report = (name, s) =>
     `false ${s.falseFinds.length}${s.falseFinds.length ? ` (${s.falseFinds.join(', ')})` : ''}`);
 
 let boxStore = [];
+let arrowStore = [];
 
 async function boxFixtureMeetsTheBar() {
   const created = await create(boxFixture.fixtureElements());
@@ -122,6 +124,18 @@ async function boxFixtureMeetsTheBar() {
   report('33-case fixture', s);
   assert.equal(s.found.length, 20, `must find all 20: missed ${s.missed.join(', ')}`);
   assert.ok(s.falseFinds.length <= 1, `at most 1 false finding: ${s.falseFinds.join(', ')}`);
+}
+
+async function arrowFixtureMeetsTheBar() {
+  const created = await create(arrowFixture.fixtureElements());
+  assert.equal(created.status, 200, JSON.stringify(created.json).slice(0, 300));
+  arrowStore = await all();
+  const s = score(arrowFixture.fixtureCases, findLayoutProblems(arrowStore));
+  report('34-case arrow fixture', s);
+  assert.equal(s.found.length, 13, `must find 13 of 14: missed ${[...s.missed, ...s.unchecked].join(', ')}`);
+  assert.deepEqual(s.missed, [], 'the one not found is reported as arrow_unchecked');
+  assert.equal(s.unchecked.length, 1);
+  assert.deepEqual(s.falseFinds, [], 'no false finding');
 }
 
 // ---- one write against the full check ----
@@ -220,7 +234,7 @@ function assertScopeMatchesFullCheck(elements, writtenSets, label) {
 
 async function oneWriteMatchesTheFullCheck() {
   let sets = 0, problems = 0;
-  for (const [label, elements] of [['33-case store', boxStore]]) {
+  for (const [label, elements] of [['33-case store', boxStore], ['arrow store', arrowStore]]) {
     const ids = elements.map(el => el.id);
     const rnd = mulberry32(7);
     const writtenSets = [...ids.map(id => [id]), ...Array.from({ length: 60 }, () => ids.filter(() => rnd() < 0.05))];
@@ -248,6 +262,7 @@ function agentTextSaysWhatToDo() {
 
 const cases = [
   ['33-case fixture: all 20 problems found, at most 1 false', boxFixtureMeetsTheBar],
+  ['34-case arrow fixture: 13 of 14 found, the other unchecked, none false', arrowFixtureMeetsTheBar],
   ['one write reports the full check filtered to what it touched', oneWriteMatchesTheFullCheck],
   ['the agent text names each problem and what to do', agentTextSaysWhatToDo]
 ];
