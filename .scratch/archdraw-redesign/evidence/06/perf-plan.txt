@@ -1,0 +1,17 @@
+{
+ "node": "v24.22.1",
+ "noParts": {
+  "elements": 2731,
+  "runs": 51,
+  "medianMs": 0.062,
+  "minMs": 0.054,
+  "maxMs": 0.268
+ },
+ "with67Cylinders": {
+  "elements": 2798,
+  "runs": 51,
+  "medianMs": 0.379,
+  "minMs": 0.348,
+  "maxMs": 0.559
+ }
+}

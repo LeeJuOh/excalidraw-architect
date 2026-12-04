@@ -1,0 +1,179 @@
+{
+  "key": "dc0d79",
+  "model": "opus",
+  "steps": {
+    "afterAgent": {
+      "id": "orders_db",
+      "body": {
+        "x": 360,
+        "y": 150,
+        "width": 200,
+        "height": 80
+      },
+      "lines": [
+        {
+          "id": "orders_db~deco",
+          "locked": true,
+          "box": {
+            "x": 360,
+            "y": 150,
+            "w": 200,
+            "h": 80
+          },
+          "cap": 16
+        }
+      ],
+      "label": {
+        "text": "주문 저장소\ndatabase · orders DB",
+        "fontSize": 16
+      },
+      "arrows": [
+        {
+          "id": "mx93lti49hul5bubac9",
+          "start": "order_api",
+          "end": "orders_db"
+        },
+        {
+          "id": "mx93lti45duq8a9w3x6",
+          "start": "orders_db",
+          "end": "billing"
+        }
+      ]
+    },
+    "afterResize": {
+      "id": "orders_db",
+      "body": {
+        "x": 360,
+        "y": 150,
+        "width": 440,
+        "height": 220.00000000000003
+      },
+      "lines": [
+        {
+          "id": "orders_db~deco",
+          "locked": true,
+          "box": {
+            "x": 360,
+            "y": 150,
+            "w": 440,
+            "h": 220
+          },
+          "cap": 16
+        }
+      ],
+      "label": {
+        "text": "주문 저장소\ndatabase · orders DB",
+        "fontSize": 16
+      },
+      "arrows": [
+        {
+          "id": "mx93lti49hul5bubac9",
+          "start": "order_api",
+          "end": "orders_db"
+        },
+        {
+          "id": "mx93lti45duq8a9w3x6",
+          "start": "orders_db",
+          "end": "billing"
+        }
+      ]
+    },
+    "afterUserArrow": {
+      "id": "orders_db",
+      "body": {
+        "x": 360,
+        "y": 150,
+        "width": 440,
+        "height": 220.00000000000003
+      },
+      "lines": [
+        {
+          "id": "orders_db~deco",
+          "locked": true,
+          "box": {
+            "x": 360,
+            "y": 150,
+            "w": 440,
+            "h": 220
+          },
+          "cap": 16
+        }
+      ],
+      "label": {
+        "text": "주문 저장소\ndatabase · orders DB",
+        "fontSize": 16
+      },
+      "arrows": [
+        {
+          "id": "mx93lti49hul5bubac9",
+          "start": "order_api",
+          "end": "orders_db"
+        },
+        {
+          "id": "mx93lti45duq8a9w3x6",
+          "start": "orders_db",
+          "end": "billing"
+        },
+        {
+          "id": "b4s8mwush26IwQ9nK88J6",
+          "start": null,
+          "end": "orders_db"
+        }
+      ]
+    },
+    "afterReload": {
+      "id": "orders_db",
+      "body": {
+        "x": 360,
+        "y": 150,
+        "width": 440,
+        "height": 220.00000000000003
+      },
+      "lines": [
+        {
+          "id": "orders_db~deco",
+          "locked": true,
+          "box": {
+            "x": 360,
+            "y": 150,
+            "w": 440,
+            "h": 220
+          },
+          "cap": 16
+        }
+      ],
+      "label": {
+        "text": "주문 저장소\ndatabase · orders DB",
+        "fontSize": 16
+      },
+      "arrows": [
+        {
+          "id": "mx93lti49hul5bubac9",
+          "start": "order_api",
+          "end": "orders_db"
+        },
+        {
+          "id": "mx93lti45duq8a9w3x6",
+          "start": "orders_db",
+          "end": "billing"
+        },
+        {
+          "id": "b4s8mwush26IwQ9nK88J6",
+          "start": null,
+          "end": "orders_db"
+        }
+      ]
+    }
+  },
+  "hostExit": 0,
+  "finalAnswer": "세션 dc0d79에 그림을 다 그렸고, 스크린샷으로 확인했습니다. 새 세션은 만들지 않았습니다.\n\n- **그린 내용:** 왼쪽에서 오른쪽으로 order-api 상자 → orders DB → billing 상자가 놓여 있습니다. orders DB는 원통입니다. 첫 번째 화살표의 라벨은 \"주문 쓰기 / write\"이고, 두 번째 화살표의 라벨은 \"주문 읽기 / read\"입니다. 맨 위에 제목과 한 줄 요약을 넣었고, 아래에 범례를 넣었습니다.\n- **화살표 방향:** 두 화살표 모두 데이터가 흐르는 방향을 가리킵니다. 그래서 billing의 읽기 화살표는 DB에서 billing 쪽을 향합니다. 이 규칙은 범례에 적었습니다.\n- **근거:** 프로젝트 폴더에 코드가 없습니다. 그래서 이 관계는 코드로 확인하지 못했고, 요청하신 설계 내용으로 기록했습니다.\n- **보기 문제:** 화살표가 짧아서 라벨 글자가 화살표 선에 조금 겹칩니다.\n- **저장:** 그림은 아직 파일로 저장되지 않았습니다.",
+  "toolCalls": [
+    "ToolSearch",
+    "session_attach",
+    "describe_scene",
+    "Bash",
+    "batch_create_elements",
+    "get_canvas_screenshot"
+  ],
+  "exported": "export.png"
+}

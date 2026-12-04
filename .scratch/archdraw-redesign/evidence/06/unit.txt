@@ -1,0 +1,142 @@
+# unit checks in CI order at b1bc685, 2026-12-04 23:49
+
+## npm run type-check
+exit 0
+
+## npm run type-check:frontend
+exit 0
+
+## npm run build
+exit 0
+✓ 2585 modules transformed.
+✓ built in 7.41s
+
+## npm test
+exit 0
+Generated files match package.json (7 files).
+skill-docs: all assertions passed (SKILL.md 306 lines, 23 situations)
+ok - server/discover advertises the modern era
+ok - direct tool calls work without initialization
+ok - unsupported protocol revisions are refused
+ok - malformed _meta envelopes are refused
+ok - legacy 2025-06-18 initialize still works
+ok - initialize carries the canvas guide summary
+ok - guide://canvas serves the guide verbatim
+ok - the CLI guide command prints the guide verbatim
+ok - prompt archdraw serves the skill body
+ok - the skill references are resources named guide:// plus their path
+ok - a resource name outside the list is refused
+ok - a missing canvas guide fails startup with a reason
+ok - a missing skill folder fails startup with a reason
+All 13 stdio wire checks passed using node.
+Local bind check passed on port 32857 using node: default bind is IPv4 loopback only, duplicate startup fails, and HOST=:: is guarded.
+data-dir: all assertions passed
+ok - session start needs --project
+ok - two session starts give two separate canvases; list and end work per key
+ok - project root: git root, plain folder, worktree; not the cwd
+ok - canvas commands without --session fail for 0, 1 and many live sessions
+ok - dead canvas sessions vanish from session list
+ok - a taken session key is never overwritten
+ok - upstream single-server commands and settings are gone
+ok - MCP: nothing starts a canvas before session_start
+ok - MCP: two processes, two canvases; attach and end
+ok - MCP: a killed canvas server is reported with its key
+ok - a canvas outlives its agent and ends after the idle timeout with no connections
+All 11 session checks passed.
+ok - batch creates a named frame with children, sized from them
+ok - bad frameId is rejected with the id, nothing created
+ok - frame without size or children is rejected
+ok - frame grows for outside children only, with margin 40
+ok - a child the user dragged out does not grow the frame on a sibling write
+ok - a text update grows the frame by the new text, not the old measurement
+ok - server updates keep one label; delete announces labels before boxes
+ok - unmeasured text and arrow bends are estimated
+ok - moving a frame carries children; resize stops at children range
+ok - deleting a frame deletes its children, frame announced last
+ok - describe groups by frame with counts, outside group last
+ok - export label text follows its container frame
+ok - MCP batch keeps name and frameId; a refused batch names the bad id
+frame checks passed
+ok - a box turned borderless, or given its first label, gets a dark label
+ok - a borderless box gets a dark label, on the canvas and in export
+ok - box and arrow labels carry their own font
+ok - missing font gets Nunito, 16 for boxes and text, 14 for arrow labels
+ok - a text-only label update keeps font and size, before and after sync
+ok - a font-only label change replaces the stored label text
+ok - a font-only box update reaches the label
+ok - a label added by an update gets the defaults
+ok - export reads the label font first, then the defaults
+font checks passed
+snapshots: all 10 cases passed
+export: all 33 cases passed
+origin: all 8 cases passed
+ok - a code arrow whose quote is in the file once is created as drawn
+ok - a quote not in the file is refused with both fixes, nothing created
+ok - a quote found twice is refused with the count until narrowed
+ok - whitespace is ignored, even where one side has none; multi-line quotes match
+ok - missing path or quote, unknown tag and wrong types are refused
+ok - absolute, .., .git and links out of the project are refused
+ok - one bad element refuses the whole batch and every bad one is listed
+ok - a code-tagged box is checked the same way
+ok - valid evidence on an inferred dashed line keeps the dash and label
+ok - text that is in the file but unrelated passes
+ok - design and log tags are stored without a check
+ok - describe shows the tag; the drawn scene has no tag text
+ok - elements without a tag behave as before
+ok - update checks evidence only when the write carries it
+ok - MCP create/batch/update and CLI add/apply/update give the same result
+ok - snapshot restore, import and duplicate keep stale code evidence and list it first, CLI and MCP
+evidence checks passed
+ok - 33-case fixture: all 20 problems found, at most 1 false
+ok - 34-case arrow fixture: 13 of 14 found, the other unchecked, none false
+ok - a batch reports its overlap; the fixing update reports none
+ok - problems among untouched elements are not repeated
+ok - a copy (restore, import) reports nothing
+ok - label growth and a member past the frame border are reported
+ok - the synced form is read once, with the grown box
+ok - one write reports the full check filtered to what it touched
+ok - the agent text names each problem and what to do
+layout checks passed
+ok - MCP draws a cylinder as one body and one locked line; describe shows the body
+ok - the layout check reports a part once, as its body
+ok - PUT resizing the body refits the stored line and tells the tabs
+ok - a sync that resized the body gets a fitted line back
+ok - move, align and a frame move keep the line on the body
+ok - stroke, dash and opacity written to the body show on its line
+ok - delete, duplicate, restore and import keep one line per body
+ok - part is set on a rectangle at creation only
+part checks passed
+
+## npx playwright test
+exit 0
+  ✓   1 tests/browser/export-frame.spec.mjs:28:1 › one frame exports alone, at the size of that frame (7.2s)
+  ✓   2 tests/browser/export-frame.spec.mjs:35:1 › without a frame the image still holds both frames (6.5s)
+  ✓   3 tests/browser/part-resize.spec.mjs:66:1 › resizing, an arrow, duplicate and delete keep the cylinder whole (8.2s)
+  ✓   4 tests/browser/part-resize.spec.mjs:115:1 › an agent resize with the tab open fits the line without a tab sync (5.3s)
+  ✓   5 tests/browser/scene-reload.spec.mjs:65:1 › native frame survives real WebSocket load, repeated reload and sync (618ms)
+  ✓   6 tests/browser/scene-reload.spec.mjs:77:1 › HTTP fallback restores frames when the initial WebSocket scene is missed (422ms)
+  ✓   7 tests/browser/scene-reload.spec.mjs:84:1 › a frame drawn with the UI survives sync, reload and another edit (606ms)
+  ✓   8 tests/browser/scene-reload.spec.mjs:112:1 › reconnect and server incremental updates preserve an existing frame (3.9s)
+  ✓   9 tests/browser/scene-reload.spec.mjs:131:1 › successful Mermaid import and SVG export retain the frame scene (3.5s)
+  ✓  10 tests/browser/scene-reload.spec.mjs:150:1 › HTTP failure pauses sync and a successful retry recovers the scene (468ms)
+  ✓  11 tests/browser/scene-reload.spec.mjs:169:1 › a screenshot from a single paused tab fails at once with the tab error (195ms)
+  ✓  12 tests/browser/scene-reload.spec.mjs:177:1 › a screenshot with one paused tab and one loaded tab returns the loaded image (3.6s)
+  ✓  13 tests/browser/scene-reload.spec.mjs:188:1 › mixed native elements retain stacking order, bindings and shorthand labels (424ms)
+  ✓  14 tests/browser/scene-reload.spec.mjs:208:3 › unknown element type blocks manual, automatic and Mermaid sync without changing server data (2.2s)
+  ✓  15 tests/browser/scene-reload.spec.mjs:208:3 › silently filtered tiny frame blocks manual, automatic and Mermaid sync without changing server data (2.2s)
+  ✓  16 tests/browser/scene-reload.spec.mjs:231:1 › failed remote restore preserves visible scene and cancels a pending autosync (2.1s)
+  ✓  17 tests/browser/scene-reload.spec.mjs:256:1 › an older HTTP success cannot unlock sync after a newer WebSocket failure (614ms)
+  ✓  18 tests/browser/scene-reload.spec.mjs:272:1 › a newer empty WebSocket scene wins over an older HTTP scene (713ms)
+  ✓  19 tests/browser/scene-reload.spec.mjs:287:1 › explicit clear succeeds after loading and remains empty on reload (500ms)
+  ✓  20 tests/browser/scene-reload.spec.mjs:297:1 › normal select-all deletion can still autosync an empty scene (2.4s)
+  ✓  21 tests/browser/scene-reload.spec.mjs:313:1 › failed clear keeps the visible and saved scene protected (485ms)
+  ✓  22 tests/browser/scene-reload.spec.mjs:325:1 › server updates to a labelled box keep one label and apply new label text (470ms)
+  ✓  23 tests/browser/scene-reload.spec.mjs:342:1 › first load measures text after its font file arrives (2.1s)
+  ✓  24 tests/browser/scene-reload.spec.mjs:389:1 › code evidence survives a browser drag and sync (411ms)
+  ✓  25 tests/browser/scene-reload.spec.mjs:398:1 › a browser move syncs even after the evidence code is gone (420ms)
+  ✓  26 tests/browser/scene-reload.spec.mjs:408:1 › code evidence survives a browser reload (336ms)
+  ✓  27 tests/browser/scene-reload.spec.mjs:416:1 › sync ignores the evidence a browser sends (7ms)
+  ✓  28 tests/browser/scene-reload.spec.mjs:426:1 › a browser copy of an evidence arrow carries no evidence (423ms)
+  ✓  29 tests/browser/scene-reload.spec.mjs:438:1 › a canvas screenshot shows no evidence text (3.4s)
+  ✓  30 tests/browser/scene-reload.spec.mjs:453:1 › repeated screenshots leave a bound arrow and its saved state exactly as they were (9.5s)
+  30 passed (1.2m)
