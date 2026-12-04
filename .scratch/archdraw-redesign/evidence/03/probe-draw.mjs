@@ -1,14 +1,17 @@
 #!/usr/bin/env node
 // PR 03 performance probe: the time of one draw response on the probe scene.
 //
-//   node probe-draw.mjs <repo checkout with a built dist/> [timed writes]
+//   node probe-draw.mjs <repo checkout with a built dist/> [timed writes] [batch|update]
 //
 // Boots that checkout's dist/server.js with a sandbox HOME, loads the probe
 // scene (snapshot session31-q12-steps-v1, 2731 elements) through
 // /api/elements/sync, the way a tab that has synced leaves the store, and then
-// times POST /api/elements/batch for a small drawing (two labelled boxes and
-// a bound arrow) placed inside the largest frame, n_a (168 members). Each
-// write is deleted again (not timed) so every write sees the same store.
+// times one kind of draw request inside the largest frame, n_a (168 members):
+//   batch  (default) POST /api/elements/batch for a small drawing (two
+//          labelled boxes and a bound arrow). Each write is deleted again (not
+//          timed) so every write sees the same store.
+//   update PUT /api/elements/:id that moves one labelled box 10 px right and
+//          back, the request an agent sends to fix a layout.
 // Prints one JSON line: the median, p90 and max of the timed writes.
 
 import { spawn } from 'node:child_process';
@@ -20,6 +23,7 @@ import { pathToFileURL } from 'node:url';
 
 const repo = path.resolve(process.argv[2] ?? '.');
 const timed = Number(process.argv[3] ?? 30);
+const mode = process.argv[4] ?? 'batch';
 const WARMUP = 10;
 const SNAPSHOT = path.join(os.homedir(), '.excalidraw-architect/snapshots/excalidraw-architect-10a92a5b/session31-q12-steps-v1.excalidraw');
 const FRAME = 'n_a';
@@ -73,14 +77,27 @@ try {
 
   const samples = [];
   let problems = null;
-  for (let i = 0; i < WARMUP + timed; i++) {
-    const elements = drawing(i);
-    const started = performance.now();
-    const result = await api('POST', '/api/elements/batch', { elements });
-    const ms = performance.now() - started;
-    if (i >= WARMUP) samples.push(ms);
-    problems ??= result.layoutProblems ?? 'absent';
-    for (const el of result.elements) await api('DELETE', `/api/elements/${el.id}`);
+  if (mode === 'update') {
+    const [box] = drawing('u');
+    await api('POST', '/api/elements/batch', { elements: [box] });
+    for (let i = 0; i < WARMUP + timed; i++) {
+      const started = performance.now();
+      const result = await api('PUT', `/api/elements/${box.id}`, { x: box.x + (i % 2 === 0 ? 10 : 0) });
+      const ms = performance.now() - started;
+      if (i >= WARMUP) samples.push(ms);
+      problems ??= result.layoutProblems ?? 'absent';
+    }
+    await api('DELETE', `/api/elements/${box.id}`);
+  } else {
+    for (let i = 0; i < WARMUP + timed; i++) {
+      const elements = drawing(i);
+      const started = performance.now();
+      const result = await api('POST', '/api/elements/batch', { elements });
+      const ms = performance.now() - started;
+      if (i >= WARMUP) samples.push(ms);
+      problems ??= result.layoutProblems ?? 'absent';
+      for (const el of result.elements) await api('DELETE', `/api/elements/${el.id}`);
+    }
   }
   const after = (await api('GET', '/api/elements')).count;
   if (after !== before) throw new Error(`store drifted: ${before} -> ${after} elements`);
@@ -90,6 +107,7 @@ try {
   const round = v => Math.round(v * 100) / 100;
   console.log(JSON.stringify({
     repo: path.basename(repo),
+    mode,
     sceneElements: before,
     timed: samples.length,
     medianMs: round(at(0.5)),
