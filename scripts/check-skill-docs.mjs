@@ -111,10 +111,11 @@ for (const name of DRAWING_FILES) {
   );
 }
 
-// The fixed labels distinctive enough to grep for: two of the canvas spec's
-// four line labels, and its change-status labels. The other two ("response:",
-// "inferred") are ordinary English, so they are read for, not checked here.
-const FIXED_LABELS = ['[sync]', '[async]', '[added]', '[removed]', '[modified]'];
+// The canvas spec's fixed strings distinctive enough to grep for: its marks for
+// what the agent could not confirm, made up or found untested, and two of its
+// change marks. `NEW` and `async` are ordinary words, so they are read for,
+// not checked here.
+const FIXED_LABELS = ['unknown:', 'no test:', 'example:', 'CHANGED', 'REMOVED'];
 for (const [name, text] of Object.entries(FILES)) {
   for (const label of FIXED_LABELS) {
     assert.ok(

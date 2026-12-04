@@ -147,15 +147,17 @@ const arrow = (id, evidence, extra = {}) => ({
 const twoBoxes = () => [box('order', 0), box('payment', 320)];
 
 // The refusal names the element, path, quote and reason, and gives exactly the
-// two ways out: a correct quote, or no code evidence and an inferred dashed line.
+// two ways out: a correct quote, or no code evidence and a solid line marked
+// `unknown:` (canvas guide: dashed means asynchronous, never a guess).
 function assertRefusal(error, { id, file, quote, reason }) {
   assert.match(error, new RegExp(id));
   assert.ok(error.includes(file), `error names the path ${file}: ${error}`);
   assert.ok(error.includes(quote), `error names the quote ${quote}: ${error}`);
   assert.match(error, reason);
   assert.match(error, /quote/i);
-  assert.match(error, /inferred/i);
-  assert.match(error, /dashed/i);
+  assert.match(error, /unknown:/, 'the refusal points at the unknown: mark');
+  assert.match(error, /solid/i, 'the refusal keeps the line solid');
+  assert.doesNotMatch(error, /dashed|inferred/i, 'no hint to draw a guess dashed');
   assert.doesNotMatch(error, /design/i, 'no hint to switch the tag to design');
 }
 

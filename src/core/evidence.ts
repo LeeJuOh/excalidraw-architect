@@ -131,6 +131,7 @@ export function assertEvidence(elements: EvidenceCarrier[], projectRoot: string)
     `Evidence check failed for ${problems.length} element(s); nothing was created or changed.`,
     ...problems.map(describeProblem),
     'Fix each one in one of two ways: correct the quote so it is code text that appears exactly once in that file, ' +
-    'or, if you cannot confirm the relationship in code, remove the code evidence and draw it as an inferred dashed line.'
+    'or, if you cannot confirm the relationship in code, remove the code evidence, keep the line solid, ' +
+    'and end its label with the line "unknown: <what you could not confirm>".'
   ].join('\n'));
 }
