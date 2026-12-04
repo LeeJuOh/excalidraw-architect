@@ -1,10 +1,10 @@
-head ede4660 (the same tree as the working tree the run used; evidence and glossary commits do not touch code)
+head 8126bfa
 $ npm run type-check
 exit=0
 $ npm run type-check:frontend
 exit=0
 $ npm run build
-✓ built in 7.29s
+✓ built in 7.34s
 exit=0
 $ npm test
 > npm run test:manifests && npm run test:skill-docs && npm run test:mcp && npm run test:bind && npm run test:data-dir && npm run test:sessions && npm run test:frames && npm run test:fonts && npm run test:snapshots && npm run test:export && npm run test:origin && npm run test:evidence && npm run test:layout && npm run test:stale-write
@@ -23,7 +23,7 @@ ok - a resource name outside the list is refused
 ok - a missing canvas guide fails startup with a reason
 ok - a missing skill folder fails startup with a reason
 All 13 stdio wire checks passed using node.
-Local bind check passed on port 33735 using node: default bind is IPv4 loopback only, duplicate startup fails, and HOST=:: is guarded.
+Local bind check passed on port 32799 using node: default bind is IPv4 loopback only, duplicate startup fails, and HOST=:: is guarded.
 data-dir: all assertions passed
 ok - session start needs --project
 ok - two session starts give two separate canvases; list and end work per key
@@ -154,5 +154,6 @@ layout checks passed
 stale-write: all 7 cases passed
 exit=0
 $ npx playwright test
-  28 passed (56.3s)
+  ✓  22 tests/browser/scene-reload.spec.mjs:366:1 › an autosync waits for a server change that is still loading its font (2.3s)
+  29 passed (1.0m)
 exit=0
