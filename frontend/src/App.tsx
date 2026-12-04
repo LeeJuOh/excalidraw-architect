@@ -10,7 +10,7 @@ import {
 import type { ExcalidrawElement } from '@excalidraw/excalidraw/element/types'
 import type { ExcalidrawImperativeAPI } from '@excalidraw/excalidraw/types'
 import { convertMermaidToExcalidraw, DEFAULT_MERMAID_CONFIG } from './utils/mermaidConverter'
-import { cleanElementForExcalidraw, prepareServerScene, assertScenePreserved, withLabelFrameIds } from './utils/scene'
+import { cleanElementForExcalidraw, prepareServerScene, assertScenePreserved, withLabelFrameIds, fitParts } from './utils/scene'
 import type { ServerElement } from './utils/scene'
 import { loadSceneFonts } from './utils/fonts'
 import type { MermaidConfig } from '@excalidraw/mermaid-to-excalidraw'
@@ -882,6 +882,13 @@ function App(): JSX.Element {
                 }
               }
               scheduleAutoSync()
+              // A server scene arrives with its parts fitted. A user edit is
+              // fitted here, after the sync above is scheduled, and the fit
+              // itself schedules none.
+              const api = excalidrawAPIRef.current
+              if (!api || sceneLoadStatusRef.current !== 'ready' || suppressAutoSyncCountRef.current > 0) return
+              const fitted = fitParts(api.getSceneElementsIncludingDeleted())
+              if (fitted) applySceneUpdateWithoutAutoSync(api, { elements: fitted, captureUpdate: CaptureUpdateAction.NEVER })
             }}
             onLinkOpen={(element, event) => {
               // Excalidraw reads only absolute URLs as element links, so a relative "?element=<id>" would open a new tab.

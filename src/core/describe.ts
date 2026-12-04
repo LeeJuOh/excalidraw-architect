@@ -1,8 +1,11 @@
 import { ServerElement } from '../types.js';
+import { decorationOf, partColors, partOf } from './parts.js';
 
 // Build an AI-readable description of the current canvas: element types,
 // positions, connections, labels, spatial layout, and bounding box.
-export function describeScene(allElements: ServerElement[]): string {
+export function describeScene(sceneElements: ServerElement[]): string {
+  // A part's line is drawn from its body; the body stands for the whole part.
+  const allElements = sceneElements.filter(el => decorationOf(el) === undefined);
   if (allElements.length === 0) {
     return 'The canvas is empty. No elements to describe.';
   }
@@ -35,6 +38,8 @@ export function describeScene(allElements: ServerElement[]): string {
   const describeElement = (el: ServerElement): string => {
     const parts: string[] = [];
     parts.push(`[${el.id}] ${el.type}`);
+    const part = partOf(el);
+    if (part) parts.push(`part: ${part}`);
     parts.push(`at (${Math.round(el.x)}, ${Math.round(el.y)})`);
     if (el.width || el.height) {
       parts.push(`size ${Math.round(el.width || 0)}x${Math.round(el.height || 0)}`);
@@ -42,11 +47,12 @@ export function describeScene(allElements: ServerElement[]): string {
     if (el.text) parts.push(`text: "${el.text}"`);
     const label = el.label?.text ?? labelOf.get(el.id);
     if (label) parts.push(`label: "${label}"`);
-    if (el.backgroundColor && el.backgroundColor !== 'transparent') {
-      parts.push(`bg: ${el.backgroundColor}`);
+    const { backgroundColor, strokeColor } = part ? partColors(el) : el;
+    if (backgroundColor && backgroundColor !== 'transparent') {
+      parts.push(`bg: ${backgroundColor}`);
     }
-    if (el.strokeColor && el.strokeColor !== '#000000') {
-      parts.push(`stroke: ${el.strokeColor}`);
+    if (strokeColor && strokeColor !== '#000000') {
+      parts.push(`stroke: ${strokeColor}`);
     }
     if (el.evidence && typeof el.evidence === 'object') {
       const { tag, path, quote } = el.evidence;

@@ -18,6 +18,9 @@ diagram's own top-left origin — one node per cell, one flow direction per
 diagram. The rows above the first cell hold a title (`x = 40`, `y = 40`) and,
 under it, a one-sentence gist that states the point of the diagram. Set
 `fillStyle: "solid"` on every filled shape and keep body text at 16px or larger.
+A store is a rectangle with `part: "cylinder"`, 200x80 with its `y` 10 less
+than the boxes in its row so arrows stay level; a queue is a box with
+`part: "queue"`.
 
 Place elements once. Do not do arithmetic in prose, do not re-inspect and nudge
 coordinates after placing, and do not align or distribute a fresh diagram to
@@ -115,9 +118,16 @@ A box's kind shows in its shape and its second line, never in its color.
 | Person | ellipse |
 | Our service, scheduler, job | box (`scheduler · cron` for something that starts a flow on a timer) |
 | External system | box filled `#e9ecef` |
-| Store, queue | box; the second line names the kind until the canvas has cylinder and queue parts |
+| Store | cylinder part |
+| Queue, topic | queue part: a box with three bars at its right end |
 
 An ellipse means a person in every kind of diagram.
+
+A part is one element. Its id takes the label, the arrows, every update and
+the delete, and its stroke and fill are given on it as on a box. The server
+draws the cap or the bars as a locked line and redraws that line whenever the
+part changes, so the cap keeps its height when the user resizes the part.
+Never draw or address that line.
 
 ## Colors
 

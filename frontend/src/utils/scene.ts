@@ -1,5 +1,6 @@
-import { convertToExcalidrawElements, restoreElements } from '@excalidraw/excalidraw'
+import { convertToExcalidrawElements, newElementWith, restoreElements } from '@excalidraw/excalidraw'
 import type { ExcalidrawElement } from '@excalidraw/excalidraw/element/types'
+import { planIsEmpty, planParts, type Decoration } from '../../../src/core/parts'
 
 export interface ServerElement {
   id: string;
@@ -373,4 +374,45 @@ export const prepareServerScene = (
   )
   assertScenePreserved(elements, restored)
   return restored
+}
+
+type Update = Parameters<typeof newElementWith>[1]
+
+const newLine = ({ id, ...fields }: Decoration, existing: ExcalidrawElement | undefined): ExcalidrawElement => {
+  if (existing) return newElementWith(existing, { ...fields, isDeleted: false } as Update)
+  const [line] = convertToExcalidrawElements([{ id, ...fields }] as Parameters<typeof convertToExcalidrawElements>[0], { regenerateIds: false })
+  return { ...line, ...fields, index: null } as unknown as ExcalidrawElement
+}
+
+// The scene with each part's line fitted to its body (src/core/parts.ts), or
+// null when nothing changes. A line the scene lacks goes right under a
+// cylinder body or right over a queue body; a fitted line keeps its place.
+export const fitParts = (scene: readonly ExcalidrawElement[]): ExcalidrawElement[] | null => {
+  const plan = planParts(scene)
+  if (planIsEmpty(plan)) return null
+  const byId = new Map(scene.map(el => [el.id, el]))
+  const removed = new Set(plan.remove)
+  const refitted = new Map<string, ExcalidrawElement>()
+  const beside = new Map<string, { line: ExcalidrawElement; below: boolean }>()
+  for (const { decoration, bodyId, below } of plan.decorations) {
+    const existing = byId.get(decoration.id)
+    if (existing && !existing.isDeleted) {
+      const { id: _id, ...fields } = decoration
+      refitted.set(existing.id, newElementWith(existing, fields as Update))
+    } else {
+      beside.set(bodyId, { line: newLine(decoration, existing), below })
+    }
+  }
+  const moved = new Set([...beside.values()].map(({ line }) => line.id))
+  return scene.flatMap(el => {
+    if (moved.has(el.id)) return []
+    const fix = plan.bodies.get(el.id)
+    const next = refitted.get(el.id)
+      ?? (fix ? newElementWith(el, fix as Update)
+        : removed.has(el.id) ? newElementWith(el, { isDeleted: true })
+        : el)
+    const added = beside.get(el.id)
+    if (!added) return [next]
+    return added.below ? [added.line, next] : [next, added.line]
+  })
 }

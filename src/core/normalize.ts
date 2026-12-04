@@ -7,6 +7,7 @@ import {
   DEFAULT_FONT_FAMILY,
   DEFAULT_FONT_SIZE
 } from '../types.js';
+import { PART_SIZE, type PartKind } from './parts.js';
 
 // Normalize points to [x, y] tuple format that Excalidraw expects
 export function normalizePoints(points: Array<{ x: number; y: number } | [number, number]>): [number, number][] {
@@ -47,7 +48,21 @@ export interface ElementInput {
   startElementId?: string;
   endElementId?: string;
   fontFamily?: string | number;
+  part?: PartKind;
   [key: string]: unknown;
+}
+
+// A part is a rectangle that carries its kind; the canvas server draws the rest.
+function asPart<T extends { type: string }>(part: PartKind, props: T): T {
+  if (props.type !== 'rectangle') {
+    throw new Error(`part "${part}" is drawn on a rectangle; set type "rectangle"`);
+  }
+  return {
+    width: PART_SIZE[part].width,
+    height: PART_SIZE[part].height,
+    ...props,
+    customData: { archdraw: { part } }
+  };
 }
 
 // Shared element preparation: id generation, arrow binding conversion,
@@ -55,7 +70,8 @@ export interface ElementInput {
 // and text→label conversion. Used by create/batch-create in both the MCP
 // server and the CLI so the two front-ends produce identical elements.
 export function prepareElement(elementData: ElementInput): ServerElement {
-  const { startElementId, endElementId, id: customId, ...elementProps } = elementData;
+  const { startElementId, endElementId, id: customId, part, ...input } = elementData;
+  const elementProps = part ? asPart(part, input) : input;
   const id = customId || generateId();
   const element: ServerElement = {
     id,
@@ -100,6 +116,9 @@ export function prepareElementUpdate(
   updates: Record<string, unknown>,
   knownType?: string
 ): Partial<ServerElement> & { id: string } {
+  if (updates.part !== undefined) {
+    throw new Error('part is set when the element is created; delete the element and create it again to change it');
+  }
   const { points: rawPoints, ...rest } = updates as {
     points?: Array<{ x: number; y: number } | [number, number]>;
     [key: string]: unknown;
