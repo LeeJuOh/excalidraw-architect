@@ -113,6 +113,21 @@ export function frameMembers(frameId: string, store: Map<string, ServerElement>)
   return members;
 }
 
+export function findFrame(elements: Record<string, any>[], nameOrId: string): Record<string, any> {
+  const frames = elements.filter(el => el.type === 'frame');
+  const byId = frames.find(el => el.id === nameOrId);
+  if (byId) return byId;
+  const named = frames.filter(el => el.name === nameOrId);
+  if (named.length === 1) return named[0]!;
+  if (named.length > 1) {
+    throw new Error(
+      `${named.length} frames are named "${nameOrId}" (ids ${named.map(el => el.id).join(', ')}). Pass one of the ids instead.`
+    );
+  }
+  const known = frames.map(el => `"${el.name ?? ''}" (${el.id})`).join(', ') || 'none';
+  throw new Error(`No frame named "${nameOrId}" or with that id. Frames on the canvas: ${known}.`);
+}
+
 // Grows the frame so the given children are inside, with the margin on the
 // sides that had to grow. Never shrinks and never moves children. Only the
 // children passed in count: one the user dragged out stays out until it is

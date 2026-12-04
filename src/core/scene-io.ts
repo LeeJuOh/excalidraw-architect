@@ -10,7 +10,7 @@ import {
 } from './canvas-client.js';
 import { isObsidianExcalidrawMd, extractSceneJsonFromObsidianMd } from './obsidian-md.js';
 import { expandElementsForExport } from './expand-elements.js';
-import { FRAME_MARGIN, elementBounds, fitFrame, frameMembers, union } from './frames.js';
+import { FRAME_MARGIN, elementBounds, findFrame, fitFrame, frameMembers, union } from './frames.js';
 import type { EvidenceProblem } from './evidence.js';
 
 function createdAt(file: string): string {
@@ -47,21 +47,6 @@ export function writeOutputFile(file: string, data: string | Buffer, force: bool
     if ((error as NodeJS.ErrnoException).code === 'EEXIST') throw new OutputFileExistsError(file);
     throw error;
   }
-}
-
-function findFrame(elements: Record<string, any>[], nameOrId: string): Record<string, any> {
-  const frames = elements.filter(el => el.type === 'frame');
-  const byId = frames.find(el => el.id === nameOrId);
-  if (byId) return byId;
-  const named = frames.filter(el => el.name === nameOrId);
-  if (named.length === 1) return named[0]!;
-  if (named.length > 1) {
-    throw new Error(
-      `${named.length} frames are named "${nameOrId}" (ids ${named.map(el => el.id).join(', ')}). Pass one of the ids instead.`
-    );
-  }
-  const known = frames.map(el => `"${el.name ?? ''}" (${el.id})`).join(', ') || 'none';
-  throw new Error(`No frame named "${nameOrId}" or with that id. Frames on the canvas: ${known}.`);
 }
 
 // Bindings to elements left out are cut so the file opens on its own.
