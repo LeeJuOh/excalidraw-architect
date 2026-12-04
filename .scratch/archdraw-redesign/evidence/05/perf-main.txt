@@ -1,0 +1,11 @@
+# main@b700b1b: 2731 elements stored, tab loaded, load 15.35 16.13 11.00
+{"label":"main@b700b1b","case":"whole","run":1,"status":500,"ok":false,"totalMs":30009,"tabMs":2350,"png":null,"bytes":0,"error":"Export timed out after 30 seconds"}
+{"label":"main@b700b1b","case":"whole","run":2,"status":500,"ok":false,"totalMs":30006,"tabMs":2676,"png":null,"bytes":0,"error":"Export timed out after 30 seconds"}
+{"label":"main@b700b1b","case":"whole","run":3,"status":500,"ok":false,"totalMs":30009,"tabMs":2158,"png":null,"bytes":0,"error":"Export timed out after 30 seconds"}
+{"label":"main@b700b1b","case":"whole","run":4,"status":500,"ok":false,"totalMs":30009,"tabMs":1780,"png":null,"bytes":0,"error":"Export timed out after 30 seconds"}
+{"label":"main@b700b1b","case":"whole","run":5,"status":500,"ok":false,"totalMs":30009,"tabMs":1636,"png":null,"bytes":0,"error":"Export timed out after 30 seconds"}
+# server stderr: request entity too large {"expected":14971772,"length":14971772,"limit":10485760
+# server stderr: request entity too large {"expected":14971772,"length":14971772,"limit":10485760
+# server stderr: request entity too large {"expected":14971771,"length":14971771,"limit":10485760
+# server stderr: request entity too large {"expected":14971771,"length":14971771,"limit":10485760
+# server stderr: request entity too large {"expected":14971772,"length":14971772,"limit":10485760

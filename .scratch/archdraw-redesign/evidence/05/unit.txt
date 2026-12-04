@@ -1,0 +1,45 @@
+head 66158b6
+=== npm run type-check
+
+> excalidraw-architect@0.2.0 type-check
+> npx tsc --noEmit
+
+=== exit 0
+=== npm run type-check:frontend
+
+> excalidraw-architect@0.2.0 type-check:frontend
+> tsc --noEmit -p frontend/tsconfig.json
+
+=== exit 0
+=== npm run build
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 7.46s
+
+> excalidraw-architect@0.2.0 build:server
+> npx tsc
+
+=== exit 0
+=== npm test
+ok - text that is in the file but unrelated passes
+ok - design and log tags are stored without a check
+ok - describe shows the tag; the drawn scene has no tag text
+ok - elements without a tag behave as before
+ok - update checks evidence only when the write carries it
+ok - MCP create/batch/update and CLI add/apply/update give the same result
+ok - snapshot restore, import and duplicate keep stale code evidence and list it first, CLI and MCP
+evidence checks passed
+=== exit 0
+=== CANVAS_TEST_PORT=51950 npx playwright test
+  ✓  23 tests/browser/scene-reload.spec.mjs:398:1 › a browser move syncs even after the evidence code is gone (428ms)
+  ✓  24 tests/browser/scene-reload.spec.mjs:408:1 › code evidence survives a browser reload (349ms)
+  ✓  25 tests/browser/scene-reload.spec.mjs:416:1 › sync ignores the evidence a browser sends (7ms)
+  ✓  26 tests/browser/scene-reload.spec.mjs:426:1 › a browser copy of an evidence arrow carries no evidence (422ms)
+  ✓  27 tests/browser/scene-reload.spec.mjs:438:1 › a canvas screenshot shows no evidence text (3.5s)
+  ✓  28 tests/browser/scene-reload.spec.mjs:453:1 › repeated screenshots leave a bound arrow and its saved state exactly as they were (9.5s)
+
+  28 passed (55.5s)
+=== exit 0
+
+[exited with code 0]
