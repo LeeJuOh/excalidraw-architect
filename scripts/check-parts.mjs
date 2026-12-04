@@ -193,8 +193,22 @@ function orders() {
 
 // ---- cases ----
 
+// Tabs append new elements in the order a create message lists them, so a
+// cylinder's line must come right before its body and a queue's right after.
+function assertAnnounced(message, bodyId, below) {
+  const ids = message.type === 'element_created' ? [message.element.id] : message.elements.map(el => el.id);
+  const offset = ids.indexOf(`${bodyId}~deco`) - ids.indexOf(bodyId);
+  assert.equal(offset, below ? -1 : 1, `${bodyId} and its line go out as ${ids.join(', ')}`);
+}
+
 async function mcpCylinderIsOneBodyAndOneLockedLine() {
+  const tab = await listen();
   const text = await mcp.callOk('batch_create_elements', { elements: orders() });
+  await sleep(100);
+  const created = tab.messages.filter(m => m.type === 'elements_batch_created');
+  assert.equal(created.length, 1, 'one create message');
+  assertAnnounced(created[0], 'db', true);
+  tab.close();
   assert.doesNotMatch(text, /overlap|outside_frame|text_overlap|arrow_through/i, 'the line is not reported as a layout problem');
   const elements = await all();
   assert.equal(assertParts(elements), 1);
@@ -337,6 +351,20 @@ async function deleteDuplicateRestoreAndImportKeepOneLinePerBody() {
   assertParts(await all());
 }
 
+async function singleCreateSendsTheBodyWithItsLine() {
+  const tab = await listen();
+  await mcp.callOk('create_element', cylinder('db', 0, 0, 'orders'));
+  await mcp.callOk('create_element', queue('q', 320, 0, 'events'));
+  await mcp.callOk('create_element', service('plain', 640, 0, 'plain'));
+  await sleep(100);
+  const created = tab.messages.filter(m => m.type === 'element_created' || m.type === 'elements_batch_created');
+  assert.deepEqual(created.map(m => m.type), ['elements_batch_created', 'elements_batch_created', 'element_created']);
+  assertAnnounced(created[0], 'db', true);
+  assertAnnounced(created[1], 'q', false);
+  assertParts(await all());
+  tab.close();
+}
+
 async function partIsSetAtCreationOnly() {
   const onEllipse = await mcp.call('create_element', { id: 'e', type: 'ellipse', part: 'cylinder', x: 0, y: 0 });
   assert.equal(onEllipse.isError, true);
@@ -357,6 +385,7 @@ const cases = [
   ['move, align and a frame move keep the line on the body', moveAlignAndFrameKeepTheLineOnTheBody],
   ['stroke, dash and opacity written to the body show on its line', colorsFollowTheBody],
   ['delete, duplicate, restore and import keep one line per body', deleteDuplicateRestoreAndImportKeepOneLinePerBody],
+  ['a single create sends the body with its line, in drawing order', singleCreateSendsTheBodyWithItsLine],
   ['part is set on a rectangle at creation only', partIsSetAtCreationOnly]
 ];
 
