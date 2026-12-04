@@ -10,8 +10,8 @@ Essentials is repeated below.
 <!-- instructions:start -->
 ## Essentials
 
-Bind every arrow — pass `startElementId` / `endElementId` and let the server
-route it. Never compute arrow coordinates by hand. Boxes are 200x60. When you
+Bind every arrow between two shapes — pass `startElementId` / `endElementId`
+and let the server route it. Never compute arrow coordinates by hand. Boxes are 200x60. When you
 draw a new diagram on empty canvas, give each node a (column, row) cell and
 place it with `x = column * 320 + 40`, `y = row * 180 + 160`, measured from that
 diagram's own top-left origin — one node per cell, one flow direction per
@@ -292,7 +292,8 @@ the same place.
   asynchronous messages black dashed with `async`. Draw only three responses:
   the last one back to the starter, one that causes a failure or a branch, and
   one that returns a value a later step uses. Lifelines are thin `#adb5bd`
-  solid lines. A branch or a loop is a frame with its condition in words
+  solid lines; nothing binds to a line, so messages are unbound horizontal
+  arrows between lifelines. A branch or a loop is a frame with its condition in words
   (`condition: the payment provider approves`) — never `alt`, `opt` or `loop`.
   No activation bars. The notes under the diagram hold only what the labels
   could not say, such as transaction boundaries.

@@ -104,7 +104,7 @@ Three lines, in order:
 3. Failing that, **infer it from imports** — and mark it as not confirmed.
 
 **A declaration file or a convention proves "depends on" and nothing more.**
-"Calls", "subscribes to", "handles the failure of" are solid only when the
+"Calls", "subscribes to", "handles the failure of" are confirmed only when the
 calling, subscribing or handling line of code is the evidence. A dependency
 declaration alone leaves the line not confirmed.
 
