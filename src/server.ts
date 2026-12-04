@@ -737,13 +737,12 @@ function computeEdgePoint(
 
 // Helper: resolve arrow bindings in a batch
 function resolveArrowBindings(batchElements: ServerElement[]): void {
-  const elementMap = new Map<string, ServerElement>();
-  batchElements.forEach(el => elementMap.set(el.id, el));
+  const batchMap = new Map<string, ServerElement>();
+  batchElements.forEach(el => batchMap.set(el.id, el));
 
-  // Also check existing elements for cross-batch references
-  elements.forEach((el, id) => {
-    if (!elementMap.has(id)) elementMap.set(id, el);
-  });
+  // Also check existing elements for cross-batch references, without copying
+  // the whole store on every write
+  const elementMap = { get: (id: string) => batchMap.get(id) ?? elements.get(id) };
 
   for (const el of batchElements) {
     if (el.type !== 'arrow' && el.type !== 'line') continue;
