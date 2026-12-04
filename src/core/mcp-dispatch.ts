@@ -38,6 +38,7 @@ import { buildSceneFile, importScene, writeOutputFile } from './scene-io.js';
 import { wrapSceneAsObsidianMd } from './obsidian-md.js';
 import { describeScene } from './describe.js';
 import { describeStaleEvidence } from './evidence.js';
+import { describeLayoutProblems } from './layout-check.js';
 import { exportToExcalidrawUrl } from './share-url.js';
 import { sceneState, toolNeedsCanvasBeforeDispatch } from './canvas-state.js';
 import { isSessionTool, callSessionTool, requireAttachedCanvas, resolveFromProjectRoot } from './mcp-session.js';
@@ -146,22 +147,22 @@ export async function callExcalidrawTool(
         const excalidrawElement = prepareElement(params);
 
         // Create element directly on HTTP server (no local storage)
-        const canvasElement = await createElementOnCanvas(excalidrawElement);
+        const written = await createElementOnCanvas(excalidrawElement);
 
-        if (!canvasElement) {
+        if (!written) {
           throw new Error('Failed to create element: HTTP server unavailable');
         }
 
         logger.info('Element created via MCP and synced to canvas', {
           id: excalidrawElement.id,
           type: excalidrawElement.type,
-          synced: !!canvasElement
+          synced: !!written
         });
 
         return {
           content: [{
             type: 'text',
-            text: `Element created successfully!\n\n${JSON.stringify(canvasElement, null, 2)}\n\n✅ Synced to canvas`
+            text: `${describeLayoutProblems(written.layoutProblems)}Element created successfully!\n\n${JSON.stringify(written.element, null, 2)}\n\n✅ Synced to canvas`
           }]
         };
       }
@@ -177,21 +178,21 @@ export async function callExcalidrawTool(
         const excalidrawElement = prepareElementUpdate(id, updates, existing?.type);
 
         // Update element directly on HTTP server (no local storage)
-        const canvasElement = await updateElementOnCanvas(excalidrawElement);
+        const written = await updateElementOnCanvas(excalidrawElement);
         
-        if (!canvasElement) {
+        if (!written) {
           throw new Error('Failed to update element: HTTP server unavailable or element not found');
         }
         
         logger.info('Element updated via MCP and synced to canvas', { 
           id: excalidrawElement.id, 
-          synced: !!canvasElement 
+          synced: !!written 
         });
         
         return {
           content: [{ 
             type: 'text', 
-            text: `Element updated successfully!\n\n${JSON.stringify(canvasElement, null, 2)}\n\n✅ Synced to canvas` 
+            text: `${describeLayoutProblems(written.layoutProblems)}Element updated successfully!\n\n${JSON.stringify(written.element, null, 2)}\n\n✅ Synced to canvas` 
           }]
         };
       }
@@ -425,17 +426,18 @@ export async function callExcalidrawTool(
 
         const createdElements: ServerElement[] = params.elements.map(elementData => prepareElement(elementData));
 
-        const canvasElements = (await batchCreateElementsOnCanvas(createdElements))?.elements;
+        const created = await batchCreateElementsOnCanvas(createdElements);
 
-        if (!canvasElements) {
+        if (!created) {
           throw new Error('Failed to batch create elements: HTTP server unavailable');
         }
 
         const result = {
           success: true,
-          elements: canvasElements,
-          count: canvasElements.length,
-          syncedToCanvas: true
+          elements: created.elements,
+          count: created.elements.length,
+          syncedToCanvas: true,
+          layoutProblems: created.layoutProblems
         };
 
         logger.info('Batch elements created via MCP and synced to canvas', {
@@ -446,7 +448,7 @@ export async function callExcalidrawTool(
         return {
           content: [{
             type: 'text',
-            text: `${result.count} elements created successfully!\n\n${JSON.stringify(result, null, 2)}\n\n${result.syncedToCanvas ? '✅ All elements synced to canvas' : '⚠️  Canvas sync failed (elements still created locally)'}`
+            text: `${describeLayoutProblems(result.layoutProblems)}${result.count} elements created successfully!\n\n${JSON.stringify(result, null, 2)}\n\n${result.syncedToCanvas ? '✅ All elements synced to canvas' : '⚠️  Canvas sync failed (elements still created locally)'}`
           }]
         };
       }

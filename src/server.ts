@@ -55,6 +55,7 @@ import {
 } from './core/frames.js';
 import { recordSave, recordSnapshot, saveStateReport } from './core/save-state.js';
 import { assertEvidence, findEvidenceProblems } from './core/evidence.js';
+import { layoutProblemsFor } from './core/layout-check.js';
 
 // Load environment variables
 dotenv.config();
@@ -363,7 +364,8 @@ app.post('/api/elements', (req: Request, res: Response) => {
 
     res.json({
       success: true,
-      element: element
+      element: element,
+      layoutProblems: layoutProblemsFor([element.id], elements)
     });
   } catch (error) {
     logger.error('Error creating element:', error);
@@ -510,7 +512,8 @@ app.put('/api/elements/:id', (req: Request, res: Response) => {
 
     res.json({
       success: true,
-      element: updatedElement
+      element: updatedElement,
+      layoutProblems: layoutProblemsFor([id, ...moved.keys()], elements)
     });
   } catch (error) {
     logger.error('Error updating element:', error);
@@ -934,11 +937,13 @@ app.post('/api/elements/batch', (req: Request, res: Response) => {
     broadcast(message);
     broadcastUpdated(grownFrames);
 
+    // Restore, import and copy put back a drawing as it was; they draw nothing.
     res.json({
       success: true,
       elements: createdElements,
       count: createdElements.length,
-      staleEvidence
+      staleEvidence,
+      layoutProblems: copy === true ? [] : layoutProblemsFor(createdElements.map(el => el.id), elements)
     });
   } catch (error) {
     logger.error('Error batch creating elements:', error);

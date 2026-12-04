@@ -4,6 +4,7 @@ import { ENABLE_CANVAS_SYNC } from './config.js';
 import { CANVAS_SERVICE_NAME, CanvasHealth } from './sessions.js';
 import type { SaveState } from './save-state.js';
 import type { EvidenceProblem } from './evidence.js';
+import type { LayoutProblem } from './layout-check.js';
 
 // The canvas session every request goes to. The CLI sets it from --session,
 // the MCP process from session_start / session_attach. There is no default.
@@ -71,17 +72,26 @@ export interface ApiResponse {
   error?: string;
   count?: number;
   staleEvidence?: EvidenceProblem[];
+  layoutProblems?: LayoutProblem[];
 }
 
 export interface SyncResponse {
   element?: ServerElement;
   elements?: ServerElement[];
   staleEvidence?: EvidenceProblem[];
+  layoutProblems?: LayoutProblem[];
 }
 
 export interface CreatedBatch {
   elements: ServerElement[];
   staleEvidence: EvidenceProblem[];
+  layoutProblems: LayoutProblem[];
+}
+
+// A drawn element and the layout problems the write left.
+export interface WrittenElement {
+  element: ServerElement;
+  layoutProblems: LayoutProblem[];
 }
 
 // Helper functions to sync with Express server (canvas)
@@ -167,16 +177,16 @@ export async function syncToCanvas(operation: string, data: any): Promise<SyncRe
 // Sync disabled = deliberate no-op (echo the input, legacy behavior);
 // sync enabled but failed = null, so callers report the failure instead of
 // claiming "synced to canvas" for an element that never landed.
-export async function createElementOnCanvas(elementData: ServerElement): Promise<ServerElement | null> {
-  if (!ENABLE_CANVAS_SYNC) return elementData;
+export async function createElementOnCanvas(elementData: ServerElement): Promise<WrittenElement | null> {
+  if (!ENABLE_CANVAS_SYNC) return { element: elementData, layoutProblems: [] };
   const result = await syncToCanvas('create', elementData);
-  return result?.element ?? null;
+  return result?.element ? { element: result.element, layoutProblems: result.layoutProblems ?? [] } : null;
 }
 
 // Helper to sync element update to canvas
-export async function updateElementOnCanvas(elementData: Partial<ServerElement> & { id: string }): Promise<ServerElement | null> {
+export async function updateElementOnCanvas(elementData: Partial<ServerElement> & { id: string }): Promise<WrittenElement | null> {
   const result = await syncToCanvas('update', elementData);
-  return result?.element || null;
+  return result?.element ? { element: result.element, layoutProblems: result.layoutProblems ?? [] } : null;
 }
 
 // Helper to sync element deletion to canvas
@@ -191,10 +201,10 @@ export async function batchCreateElementsOnCanvas(
   elementsData: ServerElement[],
   options: { copy?: boolean } = {}
 ): Promise<CreatedBatch | null> {
-  if (!ENABLE_CANVAS_SYNC) return { elements: elementsData, staleEvidence: [] };
+  if (!ENABLE_CANVAS_SYNC) return { elements: elementsData, staleEvidence: [], layoutProblems: [] };
   const result = await syncToCanvas(options.copy ? 'batch_copy' : 'batch_create', elementsData);
   if (!result?.elements) return null;
-  return { elements: result.elements, staleEvidence: result.staleEvidence ?? [] };
+  return { elements: result.elements, staleEvidence: result.staleEvidence ?? [], layoutProblems: result.layoutProblems ?? [] };
 }
 
 // Helper to fetch element from canvas
@@ -336,13 +346,13 @@ export async function createElementStrict(element: ServerElement): Promise<Serve
   return data.element!;
 }
 
-export async function updateElementStrict(element: Partial<ServerElement> & { id: string }): Promise<ServerElement> {
+export async function updateElementStrict(element: Partial<ServerElement> & { id: string }): Promise<WrittenElement> {
   const data = await requestJson<ApiResponse>(`/api/elements/${element.id}`, {
     method: 'PUT',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(element)
   });
-  return data.element!;
+  return { element: data.element!, layoutProblems: data.layoutProblems ?? [] };
 }
 
 export async function deleteElementStrict(id: string): Promise<ApiResponse> {
@@ -366,7 +376,7 @@ export async function batchCreateElementsStrict(
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ elements, copy: options.copy === true })
   });
-  return { elements: data.elements || [], staleEvidence: data.staleEvidence ?? [] };
+  return { elements: data.elements || [], staleEvidence: data.staleEvidence ?? [], layoutProblems: data.layoutProblems ?? [] };
 }
 
 export function foreignServiceError(): Error {
