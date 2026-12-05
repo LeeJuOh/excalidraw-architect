@@ -1,0 +1,10 @@
+ok      | delete a duplicated box | delete_element: accepted | tab synced: true | plain write after it: accepted | tab synced: true
+2 cases, 0 with a refusal, 7 tab syncs
+ok      | delete the box a labelled arrow starts at | delete_element: accepted | tab synced: true | plain write after it: accepted | tab synced: true
+2 cases, 0 with a refusal, 7 tab syncs
+ok      | delete a grouped box | delete_element: accepted | tab synced: true | plain write after it: accepted | tab synced: true
+2 cases, 0 with a refusal, 7 tab syncs
+ok      | delete the box an arrow into the other drawing starts at | delete_element: accepted | tab synced: true | plain write after it: accepted | tab synced: true
+2 cases, 0 with a refusal, 7 tab syncs
+ok      | delete a plain box with a bound arrow | delete_element: accepted | tab synced: true | plain write after it: accepted | tab synced: true
+2 cases, 0 with a refusal, 5 tab syncs

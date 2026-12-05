@@ -1,0 +1,12 @@
+
+== align_elements
+tab sync: user moves U by +50 in F1 -> 200
+before {"A":[40,700],"B":[1240,80],"C":[1640,200]}
+align_elements({"elementIds":["A","B"],"alignment":"bottom"}) isError=true: Error: The user changed the drawing "user-changed" (frame F1) in the browser after you last read it, so nothing was written. Read it again with describe_scene (
+after  {"A":[40,700],"B":[1240,80],"C":[1640,200]}
+
+== distribute_elements
+tab sync: user moves U by +50 in F1 -> 200
+before {"A":[40,700],"B":[1240,80],"C":[1640,200]}
+distribute_elements({"elementIds":["A","B","C"],"direction":"vertical"}) isError=true: Error: The user changed the drawing "user-changed" (frame F1) in the browser after you last read it, so nothing was written. Read it again with describe_scene (
+after  {"A":[40,700],"B":[1240,80],"C":[1640,200]}

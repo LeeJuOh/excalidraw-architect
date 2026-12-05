@@ -1,0 +1,4 @@
+{"case":"diamond_auto_widened_by_label","sent":{"width":140,"height":80,"strokeColor":null},"synced":{"width":142,"height":150,"strokeColor":"#1e1e1e"},"nextAgentWriteRefused":false,"error":null}
+{"case":"rect_without_optional_width_height","sent":{"width":null,"height":null,"strokeColor":null},"synced":{"width":63,"height":32,"strokeColor":"#1e1e1e"},"nextAgentWriteRefused":false,"error":null}
+{"case":"clear_box_label_to_empty_string","sent":{"width":160,"height":60,"strokeColor":null},"synced":{"width":160,"height":60,"strokeColor":"#1e1e1e"},"nextAgentWriteRefused":false,"error":null}
+{"case":"image_without_explicit_strokeColor","sent":{"width":100,"height":100,"strokeColor":null},"synced":{"width":100,"height":100,"strokeColor":"transparent"},"nextAgentWriteRefused":false,"error":null}

@@ -1,0 +1,159 @@
+commit d0c05cf, CI order, all exit 0
+== npm run type-check
+> npx tsc --noEmit
+
+== npm run type-check:frontend
+> tsc --noEmit -p frontend/tsconfig.json
+
+== npm run build
+✓ built in 7.25s
+== npm test
+Generated files match package.json (7 files).
+skill-docs: all assertions passed (SKILL.md 306 lines, 23 situations)
+ok - server/discover advertises the modern era
+ok - direct tool calls work without initialization
+ok - unsupported protocol revisions are refused
+ok - malformed _meta envelopes are refused
+ok - legacy 2025-06-18 initialize still works
+ok - initialize carries the canvas guide summary
+ok - guide://canvas serves the guide verbatim
+ok - the CLI guide command prints the guide verbatim
+ok - prompt archdraw serves the skill body
+ok - the skill references are resources named guide:// plus their path
+ok - a resource name outside the list is refused
+ok - a missing canvas guide fails startup with a reason
+ok - a missing skill folder fails startup with a reason
+All 13 stdio wire checks passed using node.
+Local bind check passed on port 33773 using node: default bind is IPv4 loopback only, duplicate startup fails, and HOST=:: is guarded.
+data-dir: all assertions passed
+ok - session start needs --project
+ok - two session starts give two separate canvases; list and end work per key
+ok - project root: git root, plain folder, worktree; not the cwd
+ok - canvas commands without --session fail for 0, 1 and many live sessions
+ok - dead canvas sessions vanish from session list
+ok - a taken session key is never overwritten
+ok - upstream single-server commands and settings are gone
+ok - MCP: nothing starts a canvas before session_start
+ok - MCP: two processes, two canvases; attach and end
+ok - MCP: a killed canvas server is reported with its key
+ok - a canvas outlives its agent and ends after the idle timeout with no connections
+All 11 session checks passed.
+ok - batch creates a named frame with children, sized from them
+ok - bad frameId is rejected with the id, nothing created
+ok - frame without size or children is rejected
+ok - frame grows for outside children only, with margin 40
+ok - a child the user dragged out does not grow the frame on a sibling write
+ok - a text update grows the frame by the new text, not the old measurement
+ok - server updates keep one label; delete announces labels before boxes
+ok - unmeasured text and arrow bends are estimated
+ok - moving a frame carries children; resize stops at children range
+ok - deleting a frame deletes its children, frame announced last
+ok - describe groups by frame with counts, outside group last
+ok - export label text follows its container frame
+ok - MCP batch keeps name and frameId; a refused batch names the bad id
+frame checks passed
+ok - a box turned borderless, or given its first label, gets a dark label
+ok - a borderless box gets a dark label, on the canvas and in export
+ok - box and arrow labels carry their own font
+ok - missing font gets Nunito, 16 for boxes and text, 14 for arrow labels
+ok - a text-only label update keeps font and size, before and after sync
+ok - a font-only label change replaces the stored label text
+ok - a font-only box update reaches the label
+ok - a label added by an update gets the defaults
+ok - export reads the label font first, then the defaults
+font checks passed
+  ok  snapshotSurvivesServerRestart
+  ok  saveCreatesDataFolderAndReportsPath
+  ok  eachProjectSeesOnlyItsOwnSnapshots
+  ok  sessionsOfOneProjectShareSnapshots
+  ok  restoringAMissingNameFailsAndKeepsTheCanvas
+  ok  sameNameIsRejectedUntilForced
+  ok  snapshotNameCannotLeaveTheFolder
+  ok  brokenSnapshotFileDoesNotHideTheOthers
+  ok  syncedSceneSurvivesServerRestart
+  ok  mcpSavesWithPathAndForce
+snapshots: all 10 cases passed
+  ok  sessionListCountsDrawingsThatAreNotSaved
+  ok  anEditBetweenWritingAndRecordingLeavesTheDrawingModified
+  ok  aFailedSaveRecordOnlyWarnsAndLeavesTheDrawingUnsaved
+  ok  frameExportMarksOnlyThatDrawingSaved
+  ok  mcpScreenshotCarriesTheSameSaveState
+  ok  saveStateStaysOutOfSavedFiles
+  ok  anImportedCopyIsSavedAtTheFileItCameFrom
+  ok  theLastSnapshotAndWhetherTheCanvasChangedSince
+  ok  looseElementsAreOneUnnamedEntrySavedByAWholeExport
+  ok  changingAnElementOfASavedDrawingMarksItModified
+  ok  deletingTheSavedFileMarksTheDrawingMissing
+  ok  aBrowserResyncWithoutChangesKeepsTheDrawingSaved
+  ok  aRestoreThatChangesASavedDrawingMarksItModified
+  ok  cliExportsToAPathOutsideTheProjectAndMakesItsFolders
+  ok  cliRefusesAnExistingFileUntilForced
+  ok  cliResolvesARelativePathFromItsCwd
+  ok  mcpExportsAnywhereRelativeToTheProjectRoot
+  ok  mcpImportsFromAnywhereRelativeToTheProjectRoot
+  ok  cliScreenshotRefusesAnExistingFileUntilForced
+  ok  mcpImageRefusesAnExistingFileUntilForced
+  ok  mcpImageOfOneFrameAsksTheTabForThatFrame
+  ok  cliScreenshotOfOneFrameAsksTheTabForThatFrame
+  ok  cliExportsOneFrameByName
+  ok  frameExportRefusesAnAmbiguousOrUnknownFrame
+  ok  frameExportTakesLabelsWithTheirBox
+  ok  mcpExportsOneFrame
+  ok  writesOnlyDrawingFileTypes
+  ok  importedFrameCopyLandsBesideTheOriginals
+  ok  aFileWithoutFramesLandsInOneUnnamedFrameAtItsOwnCoordinates
+  ok  mixedFramesAndLooseElementsComeInAsTheyAre
+  ok  wholeCanvasRoundTripKeepsLayoutAndRemapsSharedReferences
+  ok  anExcludedReferenceAttachesToNothingAfterImport
+  ok  cornersAreSavedAsTheCanvasDrawsThem
+export: all 33 cases passed
+  ok  reboundDomainCannotRead
+  ok  bindHostOriginPasses
+  ok  foreignSiteCannotWriteOrRead
+  ok  foreignSiteCannotOpenASocket
+  ok  nullOriginIsRejected
+  ok  callersWithoutOriginWorkAsBefore
+  ok  ownPageOriginsPass
+  ok  anotherCanvasSessionIsRejected
+origin: all 8 cases passed
+ok - a code arrow whose quote is in the file once is created as drawn
+ok - a quote not in the file is refused with both fixes, nothing created
+ok - a quote found twice is refused with the count until narrowed
+ok - whitespace is ignored, even where one side has none; multi-line quotes match
+ok - missing path or quote, unknown tag and wrong types are refused
+ok - absolute, .., .git and links out of the project are refused
+ok - one bad element refuses the whole batch and every bad one is listed
+ok - a code-tagged box is checked the same way
+ok - valid evidence on an inferred dashed line keeps the dash and label
+ok - text that is in the file but unrelated passes
+ok - design and log tags are stored without a check
+ok - describe shows the tag; the drawn scene has no tag text
+ok - elements without a tag behave as before
+ok - update checks evidence only when the write carries it
+ok - MCP create/batch/update and CLI add/apply/update give the same result
+ok - snapshot restore, import and duplicate keep stale code evidence and list it first, CLI and MCP
+evidence checks passed
+ok - 33-case fixture: all 20 problems found, at most 1 false
+ok - 34-case arrow fixture: 13 of 14 found, the other unchecked, none false
+ok - a batch reports its overlap; the fixing update reports none
+ok - problems among untouched elements are not repeated
+ok - a copy (restore, import) reports nothing
+ok - label growth and a member past the frame border are reported
+ok - the synced form is read once, with the grown box
+ok - one write reports the full check filtered to what it touched
+ok - the agent text names each problem and what to do
+layout checks passed
+  ok  theProjectionSeesUserChangesButNotWhatTheTabDerives
+  ok  mcpRefusesAWriteToADrawingTheUserChangedUntilItIsReadAgain
+  ok  readingSomeElementsIsNotReadingTheDrawing
+  ok  aSyncOfTheAgentsOwnWritesInTabFormIsNotAUserChange
+  ok  writesThatReadFirstAreStillRefused
+  ok  cliRemembersWhatItReadBetweenCalls
+  ok  rawRestIsNotCheckedAndNeverStoresTheRevisions
+  ok  aRevisionSeenBeforeAClearDoesNotPassAfterIt
+  ok  exportingToAFileIsNotReadingTheDrawing
+  ok  aRefusedCommandWritesNothing
+  ok  aSyncNamesTheElementsTheUserChanged
+stale-write: all 11 cases passed
+== npx playwright test
+  44 passed (1.8m)

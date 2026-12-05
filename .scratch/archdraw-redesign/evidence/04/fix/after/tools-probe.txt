@@ -1,0 +1,7 @@
+update_element (control)
+    refused: true; error: true; A after the user's move: [140,180]; A after the tool: [140,180]
+    answer: "Error: The user changed the drawing \"orders\" (frame F) in the browser after you last read it, so nothing was written. Read it again with describe_scene (CLI: describe), then redo your change on top of the user's change."
+export_scene to a file, then update_element
+    export_scene answered: "Scene exported to $TMPDIR/archdraw-review04-nlNHvh/proj/orders.excalidraw (5 elements)"
+    refused: true; error: true; A after the user's move: [140,180]; A after the tool: [140,180]
+    answer: "Error: The user changed the drawing \"orders\" (frame F) in the browser after you last read it, so nothing was written. Read it again with describe_scene (CLI: describe), then redo your change on top of the user's change."
