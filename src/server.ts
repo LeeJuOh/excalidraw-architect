@@ -1180,11 +1180,12 @@ app.post('/api/elements/apply', (req: Request, res: Response) => {
       });
     }
 
+    const stored: ServerElement[] = [];
     const updated: ServerElement[] = [];
     const deletedIds: string[] = [];
     const writtenIds = created.map(el => el.id);
     try {
-      if (created.length > 0) writeCreated(created);
+      if (created.length > 0) stored.push(...writeCreated(created));
       for (const u of updates) {
         const existing = elements.get(u.id);
         if (!existing) throw new Error(`Element with ID ${u.id} not found`);
@@ -1206,7 +1207,7 @@ app.post('/api/elements/apply', (req: Request, res: Response) => {
 
     res.json({
       success: true,
-      elements: created,
+      elements: stored,
       updated,
       deletedIds,
       layoutProblems: layoutProblemsFor(writtenIds, elements),

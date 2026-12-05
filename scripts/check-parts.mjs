@@ -28,8 +28,8 @@ for (const dir of [join(project, '.git'), elsewhere, home]) fs.mkdirSync(dir, { 
 const baseEnv = { ...process.env, HOME: home, LOG_LEVEL: 'error' };
 delete baseEnv.PORT;
 
-function cliOk(args) {
-  const result = spawnSync(process.execPath, [binPath, ...args], { cwd: elsewhere, env: baseEnv, encoding: 'utf-8' });
+function cliOk(args, input) {
+  const result = spawnSync(process.execPath, [binPath, ...args], { cwd: elsewhere, env: baseEnv, encoding: 'utf-8', input });
   assert.equal(result.status, 0, `${args.join(' ')} failed (${result.status}): ${result.stderr}`);
   return JSON.parse(result.stdout);
 }
@@ -391,6 +391,14 @@ async function singleCreateSendsTheBodyWithItsLine() {
   tab.close();
 }
 
+// CLI apply answers a new cylinder as the store holds it: the body draws
+// nothing itself and keeps the colours its line draws in.
+function applyAnswersAPartAsStored() {
+  const patch = { create: [cylinder('db', 0, 0, 'orders', { strokeColor: '#e03131' })] };
+  const [body] = cliOk(['apply', '-', '--session', session], JSON.stringify(patch)).elements;
+  assert.deepEqual([body.id, body.strokeColor, body.customData.archdraw.strokeColor], ['db', 'transparent', '#e03131']);
+}
+
 async function partIsSetAtCreationOnly() {
   const onEllipse = await mcp.call('create_element', { id: 'e', type: 'ellipse', part: 'cylinder', x: 0, y: 0 });
   assert.equal(onEllipse.isError, true);
@@ -413,6 +421,7 @@ const cases = [
   ['stroke, dash and opacity written to the body show on its line', colorsFollowTheBody],
   ['delete, duplicate, restore and import keep one line per body', deleteDuplicateRestoreAndImportKeepOneLinePerBody],
   ['a single create sends the body with its line, in drawing order', singleCreateSendsTheBodyWithItsLine],
+  ['CLI apply answers a new part as stored', applyAnswersAPartAsStored],
   ['part is set on a rectangle at creation only', partIsSetAtCreationOnly]
 ];
 
