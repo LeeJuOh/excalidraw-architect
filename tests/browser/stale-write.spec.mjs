@@ -334,3 +334,58 @@ test('with two tabs, a move one tab sends back after the other tab synced is pro
   await clickEmptyCanvas(page);
   expect((await a.update('A', { x: 50, y: 40 })).status).toBe(409);
 });
+
+// --- parts (PR 06) -----------------------------------------------------------
+// The tab redraws a part's line from its body. That line is never the user's
+// change; the body is.
+
+const cylinder = box('DB', 40, 40, { width: 200, height: 80, part: 'cylinder', text: 'orders' });
+
+function syncsOf(page) {
+  const sent = [];
+  page.on('request', r => {
+    if (r.method() === 'POST' && r.url().endsWith('/api/elements/sync')) sent.push(r.postDataJSON());
+  });
+  return sent;
+}
+
+test('a cylinder the user resizes is protected', async ({ page, request }) => {
+  const a = agent(request);
+  await openTab(page);
+  await expectAccepted(await a.draw([frame, cylinder, next]));
+  const syncs = syncsOf(page);
+  await page.waitForTimeout(500);
+  // Select the body by its label, then drag its bottom-right handle.
+  const centre = await onCanvas(page, 140, 80);
+  await page.mouse.click(centre.x, centre.y);
+  const handle = await onCanvas(page, 248, 128);
+  await page.mouse.move(handle.x, handle.y);
+  await page.mouse.down();
+  await page.mouse.move(handle.x + 80, handle.y + 60, { steps: 10 });
+  await page.mouse.up();
+  await page.waitForTimeout(AUTOSYNC_WAIT_MS);
+  expect((await a.update('NEXT', { text: 'Next v2' })).status).toBe(409);
+  const stored = (await (await request.get('/api/elements')).json()).elements.find(el => el.id === 'DB');
+  expect(stored.width).toBeGreaterThan(260);
+  const named = syncs.flatMap(s => s.userChangedIds ?? []);
+  expect(named).toContain('DB');
+  expect(named).not.toContain('DB~deco');
+});
+
+test('an agent resize of a cylinder with the tab open is not the user\'s change', async ({ page, request }) => {
+  const a = agent(request);
+  await openTab(page);
+  await expectAccepted(await a.draw([frame, cylinder, next]));
+  await clickEmptyCanvas(page);
+  const syncs = syncsOf(page);
+  await expectAccepted(await a.update('DB', { width: 320, height: 160 }));
+  await page.waitForTimeout(AUTOSYNC_WAIT_MS);
+  await expectAccepted(await a.update('NEXT', { text: 'Next v2' }));
+  // The user presses Sync: the tab sends back the line the server fitted.
+  await page.waitForTimeout(500);
+  const synced = page.waitForResponse(r => r.url().endsWith('/api/elements/sync') && r.request().method() === 'POST');
+  await syncButton(page).click();
+  expect((await synced).ok()).toBeTruthy();
+  expect(syncs.flatMap(s => s.userChangedIds ?? [])).not.toContain('DB~deco');
+  await expectAccepted(await a.update('DB', { text: 'orders v2' }));
+});
