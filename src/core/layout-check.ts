@@ -1,5 +1,6 @@
 import { ServerElement, DEFAULT_FONT_SIZE, defaultLabelFontSize } from '../types.js';
 import { Box, layoutArrowLabel, layoutBoxLabel, lineHeightOf, measureLines } from './text-layout.js';
+import logger from '../utils/logger.js';
 
 // Layout problems a draw request leaves on the canvas: boxes that overlap,
 // labels that do not fit, members the frame cuts off, text on top of other
@@ -773,7 +774,20 @@ const involves = (p: LayoutProblem, ids: Set<string>): boolean => layoutProblemI
 // Problems that involve an element the write created or changed. Problems
 // among untouched elements are not repeated: the user's placement wins. A
 // written label counts as its container or arrow.
+//
+// Runs after the write is stored and sent to the tabs, so it never fails the
+// write. REST and a browser sync store fields unchecked; a drawing with an
+// element the check cannot read reports no problems.
 export function layoutProblemsFor(writtenIds: Iterable<string>, store: Map<string, ServerElement>): LayoutProblem[] {
+  try {
+    return problemsOfWrite(writtenIds, store);
+  } catch (error) {
+    logger.warn('Layout check skipped: an element in the drawing cannot be read', { error: (error as Error).message });
+    return [];
+  }
+}
+
+function problemsOfWrite(writtenIds: Iterable<string>, store: Map<string, ServerElement>): LayoutProblem[] {
   const get: Lookup = id => store.get(id);
   const written = new Map<string, ServerElement>();
   const byDrawing = new Map<string, ServerElement[]>();
