@@ -71,10 +71,13 @@ async function openFakeTab(key) {
   const socket = new WebSocket(`${baseOf(key).replace('http', 'ws')}/`);
   await new Promise((resolve, reject) => { socket.once('open', resolve); socket.once('error', reject); });
   return {
-    async edit(change) {
+    // `userChangedIds`: the elements the user changed, as the real tab reports
+    // them. Left out, as an older tab or another client would.
+    async edit(change, userChangedIds) {
       const synced = await api(key, 'POST', '/api/elements/sync', {
         elements: change(await elementsOf(key)),
-        timestamp: new Date().toISOString()
+        timestamp: new Date().toISOString(),
+        ...(userChangedIds ? { userChangedIds } : {})
       });
       assert.equal(synced.status, 200, JSON.stringify(synced.json));
     },
@@ -406,6 +409,138 @@ async function aRevisionSeenBeforeAClearDoesNotPassAfterIt() {
   });
 }
 
+// A file the agent saved shows it nothing of the drawing: the answer is the
+// path and a count.
+async function exportingToAFileIsNotReadingTheDrawing() {
+  await withMcp(async (mcp, key) => {
+    await mcp.callOk('batch_create_elements', { elements: twoDrawings });
+    const tab = await openFakeTab(key);
+    try {
+      const oldX = byId(await elementsOf(key), 'A').x;
+      await tab.edit(moved('A', 50));
+      await mcp.callOk('export_scene', { filePath: 'saved.excalidraw', force: true });
+      assertRefused(await mcp.call('update_element', { id: 'A', x: oldX }), 'Checkout');
+      assert.equal(byId(await elementsOf(key), 'A').x, oldX + 50, 'A stays where the user put it');
+      // Without a file the answer is the scene itself.
+      await mcp.callOk('export_scene', {});
+      await mcp.callOk('update_element', { id: 'B', backgroundColor: '#ffc9c9' });
+    } finally {
+      tab.close();
+    }
+  });
+
+  const key = cliOk(['session', 'start', '--project', repo]).json.session;
+  const file = join(sandbox, 'cli-export-drawing.json');
+  fs.writeFileSync(file, JSON.stringify(twoDrawings.slice(0, 3)));
+  cliOk(['add', file, '--session', key]);
+  const tab = await openFakeTab(key);
+  try {
+    const oldX = byId(await elementsOf(key), 'A').x;
+    await tab.edit(moved('A', 50));
+    cliOk(['export', '--out', join(sandbox, 'cli-saved.excalidraw'), '--force', '--session', key]);
+    const refused = cli(['update', 'A', '--set', JSON.stringify({ x: oldX }), '--session', key]);
+    assert.equal(refused.status, 1, `the update fails: ${refused.stdout}`);
+    assert.match(refused.stderr, /The user changed the drawing "Checkout"/);
+    assert.equal(byId(await elementsOf(key), 'A').x, oldX + 50, 'A stays where the user put it');
+    cliOk(['export', '--session', key]);
+    cliOk(['update', 'B', '--set', '{"backgroundColor":"#ffc9c9"}', '--session', key]);
+  } finally {
+    tab.close();
+  }
+}
+
+// A command that writes several elements is refused as a whole: the first
+// element sits in a drawing the user left alone, the last in one the user changed.
+async function aRefusedCommandWritesNothing() {
+  await withMcp(async (mcp, key) => {
+    await mcp.callOk('batch_create_elements', { elements: twoDrawings });
+    const { groupId } = JSON.parse(await mcp.callOk('group_elements', { elementIds: ['A', 'C'] }));
+    await mcp.callOk('lock_elements', { elementIds: ['B'] });
+    const tab = await openFakeTab(key);
+    try {
+      await tab.edit(moved('C', 50));
+      const before = await elementsOf(key);
+      const commands = [
+        ['align_elements', { elementIds: ['A', 'C'], alignment: 'bottom' }],
+        ['distribute_elements', { elementIds: ['A', 'B', 'C'], direction: 'vertical' }],
+        ['group_elements', { elementIds: ['A', 'C'] }],
+        ['ungroup_elements', { groupId }],
+        ['lock_elements', { elementIds: ['A', 'C'] }],
+        ['unlock_elements', { elementIds: ['B', 'C'] }]
+      ];
+      for (const [tool, args] of commands) {
+        assertRefused(await mcp.call(tool, args), 'Billing');
+        assert.deepEqual(await elementsOf(key), before, `${tool} wrote nothing`);
+      }
+    } finally {
+      tab.close();
+    }
+  });
+
+  const key = cliOk(['session', 'start', '--project', repo]).json.session;
+  const file = join(sandbox, 'cli-partial-drawing.json');
+  fs.writeFileSync(file, JSON.stringify(twoDrawings));
+  cliOk(['add', file, '--session', key]);
+  const tab = await openFakeTab(key);
+  try {
+    await tab.edit(moved('C', 50));
+    const before = await elementsOf(key);
+    const patch = join(sandbox, 'cli-partial-patch.json');
+    fs.writeFileSync(patch, JSON.stringify({
+      create: [{ id: 'D', type: 'rectangle', x: 40, y: 120, width: 120, height: 40, frameId: 'F1' }],
+      update: [{ id: 'A', set: { backgroundColor: '#b2f2bb' } }, { id: 'C', set: { backgroundColor: '#ffc9c9' } }],
+      delete: ['B']
+    }));
+    for (const args of [['apply', patch], ['arrange', 'align', '--ids', 'A,C', '--to', 'bottom']]) {
+      const refused = cli([...args, '--session', key]);
+      assert.equal(refused.status, 1, `${args[0]} fails: ${refused.stdout}`);
+      assert.match(refused.stderr, /The user changed the drawing "Billing"/);
+      assert.deepEqual(await elementsOf(key), before, `${args.join(' ')} wrote nothing`);
+    }
+  } finally {
+    tab.close();
+  }
+}
+
+// The real tab names the elements the user changed. A drawing the sync
+// changed without one of them is the tab's own rewrite, not the user's.
+async function aSyncNamesTheElementsTheUserChanged() {
+  await withMcp(async (mcp, key) => {
+    await mcp.callOk('batch_create_elements', { elements: [
+      ...twoDrawings.filter(el => el.id !== 'B' && el.id !== 'C'),
+      { id: 'B', type: 'rectangle', x: 360, y: 40, width: 200, height: 60, text: 'a\tb', frameId: 'F1' },
+      { id: 'C', type: 'rectangle', x: 840, y: 40, width: 200, height: 60, text: 'c\td', frameId: 'F2' },
+      { id: 'E', type: 'rectangle', x: 840, y: 120, width: 200, height: 60, text: 'Receipt', frameId: 'F2' }
+    ] });
+    // The tab turns a tab character into spaces in every label it shows.
+    const rewrite = elements => elements.map(el =>
+      (el.label?.text.includes('\t') ? { ...el, label: { ...el.label, text: el.label.text.replace(/\t/g, '        ') } } : el));
+    const tab = await openFakeTab(key);
+    try {
+      await tab.edit(rewrite, []);
+      await mcp.callOk('update_element', { id: 'B', backgroundColor: '#ffc9c9' });
+      await mcp.callOk('update_element', { id: 'C', backgroundColor: '#ffc9c9' });
+
+      await tab.edit(elements => rewrite(moved('A', 50)(elements)), ['A']);
+      assertRefused(await mcp.call('update_element', { id: 'B', strokeColor: '#e03131' }), 'Checkout');
+      await mcp.callOk('update_element', { id: 'C', strokeColor: '#e03131' });
+
+      // A deleted element is no longer in the sync; its drawing is still found.
+      await mcp.callOk('describe_scene');
+      await tab.edit(elements => elements.filter(el => el.id !== 'B'), ['B']);
+      assertRefused(await mcp.call('update_element', { id: 'A', strokeColor: '#e03131' }), 'Checkout');
+
+      // A box the user moves to another drawing changes both.
+      await mcp.callOk('describe_scene');
+      await tab.edit(elements => elements.map(el => (el.id === 'E' ? { ...el, frameId: 'F1', x: 40, y: 120 } : el)), ['E']);
+      assertRefused(await mcp.call('update_element', { id: 'A', strokeColor: '#1971c2' }), 'Checkout');
+      assertRefused(await mcp.call('update_element', { id: 'C', strokeColor: '#1971c2' }), 'Billing');
+    } finally {
+      tab.close();
+    }
+  });
+}
+
 // --- the projection, without a server -------------------------------------
 
 async function theProjectionSeesUserChangesButNotWhatTheTabDerives() {
@@ -443,7 +578,10 @@ const cases = [
   writesThatReadFirstAreStillRefused,
   cliRemembersWhatItReadBetweenCalls,
   rawRestIsNotCheckedAndNeverStoresTheRevisions,
-  aRevisionSeenBeforeAClearDoesNotPassAfterIt
+  aRevisionSeenBeforeAClearDoesNotPassAfterIt,
+  exportingToAFileIsNotReadingTheDrawing,
+  aRefusedCommandWritesNothing,
+  aSyncNamesTheElementsTheUserChanged
 ];
 
 let failed = 0;

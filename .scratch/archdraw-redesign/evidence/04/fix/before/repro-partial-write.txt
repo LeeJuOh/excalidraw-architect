@@ -1,0 +1,21 @@
+{
+  "group_elements": {
+    "isError": true,
+    "error": "Error: Failed to group elements: The user changed the drawing \"Billing\" (frame F2) in the browser after you last read it, so nothing was written. Read it again with describe_scene (CLI: describe), then redo your change on top of the user's change.",
+    "A_groupIds": [
+      "mxab9rqw0023m5rhlf14f"
+    ],
+    "C_groupIds": []
+  },
+  "align_elements": {
+    "isError": true,
+    "error": "Error: The user changed the drawing \"Billing\" (frame F2) in the browser after you last read it, so nothing was written. Read it again with describe_scene (CLI: describe), then redo your change on top of the user's change.",
+    "A_x_was_40_now": 580,
+    "C_x": 580
+  },
+  "cli_apply": {
+    "exitCode": 1,
+    "stderr": "Error: The user changed the drawing \"Billing\" (frame F2) in the browser after you last read it, so nothing was written. Read it again with describe_scene (CLI: describe), then redo your change on top of the user's change.",
+    "D_created_in_F1": true
+  }
+}

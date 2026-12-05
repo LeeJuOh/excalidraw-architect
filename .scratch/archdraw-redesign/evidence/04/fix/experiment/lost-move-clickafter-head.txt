@@ -1,0 +1,13 @@
+canvas url                                   http://127.0.0.1:49835
+settle sync happened                         true
+describe_scene before user move (isError)    false
+server X before drag                         {"x":40,"y":80}
+agent write 1 (Y label) at +318ms refused    false
+user clicks empty canvas once; tab syncs     2
+server X after that click                    {"x":160,"y":160}
+tab syncs in 5 s after drag                  2
+server X 5 s after drag                      {"x":160,"y":160}
+agent write 2 (X label) refused              true
+write 2 text                                 Error: The user changed the drawing "lost" (frame F) in the browser after you last read it, so nothing was written. Read it again with describe_scene (CLI: describe), then redo your change on top of t
+server X after write 2                       {"x":160,"y":160}
+tab X (via manual Sync button)               {"x":160,"y":160}

@@ -1,0 +1,81 @@
+  ok  theProjectionSeesUserChangesButNotWhatTheTabDerives
+  ok  mcpRefusesAWriteToADrawingTheUserChangedUntilItIsReadAgain
+  ok  readingSomeElementsIsNotReadingTheDrawing
+  ok  aSyncOfTheAgentsOwnWritesInTabFormIsNotAUserChange
+  ok  writesThatReadFirstAreStillRefused
+  ok  cliRemembersWhatItReadBetweenCalls
+  ok  rawRestIsNotCheckedAndNeverStoresTheRevisions
+  ok  aRevisionSeenBeforeAClearDoesNotPassAfterIt
+  FAIL exportingToAFileIsNotReadingTheDrawing
+AssertionError [ERR_ASSERTION]: the write is refused: Element updated successfully!
+
+{
+  "id": "A",
+  "type": "rectangle",
+  "x": 40,
+  "y": 40,
+  "width": 200,
+  "height": 60,
+  "label": {
+    "text": "Cart",
+    "fontFamily": 6,
+    "fontSize": 16
+  },
+  "frameId": "F1",
+  "createdAt": "2026-12-05T11:29:13.764Z",
+  "updatedAt": "2026-12-05T11:29:13.780Z",
+  "version": 2,
+  "syncedAt": "2026-12-05T11:29:13.769Z",
+  "source": "frontend_sync",
+  "syncTimestamp": "2026-12-05T11:29:13.768Z"
+}
+
+✅ Synced to canvas
+
+false !== true
+
+    at assertRefused (file://<repo>/scripts/check-stale-write.mjs:163:10)
+    at file://<repo>/scripts/check-stale-write.mjs:422:7
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async withMcp (file://<repo>/scripts/check-stale-write.mjs:156:5)
+    at async exportingToAFileIsNotReadingTheDrawing (file://<repo>/scripts/check-stale-write.mjs:415:3)
+    at async file://<repo>/scripts/check-stale-write.mjs:591:7
+  FAIL aRefusedCommandWritesNothing
+AssertionError [ERR_ASSERTION]: align_elements wrote nothing
++ actual - expected
+... Skipped lines
+
+  [
+    {
+      createdAt: '2026-12-05T11:29:14.005Z',
+      height: 200,
+      id: 'F1',
+...
+      type: 'rectangle',
++     updatedAt: '2026-12-05T11:29:14.019Z',
++     version: 2,
+-     updatedAt: '2026-12-05T11:29:14.010Z',
+-     version: 1,
+      width: 200,
+      x: 40,
+      y: 40
+    },
+    {
+
+    at file://<repo>/scripts/check-stale-write.mjs:473:16
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async withMcp (file://<repo>/scripts/check-stale-write.mjs:156:5)
+    at async aRefusedCommandWritesNothing (file://<repo>/scripts/check-stale-write.mjs:455:3)
+    at async file://<repo>/scripts/check-stale-write.mjs:591:7
+  FAIL aSyncNamesTheElementsTheUserChanged
+AssertionError [ERR_ASSERTION]: update_element failed: Error: The user changed the drawing "Checkout" (frame F1) in the browser after you last read it, so nothing was written. Read it again with describe_scene (CLI: describe), then redo your change on top of the user's change.
+
+true !== false
+
+    at McpClient.callOk (file://<repo>/scripts/check-stale-write.mjs:142:12)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async file://<repo>/scripts/check-stale-write.mjs:521:7
+    at async withMcp (file://<repo>/scripts/check-stale-write.mjs:156:5)
+    at async aSyncNamesTheElementsTheUserChanged (file://<repo>/scripts/check-stale-write.mjs:508:3)
+    at async file://<repo>/scripts/check-stale-write.mjs:591:7
+stale-write: 3 of 11 cases failed

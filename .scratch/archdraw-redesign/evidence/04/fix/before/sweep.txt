@@ -1,0 +1,15 @@
+ok      | plain label (control) | update_element: accepted | tab synced: true | plain write after it: accepted | tab synced: true
+REFUSED | label with a tab character | update_element: accepted | tab synced: true | plain write after it: refused "Error: The user changed the drawing \"one\" (frame F1) in the browser af" | tab synced: true
+    server after the agent write: "B | rectangle | 400 | 80 | 200 |  | col1\tcol2 | #1e1e1e | transparent | solid | 0"
+    server after the tab sync:    "B | rectangle | 400 | 80 | 200 |  | col1        col2 | #1e1e1e | transparent | solid | 0"
+REFUSED | text with a tab character | create_element: accepted | tab synced: true | plain write after it: refused "Error: The user changed the drawing \"one\" (frame F1) in the browser af" | tab synced: true
+    server after the agent write: "T3 | text | a\tb | 300 | 320"
+    server after the tab sync:    "T3 | text | a        b | 300 | 320"
+ok      | diamond with a long label | create_element: accepted | tab synced: true | plain write after it: accepted | tab synced: true
+REFUSED | arrow to a free text | create_element: accepted | tab synced: true | plain write after it: refused "Error: The user changed the drawing \"one\" (frame F1) in the browser af" | tab synced: true
+    server after the agent write: "T | text | title | 40 | 20"
+    server after the tab sync:    "T | text | title | 40 | 64"
+REFUSED | delete a duplicated box | delete_element: accepted | tab synced: true | plain write after it: refused "Error: The user changed the drawing \"one\" (frame F1) in the browser af" | tab synced: true
+    server after the agent write: "mxabaehh0lgpmk6lpyvi | rectangle | 420 | 100 | 200 | 60 |  | #1e1e1e | transparent | solid | 0"
+    server after the tab sync:    "mxabaehh0lgpmk6lpyvi | rectangle | 420 | 100 | 200 |  | col1        col2 | #1e1e1e | transparent | solid | 0"
+6 cases, 4 with a refusal, 15 tab syncs

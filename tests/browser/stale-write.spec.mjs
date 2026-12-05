@@ -1,0 +1,244 @@
+import { test, expect } from '@playwright/test';
+import { prepareElement, prepareElementUpdate } from '../../dist/core/normalize.js';
+
+// PR 04 in a real tab: the canvas refuses an agent's write to a drawing the
+// user changed in the browser, and only then. Each case draws what the tab
+// turns into a different form by itself, then the user only clicks empty
+// canvas. The next write to that drawing must still be accepted.
+
+const syncButton = page => page.getByRole('button', { name: 'Sync to Backend', exact: true });
+const EMPTY_SPOT = { x: 850, y: 650 };
+// Longer than the tab's 1200 ms autosync debounce.
+const AUTOSYNC_WAIT_MS = 2000;
+
+// The MCP process's side of a write: it sends the revisions it has seen and
+// remembers the ones every read of whole drawings and every write return.
+function agent(request) {
+  const seen = {};
+  const remember = revisions => {
+    for (const [frameId, revision] of Object.entries(revisions ?? {})) {
+      if (revision > (seen[frameId] ?? 0)) seen[frameId] = revision;
+    }
+  };
+  const write = async (method, url, data) => {
+    const response = await request.fetch(url, { method, data: { ...data, baseRevisions: seen } });
+    const body = await response.json();
+    remember(body.revisions);
+    return { status: response.status(), body };
+  };
+  return {
+    async read() {
+      const body = await (await request.get('/api/elements')).json();
+      remember(body.revisions);
+      return body.elements;
+    },
+    draw: elements => write('POST', '/api/elements/batch', { elements: elements.map(prepareElement) }),
+    update: (id, updates, type = 'rectangle') => write('PUT', `/api/elements/${id}`, prepareElementUpdate(id, updates, type)),
+    remove: id => write('DELETE', `/api/elements/${id}`, {}),
+    // duplicate_elements: a copy of the stored element, sent as a copy batch.
+    async duplicate(id) {
+      const original = (await (await request.get(`/api/elements/${id}`)).json()).element;
+      const { createdAt, updatedAt, version, syncedAt, source, syncTimestamp, ...rest } = original;
+      return write('POST', '/api/elements/batch', {
+        elements: [{ ...rest, id: `${id}-copy`, x: original.x + 20, y: original.y + 20, version: 1 }],
+        copy: true
+      });
+    }
+  };
+}
+
+async function expectAccepted(written) {
+  expect(written.status, JSON.stringify(written.body)).toBe(200);
+}
+
+async function openTab(page) {
+  await page.goto('/');
+  await expect(syncButton(page)).toBeEnabled();
+}
+
+// The user clicks empty canvas and waits past the autosync debounce.
+async function clickEmptyCanvas(page) {
+  await page.waitForTimeout(500);
+  await page.mouse.click(EMPTY_SPOT.x, EMPTY_SPOT.y);
+  await page.waitForTimeout(AUTOSYNC_WAIT_MS);
+}
+
+const frame = { id: 'F', type: 'frame', name: 'Flow', x: 0, y: 0, width: 640, height: 420 };
+const box = (id, x, y, more = {}) => ({ id, type: 'rectangle', x, y, width: 160, height: 60, frameId: 'F', ...more });
+const next = box('NEXT', 420, 40, { text: 'Next' });
+
+test.beforeEach(async ({ request }) => {
+  expect((await request.post('/api/elements/sync', { data: { elements: [] } })).ok()).toBeTruthy();
+});
+
+const CASES = [
+  {
+    name: 'a label with a tab character',
+    draw: [frame, box('B', 40, 40, { text: 'B' }), next],
+    then: a => a.update('B', { text: 'col1\tcol2' })
+  },
+  {
+    name: 'a free text with a tab character',
+    draw: [frame, { id: 'T', type: 'text', x: 40, y: 200, frameId: 'F', text: 'a\tb' }, next]
+  },
+  {
+    name: 'a free text an arrow points at',
+    draw: [frame, box('A', 40, 120, { text: 'A' }), { id: 'T', type: 'text', x: 40, y: 20, frameId: 'F', text: 'title' }, next],
+    then: a => a.draw([{ id: 'AT', type: 'arrow', x: 200, y: 150, frameId: 'F', startElementId: 'A', endElementId: 'T' }])
+  },
+  {
+    name: 'a diamond whose label is wider than the diamond',
+    draw: [frame, { id: 'D', type: 'diamond', x: 40, y: 40, width: 140, height: 80, frameId: 'F', text: 'PaymentAuthorized?' }, next]
+  },
+  {
+    name: 'a box drawn without a size',
+    draw: [frame, { id: 'N', type: 'rectangle', x: 40, y: 40, frameId: 'F', text: 'Service' }, next]
+  },
+  {
+    name: 'a label set to empty',
+    draw: [frame, box('C', 40, 40, { text: 'Temp' }), next],
+    then: a => a.update('C', { text: '' })
+  },
+  {
+    name: 'an image',
+    draw: [frame, { id: 'I', type: 'image', x: 40, y: 40, width: 100, height: 100, frameId: 'F', fileId: 'f1' }, next]
+  },
+  {
+    // The copy of a box whose label the tab made a bound text keeps a link to
+    // that label, which goes with the original.
+    name: 'a copied box whose original is deleted',
+    draw: [frame, box('B', 40, 40, { text: 'B' }), next],
+    tabFormFirst: true,
+    then: async a => {
+      await expectAccepted(await a.duplicate('B'));
+      return a.remove('B');
+    }
+  }
+];
+
+for (const { name, draw, then, tabFormFirst } of CASES) {
+  test(`the user only clicks after the agent draws ${name}: the next write is accepted`, async ({ page, request }) => {
+    const a = agent(request);
+    await openTab(page);
+    await expectAccepted(await a.draw(draw));
+    if (tabFormFirst) {
+      // The user presses Sync, so the server holds the tab's form, and the
+      // agent reads the drawing after that.
+      await page.waitForTimeout(500);
+      const synced = page.waitForResponse(r => r.url().endsWith('/api/elements/sync') && r.request().method() === 'POST');
+      await syncButton(page).click();
+      expect((await synced).ok()).toBeTruthy();
+      await a.read();
+    }
+    if (then) await expectAccepted(await then(a));
+    await clickEmptyCanvas(page);
+    await expectAccepted(await a.update('NEXT', { text: 'Next v2' }));
+  });
+}
+
+// The scene is at zoom 1 with no scroll, so scene coordinates are canvas
+// coordinates.
+async function onCanvas(page, x, y) {
+  const canvas = await page.locator('canvas.interactive').boundingBox();
+  return { x: canvas.x + x, y: canvas.y + y };
+}
+
+async function dragBox(page, el, dx, dy) {
+  const from = await onCanvas(page, el.x + el.width / 2, el.y + el.height / 2);
+  await page.mouse.move(from.x, from.y);
+  await page.mouse.down();
+  for (let i = 1; i <= 10; i++) await page.mouse.move(from.x + (dx * i) / 10, from.y + (dy * i) / 10);
+  await page.mouse.up();
+}
+
+const second = { id: 'G', type: 'frame', name: 'Other', x: 0, y: 460, width: 640, height: 200 };
+const boxA = box('A', 40, 40, { text: 'A' });
+const A_AT = { x: 40, y: 40, width: 160, height: 60 };
+const xyOf = async (a, id) => { const el = (await a.read()).find(e => e.id === id); return [el.x, el.y]; };
+
+test('the user presses Sync without changing anything: the next write is accepted', async ({ page, request }) => {
+  const a = agent(request);
+  await openTab(page);
+  await expectAccepted(await a.draw([frame, box('B', 40, 40, { text: 'col1\tcol2' }), next]));
+  await page.waitForTimeout(500);
+  const synced = page.waitForResponse(r => r.url().endsWith('/api/elements/sync') && r.request().method() === 'POST');
+  await syncButton(page).click();
+  expect((await synced).ok()).toBeTruthy();
+  await expectAccepted(await a.update('NEXT', { text: 'Next v2' }));
+});
+
+test('the user drags a box in one drawing: a write to another drawing the tab rewrote is accepted', async ({ page, request }) => {
+  const a = agent(request);
+  await openTab(page);
+  await expectAccepted(await a.draw([
+    frame, boxA, next,
+    second, box('C', 40, 520, { frameId: 'G', text: 'col1\tcol2' }), box('D', 420, 520, { frameId: 'G', text: 'D' })
+  ]));
+  await page.waitForTimeout(500);
+  await dragBox(page, A_AT, 80, 120);
+  await clickEmptyCanvas(page);
+  expect((await a.update('NEXT', { text: 'Next v2' })).status).toBe(409);
+  await expectAccepted(await a.update('D', { text: 'D v2' }));
+});
+
+// --- what must stay refused --------------------------------------------------
+
+test('a box the user drags is protected, and only its drawing', async ({ page, request }) => {
+  const a = agent(request);
+  await openTab(page);
+  await expectAccepted(await a.draw([frame, boxA, next, second, box('C', 40, 520, { frameId: 'G', text: 'C' })]));
+  await page.waitForTimeout(500);
+  await dragBox(page, A_AT, 80, 120);
+  await clickEmptyCanvas(page);
+  expect((await a.update('A', { x: 40, y: 40 })).status).toBe(409);
+  expect((await a.update('NEXT', { text: 'Next v2' })).status).toBe(409);
+  await expectAccepted(await a.update('C', { text: 'C v2' }));
+  expect(await xyOf(a, 'A')).toEqual([120, 160]);
+});
+
+test('a label the user rewrites is protected', async ({ page, request }) => {
+  const a = agent(request);
+  await openTab(page);
+  await expectAccepted(await a.draw([frame, boxA, next]));
+  await page.waitForTimeout(500);
+  const centre = await onCanvas(page, 120, 70);
+  await page.mouse.click(centre.x, centre.y);
+  await page.keyboard.press('Enter');
+  await page.locator('textarea.excalidraw-wysiwyg').waitFor();
+  await page.keyboard.press('ControlOrMeta+a');
+  await page.keyboard.type('user label');
+  await page.keyboard.press('Escape');
+  await clickEmptyCanvas(page);
+  expect((await a.update('NEXT', { text: 'Next v2' })).status).toBe(409);
+  const label = (await a.read()).find(el => el.type === 'text' && el.containerId === 'A');
+  expect(label.originalText ?? label.text).toBe('user label');
+});
+
+test('a drag right after an agent write to the same drawing is protected', async ({ page, request }) => {
+  const a = agent(request);
+  await openTab(page);
+  await expectAccepted(await a.draw([frame, boxA, box('B', 220, 200, { text: 'B' }), next]));
+  await page.waitForTimeout(500);
+  await expectAccepted(await a.update('B', { text: 'col1\tcol2' }));
+  await page.waitForTimeout(300);
+  await dragBox(page, A_AT, 80, 120);
+  await clickEmptyCanvas(page);
+  expect((await a.update('NEXT', { text: 'Next v2' })).status).toBe(409);
+  expect(await xyOf(a, 'A')).toEqual([120, 160]);
+});
+
+// The agent's write stops the tab's pending autosync; the move reaches the
+// server with the user's next input (lost-move.mjs "clickafter").
+test('a move still waiting to sync when the agent writes is protected after the next click', async ({ page, request }) => {
+  const a = agent(request);
+  await openTab(page);
+  await expectAccepted(await a.draw([frame, boxA, next]));
+  await page.waitForTimeout(500);
+  await dragBox(page, A_AT, 80, 120);
+  await page.waitForTimeout(300);
+  await expectAccepted(await a.update('NEXT', { text: 'Next v2' }));
+  await page.waitForTimeout(3000);
+  await clickEmptyCanvas(page);
+  expect((await a.update('A', { text: 'A v2' })).status).toBe(409);
+  expect(await xyOf(a, 'A')).toEqual([120, 160]);
+});
