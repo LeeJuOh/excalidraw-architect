@@ -2,7 +2,7 @@ import logger from '../utils/logger.js';
 import { generateId, ServerElement } from '../types.js';
 import {
   getElementFromCanvas,
-  updateElementOnCanvas,
+  applyChangesOnCanvas,
   batchCreateElementsOnCanvas,
   getElements
 } from './canvas-client.js';
@@ -10,6 +10,22 @@ import type { EvidenceProblem } from './evidence.js';
 
 export type Alignment = 'left' | 'center' | 'right' | 'top' | 'middle' | 'bottom';
 export type Direction = 'horizontal' | 'vertical';
+
+type ElementUpdate = Partial<ServerElement> & { id: string };
+
+// Sends the updates as one write, so a drawing the user changed refuses all
+// of them. Returns how many were written: all of them or none.
+async function writeUpdates(updates: ElementUpdate[]): Promise<number> {
+  if (updates.length === 0) return 0;
+  const written = await applyChangesOnCanvas({ update: updates });
+  return written?.updated.length ?? 0;
+}
+
+// The elements that are on the canvas, in the order of the ids.
+async function existingElements(elementIds: string[]): Promise<ServerElement[]> {
+  const found = await Promise.all(elementIds.map(id => getElementFromCanvas(id)));
+  return found.filter((el): el is ServerElement => el !== null);
+}
 
 export async function alignElements(
   elementIds: string[],
@@ -63,13 +79,7 @@ export async function alignElements(
     }
   }
 
-  // Apply updates
-  const updatePromises = elementsToAlign.map(async (el) => {
-    const coords = updateFn(el);
-    return await updateElementOnCanvas({ id: el.id, ...coords });
-  });
-  const results = await Promise.all(updatePromises);
-  const successCount = results.filter(r => r).length;
+  const successCount = await writeUpdates(elementsToAlign.map(el => ({ id: el.id, ...updateFn(el) })));
 
   if (successCount === 0) {
     throw new Error('Failed to align any elements: HTTP server unavailable');
@@ -93,6 +103,7 @@ export async function distributeElements(
     throw new Error('Need at least 3 elements to distribute');
   }
 
+  const updates: ElementUpdate[] = [];
   if (direction === 'horizontal') {
     // Sort by x position
     elementsToDist.sort((a, b) => a.x - b.x);
@@ -104,7 +115,7 @@ export async function distributeElements(
 
     let currentX = first.x;
     for (const el of elementsToDist) {
-      await updateElementOnCanvas({ id: el.id, x: currentX });
+      updates.push({ id: el.id, x: currentX });
       currentX += (el.width || 0) + gap;
     }
   } else {
@@ -118,10 +129,11 @@ export async function distributeElements(
 
     let currentY = first.y;
     for (const el of elementsToDist) {
-      await updateElementOnCanvas({ id: el.id, y: currentY });
+      updates.push({ id: el.id, y: currentY });
       currentY += (el.height || 0) + gap;
     }
   }
+  await writeUpdates(updates);
 
   return { distributed: true, elementIds, direction, count: elementsToDist.length };
 }
@@ -130,12 +142,8 @@ export async function setElementsLocked(
   elementIds: string[],
   locked: boolean
 ): Promise<{ elementIds: string[]; successCount: number }> {
-  const updatePromises = elementIds.map(async (id) => {
-    return await updateElementOnCanvas({ id, locked });
-  });
-
-  const results = await Promise.all(updatePromises);
-  const successCount = results.filter(result => result).length;
+  // An element that is not on the canvas is skipped and not counted.
+  const successCount = await writeUpdates((await existingElements(elementIds)).map(el => ({ id: el.id, locked })));
 
   if (successCount === 0) {
     throw new Error(`Failed to ${locked ? 'lock' : 'unlock'} any elements: HTTP server unavailable`);
@@ -152,16 +160,9 @@ export async function groupElements(
 ): Promise<{ groupId: string; elementIds: string[]; successCount: number }> {
   const groupId = generateId();
 
-  // Fetch existing groups and append new groupId to preserve multi-group membership
-  const updatePromises = elementIds.map(async (id) => {
-    const element = await getElementFromCanvas(id);
-    const existingGroups = element?.groupIds || [];
-    const updatedGroupIds = [...existingGroups, groupId];
-    return await updateElementOnCanvas({ id, groupIds: updatedGroupIds });
-  });
-
-  const results = await Promise.all(updatePromises);
-  const successCount = results.filter(result => result).length;
+  // Append the new groupId to existing groups to preserve multi-group membership
+  const members = await existingElements(elementIds);
+  const successCount = await writeUpdates(members.map(el => ({ id: el.id, groupIds: [...(el.groupIds || []), groupId] })));
 
   if (successCount === 0) {
     throw new Error('Failed to group any elements: HTTP server unavailable');
@@ -189,22 +190,17 @@ export async function ungroupElements(
     throw new Error(`Group ${groupId} not found`);
   }
 
-  // Update elements on canvas, removing only this specific groupId
-  const updatePromises = memberIds.map(async (id) => {
-    // Fetch current element to get existing groupIds
-    const element = await getElementFromCanvas(id);
+  // Remove only this specific groupId, preserve others
+  const found = await Promise.all(memberIds.map(id => getElementFromCanvas(id)));
+  const updates: ElementUpdate[] = [];
+  found.forEach((element, i) => {
     if (!element) {
-      logger.warn(`Element ${id} not found on canvas, skipping ungroup`);
-      return null;
+      logger.warn(`Element ${memberIds[i]} not found on canvas, skipping ungroup`);
+      return;
     }
-
-    // Remove only the specific groupId, preserve others
-    const updatedGroupIds = (element.groupIds || []).filter(gid => gid !== groupId);
-    return await updateElementOnCanvas({ id, groupIds: updatedGroupIds });
+    updates.push({ id: element.id, groupIds: (element.groupIds || []).filter(gid => gid !== groupId) });
   });
-
-  const results = await Promise.all(updatePromises);
-  const successCount = results.filter(result => result !== null).length;
+  const successCount = await writeUpdates(updates);
 
   if (successCount === 0) {
     throw new Error('Failed to ungroup: no elements were updated (elements may not exist on canvas)');
