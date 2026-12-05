@@ -1,5 +1,5 @@
 import { ServerElement, DEFAULT_FONT_SIZE, defaultLabelFontSize } from '../types.js';
-import { Box, layoutArrowLabel, layoutBoxLabel, lineHeightOf, measureLines } from './text-layout.js';
+import { Box, grownContainerHeight, layoutArrowLabel, layoutBoxLabel, lineHeightOf, measureLines } from './text-layout.js';
 import logger from '../utils/logger.js';
 
 // Layout problems a draw request leaves on the canvas: boxes that overlap,
@@ -115,6 +115,30 @@ function boundLabelOf(el: ServerElement, get: Lookup): ServerElement | undefined
   return undefined;
 }
 
+interface StoredLabel {
+  text: string;
+  fontSize: number;
+  fontFamily: string | number | undefined;
+}
+
+// The label of a box or arrow. It is stored either as `label` (agent write) or
+// as a bound text (browser sync).
+function labelOf(el: ServerElement, get: Lookup): StoredLabel | undefined {
+  const synced = el.label ? undefined : boundLabelOf(el, get);
+  const text = el.label?.text ?? synced?.originalText ?? synced?.text;
+  if (!text) return undefined;
+  return {
+    text,
+    fontSize: el.label?.fontSize ?? synced?.fontSize ?? defaultLabelFontSize(el.type),
+    fontFamily: el.label?.fontFamily ?? synced?.fontFamily
+  };
+}
+
+// The tallest a label can lay out: wrapping starts at most one line per
+// character.
+const labelHeightBound = ({ text, fontSize, fontFamily }: StoredLabel): number =>
+  (String(text).length + 1) * fontSize * lineHeightOf(fontFamily);
+
 // Frame id of the drawing an element belongs to; '' for elements outside
 // frames. A bound text goes wherever its frameId says: it is read through its
 // container, never on its own.
@@ -215,11 +239,9 @@ function arrowModel(el: ServerElement, get: Lookup): ElementModel {
     anchor = curved ? cubicMidpoint(curveSegments(P)[i]!) : [(P[i]![0] + P[i + 1]![0]) / 2, (P[i]![1] + P[i + 1]![1]) / 2];
   }
   let label: Text | null = null;
-  const synced = el.label ? undefined : boundLabelOf(el, get);
-  const text = el.label?.text ?? synced?.originalText ?? synced?.text;
-  if (text) {
-    const fontSize = el.label?.fontSize ?? synced?.fontSize ?? defaultLabelFontSize('arrow');
-    const fontFamily = el.label?.fontFamily ?? synced?.fontFamily;
+  const stored = labelOf(el, get);
+  if (stored) {
+    const { text, fontSize, fontFamily } = stored;
     const width = boxOfPoints(P).w;
     label = { ...layoutArrowLabel(anchor, width, text, fontSize, fontFamily), id: el.id, role: 'arrow', groups, pad: textPad(fontSize, fontFamily) };
   }
@@ -237,15 +259,12 @@ function shapeModel(el: ServerElement, get: Lookup): ElementModel {
   const groups = el.groupIds ?? [];
   const width = el.width ?? 0;
   let height = el.height ?? 0;
-  // A box label is stored either as `label` (agent write) or as a bound text
-  // (browser sync). Either way the tab lays it out for the box's current size.
-  const synced = el.label ? undefined : boundLabelOf(el, get);
-  const text = el.label?.text ?? synced?.originalText ?? synced?.text;
+  // The tab lays the label out for the box's current size.
+  const stored = labelOf(el, get);
   let label: Text | undefined;
   let fit: LabelFit | undefined;
-  if (text) {
-    const fontSize = el.label?.fontSize ?? synced?.fontSize ?? defaultLabelFontSize(el.type);
-    const fontFamily = el.label?.fontFamily ?? synced?.fontFamily;
+  if (stored) {
+    const { text, fontSize, fontFamily } = stored;
     const layout = layoutBoxLabel({ type: el.type, x: el.x, y: el.y, width, height }, text, fontSize, fontFamily);
     fit = { id: el.id, grew: layout.height - height, midword: layout.midword };
     height = layout.height;
@@ -684,9 +703,10 @@ const touches = (a: Box, b: Box): boolean =>
 // Whether an element's model can touch the query box, from a few stored
 // fields, so a far element is skipped without laying its text out. Runs for
 // every member of the drawing, so it reads as little as it can. A label only
-// grows a box downward; text without a measured size only runs right and
-// down; a curve stays within a sixth of its span around its points; an arrow
-// label spreads at most half its wrap width sideways, up or down.
+// grows a box downward, to fit its tallest layout; text without a measured
+// size only runs right and down; a curve stays within a sixth of its span
+// around its points; an arrow label spreads at most half its wrap width
+// sideways and half its tallest layout up or down.
 function mayReach(el: ServerElement, q: Box, get: Lookup): boolean {
   const right = q.x + q.w, bottom = q.y + q.h;
   const type = el.type;
@@ -704,10 +724,10 @@ function mayReach(el: ServerElement, q: Box, get: Lookup): boolean {
     }
     let dx = 0, dy = 0;
     if (el.roundness && points.length > 2) { dx = (maxX - minX) / 6; dy = (maxY - minY) / 6; }
-    const label = type === 'arrow' ? el.label ?? boundLabelOf(el, get) : undefined;
+    const label = type === 'arrow' ? labelOf(el, get) : undefined;
     if (label) {
-      dx += Math.max(0.7 * (maxX - minX), 11 * (label.fontSize ?? defaultLabelFontSize('arrow'))) / 2;
-      dy = Infinity;
+      dx += Math.max(0.7 * (maxX - minX), 11 * label.fontSize) / 2;
+      dy += labelHeightBound(label) / 2;
     }
     return el.x + minX - dx <= right && el.x + maxX + dx >= q.x && el.y + minY - dy <= bottom && el.y + maxY + dy >= q.y;
   }
@@ -715,7 +735,9 @@ function mayReach(el: ServerElement, q: Box, get: Lookup): boolean {
   if (x > right || y > bottom) return false;
   if (type === 'text') return !(el.width && el.height) || (x + el.width >= q.x && y + el.height >= q.y);
   if (!SHAPE_TYPES.has(type) || x + (el.width ?? 0) < q.x) return false;
-  return y + (el.height ?? 0) >= q.y || !!el.label?.text || !!boundLabelOf(el, get);
+  if (y + (el.height ?? 0) >= q.y) return true;
+  const label = labelOf(el, get);
+  return !!label && y + grownContainerHeight(type, labelHeightBound(label)) >= q.y;
 }
 
 // Every rule that relates two elements needs them within 14 px: the 12 px end

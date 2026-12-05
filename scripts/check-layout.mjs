@@ -334,6 +334,15 @@ async function oneWriteMatchesTheFullCheck() {
   console.log(`  ${sets} written sets, ${problems} problems in the full checks`);
 }
 
+// A long arrow label wraps into many lines and reaches a box far above the
+// arrow; a write to the box still finds it.
+function writeReachesAWrappedArrowLabel() {
+  const text = LABELS[5].repeat(2);
+  const elements = [box('a', 0, 200), { id: 'r', type: 'arrow', x: 0, y: 300, points: [[0, 0], [200, 0]], label: { text, fontSize: 14 } }];
+  assert.deepEqual(findLayoutProblems(elements), [{ kind: 'arrow_label_overlap', arrowId: 'r', otherId: 'a' }]);
+  assertScopeMatchesFullCheck(elements, [['a'], ['r']], 'wrapped arrow label');
+}
+
 // ---- elements the check cannot read ----
 
 // REST stores any `points` and a browser sync stores any field. A write is
@@ -468,6 +477,7 @@ const cases = [
   ['label growth and a member past the frame border are reported', labelGrowthAndFrameClipAreReported],
   ['the synced form is read once, with the grown box', syncedFormIsReadOnce],
   ['one write reports the full check filtered to what it touched', oneWriteMatchesTheFullCheck],
+  ['a write reaches an arrow label that wraps onto it', writeReachesAWrappedArrowLabel],
   ['a write next to an element the check cannot read answers 200', unreadableElementsDoNotFailWrites],
   ['CLI apply reports the problems as the canvas stands after the patch', applyReportsTheCanvasAfterThePatch],
   ['CLI apply reports an arrow the server moved', applyReportsArrowsTheServerMoved],
