@@ -88,6 +88,12 @@ function App(): JSX.Element {
   const autoSyncTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const syncInFlightRef = useRef<boolean>(false)
   const suppressAutoSyncCountRef = useRef<number>(0)
+  // Each element's versionNonce as the server last had it, as far as this tab
+  // knows: set when the tab takes a scene from the server and when a sync lands.
+  const serverNoncesRef = useRef<Map<string, number>>(new Map())
+  // Elements the user changed that no sync has delivered yet. The server
+  // counts only their drawings as changed by the user.
+  const userChangedIdsRef = useRef<Set<string>>(new Set())
   const userInteractedRef = useRef<boolean>(false)
   const [sceneLoadStatus, setSceneLoadStatus] = useState<SceneLoadStatus>('loading')
   const sceneLoadStatusRef = useRef<SceneLoadStatus>('loading')
@@ -121,13 +127,26 @@ function App(): JSX.Element {
   const canSyncScene = (): boolean =>
     sceneLoadStatusRef.current === 'ready' && websocketRef.current?.readyState === WebSocket.OPEN
 
+  const noncesOf = (elements: readonly ExcalidrawElement[]): Map<string, number> =>
+    new Map(elements.map(el => [el.id, el.versionNonce]))
+
+  const collectUserChanges = (api: ExcalidrawImperativeAPI): void => {
+    const server = serverNoncesRef.current
+    for (const el of api.getSceneElementsIncludingDeleted()) {
+      if (server.get(el.id) !== el.versionNonce) userChangedIdsRef.current.add(el.id)
+    }
+  }
+
   const applySceneUpdateWithoutAutoSync = (
     api: ExcalidrawImperativeAPI,
     scene: Parameters<ExcalidrawImperativeAPI['updateScene']>[0]
   ): void => {
     suppressAutoSyncCountRef.current += 1
     try {
+      // An edit still waiting to sync stays the user's after the tab rewrites the scene.
+      collectUserChanges(api)
       api.updateScene(scene)
+      serverNoncesRef.current = noncesOf(api.getSceneElementsIncludingDeleted())
     } finally {
       setTimeout(() => {
         suppressAutoSyncCountRef.current = Math.max(0, suppressAutoSyncCountRef.current - 1)
@@ -682,6 +701,9 @@ function App(): JSX.Element {
 
       // 3. Convert to backend format
       const backendElements = withLabelFrameIds(activeElements).map(convertToBackendFormat)
+      collectUserChanges(api)
+      const userChangedIds = [...userChangedIdsRef.current]
+      const sentNonces = noncesOf(api.getSceneElementsIncludingDeleted())
 
       // 4. Send to backend
       const response = await fetch('/api/elements/sync', {
@@ -691,11 +713,21 @@ function App(): JSX.Element {
         },
         body: JSON.stringify({
           elements: backendElements,
-          timestamp: new Date().toISOString()
+          timestamp: new Date().toISOString(),
+          userChangedIds
         })
       })
 
       if (response.ok) {
+        // The server has the scene as sent. An element changed again since
+        // then, by the user or by a server change, keeps its mark.
+        const now = noncesOf(api.getSceneElementsIncludingDeleted())
+        for (const [id, nonce] of sentNonces) {
+          if (now.get(id) === nonce) serverNoncesRef.current.set(id, nonce)
+        }
+        for (const id of userChangedIds) {
+          if (now.get(id) === sentNonces.get(id)) userChangedIdsRef.current.delete(id)
+        }
         const result: ApiResponse = await response.json()
         setLastSyncTime(new Date())
         console.log(`Sync successful: ${result.count} elements synced`)

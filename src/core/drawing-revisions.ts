@@ -14,6 +14,14 @@ export function frameOf(el: Pick<ServerElement, 'type' | 'frameId'> & { id?: str
   return el.type === 'frame' ? el.id : el.frameId;
 }
 
+// The drawing element `id` of `store` belongs to. A label the tab sends
+// without a frameId belongs to its box's drawing.
+export function drawingOf(store: ReadonlyMap<string, ServerElement>, id: string): string | null | undefined {
+  const el = store.get(id);
+  if (!el) return undefined;
+  return frameOf(el) ?? (el.containerId ? store.get(el.containerId)?.frameId : undefined);
+}
+
 // Per drawing the higher number wins, so an older answer never hides a newer one.
 export function mergeRevisions(into: Revisions, from: Revisions): void {
   for (const [frameId, revision] of Object.entries(from)) {
@@ -89,12 +97,15 @@ export class DrawingRevisions {
   // Drawings the write touched or changed get a new revision. Who changed
   // them last stays as it was.
   afterAgentWrite(store: ReadonlyMap<string, ServerElement>, touched: ReadonlySet<string>): void {
-    this.refresh(store, false, touched);
+    this.refresh(store, () => false, touched);
   }
 
-  // A drawing that changed, or appeared, through the browser is the user's change.
-  afterSync(store: ReadonlyMap<string, ServerElement>): void {
-    this.refresh(store, true);
+  // A drawing that changed, or appeared, through the browser is the user's
+  // change when it holds an element the user changed (`userFrames`). The rest
+  // changed because the tab rewrote what the agent wrote. A client that does
+  // not say which drawings the user changed has every changed one counted.
+  afterSync(store: ReadonlyMap<string, ServerElement>, userFrames?: ReadonlySet<string>): void {
+    this.refresh(store, frameId => !userFrames || userFrames.has(frameId));
   }
 
   // The first drawing the write touches that the user changed after the
@@ -121,7 +132,7 @@ export class DrawingRevisions {
     return this.revisionsOf(this.frames.keys());
   }
 
-  private refresh(store: ReadonlyMap<string, ServerElement>, byUser: boolean, touched?: ReadonlySet<string>): void {
+  private refresh(store: ReadonlyMap<string, ServerElement>, byUser: (frameId: string) => boolean, touched?: ReadonlySet<string>): void {
     const next = new Map<string, FrameRevision>();
     for (const [frameId, content] of projectDrawings(store)) {
       const old = this.frames.get(frameId);
@@ -130,7 +141,7 @@ export class DrawingRevisions {
         continue;
       }
       const revision = ++this.counter;
-      next.set(frameId, { revision, userChangedAt: byUser ? revision : old?.userChangedAt ?? 0, content });
+      next.set(frameId, { revision, userChangedAt: byUser(frameId) ? revision : old?.userChangedAt ?? 0, content });
     }
     this.frames = next;
   }
