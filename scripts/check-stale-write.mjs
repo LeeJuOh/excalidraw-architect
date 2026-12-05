@@ -525,6 +525,12 @@ async function aSyncNamesTheElementsTheUserChanged() {
       assertRefused(await mcp.call('update_element', { id: 'B', strokeColor: '#e03131' }), 'Checkout');
       await mcp.callOk('update_element', { id: 'C', strokeColor: '#e03131' });
 
+      // A named element whose compared values did not change leaves its
+      // drawing alone, though the tab rewrote another element in it.
+      await mcp.callOk('update_element', { id: 'E', text: 'e\tf' });
+      await tab.edit(elements => rewrite(elements.map(el => (el.id === 'C' ? { ...el, strokeWidth: 4 } : el))), ['C']);
+      await mcp.callOk('update_element', { id: 'E', strokeColor: '#e03131' });
+
       // A deleted element is no longer in the sync; its drawing is still found.
       await mcp.callOk('describe_scene');
       await tab.edit(elements => elements.filter(el => el.id !== 'B'), ['B']);

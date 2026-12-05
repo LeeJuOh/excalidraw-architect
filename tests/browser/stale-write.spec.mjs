@@ -192,6 +192,21 @@ test('the user drags a box in one drawing: a write to another drawing the tab re
   await expectAccepted(await a.update('D', { text: 'D v2' }));
 });
 
+// The drawing ends as it was. The box the tab sized by itself is not the user's.
+test('the user drags a box and undoes it: the next write to that drawing is accepted', async ({ page, request }) => {
+  const a = agent(request);
+  await openTab(page);
+  await expectAccepted(await a.draw([frame, boxA, next, { id: 'N', type: 'rectangle', x: 40, y: 260, frameId: 'F', text: 'Service' }]));
+  await page.waitForTimeout(500);
+  await dragBox(page, A_AT, 80, 120);
+  await page.keyboard.press('ControlOrMeta+z');
+  await page.waitForTimeout(AUTOSYNC_WAIT_MS);
+  // Read past the agent, which would take the drawing's new revision.
+  const stored = (await (await request.get('/api/elements')).json()).elements.find(el => el.id === 'A');
+  expect([stored.x, stored.y]).toEqual([40, 40]);
+  await expectAccepted(await a.update('NEXT', { text: 'Next v2' }));
+});
+
 // --- what must stay refused --------------------------------------------------
 
 test('a box the user drags is protected, and only its drawing', async ({ page, request }) => {
