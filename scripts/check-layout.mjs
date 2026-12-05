@@ -5,7 +5,7 @@
 // canvases. No browser: the two fixtures carry answers checked in a real tab.
 
 import assert from 'node:assert/strict';
-import { spawn } from 'node:child_process';
+import { execFileSync, spawn } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path, { dirname, join } from 'node:path';
@@ -44,8 +44,10 @@ async function startServer() {
   throw new Error(`canvas server did not start: ${stderr}`);
 }
 
-async function api(method, route, body) {
-  const response = await fetch(`${base}${route}`, {
+const api = (method, route, body) => apiAt(base, method, route, body);
+
+async function apiAt(url, method, route, body) {
+  const response = await fetch(`${url}${route}`, {
     method,
     headers: { 'Content-Type': 'application/json' },
     body: body === undefined ? undefined : JSON.stringify(body)
@@ -332,6 +334,124 @@ async function oneWriteMatchesTheFullCheck() {
   console.log(`  ${sets} written sets, ${problems} problems in the full checks`);
 }
 
+// ---- elements the check cannot read ----
+
+// REST stores any `points` and a browser sync stores any field. A write is
+// stored and sent to the tabs before the check runs, so its answer is 200.
+async function unreadableElementsDoNotFailWrites() {
+  const broken = await api('POST', '/api/elements', { id: 'bad', type: 'arrow', x: 0, y: 0, points: [null, [100, 0]] });
+  assert.equal(broken.status, 200, JSON.stringify(broken.json));
+  for (const [what, res] of [
+    ['create', await api('POST', '/api/elements', prepareElement(box('a', 10, 10)))],
+    ['update', await update('a', { x: 20 })],
+    ['batch', await create([box('b', 400, 10)])]
+  ]) {
+    assert.equal(res.status, 200, `${what} next to a line with a null point: ${JSON.stringify(res.json)}`);
+    assert.ok(Array.isArray(res.json.layoutProblems));
+  }
+  await clear();
+  await syncScene([{ id: 't', type: 'text', x: 0, y: 0, text: 'hello', fontSize: 16, fontFamily: null }]);
+  const afterSync = await create([box('c', 10, 10)]);
+  assert.equal(afterSync.status, 200, `batch next to a synced text with fontFamily null: ${JSON.stringify(afterSync.json)}`);
+}
+
+// ---- CLI apply ----
+
+// One CLI session for these cases, started on first use and ended at exit.
+let cliSession = null;
+const cliProject = join(sandbox, 'project');
+const cliEnv = { ...process.env, HOME: sandbox, LOG_LEVEL: 'error' };
+delete cliEnv.PORT;
+const cli = (args, stdin) => JSON.parse(execFileSync(process.execPath, [join(dist, 'bin.js'), ...args], {
+  cwd: cliProject, env: cliEnv, input: stdin, encoding: 'utf8', stdio: ['pipe', 'pipe', 'pipe']
+}));
+
+async function cliCanvas() {
+  if (!cliSession) {
+    fs.mkdirSync(join(cliProject, '.git'), { recursive: true });
+    const started = cli(['session', 'start', '--project', cliProject]);
+    cliSession = { key: started.session, url: started.url };
+  }
+  const { key, url } = cliSession;
+  await apiAt(url, 'DELETE', '/api/elements/clear');
+  return {
+    apply: patch => cli(['apply', '--session', key], JSON.stringify(patch)),
+    rest: (method, route, body) => apiAt(url, method, route, body),
+    problems: async () => findLayoutProblems((await apiAt(url, 'GET', '/api/elements')).json.elements)
+  };
+}
+
+// A later write in the patch can clear, move or cause a problem an earlier
+// write reported. apply reports the problems of what it wrote as the canvas
+// stands after the whole patch. On these canvases that is every problem.
+async function applyReportsTheCanvasAfterThePatch() {
+  const canvas = await cliCanvas();
+  const rerouted = canvas.apply({
+    create: [box('a', 0, 0, { text: 'A' }), box('m', 260, 0, { text: 'M' }), box('b', 520, 0, { text: 'B' }),
+      { id: 'r', type: 'arrow', x: 0, y: 0, startElementId: 'a', endElementId: 'b' }],
+    update: [{ id: 'a', y: 200 }, { id: 'b', y: 200 }]
+  });
+  assert.deepEqual(rerouted.layoutProblems, await canvas.problems(), 'later updates reroute the arrow off m');
+
+  await canvas.rest('DELETE', '/api/elements/clear');
+  const frameDeleted = canvas.apply({
+    create: [frame('f', 0, 0, 600, 300), box('x1', 40, 40, { frameId: 'f', text: 'X1' }), box('x2', 100, 60, { frameId: 'f', text: 'X2' })],
+    delete: ['f']
+  });
+  assert.deepEqual(frameDeleted.layoutProblems, await canvas.problems(), 'deleting the frame deletes its overlapping members');
+
+  await canvas.rest('DELETE', '/api/elements/clear');
+  await canvas.rest('POST', '/api/elements/batch', { elements: [box('outer', 240, 0, { width: 220, height: 140 }), box('inner', 260, 80, { width: 80, height: 40 })].map(prepareElement) });
+  const regionLost = canvas.apply({
+    create: [box('s1', 0, 0, { width: 160, text: 'S' }), box('e1', 540, 0, { width: 160, text: 'E' }),
+      { id: 'ar1', type: 'arrow', x: 0, y: 0, startElementId: 's1', endElementId: 'e1' }],
+    delete: ['inner']
+  });
+  const expected = await canvas.problems();
+  assert.ok(expected.length > 0, 'without inner, outer is a plain box the arrow crosses');
+  assert.deepEqual(regionLost.layoutProblems, expected, 'deleting inner makes ar1 cross outer');
+
+  await canvas.rest('DELETE', '/api/elements/clear');
+  const long = 'A very long label that overflows when box shrinks to 80px wide';
+  await canvas.rest('POST', '/api/elements/sync', { elements: [
+    { ...box('c', 40, 40), boundElements: [{ id: 'c-t', type: 'text' }] },
+    { id: 'c-t', type: 'text', x: 50, y: 50, width: 180, height: 22, text: long, originalText: long, containerId: 'c', fontSize: 16, fontFamily: 6 }
+  ] });
+  const shortened = canvas.apply({ update: [{ id: 'c', width: 80 }, { id: 'c-t', text: 'OK' }] });
+  assert.deepEqual(shortened.layoutProblems, await canvas.problems(), 'shortening the synced label fixes the box');
+}
+
+// What the server moves for an update is written too: a moved box drags its
+// arrow through a third box.
+async function applyReportsArrowsTheServerMoved() {
+  const canvas = await cliCanvas();
+  await canvas.rest('POST', '/api/elements/batch', { elements: [box('a', 0, 0), box('m', 260, 200), box('b', 520, 0),
+    { id: 'r', type: 'arrow', x: 0, y: 0, startElementId: 'a', endElementId: 'b' }].map(prepareElement) });
+  assert.deepEqual(await canvas.problems(), []);
+  const moved = canvas.apply({ update: [{ id: 'a', y: 400 }] });
+  const expected = await canvas.problems();
+  assert.ok(expected.some(p => p.kind === 'arrow_through_shape' && p.arrowId === 'r'), JSON.stringify(expected));
+  assert.deepEqual(moved.layoutProblems, expected);
+}
+
+// apply keeps the rule of one write: problems among elements it did not write
+// are the user's placement and are not repeated.
+async function applyLeavesUntouchedProblems() {
+  const canvas = await cliCanvas();
+  await canvas.rest('POST', '/api/elements/batch', { elements: [box('u1', 0, 0), box('u2', 100, 20)].map(prepareElement) });
+  const far = canvas.apply({ create: [box('n', 1000, 0)], update: [{ id: 'n', x: 1200 }] });
+  assert.deepEqual(await canvas.problems(), [{ kind: 'overlap', ids: ['u1', 'u2'] }]);
+  assert.deepEqual(far.layoutProblems, []);
+}
+
+async function applyNextToAnUnreadableElementSucceeds() {
+  const canvas = await cliCanvas();
+  await canvas.rest('POST', '/api/elements/sync', { elements: [{ id: 'bad', type: 'arrow', x: 0, y: 0, points: [null, [100, 0]] }] });
+  const res = canvas.apply({ create: [box('a', 10, 10)], update: [{ id: 'a', x: 20 }] });
+  assert.equal(res.created, 1);
+  assert.ok(Array.isArray(res.layoutProblems));
+}
+
 function agentTextSaysWhatToDo() {
   assert.equal(describeLayoutProblems([]), '');
   const text = describeLayoutProblems([{ kind: 'overlap', ids: ['a', 'b'] }, { kind: 'arrow_unchecked', arrowId: 'r' }]);
@@ -348,6 +468,11 @@ const cases = [
   ['label growth and a member past the frame border are reported', labelGrowthAndFrameClipAreReported],
   ['the synced form is read once, with the grown box', syncedFormIsReadOnce],
   ['one write reports the full check filtered to what it touched', oneWriteMatchesTheFullCheck],
+  ['a write next to an element the check cannot read answers 200', unreadableElementsDoNotFailWrites],
+  ['CLI apply reports the problems as the canvas stands after the patch', applyReportsTheCanvasAfterThePatch],
+  ['CLI apply reports an arrow the server moved', applyReportsArrowsTheServerMoved],
+  ['CLI apply does not repeat problems among elements it did not write', applyLeavesUntouchedProblems],
+  ['CLI apply next to an element the check cannot read succeeds', applyNextToAnUnreadableElementSucceeds],
   ['the agent text names each problem and what to do', agentTextSaysWhatToDo]
 ];
 
@@ -366,6 +491,9 @@ try {
   }
 } finally {
   server.kill();
+  if (cliSession) {
+    try { cli(['session', 'end', cliSession.key]); } catch { /* already gone */ }
+  }
   fs.rmSync(sandbox, { recursive: true, force: true });
 }
 if (failed) {
