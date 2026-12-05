@@ -702,8 +702,7 @@ app.get('/api/elements/search', (req: Request, res: Response) => {
     res.json({
       success: true,
       elements: results,
-      count: results.length,
-      revisions: drawingRevisions.revisionsOf(framesOf(results))
+      count: results.length
     });
   } catch (error) {
     logger.error('Error querying elements:', error);
@@ -737,8 +736,7 @@ app.get('/api/elements/:id', (req: Request, res: Response) => {
 
     res.json({
       success: true,
-      element: element,
-      revisions: drawingRevisions.revisionsOf(framesOf([element]))
+      element: element
     });
   } catch (error) {
     logger.error('Error fetching element:', error);
