@@ -7,7 +7,7 @@ import {
   DEFAULT_FONT_FAMILY,
   DEFAULT_FONT_SIZE
 } from '../types.js';
-import { PART_SIZE, type PartKind } from './parts.js';
+import { PART_SIZE, type PartKind, withNamedColors } from './parts.js';
 
 // Normalize points to [x, y] tuple format that Excalidraw expects
 export function normalizePoints(points: Array<{ x: number; y: number } | [number, number]>): [number, number][] {
@@ -57,12 +57,13 @@ function asPart<T extends { type: string }>(part: PartKind, props: T): T {
   if (props.type !== 'rectangle') {
     throw new Error(`part "${part}" is drawn on a rectangle; set type "rectangle"`);
   }
-  return {
+  const body = {
     width: PART_SIZE[part].width,
     height: PART_SIZE[part].height,
     ...props,
     customData: { archdraw: { part } }
   };
+  return withNamedColors(body, body as { strokeColor?: unknown; backgroundColor?: unknown });
 }
 
 // Shared element preparation: id generation, arrow binding conversion,

@@ -10,7 +10,7 @@ import {
 import type { ExcalidrawElement } from '@excalidraw/excalidraw/element/types'
 import type { ExcalidrawImperativeAPI } from '@excalidraw/excalidraw/types'
 import { convertMermaidToExcalidraw, DEFAULT_MERMAID_CONFIG } from './utils/mermaidConverter'
-import { cleanElementForExcalidraw, prepareServerScene, assertScenePreserved, withLabelFrameIds, fitParts } from './utils/scene'
+import { cleanElementForExcalidraw, prepareServerScene, assertScenePreserved, withLabelFrameIds, withoutBodyHitFill, fitParts } from './utils/scene'
 import type { ServerElement } from './utils/scene'
 import { loadSceneFonts } from './utils/fonts'
 import type { MermaidConfig } from '@excalidraw/mermaid-to-excalidraw'
@@ -762,7 +762,7 @@ function App(): JSX.Element {
       const activeElements = currentElements.filter(el => !el.isDeleted)
 
       // 3. Convert to backend format
-      const backendElements = withLabelFrameIds(activeElements).map(convertToBackendFormat)
+      const backendElements = withoutBodyHitFill(withLabelFrameIds(activeElements)).map(convertToBackendFormat)
       collectUserChanges(api)
       const userChangedIds = [...userChangedIdsRef.current]
       const sentNonces = noncesOf(api.getSceneElementsIncludingDeleted())

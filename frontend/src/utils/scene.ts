@@ -1,6 +1,6 @@
 import { convertToExcalidrawElements, newElementWith, restoreElements } from '@excalidraw/excalidraw'
 import type { ExcalidrawElement } from '@excalidraw/excalidraw/element/types'
-import { planIsEmpty, planParts, type Decoration } from '../../../src/core/parts'
+import { BODY_HIT_FILL, partOf, planIsEmpty, planParts, tabBodyFill, type Decoration } from '../../../src/core/parts'
 
 export interface ServerElement {
   id: string;
@@ -281,6 +281,10 @@ export const assertScenePreserved = (
   }
 }
 
+// The fill BODY_HIT_FILL stays in the tab: the server gets transparent.
+export const withoutBodyHitFill = <T extends Partial<ExcalidrawElement>>(elements: readonly T[]): T[] =>
+  elements.map(el => (el.backgroundColor === BODY_HIT_FILL ? { ...el, backgroundColor: 'transparent' } : el))
+
 // Excalidraw 0.18.1's bindTextToContainer leaves a label's frameId null. A
 // label belongs to its container's drawing, so the server gets it that way.
 export const withLabelFrameIds = <T extends Partial<ExcalidrawElement>>(elements: readonly T[]): T[] => {
@@ -386,10 +390,18 @@ const newLine = ({ id, ...fields }: Decoration, existing: ExcalidrawElement | un
 
 // The scene with each part's line fitted to its body (src/core/parts.ts), or
 // null when nothing changes. A line the plan names goes right under a
-// cylinder body or right over a queue body; the scene repairs its index.
+// cylinder body or right over a queue body; the scene repairs its index. A
+// cylinder body's fill follows the fill its line shows (tabBodyFill).
 export const fitParts = (scene: readonly ExcalidrawElement[]): ExcalidrawElement[] | null => {
   const plan = planParts(scene)
-  if (planIsEmpty(plan)) return null
+  const fills = new Map<string, string>()
+  for (const el of scene) {
+    if (partOf(el) !== 'cylinder') continue
+    const fixed = { ...el, ...plan.bodies.get(el.id) } as ExcalidrawElement
+    const fill = tabBodyFill(fixed)
+    if (fixed.backgroundColor !== fill) fills.set(el.id, fill)
+  }
+  if (planIsEmpty(plan) && fills.size === 0) return null
   const byId = new Map(scene.map(el => [el.id, el]))
   const removed = new Set(plan.remove)
   const beside = new Map<string, { line: ExcalidrawElement; below: boolean }>()
@@ -400,7 +412,8 @@ export const fitParts = (scene: readonly ExcalidrawElement[]): ExcalidrawElement
   return scene.flatMap(el => {
     if (moved.has(el.id)) return []
     const fix = plan.bodies.get(el.id)
-    const next = fix ? newElementWith(el, fix as Update)
+    const fill = fills.get(el.id)
+    const next = fix || fill ? newElementWith(el, { ...fix, ...(fill ? { backgroundColor: fill } : {}) } as Update)
       : removed.has(el.id) ? newElementWith(el, { isDeleted: true })
       : el
     const added = beside.get(el.id)

@@ -57,7 +57,7 @@ import { recordSave, recordSnapshot, saveStateReport } from './core/save-state.j
 import { assertEvidence, findEvidenceProblems } from './core/evidence.js';
 import { layoutProblemsFor } from './core/layout-check.js';
 import { DrawingRevisions, Revisions, changedDrawings, frameOf, ownersOf, recordsOf } from './core/drawing-revisions.js';
-import { planIsEmpty, planParts } from './core/parts.js';
+import { partOf, planIsEmpty, planParts, withNamedColors } from './core/parts.js';
 
 // Load environment variables
 dotenv.config();
@@ -489,17 +489,23 @@ app.put('/api/elements/:id', (req: Request, res: Response) => {
 // Stores an update and announces it, with the frame members and arrows it
 // moved. Returns the stored element and the ids of the elements it moved.
 function writeUpdate(existingElement: ServerElement, { id, body, updates }: ElementUpdate): { element: ServerElement; movedIds: string[] } {
+  const part = partOf(existingElement);
+  if (part && updates.type !== undefined && updates.type !== existingElement.type) {
+    throw new Error(`${id} is a ${part}, drawn on a rectangle; delete the element and create it again to change its type`);
+  }
   const { label: labelUpdate, ...otherUpdates } = updates;
-  const updatedElement: ServerElement = {
+  const touches = (keys: string[]): boolean =>
+    keys.some(key => Object.prototype.hasOwnProperty.call(body, key));
+  const updatedElement: ServerElement = withNamedColors({
     ...existingElement,
     ...otherUpdates,
     fontFamily: updates.fontFamily !== undefined ? normalizeFontFamily(updates.fontFamily) : existingElement.fontFamily,
     updatedAt: new Date().toISOString(),
     version: (existingElement.version || 0) + 1
-  };
-
-  const touches = (keys: string[]): boolean =>
-    keys.some(key => Object.prototype.hasOwnProperty.call(body, key));
+  }, {
+    strokeColor: touches(['strokeColor']) ? updates.strokeColor : undefined,
+    backgroundColor: touches(['backgroundColor']) ? updates.backgroundColor : undefined
+  });
 
   // A box turned borderless gets dark label text, as at creation.
   const darkLabel = touches(['strokeColor']) ? labelStrokeColorFor(updatedElement) : undefined;
