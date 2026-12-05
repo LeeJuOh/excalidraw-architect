@@ -410,13 +410,50 @@ test('a cylinder the user resizes is protected', async ({ page, request }) => {
   expect(named).not.toContain('DB~deco');
 });
 
-test('an agent resize of a cylinder with the tab open is not the user\'s change', async ({ page, request }) => {
+// The tab moves a stroke colour picked for a cylinder onto its line. The
+// colour is still the user's change.
+test('a cylinder colour the user picks is protected', async ({ page, request }) => {
+  const a = agent(request);
+  await openTab(page);
+  await expectAccepted(await a.draw([frame, cylinder, next]));
+  const syncs = syncsOf(page);
+  await page.waitForTimeout(500);
+  const centre = await onCanvas(page, 140, 80);
+  await page.mouse.click(centre.x, centre.y);
+  await page.getByTestId('color-top-pick-#e03131').click();
+  await page.waitForTimeout(AUTOSYNC_WAIT_MS);
+  expect((await a.update('NEXT', { text: 'Next v2' })).status).toBe(409);
+  const stored = (await (await request.get('/api/elements')).json()).elements;
+  expect(stored.find(el => el.id === 'DB~deco').strokeColor).toBe('#e03131');
+  expect(syncs.flatMap(s => s.userChangedIds ?? [])).not.toContain('DB~deco');
+});
+
+// The cylinder ends as it was, so the tab's form of it matches the server's.
+test('the user drags a cylinder and undoes it: the next write to that drawing is accepted', async ({ page, request }) => {
+  const a = agent(request);
+  await openTab(page);
+  await expectAccepted(await a.draw([frame, { ...cylinder, strokeColor: '#1971c2', backgroundColor: '#a5d8ff' }, next]));
+  await page.waitForTimeout(500);
+  const centre = await onCanvas(page, 140, 80);
+  await page.mouse.move(centre.x, centre.y);
+  await page.mouse.down();
+  for (let i = 1; i <= 10; i++) await page.mouse.move(centre.x + 8 * i, centre.y + 12 * i);
+  await page.mouse.up();
+  await page.keyboard.press('ControlOrMeta+z');
+  await page.waitForTimeout(AUTOSYNC_WAIT_MS);
+  const stored = (await (await request.get('/api/elements')).json()).elements.find(el => el.id === 'DB');
+  expect([stored.x, stored.y]).toEqual([40, 40]);
+  await expectAccepted(await a.update('NEXT', { text: 'Next v2' }));
+});
+
+test('an agent resize and recolour of a cylinder with the tab open are not the user\'s change', async ({ page, request }) => {
   const a = agent(request);
   await openTab(page);
   await expectAccepted(await a.draw([frame, cylinder, next]));
   await clickEmptyCanvas(page);
   const syncs = syncsOf(page);
   await expectAccepted(await a.update('DB', { width: 320, height: 160 }));
+  await expectAccepted(await a.update('DB', { strokeColor: '#2f9e44' }));
   await page.waitForTimeout(AUTOSYNC_WAIT_MS);
   await expectAccepted(await a.update('NEXT', { text: 'Next v2' }));
   // The user presses Sync: the tab sends back the line the server fitted.

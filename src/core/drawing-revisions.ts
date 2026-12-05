@@ -1,4 +1,5 @@
 import type { ServerElement } from '../types.js';
+import { partColors } from './parts.js';
 
 // frameId -> revision. Reads return it; writes send back what was last seen.
 export type Revisions = Record<string, number>;
@@ -84,7 +85,9 @@ function recordOf(store: ReadonlyMap<string, ServerElement>, el: ServerElement, 
   }
   // A label wraps inside its box, so the tab decides the height.
   const height = label === undefined ? int(el.height) : '';
-  return `${el.id}${FIELD}${el.type}${FIELD}${int(el.x)}${FIELD}${int(el.y)}${FIELD}${int(el.width)}${FIELD}${height}${FIELD}${label ?? ''}${FIELD}${el.strokeColor ?? '#1e1e1e'}${FIELD}${el.backgroundColor ?? 'transparent'}${FIELD}${el.strokeStyle ?? 'solid'}${FIELD}${el.angle ?? 0}`;
+  // A part's colours are the ones its line draws in.
+  const { strokeColor, backgroundColor } = partColors(el);
+  return `${el.id}${FIELD}${el.type}${FIELD}${int(el.x)}${FIELD}${int(el.y)}${FIELD}${int(el.width)}${FIELD}${height}${FIELD}${label ?? ''}${FIELD}${strokeColor}${FIELD}${backgroundColor}${FIELD}${el.strokeStyle ?? 'solid'}${FIELD}${el.angle ?? 0}`;
 }
 
 // The elements whose records hold what happened to `ids`: a label is part
