@@ -201,7 +201,7 @@ computing gzip size...
 - Using dynamic import() to code-split the application
 - Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
 - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
-✓ built in 7.43s
+✓ built in 7.46s
 
 > excalidraw-architect@0.2.0 build:server
 > npx tsc
@@ -250,7 +250,7 @@ All 13 stdio wire checks passed using node.
 > excalidraw-architect@0.2.0 build:server
 > npx tsc
 
-Local bind check passed on port 32865 using node: default bind is IPv4 loopback only, duplicate startup fails, and HOST=:: is guarded.
+Local bind check passed on port 32201 using node: default bind is IPv4 loopback only, duplicate startup fails, and HOST=:: is guarded.
 
 > excalidraw-architect@0.2.0 test:data-dir
 > npm run build:server && node scripts/check-data-dir.mjs

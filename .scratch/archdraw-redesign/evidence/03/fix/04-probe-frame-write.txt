@@ -1,4 +1,4 @@
-20:47  up 16 days, 21:18, 1 user, load averages: 1.66 2.00 1.80
-[base] frame rename per-run medians 0.391, 0.311, 0.319, 0.294, 0.295 (median 0.311, max 0.391); box move 0.360, 0.293, 0.292, 0.267, 0.270 (median 0.292, max 0.360)
-[main] frame rename per-run medians 0.577, 0.540, 0.571, 0.681, 0.525 (median 0.571, max 0.681); box move 0.371, 0.339, 0.334, 0.446, 0.340 (median 0.340, max 0.446)
-[head] frame rename per-run medians 0.566, 0.592, 0.537, 0.555, 0.659 (median 0.566, max 0.659); box move 0.373, 0.331, 0.380, 0.352, 0.352 (median 0.352, max 0.380)
+20:57  up 16 days, 21:28, 1 user, load averages: 1.78 2.13 1.97
+[base] frame rename per-run medians 0.412, 0.336, 0.322, 0.319, 0.327 (median 0.327, max 0.412); box move 0.365, 0.340, 0.310, 0.324, 0.328 (median 0.328, max 0.365)
+[main] frame rename per-run medians 0.636, 0.615, 0.609, 0.616, 0.511 (median 0.615, max 0.636); box move 0.429, 0.418, 0.401, 0.361, 0.363 (median 0.401, max 0.429)
+[head] frame rename per-run medians 0.688, 0.649, 0.578, 0.624, 0.585 (median 0.624, max 0.688); box move 0.438, 0.347, 0.362, 0.389, 0.368 (median 0.368, max 0.438)

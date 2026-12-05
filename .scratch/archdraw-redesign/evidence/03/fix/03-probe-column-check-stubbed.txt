@@ -1,3 +1,5 @@
-[base] batch of 2999: runs 40.2, 36.0, 36.1, 36.1, 37.0 ms (median 36.1, max 40.2); PUT strokeColor per-run medians: 0.729, 0.433, 0.418, 0.407, 0.467 ms (median 0.433, max 0.729)
-[head] batch of 2999: runs 36.5, 37.7, 36.7, 37.3, 36.8 ms (median 36.8, max 37.7); PUT strokeColor per-run medians: 0.452, 0.456, 0.381, 0.425, 0.491 ms (median 0.452, max 0.491)
+20:57  up 16 days, 21:28, 1 user, load averages: 1.78 2.13 1.97
+head = ef191f2 with layoutProblemsFor returning [] at its first line
+[base] batch of 2999: runs 41.3, 37.9, 36.7, 37.7, 37.1 ms (median 37.7, max 41.3); PUT strokeColor per-run medians: 0.688, 0.472, 0.441, 0.549, 0.458 ms (median 0.472, max 0.688)
+[head] batch of 2999: runs 39.6, 36.8, 36.3, 37.3, 38.1 ms (median 37.3, max 39.6); PUT strokeColor per-run medians: 0.510, 0.502, 0.456, 0.468, 0.409 ms (median 0.468, max 0.510)
 stored 2999 elements on both sides; every answer 200

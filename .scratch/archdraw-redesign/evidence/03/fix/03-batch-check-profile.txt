@@ -1,18 +1,18 @@
-check + GC: 26.8 ms per run
- 21.6%  elementModel
- 11.9%  shapeModel
-  7.9%  arrowModel
-  3.5%  wrapText
- 26.0%  runChecks
+check + GC: 22.6 ms per run
+ 25.0%  elementModel
+ 14.3%  shapeModel
+  8.5%  arrowModel
+  5.3%  wrapText
+ 32.3%  runChecks
   1.2%  overlaps
-  5.7%  textOverlaps
-  7.0%  arrowLabelOverlaps
-  4.8%  arrowsThroughShapes
-  5.0%  arrowsThroughText
-  5.5%  pairs
-  3.2%  spatialIndex
-  5.4%  sweepOrder
-  3.2%  pickNear
-  1.2%  mayReach
+  7.2%  textOverlaps
+  8.5%  arrowLabelOverlaps
+  6.1%  arrowsThroughShapes
+  6.4%  arrowsThroughText
+  6.9%  pairs
+  4.4%  spatialIndex
+  6.9%  sweepOrder
+  3.7%  pickNear
+  1.6%  mayReach
   0.0%  finish
- 25.4%  (garbage collector)
+ 25.8%  (garbage collector)

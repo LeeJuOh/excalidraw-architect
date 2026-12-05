@@ -1,2 +1,2 @@
-[base] column batch of 2999: runs 39, 38, 37, 39, 40 ms (median 39, max 40); PUT strokeColor inside the column: median 0.48 ms, max 2.13 ms
-[head] column batch of 2999: runs 60, 61, 62, 58, 58 ms (median 60, max 62); PUT strokeColor inside the column: median 0.77 ms, max 2.66 ms
+[base] column batch of 2999: runs 42, 39, 38, 40, 39 ms (median 39, max 42); PUT strokeColor inside the column: median 0.53 ms, max 1.85 ms
+[head] column batch of 2999: runs 56, 56, 57, 58, 54 ms (median 56, max 58); PUT strokeColor inside the column: median 0.77 ms, max 2.38 ms
