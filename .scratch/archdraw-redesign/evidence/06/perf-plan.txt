@@ -1,0 +1,20 @@
+$ node .scratch/archdraw-redesign/evidence/06/probe-plan.mjs ~/.excalidraw-architect/snapshots/excalidraw-architect-10a92a5b/session31-q12-steps-v1.excalidraw
+# af244c4 build, 2026-12-06 02:22, load averages: 1.30 1.71 2.98 (a Claude Code host was running the real check)
+# src/core/parts.ts, which this probe times, is the same at 86a7579.
+{
+ "node": "v24.22.1",
+ "noParts": {
+  "elements": 2731,
+  "runs": 51,
+  "medianMs": 0.056,
+  "minMs": 0.051,
+  "maxMs": 0.243
+ },
+ "with67Cylinders": {
+  "elements": 2798,
+  "runs": 51,
+  "medianMs": 0.381,
+  "minMs": 0.344,
+  "maxMs": 0.935
+ }
+}

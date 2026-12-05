@@ -1,0 +1,71 @@
+# unit checks in CI order at 86a7579 (branch feat/parts-rebased on main 325f0a8), 2026-12-06 02:50
+
+## npm run type-check
+exit 0
+
+## npm run type-check:frontend
+exit 0
+
+## npm run build
+exit 0
+✓ 2585 modules transformed.
+✓ built in 7.77s
+
+## npm test
+exit 0
+Generated files match package.json (7 files).
+skill-docs: all assertions passed (SKILL.md 306 lines, 23 situations)
+All 13 stdio wire checks passed using node.
+Local bind check passed on port 32628 using node: default bind is IPv4 loopback only, duplicate startup fails, and HOST=:: is guarded.
+data-dir: all assertions passed
+All 11 session checks passed.
+frame checks passed
+font checks passed
+snapshots: all 10 cases passed
+export: all 33 cases passed
+origin: all 8 cases passed
+evidence checks passed
+  33-case fixture: found 20, missed 0, unchecked 0, false 0
+  34-case arrow fixture: found 13, missed 0, unchecked 1 (B13:arrow_through_shape), false 0
+layout checks passed
+  ok  theProjectionSeesUserChangesButNotWhatTheTabDerives
+  ok  mcpRefusesAWriteToADrawingTheUserChangedUntilItIsReadAgain
+  ok  readingSomeElementsIsNotReadingTheDrawing
+  ok  aSyncOfTheAgentsOwnWritesInTabFormIsNotAUserChange
+  ok  writesThatReadFirstAreStillRefused
+  ok  cliRemembersWhatItReadBetweenCalls
+  ok  rawRestIsNotCheckedAndNeverStoresTheRevisions
+  ok  aRevisionSeenBeforeAClearDoesNotPassAfterIt
+  ok  exportingToAFileIsNotReadingTheDrawing
+  ok  aRefusedCommandWritesNothing
+  ok  aSyncNamesTheElementsTheUserChanged
+  ok  aLabelWriteCountsForItsBoxsDrawing
+  ok  aWriteToADrawingTheUserChangedIsRefusedBeforeAMissingElement
+stale-write: all 13 cases passed
+ok - MCP draws a cylinder as one body and one locked line; describe shows the body
+ok - the layout check reports a part once, as its body
+ok - PUT resizing the body refits the stored line and tells the tabs
+ok - a sync that resized the body gets a fitted line back
+ok - a line the server refits after a sync is not the user's change
+ok - move, align and a frame move keep the line on the body
+ok - stroke, dash and opacity written to the body show on its line
+ok - delete, duplicate, restore and import keep one line per body
+ok - a single create sends the body with its line, in drawing order
+ok - CLI apply answers a new part as stored
+ok - part is set on a rectangle at creation only
+part checks passed
+(The per-case "ok" lines of the mcp, session, frame, font, snapshot, export, origin, evidence and layout suites are left out; all 152 "ok" lines of the run were "ok", none "not ok".)
+
+## npx playwright test
+exit 0
+  export-frame.spec.mjs   4
+  part-resize.spec.mjs    2
+  scene-reload.spec.mjs  27
+  stale-write.spec.mjs   25 (main had 19; this branch adds 6)
+    a move still waiting to sync when the agent writes reaches the server without another input
+    with two tabs, an agent write does not make the tab the user left alone send its older scene
+    a cylinder the user resizes is protected
+    a cylinder colour the user picks is protected
+    the user drags a cylinder and undoes it: the next write to that drawing is accepted
+    an agent resize and recolour of a cylinder with the tab open are not the user's change
+  58 passed (3.0m)
