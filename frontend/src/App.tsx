@@ -97,6 +97,8 @@ function App(): JSX.Element {
   const userChangedIdsRef = useRef<Set<string>>(new Set())
   // Syncs this tab sent that the server has not announced yet.
   const ownSyncIdsRef = useRef<Set<string>>(new Set())
+  // A server change cleared the timer of an edit still waiting to sync.
+  const heldSyncRef = useRef<boolean>(false)
   const userInteractedRef = useRef<boolean>(false)
   const [sceneLoadStatus, setSceneLoadStatus] = useState<SceneLoadStatus>('loading')
   const sceneLoadStatusRef = useRef<SceneLoadStatus>('loading')
@@ -302,6 +304,7 @@ function App(): JSX.Element {
       if (autoSyncTimerRef.current) {
         clearTimeout(autoSyncTimerRef.current)
         autoSyncTimerRef.current = null
+        heldSyncRef.current = true
       }
     }
     try {
@@ -310,6 +313,11 @@ function App(): JSX.Element {
       if (holdsAutoSync) {
         setTimeout(() => {
           suppressAutoSyncCountRef.current = Math.max(0, suppressAutoSyncCountRef.current - 1)
+          // The last hold of a write gives back the sync it cleared.
+          if (heldSyncRef.current && suppressAutoSyncCountRef.current === 0) {
+            heldSyncRef.current = false
+            scheduleAutoSync()
+          }
         }, 0)
       }
     }
@@ -767,7 +775,8 @@ function App(): JSX.Element {
   }
 
   const scheduleAutoSync = (): void => {
-    if (!canSyncScene() || !excalidrawAPI) {
+    // Through the ref: WebSocket handlers hold the first render's closure.
+    if (!canSyncScene() || !excalidrawAPIRef.current) {
       return
     }
     if (!userInteractedRef.current) {
