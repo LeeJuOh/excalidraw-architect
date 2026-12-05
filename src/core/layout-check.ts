@@ -361,23 +361,44 @@ const meets = (a: Box, b: Box): boolean => {
   return w >= 1 && h >= 1;
 };
 
-// Visits each pair whose boxes overlap, sweeping over x.
+// A sweep runs over x. Boxes that spread further along y, such as a column,
+// are turned to spread along x, which keeps each sweep short. Returns the
+// items sorted for the sweep and the boxes it reads, turned or not.
+function sweepOrder<T extends Box>(list: T[]): { items: T[]; boxes: Box[]; turn: (b: Box) => Box } {
+  let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+  for (const t of list) {
+    if (t.x < minX) minX = t.x;
+    if (t.x > maxX) maxX = t.x;
+    if (t.y < minY) minY = t.y;
+    if (t.y > maxY) maxY = t.y;
+  }
+  if (maxY - minY <= maxX - minX) {
+    const items = [...list].sort((a, b) => a.x - b.x);
+    return { items, boxes: items, turn: b => b };
+  }
+  const turn = (b: Box): Box => ({ x: b.y, y: b.x, w: b.h, h: b.w });
+  const items = [...list].sort((a, b) => a.y - b.y);
+  return { items, boxes: items.map(turn), turn };
+}
+
+// Visits each pair whose boxes overlap.
 function pairs<T extends Box>(list: T[], visit: (a: T, b: T) => void): void {
-  const s = [...list].sort((a, b) => a.x - b.x);
+  const { items, boxes: s } = sweepOrder(list);
   for (let i = 0; i < s.length; i++) {
     const a = s[i]!;
     for (let j = i + 1; j < s.length && s[j]!.x < a.x + a.w; j++) {
       const b = s[j]!;
-      if (b.y < a.y + a.h && a.y < b.y + b.h) visit(a, b);
+      if (b.y < a.y + a.h && a.y < b.y + b.h) visit(items[i]!, items[j]!);
     }
   }
 }
 
 // The items whose boxes touch a query box.
 function spatialIndex<T extends Box>(list: T[]): (box: Box) => T[] {
-  const s = [...list].sort((a, b) => a.x - b.x);
+  const { items, boxes: s, turn } = sweepOrder(list);
   const maxW = Math.max(0, ...s.map(t => t.w));
-  return box => {
+  return query => {
+    const box = turn(query);
     const out: T[] = [];
     let lo = 0, hi = s.length;
     const x0 = box.x - maxW;
@@ -385,7 +406,7 @@ function spatialIndex<T extends Box>(list: T[]): (box: Box) => T[] {
     for (let i = lo; i < s.length; i++) {
       const t = s[i]!;
       if (t.x > box.x + box.w) break;
-      if (t.x + t.w >= box.x && t.y <= box.y + box.h && t.y + t.h >= box.y) out.push(t);
+      if (t.x + t.w >= box.x && t.y <= box.y + box.h && t.y + t.h >= box.y) out.push(items[i]!);
     }
     return out;
   };
