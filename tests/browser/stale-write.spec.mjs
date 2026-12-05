@@ -315,6 +315,22 @@ test('a move still waiting to sync when the agent writes is protected after the 
   expect(await xyOf(a, 'A')).toEqual([120, 160]);
 });
 
+// The same move with no input after the agent's write: it still reaches the server.
+test('a move still waiting to sync when the agent writes reaches the server without another input', async ({ page, request }) => {
+  const a = agent(request);
+  await openTab(page);
+  await expectAccepted(await a.draw([frame, boxA, next]));
+  await page.waitForTimeout(500);
+  await dragBox(page, A_AT, 80, 120);
+  await page.waitForTimeout(300);
+  await expectAccepted(await a.update('NEXT', { text: 'Next v2' }));
+  await page.waitForTimeout(3000);
+  // Read past the agent, which would take the drawing's new revision.
+  const stored = (await (await request.get('/api/elements')).json()).elements.find(el => el.id === 'A');
+  expect([stored.x, stored.y]).toEqual([120, 160]);
+  expect((await a.update('A', { text: 'A v2' })).status).toBe(409);
+});
+
 // Each tab's sync replaces the whole scene, so a tab that syncs after another
 // cannot know what the server holds.
 test('with two tabs, a move one tab sends back after the other tab synced is protected', async ({ page, request, context }) => {
@@ -333,6 +349,28 @@ test('with two tabs, a move one tab sends back after the other tab synced is pro
   await page.bringToFront();
   await clickEmptyCanvas(page);
   expect((await a.update('A', { x: 50, y: 40 })).status).toBe(409);
+});
+
+// The first tab still holds A where the agent drew it. An agent write must
+// not make that tab send its older scene back while the user leaves it alone.
+test('with two tabs, an agent write does not make the tab the user left alone send its older scene', async ({ page, request, context }) => {
+  const a = agent(request);
+  await openTab(page);
+  const other = await context.newPage();
+  await openTab(other);
+  await expectAccepted(await a.draw([frame, boxA, next]));
+  await clickEmptyCanvas(page);
+  await other.waitForTimeout(500);
+  await dragBox(other, A_AT, 80, 120);
+  await other.waitForTimeout(AUTOSYNC_WAIT_MS);
+  await a.read();
+  const syncs = syncsOf(page);
+  await expectAccepted(await a.update('NEXT', { text: 'Next v2' }));
+  await page.waitForTimeout(3000);
+  // Read past the agent, which would take the drawing's new revision.
+  const stored = (await (await request.get('/api/elements')).json()).elements.find(el => el.id === 'A');
+  expect([stored.x, stored.y]).toEqual([120, 160]);
+  expect(syncs).toHaveLength(0);
 });
 
 // --- parts (PR 06) -----------------------------------------------------------
