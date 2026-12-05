@@ -136,6 +136,17 @@ for (const { name, draw, then, tabFormFirst } of CASES) {
   });
 }
 
+test('the user opens the tab after the agent drew and only clicks: the next write is accepted', async ({ page, request }) => {
+  const a = agent(request);
+  await expectAccepted(await a.draw([
+    frame, box('B', 40, 40, { text: 'col1\tcol2' }),
+    { id: 'D', type: 'diamond', x: 40, y: 140, width: 140, height: 80, frameId: 'F', text: 'PaymentAuthorized?' }, next
+  ]));
+  await openTab(page);
+  await clickEmptyCanvas(page);
+  await expectAccepted(await a.update('NEXT', { text: 'Next v2' }));
+});
+
 // The scene is at zoom 1 with no scroll, so scene coordinates are canvas
 // coordinates.
 async function onCanvas(page, x, y) {
