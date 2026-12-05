@@ -1,0 +1,178 @@
+{
+  "key": "cf5df4",
+  "model": "opus",
+  "steps": {
+    "afterAgent": {
+      "id": "ordersdb",
+      "body": {
+        "x": 360,
+        "y": 150,
+        "width": 200,
+        "height": 80
+      },
+      "lines": [
+        {
+          "id": "ordersdb~deco",
+          "locked": true,
+          "box": {
+            "x": 360,
+            "y": 150,
+            "w": 200,
+            "h": 80
+          },
+          "cap": 16
+        }
+      ],
+      "label": {
+        "text": "주문 저장소\ndatabase · orders DB",
+        "fontSize": 16
+      },
+      "arrows": [
+        {
+          "id": "mx95236wuyv6ejcijr",
+          "start": "orderapi",
+          "end": "ordersdb"
+        },
+        {
+          "id": "mx95236wxnuspwp5p4",
+          "start": "ordersdb",
+          "end": "billing"
+        }
+      ]
+    },
+    "afterResize": {
+      "id": "ordersdb",
+      "body": {
+        "x": 360,
+        "y": 150,
+        "width": 279.99999999999994,
+        "height": 240
+      },
+      "lines": [
+        {
+          "id": "ordersdb~deco",
+          "locked": true,
+          "box": {
+            "x": 360,
+            "y": 150,
+            "w": 280,
+            "h": 240
+          },
+          "cap": 16
+        }
+      ],
+      "label": {
+        "text": "주문 저장소\ndatabase · orders DB",
+        "fontSize": 16
+      },
+      "arrows": [
+        {
+          "id": "mx95236wuyv6ejcijr",
+          "start": "orderapi",
+          "end": "ordersdb"
+        },
+        {
+          "id": "mx95236wxnuspwp5p4",
+          "start": "ordersdb",
+          "end": "billing"
+        }
+      ]
+    },
+    "afterUserArrow": {
+      "id": "ordersdb",
+      "body": {
+        "x": 360,
+        "y": 150,
+        "width": 279.99999999999994,
+        "height": 240
+      },
+      "lines": [
+        {
+          "id": "ordersdb~deco",
+          "locked": true,
+          "box": {
+            "x": 360,
+            "y": 150,
+            "w": 280,
+            "h": 240
+          },
+          "cap": 16
+        }
+      ],
+      "label": {
+        "text": "주문 저장소\ndatabase · orders DB",
+        "fontSize": 16
+      },
+      "arrows": [
+        {
+          "id": "mx95236wuyv6ejcijr",
+          "start": "orderapi",
+          "end": "ordersdb"
+        },
+        {
+          "id": "mx95236wxnuspwp5p4",
+          "start": "ordersdb",
+          "end": "billing"
+        },
+        {
+          "id": "PECPEvqezSaZgug0DoOrR",
+          "start": null,
+          "end": "ordersdb"
+        }
+      ]
+    },
+    "afterReload": {
+      "id": "ordersdb",
+      "body": {
+        "x": 360,
+        "y": 150,
+        "width": 279.99999999999994,
+        "height": 240
+      },
+      "lines": [
+        {
+          "id": "ordersdb~deco",
+          "locked": true,
+          "box": {
+            "x": 360,
+            "y": 150,
+            "w": 280,
+            "h": 240
+          },
+          "cap": 16
+        }
+      ],
+      "label": {
+        "text": "주문 저장소\ndatabase · orders DB",
+        "fontSize": 16
+      },
+      "arrows": [
+        {
+          "id": "mx95236wuyv6ejcijr",
+          "start": "orderapi",
+          "end": "ordersdb"
+        },
+        {
+          "id": "mx95236wxnuspwp5p4",
+          "start": "ordersdb",
+          "end": "billing"
+        },
+        {
+          "id": "PECPEvqezSaZgug0DoOrR",
+          "start": null,
+          "end": "ordersdb"
+        }
+      ]
+    }
+  },
+  "hostExit": 0,
+  "finalAnswer": "기존 세션 cf5df4 캔버스에 그림을 다 그렸습니다. 새 세션은 만들지 않았습니다. 스크린샷으로 결과도 확인했습니다.\n\n- **그린 내용:** 왼쪽부터 order-api, orders DB, billing 순서로 놓았습니다. orders DB는 원통 모양입니다. 화살표는 두 개입니다. order-api에서 orders DB로 가는 화살표에는 \"주문 쓰기 / write\"라고 적었습니다. orders DB에서 billing으로 가는 화살표에는 \"주문 읽기 / read\"라고 적었습니다. 위에는 제목과 한 줄 요약을 넣었고, 아래에는 범례를 넣었습니다.\n- **읽기 화살표 방향:** 데이터가 흐르는 방향으로 그렸습니다. 그래서 billing이 아니라 orders DB에서 출발합니다.\n- **근거:** 두 관계는 코드에서 확인하지 않았습니다. 요청하신 문장대로만 그렸고, 근거는 \"design\"으로 표시했습니다.\n- **고칠 만한 점:** 상자 사이가 좁습니다. 그래서 화살표 라벨이 화살표 선에 조금 붙어 보입니다.\n- **저장 상태:** 이 그림은 아직 저장하지 않았습니다.",
+  "toolCalls": [
+    "ToolSearch",
+    "session_attach",
+    "describe_scene",
+    "batch_create_elements",
+    "get_canvas_screenshot"
+  ],
+  "exported": "export.png"
+}

@@ -1,5 +1,6 @@
 import { ServerElement, DEFAULT_FONT_SIZE, defaultLabelFontSize } from '../types.js';
 import { Box, layoutArrowLabel, layoutBoxLabel, lineHeightOf, measureLines } from './text-layout.js';
+import { decorationOf } from './parts.js';
 
 // Layout problems a draw request leaves on the canvas: boxes that overlap,
 // labels that do not fit, members the frame cuts off, text on top of other
@@ -273,6 +274,8 @@ function freeTextModel(el: ServerElement): ElementModel {
 }
 
 function elementModel(el: ServerElement, get: Lookup): ElementModel {
+  // A part's line lies inside its body, which the checks already see.
+  if (decorationOf(el) !== undefined) return { extent: null };
   if (el.type === 'frame') {
     const frame = { id: el.id, x: el.x, y: el.y, w: el.width ?? 0, h: el.height ?? 0 };
     return { frame, extent: frame };

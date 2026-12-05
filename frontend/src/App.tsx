@@ -5,12 +5,13 @@ import {
   CaptureUpdateAction,
   elementsOverlappingBBox,
   exportToBlob,
-  exportToSvg
+  exportToSvg,
+  hashElementsVersion
 } from '@excalidraw/excalidraw'
 import type { ExcalidrawElement } from '@excalidraw/excalidraw/element/types'
 import type { ExcalidrawImperativeAPI } from '@excalidraw/excalidraw/types'
 import { convertMermaidToExcalidraw, DEFAULT_MERMAID_CONFIG } from './utils/mermaidConverter'
-import { cleanElementForExcalidraw, prepareServerScene, assertScenePreserved, withLabelFrameIds } from './utils/scene'
+import { cleanElementForExcalidraw, prepareServerScene, assertScenePreserved, withLabelFrameIds, fitParts } from './utils/scene'
 import type { ServerElement } from './utils/scene'
 import { loadSceneFonts } from './utils/fonts'
 import type { MermaidConfig } from '@excalidraw/mermaid-to-excalidraw'
@@ -88,6 +89,8 @@ function App(): JSX.Element {
   const autoSyncTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const syncInFlightRef = useRef<boolean>(false)
   const suppressAutoSyncCountRef = useRef<number>(0)
+  // The scene as this tab last set it itself, from the server or a part fit.
+  const appliedSceneRef = useRef<number | null>(null)
   const userInteractedRef = useRef<boolean>(false)
   const [sceneLoadStatus, setSceneLoadStatus] = useState<SceneLoadStatus>('loading')
   const sceneLoadStatusRef = useRef<SceneLoadStatus>('loading')
@@ -128,6 +131,7 @@ function App(): JSX.Element {
     suppressAutoSyncCountRef.current += 1
     try {
       api.updateScene(scene)
+      appliedSceneRef.current = hashElementsVersion(api.getSceneElementsIncludingDeleted())
     } finally {
       setTimeout(() => {
         suppressAutoSyncCountRef.current = Math.max(0, suppressAutoSyncCountRef.current - 1)
@@ -816,7 +820,18 @@ function App(): JSX.Element {
                   console.warn('Failed to save theme to localStorage:', error)
                 }
               }
+              // React reports a scene change after the suppression count may
+              // have run out, so a change that leaves the scene as this tab set
+              // it is not a user edit and must not sync.
+              const api = excalidrawAPIRef.current
+              if (api && hashElementsVersion(api.getSceneElementsIncludingDeleted()) === appliedSceneRef.current) return
               scheduleAutoSync()
+              // A server scene arrives with its parts fitted. A user edit is
+              // fitted here, after the sync above is scheduled, and the fit
+              // itself schedules none.
+              if (!api || sceneLoadStatusRef.current !== 'ready') return
+              const fitted = fitParts(api.getSceneElementsIncludingDeleted())
+              if (fitted) applySceneUpdateWithoutAutoSync(api, { elements: fitted, captureUpdate: CaptureUpdateAction.NEVER })
             }}
             onLinkOpen={(element, event) => {
               // Excalidraw reads only absolute URLs as element links, so a relative "?element=<id>" would open a new tab.

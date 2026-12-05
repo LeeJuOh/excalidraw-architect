@@ -1,6 +1,13 @@
 import type { Tool } from '@modelcontextprotocol/server';
 import { EXCALIDRAW_ELEMENT_TYPES } from '../types.js';
 import { EVIDENCE_TAGS } from './evidence.js';
+import { PART_KINDS } from './parts.js';
+
+const partProperty = {
+  type: 'string',
+  enum: [...PART_KINDS],
+  description: 'Draw this rectangle as a part: "cylinder" for a store (database, cache, bucket), "queue" for a queue or topic. Give type "rectangle". The part keeps its cap and label size when resized, and arrows bind to it. It is one element: use its id for arrows, updates and deletes. A cylinder is 200x80 unless you give width and height. Set when the element is created; to change it, delete and recreate.'
+};
 
 const evidenceProperty = {
   type: ['object', 'null'],
@@ -83,6 +90,7 @@ export const tools: Tool[] = [
         name: { type: 'string', description: 'For frames: the drawing title shown on the frame' },
         link: { type: ['string', 'null'], description: 'Link opened from the element. "?element=<frame id>" points at another drawing and moves the canvas to it on click. null removes the link.' },
         evidence: evidenceProperty,
+        part: partProperty,
         startElementId: { type: 'string', description: 'For arrows: ID of the element to bind the arrow start to. Arrow auto-routes to element edge.' },
         endElementId: { type: 'string', description: 'For arrows: ID of the element to bind the arrow end to. Arrow auto-routes to element edge.' },
         endArrowhead: { type: 'string', description: 'Arrowhead style at end: arrow, bar, dot, triangle, or null' },
@@ -332,6 +340,7 @@ export const tools: Tool[] = [
               name: { type: 'string', description: 'For frames: the drawing title shown on the frame' },
               link: { type: ['string', 'null'], description: 'Link opened from the element. "?element=<frame id>" points at another drawing and moves the canvas to it on click. null removes the link.' },
               evidence: evidenceProperty,
+              part: partProperty,
               startElementId: { type: 'string', description: 'For arrows: ID of element to bind arrow start to' },
               endElementId: { type: 'string', description: 'For arrows: ID of element to bind arrow end to' },
               endArrowhead: { type: 'string', description: 'Arrowhead style at end: arrow, bar, dot, triangle, or null' },

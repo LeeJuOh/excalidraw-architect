@@ -56,6 +56,7 @@ import {
 import { recordSave, recordSnapshot, saveStateReport } from './core/save-state.js';
 import { assertEvidence, findEvidenceProblems } from './core/evidence.js';
 import { layoutProblemsFor } from './core/layout-check.js';
+import { planIsEmpty, planParts } from './core/parts.js';
 
 // Load environment variables
 dotenv.config();
@@ -352,19 +353,13 @@ app.post('/api/elements', (req: Request, res: Response) => {
     logger.info('Creating element via API', { type: params.type });
 
     const element = buildCreatedElement(params);
-    const grownFrames = storeCreatedElements([element]);
-
-    // Broadcast to all connected clients
-    const message: ElementCreatedMessage = {
-      type: 'element_created',
-      element: element
-    };
-    broadcast(message);
+    const { grownFrames, parts } = storeCreatedElements([element]);
+    broadcastWrite([element.id], parts);
     broadcastUpdated(grownFrames);
 
     res.json({
       success: true,
-      element: element,
+      element: elements.get(element.id),
       layoutProblems: layoutProblemsFor([element.id], elements)
     });
   } catch (error) {
@@ -488,13 +483,17 @@ app.put('/api/elements/:id', (req: Request, res: Response) => {
     }
 
     elements.set(id, updatedElement);
+    const parts = fitParts();
+    // Fitting may have moved a cylinder body's colours onto its line.
+    const stored = elements.get(id)!;
 
     // Broadcast to all connected clients
     const message: ElementUpdatedMessage = {
       type: 'element_updated',
-      element: labelChanged ? updatedElement : withoutLabel(updatedElement)
+      element: labelChanged ? stored : withoutLabel(stored)
     };
     broadcast(message);
+    broadcastWrite([], { ...parts, changed: parts.changed.filter(el => el.id !== id) });
 
     // Moving/resizing a shape must drag its bound arrows along
     const geometryChanged = touches(['x', 'y', 'width', 'height']);
@@ -512,7 +511,7 @@ app.put('/api/elements/:id', (req: Request, res: Response) => {
 
     res.json({
       success: true,
-      element: updatedElement,
+      element: stored,
       layoutProblems: layoutProblemsFor([id, ...moved.keys()], elements)
     });
   } catch (error) {
@@ -583,6 +582,8 @@ app.delete('/api/elements/:id', (req: Request, res: Response) => {
       };
       broadcast(message);
     }
+    // A part's line goes with its body; a deleted line alone comes back.
+    broadcastWrite([], fitParts());
 
     res.json({
       success: true,
@@ -831,8 +832,12 @@ function buildCreatedElement(params: z.infer<typeof CreateElementSchema>): Serve
 }
 
 // Validates frame membership and evidence before anything is stored, so a bad
-// request creates nothing. Returns the existing frames that grew to fit new children.
-function storeCreatedElements(created: ServerElement[], options: { copy?: boolean } = {}): ServerElement[] {
+// request creates nothing. Returns the existing frames that grew to fit new
+// children, and what fitting the parts changed.
+function storeCreatedElements(
+  created: ServerElement[],
+  options: { copy?: boolean } = {}
+): { grownFrames: ServerElement[]; parts: PartsChange } {
   assertFrameMembership(created, elements);
   assertFramesHaveContent(created);
   if (!options.copy) assertEvidence(created, PROJECT_ROOT!);
@@ -843,7 +848,8 @@ function storeCreatedElements(created: ServerElement[], options: { copy?: boolea
     if (frame.type === 'frame') fitFrame(frame, frameMembers(frame.id, elements));
   }
   const createdIds = new Set(created.map(el => el.id));
-  return growFramesOf(created).filter(frame => !createdIds.has(frame.id));
+  const grownFrames = growFramesOf(created).filter(frame => !createdIds.has(frame.id));
+  return { grownFrames, parts: fitParts() };
 }
 
 // Changing any of these on a child may push it past its frame's border.
@@ -911,6 +917,77 @@ function broadcastUpdated(changed: ServerElement[]): void {
   }
 }
 
+function broadcastDeleted(ids: string[]): void {
+  for (const elementId of ids) broadcast({ type: 'element_deleted', elementId } as ElementDeletedMessage);
+}
+
+interface PartsChange {
+  added: Set<string>;
+  changed: ServerElement[];
+  removed: string[];
+}
+
+// Fits each part's line to its body (core/parts.ts) after any write, so the
+// store never keeps a line from before the write. A new line goes right under
+// a cylinder body, whose label it would otherwise cover, or right over a
+// queue body.
+function fitParts(): PartsChange {
+  const change: PartsChange = { added: new Set(), changed: [], removed: [] };
+  const plan = planParts(elements.values());
+  if (planIsEmpty(plan)) return change;
+  const touched = (el: ServerElement): ServerElement =>
+    ({ ...el, updatedAt: new Date().toISOString(), version: (el.version || 0) + 1 });
+
+  for (const [id, fix] of plan.bodies) {
+    const body = touched({ ...elements.get(id)!, ...fix });
+    // The label would take the body's transparent stroke.
+    if (body.label && !body.label.strokeColor) body.label = { ...body.label, strokeColor: labelStrokeColorFor(body) };
+    elements.set(id, body);
+    change.changed.push(body);
+  }
+  for (const id of plan.remove) elements.delete(id);
+  change.removed = plan.remove;
+
+  const under = new Map<string, ServerElement>();
+  const over = new Map<string, ServerElement>();
+  for (const { decoration, bodyId, below } of plan.decorations) {
+    const existing = elements.get(decoration.id);
+    const line = touched({ ...existing, ...decoration } as ServerElement);
+    if (existing) {
+      elements.set(line.id, line);
+      change.changed.push(line);
+    } else {
+      (below ? under : over).set(bodyId, line);
+      change.added.add(line.id);
+    }
+  }
+  if (change.added.size > 0) {
+    const order = [...elements.values()];
+    elements.clear();
+    for (const el of order) {
+      const lineUnder = under.get(el.id);
+      const lineOver = over.get(el.id);
+      if (lineUnder) elements.set(lineUnder.id, lineUnder);
+      elements.set(el.id, el);
+      if (lineOver) elements.set(lineOver.id, lineOver);
+    }
+  }
+  return change;
+}
+
+// Tells the tabs about a write's new elements and its part changes. New
+// elements go out in one message in store order, so a part's line keeps its
+// place against its body.
+function broadcastWrite(createdIds: string[], parts: PartsChange): void {
+  const announce = new Set([...createdIds, ...parts.added]);
+  const created = [...elements.values()].filter(el => announce.has(el.id));
+  if (created.length === 1) broadcast({ type: 'element_created', element: created[0]! } as ElementCreatedMessage);
+  else if (created.length > 1) broadcast({ type: 'elements_batch_created', elements: created } as BatchCreatedMessage);
+  broadcastUpdated(parts.changed.filter(el => !announce.has(el.id)));
+  const sent = new Set(createdIds);
+  broadcastDeleted(parts.removed.filter(id => !sent.has(id)));
+}
+
 // Batch create elements
 app.post('/api/elements/batch', (req: Request, res: Response) => {
   try {
@@ -926,23 +1003,20 @@ app.post('/api/elements/batch', (req: Request, res: Response) => {
     const createdElements: ServerElement[] = elementsToCreate
       .map(elementData => buildCreatedElement(CreateElementSchema.parse(elementData)));
     const staleEvidence = copy === true ? findEvidenceProblems(createdElements, PROJECT_ROOT!) : [];
-    const grownFrames = storeCreatedElements(createdElements, { copy: copy === true });
-
-    // Broadcast to all connected clients
-    const message: BatchCreatedMessage = {
-      type: 'elements_batch_created',
-      elements: createdElements
-    };
-    broadcast(message);
+    const { grownFrames, parts } = storeCreatedElements(createdElements, { copy: copy === true });
+    const createdIds = createdElements.map(el => el.id);
+    broadcastWrite(createdIds, parts);
     broadcastUpdated(grownFrames);
 
+    // A copied part line whose body got a new id is replaced, not kept.
+    const stored = createdIds.flatMap(id => elements.get(id) ?? []);
     // Restore, import and copy put back a drawing as it was; they draw nothing.
     res.json({
       success: true,
-      elements: createdElements,
-      count: createdElements.length,
+      elements: stored,
+      count: stored.length,
       staleEvidence,
-      layoutProblems: copy === true ? [] : layoutProblemsFor(createdElements.map(el => el.id), elements)
+      layoutProblems: copy === true ? [] : layoutProblemsFor(createdIds, elements)
     });
   } catch (error) {
     logger.error('Error batch creating elements:', error);
@@ -1056,6 +1130,9 @@ app.post('/api/elements/sync', (req: Request, res: Response) => {
 
     logger.info(`Sync completed: ${successCount}/${frontendElements.length} elements synced`);
 
+    // The tab fits parts as the user edits; this catches a tab that did not.
+    const parts = fitParts();
+
     // 3. Broadcast sync event to all WebSocket clients
     broadcast({
       type: 'elements_synced',
@@ -1063,6 +1140,7 @@ app.post('/api/elements/sync', (req: Request, res: Response) => {
       timestamp: new Date().toISOString(),
       source: 'manual_sync'
     });
+    broadcastWrite([], parts);
 
     // 4. Return sync results
     res.json({
