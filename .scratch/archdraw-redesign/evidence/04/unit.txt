@@ -1,10 +1,10 @@
-head 8126bfa
+head d71e979
 $ npm run type-check
 exit=0
 $ npm run type-check:frontend
 exit=0
 $ npm run build
-✓ built in 7.34s
+✓ built in 7.40s
 exit=0
 $ npm test
 > npm run test:manifests && npm run test:skill-docs && npm run test:mcp && npm run test:bind && npm run test:data-dir && npm run test:sessions && npm run test:frames && npm run test:fonts && npm run test:snapshots && npm run test:export && npm run test:origin && npm run test:evidence && npm run test:layout && npm run test:stale-write
@@ -23,7 +23,7 @@ ok - a resource name outside the list is refused
 ok - a missing canvas guide fails startup with a reason
 ok - a missing skill folder fails startup with a reason
 All 13 stdio wire checks passed using node.
-Local bind check passed on port 32799 using node: default bind is IPv4 loopback only, duplicate startup fails, and HOST=:: is guarded.
+Local bind check passed on port 33621 using node: default bind is IPv4 loopback only, duplicate startup fails, and HOST=:: is guarded.
 data-dir: all assertions passed
 ok - session start needs --project
 ok - two session starts give two separate canvases; list and end work per key
@@ -146,14 +146,43 @@ layout checks passed
 > npm run build:server && node scripts/check-stale-write.mjs
   ok  theProjectionSeesUserChangesButNotWhatTheTabDerives
   ok  mcpRefusesAWriteToADrawingTheUserChangedUntilItIsReadAgain
+  ok  readingSomeElementsIsNotReadingTheDrawing
   ok  aSyncOfTheAgentsOwnWritesInTabFormIsNotAUserChange
   ok  writesThatReadFirstAreStillRefused
   ok  cliRemembersWhatItReadBetweenCalls
   ok  rawRestIsNotCheckedAndNeverStoresTheRevisions
   ok  aRevisionSeenBeforeAClearDoesNotPassAfterIt
-stale-write: all 7 cases passed
+stale-write: all 8 cases passed
 exit=0
 $ npx playwright test
+  ✓   1 tests/browser/export-frame.spec.mjs:28:1 › one frame exports alone, at the size of that frame (7.4s)
+  ✓   2 tests/browser/export-frame.spec.mjs:35:1 › without a frame the image still holds both frames (6.5s)
+  ✓   3 tests/browser/scene-reload.spec.mjs:65:1 › native frame survives real WebSocket load, repeated reload and sync (622ms)
+  ✓   4 tests/browser/scene-reload.spec.mjs:77:1 › HTTP fallback restores frames when the initial WebSocket scene is missed (443ms)
+  ✓   5 tests/browser/scene-reload.spec.mjs:84:1 › a frame drawn with the UI survives sync, reload and another edit (630ms)
+  ✓   6 tests/browser/scene-reload.spec.mjs:112:1 › reconnect and server incremental updates preserve an existing frame (3.9s)
+  ✓   7 tests/browser/scene-reload.spec.mjs:131:1 › successful Mermaid import and SVG export retain the frame scene (3.5s)
+  ✓   8 tests/browser/scene-reload.spec.mjs:150:1 › HTTP failure pauses sync and a successful retry recovers the scene (469ms)
+  ✓   9 tests/browser/scene-reload.spec.mjs:169:1 › a screenshot from a single paused tab fails at once with the tab error (190ms)
+  ✓  10 tests/browser/scene-reload.spec.mjs:177:1 › a screenshot with one paused tab and one loaded tab returns the loaded image (3.7s)
+  ✓  11 tests/browser/scene-reload.spec.mjs:188:1 › mixed native elements retain stacking order, bindings and shorthand labels (439ms)
+  ✓  12 tests/browser/scene-reload.spec.mjs:208:3 › unknown element type blocks manual, automatic and Mermaid sync without changing server data (2.2s)
+  ✓  13 tests/browser/scene-reload.spec.mjs:208:3 › silently filtered tiny frame blocks manual, automatic and Mermaid sync without changing server data (2.2s)
+  ✓  14 tests/browser/scene-reload.spec.mjs:231:1 › failed remote restore preserves visible scene and cancels a pending autosync (2.1s)
+  ✓  15 tests/browser/scene-reload.spec.mjs:256:1 › an older HTTP success cannot unlock sync after a newer WebSocket failure (614ms)
+  ✓  16 tests/browser/scene-reload.spec.mjs:272:1 › a newer empty WebSocket scene wins over an older HTTP scene (696ms)
+  ✓  17 tests/browser/scene-reload.spec.mjs:287:1 › explicit clear succeeds after loading and remains empty on reload (505ms)
+  ✓  18 tests/browser/scene-reload.spec.mjs:297:1 › normal select-all deletion can still autosync an empty scene (2.4s)
+  ✓  19 tests/browser/scene-reload.spec.mjs:313:1 › failed clear keeps the visible and saved scene protected (418ms)
+  ✓  20 tests/browser/scene-reload.spec.mjs:325:1 › server updates to a labelled box keep one label and apply new label text (470ms)
+  ✓  21 tests/browser/scene-reload.spec.mjs:342:1 › first load measures text after its font file arrives (2.1s)
   ✓  22 tests/browser/scene-reload.spec.mjs:366:1 › an autosync waits for a server change that is still loading its font (2.3s)
-  29 passed (1.0m)
+  ✓  23 tests/browser/scene-reload.spec.mjs:419:1 › code evidence survives a browser drag and sync (413ms)
+  ✓  24 tests/browser/scene-reload.spec.mjs:428:1 › a browser move syncs even after the evidence code is gone (410ms)
+  ✓  25 tests/browser/scene-reload.spec.mjs:438:1 › code evidence survives a browser reload (332ms)
+  ✓  26 tests/browser/scene-reload.spec.mjs:446:1 › sync ignores the evidence a browser sends (7ms)
+  ✓  27 tests/browser/scene-reload.spec.mjs:456:1 › a browser copy of an evidence arrow carries no evidence (444ms)
+  ✓  28 tests/browser/scene-reload.spec.mjs:468:1 › a canvas screenshot shows no evidence text (3.4s)
+  ✓  29 tests/browser/scene-reload.spec.mjs:483:1 › repeated screenshots leave a bound arrow and its saved state exactly as they were (9.5s)
+  29 passed (59.0s)
 exit=0
