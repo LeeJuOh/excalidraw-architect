@@ -71,6 +71,22 @@ function queueBars(elements, id) {
 
 const labelOf = (elements, id) => elements.find(e => e.type === 'text' && e.containerId === id);
 
+// Each part's line is right under a cylinder body or right over a queue body.
+// Only the body's own label may sit between: Excalidraw draws a label right
+// after its container, wherever the label is in the scene.
+function linesBesideBodies(elements) {
+  const live = elements.filter(e => !e.isDeleted);
+  const bodies = live.filter(e => e.customData?.archdraw?.part);
+  for (const body of bodies) {
+    const below = body.customData.archdraw.part === 'cylinder';
+    const step = below ? -1 : 1;
+    let i = live.indexOf(body) + step;
+    while (live[i]?.containerId === body.id) i += step;
+    expect(live[i]?.id, `the line right ${below ? 'under' : 'over'} ${body.id}`).toBe(`${body.id}~deco`);
+  }
+  return bodies;
+}
+
 let synced;
 const tabScene = () => synced.at(-1) ?? [];
 
@@ -164,4 +180,46 @@ test('an agent resize with the tab open fits the line without a tab sync', async
   await expect.poll(() => synced.length).toBe(before + 1);
   expect(tabScene().find(e => e.id === 'db')).toMatchObject({ width: 320, height: 160 });
   cylinders(tabScene());
+});
+
+test('the user sends the cylinder to the back and brings the queue to the front: each line stays beside its body', async ({ page, request }) => {
+  const origin = await page.locator('.excalidraw').boundingBox();
+  const at = (x, y) => ({ x: origin.x + x, y: origin.y + y });
+  const before = synced.length;
+  const db = at(500, 240), q = at(540, 590);
+  await page.mouse.click(db.x, db.y, { button: 'right' });
+  await page.getByText('Send to back').first().click();
+  await page.mouse.click(q.x, q.y, { button: 'right' });
+  await page.getByText('Bring to front').first().click();
+  await expect.poll(() => synced.length).toBeGreaterThan(before);
+  await page.waitForTimeout(2000);
+  const elements = tabScene();
+  const index = id => elements.findIndex(e => e.id === id);
+  expect(index('db'), 'the cylinder went to the back').toBeLessThan(index('api'));
+  expect(index('q'), 'the queue came to the front').toBeGreaterThan(index('w'));
+  linesBesideBodies(elements);
+  cylinders(elements);
+  linesBesideBodies(await serverScene(request));
+});
+
+test('the user duplicates the cylinder and the queue by Alt-drag and the queue by Ctrl+D: each line stays beside its body', async ({ page, request }) => {
+  const origin = await page.locator('.excalidraw').boundingBox();
+  const at = (x, y) => ({ x: origin.x + x, y: origin.y + y });
+  const altDrag = async (from, dx) => {
+    const start = at(from.x, from.y);
+    await page.mouse.move(start.x, start.y);
+    await page.keyboard.down('Alt');
+    await page.mouse.down();
+    for (let i = 1; i <= 10; i++) await page.mouse.move(start.x + (dx * i) / 10, start.y);
+    await page.mouse.up();
+    await page.keyboard.up('Alt');
+  };
+  await altDrag({ x: 500, y: 240 }, 320);
+  await altDrag({ x: 540, y: 590 }, 320);
+  await page.keyboard.press('ControlOrMeta+d');
+  await expect.poll(() => tabScene().filter(e => e.customData?.archdraw?.part).length).toBe(5);
+  await page.waitForTimeout(2000);
+  expect(linesBesideBodies(tabScene())).toHaveLength(5);
+  cylinders(tabScene());
+  expect(linesBesideBodies(await serverScene(request))).toHaveLength(5);
 });

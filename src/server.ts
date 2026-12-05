@@ -1041,9 +1041,9 @@ interface PartsChange {
 }
 
 // Fits each part's line to its body (core/parts.ts) after any write, so the
-// store never keeps a line from before the write. A new line goes right under
-// a cylinder body, whose label it would otherwise cover, or right over a
-// queue body.
+// store never keeps a line from before the write. A line the plan names goes
+// right under a cylinder body, whose label it would otherwise cover, or right
+// over a queue body.
 function fitParts(): PartsChange {
   const change: PartsChange = { added: new Set(), changed: [], removed: [] };
   const plan = planParts(elements.values());
@@ -1066,16 +1066,13 @@ function fitParts(): PartsChange {
   for (const { decoration, bodyId, below } of plan.decorations) {
     const existing = elements.get(decoration.id);
     const line = touched({ ...existing, ...decoration } as ServerElement);
-    if (existing) {
-      elements.set(line.id, line);
-      change.changed.push(line);
-    } else {
-      (below ? under : over).set(bodyId, line);
-      change.added.add(line.id);
-    }
+    (below ? under : over).set(bodyId, line);
+    if (existing) change.changed.push(line);
+    else change.added.add(line.id);
   }
-  if (change.added.size > 0) {
-    const order = [...elements.values()];
+  if (plan.decorations.length > 0) {
+    const placed = new Set(plan.decorations.map(({ decoration }) => decoration.id));
+    const order = [...elements.values()].filter(el => !placed.has(el.id));
     elements.clear();
     for (const el of order) {
       const lineUnder = under.get(el.id);

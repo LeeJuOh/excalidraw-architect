@@ -314,6 +314,24 @@ async function aSyncTheServerRefitsIsNotTheUsersChange() {
   }
 }
 
+// The user sent the cylinder to the back and brought the queue to the front.
+// A sync that left each line where it was gets them moved beside the bodies.
+async function aSyncThatReordersBodiesGetsTheLinesMovedBack() {
+  await mcp.callOk('batch_create_elements', { elements: [...orders(), queue('q', 360, 300, 'events')] });
+  const scene = await all();
+  const db = scene.find(el => el.id === 'db');
+  const q = scene.find(el => el.id === 'q');
+  const res = await api('POST', '/api/elements/sync', {
+    elements: [db, ...scene.filter(el => el !== db && el !== q), q],
+    userChangedIds: ['db', 'q']
+  });
+  assert.equal(res.status, 200, JSON.stringify(res.json));
+  const elements = await all();
+  assert.equal(assertParts(elements), 2);
+  assert.deepEqual(elements.slice(0, 2).map(el => el.id), ['db~deco', 'db'], 'the cylinder stays at the back');
+  assert.deepEqual(elements.slice(-2).map(el => el.id), ['q', 'q~deco'], 'the queue stays at the front');
+}
+
 async function moveAlignAndFrameKeepTheLineOnTheBody() {
   await mcp.callOk('batch_create_elements', {
     elements: [
@@ -417,6 +435,7 @@ const cases = [
   ['PUT resizing the body refits the stored line and tells the tabs', putResizeRefitsTheLine],
   ['a sync that resized the body gets a fitted line back', syncedResizeRefitsTheLine],
   ['a line the server refits after a sync is not the user\'s change', aSyncTheServerRefitsIsNotTheUsersChange],
+  ['a sync that reorders bodies gets their lines moved back beside them', aSyncThatReordersBodiesGetsTheLinesMovedBack],
   ['move, align and a frame move keep the line on the body', moveAlignAndFrameKeepTheLineOnTheBody],
   ['stroke, dash and opacity written to the body show on its line', colorsFollowTheBody],
   ['delete, duplicate, restore and import keep one line per body', deleteDuplicateRestoreAndImportKeepOneLinePerBody],
