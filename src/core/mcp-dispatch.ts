@@ -15,8 +15,7 @@ import {
   batchCreateElementsOnCanvas,
   getElements,
   getElementsWithRevisions,
-  searchElementsWithRevisions,
-  getElementWithRevisions,
+  searchElements,
   rememberRevisions,
   clearCanvas,
   exportImage,
@@ -243,8 +242,7 @@ export async function callExcalidrawTool(
           }
 
           // Query elements from HTTP server
-          const { elements: results, revisions } = await searchElementsWithRevisions(queryParams);
-          rememberRevisions(revisions);
+          const results = await searchElements(queryParams);
 
           return {
             content: [{ type: 'text', text: JSON.stringify(results, null, 2) }]
@@ -460,8 +458,10 @@ export async function callExcalidrawTool(
         const params = ElementIdSchema.parse(args);
         const { id } = params;
 
-        const { element, revisions } = await getElementWithRevisions(id);
-        rememberRevisions(revisions);
+        const element = await getElementFromCanvas(id);
+        if (!element) {
+          throw new Error(`Element ${id} not found`);
+        }
 
         return {
           content: [{ type: 'text', text: JSON.stringify(element, null, 2) }]

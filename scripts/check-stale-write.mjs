@@ -251,6 +251,33 @@ async function mcpRefusesAWriteToADrawingTheUserChangedUntilItIsReadAgain() {
   });
 }
 
+// The boxes of a drawing are placed against each other, so reading some of
+// them is not reading the drawing: the user may have moved another one.
+async function readingSomeElementsIsNotReadingTheDrawing() {
+  await withMcp(async (mcp, key) => {
+    await mcp.callOk('batch_create_elements', { elements: twoDrawings });
+    const tab = await openFakeTab(key);
+    try {
+      const oldX = byId(await elementsOf(key), 'A').x;
+      await tab.edit(moved('A', 50));
+
+      await mcp.callOk('get_element', { id: 'B' });
+      assertRefused(await mcp.call('update_element', { id: 'A', x: oldX }), 'Checkout');
+      await mcp.callOk('query_elements', { type: 'rectangle' });
+      assertRefused(await mcp.call('update_element', { id: 'A', x: oldX }), 'Checkout');
+      assert.equal(byId(await elementsOf(key), 'A').x, oldX + 50, 'A stays where the user put it');
+
+      await mcp.callOk('describe_scene');
+      await mcp.callOk('update_element', { id: 'A', backgroundColor: '#ffc9c9' });
+      const after = byId(await elementsOf(key), 'A');
+      assert.equal(after.backgroundColor, '#ffc9c9');
+      assert.equal(after.x, oldX + 50, 'and keeps it after the agent read the drawing and wrote');
+    } finally {
+      tab.close();
+    }
+  });
+}
+
 async function aSyncOfTheAgentsOwnWritesInTabFormIsNotAUserChange() {
   await withMcp(async (mcp, key) => {
     await mcp.callOk('batch_create_elements', { elements: [
@@ -324,6 +351,10 @@ async function cliRemembersWhatItReadBetweenCalls() {
     assert.equal(refused.status, 1, `the update fails: ${refused.stdout}`);
     assert.match(refused.stderr, /The user changed the drawing "Checkout" \(frame F1\) in the browser after you last read it/);
     assert.match(refused.stderr, /CLI: describe/);
+
+    cliOk(['get', 'B', '--session', key]);
+    cliOk(['query', '--type', 'rectangle', '--session', key]);
+    assert.equal(cli(update).status, 1, 'reading some elements is not reading the drawing');
 
     cliOk(['describe', '--session', key]);
     assert.equal(cliOk(update).json.element.backgroundColor, '#ffc9c9');
@@ -407,6 +438,7 @@ async function theProjectionSeesUserChangesButNotWhatTheTabDerives() {
 const cases = [
   theProjectionSeesUserChangesButNotWhatTheTabDerives,
   mcpRefusesAWriteToADrawingTheUserChangedUntilItIsReadAgain,
+  readingSomeElementsIsNotReadingTheDrawing,
   aSyncOfTheAgentsOwnWritesInTabFormIsNotAUserChange,
   writesThatReadFirstAreStillRefused,
   cliRemembersWhatItReadBetweenCalls,

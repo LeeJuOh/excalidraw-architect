@@ -6,15 +6,11 @@ import {
   updateElementStrict,
   deleteElementStrict,
   getElementStrict,
-  getElementWithRevisions,
   getElements,
-  getElementsWithRevisions,
-  searchElementsWithRevisions,
-  rememberRevisions
+  searchElements
 } from '../../core/canvas-client.js';
 import { ServerElement } from '../../types.js';
 import { LayoutProblem, layoutProblemIds } from '../../core/layout-check.js';
-import { revisionsFor } from '../../core/drawing-revisions.js';
 
 // apply: primary mutation command — {create:[], update:[], delete:[]} in one
 // invocation; a bare JSON array is shorthand for {create: [...]}.
@@ -149,9 +145,7 @@ export async function get(argv: string[]): Promise<void> {
   const id = positionals[0];
   if (!id) throw new CliUsageError('Usage: get <id>');
 
-  const { element, revisions } = await getElementWithRevisions(id);
-  rememberRevisions(revisions);
-  printJson(element);
+  printJson(await getElementStrict(id));
 }
 
 // Coerce "true"/"false"/numeric strings so --filter locked=true works against
@@ -192,10 +186,9 @@ export async function query(argv: string[]): Promise<void> {
     queryParams.set('y_max', String(yMax));
   }
 
-  const read = queryParams.size > 0
-    ? await searchElementsWithRevisions(queryParams)
-    : await getElementsWithRevisions();
-  let results = read.elements;
+  let results = queryParams.size > 0
+    ? await searchElements(queryParams)
+    : await getElements();
 
   // key=value / nested / typed predicates filter client-side. Each k=v pair
   // matches on the coerced value (`locked=true` → boolean) OR the raw string
@@ -235,6 +228,5 @@ export async function query(argv: string[]): Promise<void> {
     results = results.filter(el => predicates.every(matches => matches(el)));
   }
 
-  rememberRevisions(revisionsFor(results, read.revisions));
   printJson(results);
 }

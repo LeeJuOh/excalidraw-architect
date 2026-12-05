@@ -34,10 +34,11 @@ export function setCanvasTarget(next: CanvasTarget | null): void {
   }
 }
 
-// Writes remember their own revisions. Otherwise call this only where the
-// content of a read reaches the agent (describe, query, get, export): a read
-// inside a write path (update, align, apply) must not, or no write would ever
-// be stale.
+// Writes remember their own revisions. Otherwise call this only where a read
+// shows the agent whole drawings (describe, export, the elements resource).
+// A read of some elements (get, query) must not: the user may have moved
+// another box of that drawing. Nor may a read inside a write path (update,
+// align, apply), or no write would ever be stale.
 export function rememberRevisions(revisions: Revisions | undefined): void {
   if (revisions) mergeRevisions(seen, revisions);
 }
@@ -263,13 +264,9 @@ export async function getElements(): Promise<ServerElement[]> {
   return (await getElementsWithRevisions()).elements;
 }
 
-export async function searchElementsWithRevisions(queryParams: URLSearchParams): Promise<ElementsWithRevisions> {
-  const data = await requestJson<ApiResponse>(`/api/elements/search?${queryParams}`);
-  return { elements: data.elements || [], revisions: data.revisions ?? {} };
-}
-
 export async function searchElements(queryParams: URLSearchParams): Promise<ServerElement[]> {
-  return (await searchElementsWithRevisions(queryParams)).elements;
+  const data = await requestJson<ApiResponse>(`/api/elements/search?${queryParams}`);
+  return data.elements || [];
 }
 
 export async function clearCanvas(): Promise<ApiResponse> {
@@ -367,16 +364,12 @@ export async function deleteElementStrict(id: string): Promise<ApiResponse> {
   return writeJson(`/api/elements/${id}`, 'DELETE', {});
 }
 
-export async function getElementWithRevisions(id: string): Promise<{ element: ServerElement; revisions: Revisions }> {
+export async function getElementStrict(id: string): Promise<ServerElement> {
   const data = await requestJson<ApiResponse>(`/api/elements/${id}`);
   if (!data.element) {
     throw new Error(`Element ${id} not found`);
   }
-  return { element: data.element, revisions: data.revisions ?? {} };
-}
-
-export async function getElementStrict(id: string): Promise<ServerElement> {
-  return (await getElementWithRevisions(id)).element;
+  return data.element;
 }
 
 export async function batchCreateElementsStrict(
