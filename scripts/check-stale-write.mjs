@@ -547,6 +547,50 @@ async function aSyncNamesTheElementsTheUserChanged() {
   });
 }
 
+// A label is part of its box's drawing even when it carries no frameId.
+async function aLabelWriteCountsForItsBoxsDrawing() {
+  await withMcp(async (mcp, key) => {
+    await mcp.callOk('batch_create_elements', { elements: twoDrawings });
+    const tab = await openFakeTab(key);
+    try {
+      await tab.edit(elements => [...moved('A', 50)(elements), {
+        id: 'L1', type: 'text', containerId: 'A', frameId: null, x: 110, y: 60, width: 60, height: 20,
+        text: 'Cart', originalText: 'Cart', fontSize: 16, fontFamily: 6, textAlign: 'center', verticalAlign: 'middle'
+      }]);
+      assertRefused(await mcp.call('update_element', { id: 'L1', text: 'Agent label' }), 'Checkout');
+      assertRefused(await mcp.call('delete_element', { id: 'L1' }), 'Checkout');
+      const patch = join(sandbox, 'label-patch.json');
+      fs.writeFileSync(patch, JSON.stringify({ create: [{ id: 'L2', type: 'text', containerId: 'A', x: 110, y: 60, text: 'Agent label' }] }));
+      const refused = cli(['apply', patch, '--session', key]);
+      assert.equal(refused.status, 1, `apply fails: ${refused.stdout}`);
+      assert.match(refused.stderr, /The user changed the drawing "Checkout"/);
+      assert.equal(byId(await elementsOf(key), 'L1').text, 'Cart', 'the label stays as the user left it');
+    } finally {
+      tab.close();
+    }
+  });
+}
+
+// A command naming an element the user deleted still learns first that the
+// drawing changed: the agent has to read it again either way.
+async function aWriteToADrawingTheUserChangedIsRefusedBeforeAMissingElement() {
+  const key = cliOk(['session', 'start', '--project', repo]).json.session;
+  assert.equal((await api(key, 'POST', '/api/elements/batch', { elements: twoDrawings })).status, 200);
+  const { revisions } = (await api(key, 'GET', '/api/elements')).json;
+  const tab = await openFakeTab(key);
+  try {
+    await tab.edit(elements => moved('A', 50)(elements).filter(el => el.id !== 'B'));
+    const write = await api(key, 'POST', '/api/elements/apply', {
+      update: [{ id: 'A', x: 0 }, { id: 'B', x: 0 }],
+      baseRevisions: revisions
+    });
+    assert.equal(write.status, 409, JSON.stringify(write.json));
+    assert.equal(write.json.error, 'stale_drawing');
+  } finally {
+    tab.close();
+  }
+}
+
 // --- the projection, without a server -------------------------------------
 
 async function theProjectionSeesUserChangesButNotWhatTheTabDerives() {
@@ -587,7 +631,9 @@ const cases = [
   aRevisionSeenBeforeAClearDoesNotPassAfterIt,
   exportingToAFileIsNotReadingTheDrawing,
   aRefusedCommandWritesNothing,
-  aSyncNamesTheElementsTheUserChanged
+  aSyncNamesTheElementsTheUserChanged,
+  aLabelWriteCountsForItsBoxsDrawing,
+  aWriteToADrawingTheUserChangedIsRefusedBeforeAMissingElement
 ];
 
 let failed = 0;

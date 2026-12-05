@@ -207,6 +207,52 @@ test('the user drags a box and undoes it: the next write to that drawing is acce
   await expectAccepted(await a.update('NEXT', { text: 'Next v2' }));
 });
 
+// The agent replaces a box the user's sync carried while the sync's answer
+// is still on its way back to the tab.
+test('the agent replaces a box while the user\'s sync is answered: the next click is not the user\'s', async ({ page, request }) => {
+  const a = agent(request);
+  await openTab(page);
+  await expectAccepted(await a.draw([frame, boxA, next]));
+  await page.waitForTimeout(500);
+  let landed, release;
+  const syncLanded = new Promise(resolve => { landed = resolve; });
+  let first = true;
+  await page.route('**/api/elements/sync', async route => {
+    if (!first) return route.continue();
+    first = false;
+    const response = await route.fetch();
+    landed();
+    await new Promise(resolve => { release = resolve; });
+    await route.fulfill({ response });
+  });
+  await dragBox(page, A_AT, 80, 120);
+  await syncLanded;
+  await a.read();
+  await expectAccepted(await a.remove('A'));
+  await expectAccepted(await a.draw([{ id: 'A', type: 'diamond', x: 40, y: 40, width: 140, height: 80, frameId: 'F', text: 'PaymentAuthorized?' }]));
+  await page.waitForTimeout(500);
+  release();
+  await page.waitForTimeout(500);
+  await clickEmptyCanvas(page);
+  await expectAccepted(await a.update('NEXT', { text: 'Next v2' }));
+});
+
+// Clearing the canvas takes the user's unsent edit with it.
+test('an edit waiting to sync when the canvas is cleared is not the user\'s after the agent draws again', async ({ page, request }) => {
+  const a = agent(request);
+  await openTab(page);
+  const drawing = [frame, { id: 'D', type: 'diamond', x: 40, y: 40, width: 140, height: 80, frameId: 'F', text: 'PaymentAuthorized?' }, next];
+  await expectAccepted(await a.draw(drawing));
+  await page.waitForTimeout(500);
+  await dragBox(page, { x: 40, y: 40, width: 140, height: 80 }, 80, 120);
+  expect((await request.delete('/api/elements/clear')).ok()).toBeTruthy();
+  await page.waitForTimeout(300);
+  await expectAccepted(await a.draw(drawing));
+  await page.waitForTimeout(500);
+  await clickEmptyCanvas(page);
+  await expectAccepted(await a.update('NEXT', { text: 'Next v2' }));
+});
+
 // --- what must stay refused --------------------------------------------------
 
 test('a box the user drags is protected, and only its drawing', async ({ page, request }) => {
@@ -267,4 +313,24 @@ test('a move still waiting to sync when the agent writes is protected after the 
   await clickEmptyCanvas(page);
   expect((await a.update('A', { text: 'A v2' })).status).toBe(409);
   expect(await xyOf(a, 'A')).toEqual([120, 160]);
+});
+
+// Each tab's sync replaces the whole scene, so a tab that syncs after another
+// cannot know what the server holds.
+test('with two tabs, a move one tab sends back after the other tab synced is protected', async ({ page, request, context }) => {
+  const a = agent(request);
+  await openTab(page);
+  const other = await context.newPage();
+  await openTab(other);
+  await expectAccepted(await a.draw([frame, boxA, next]));
+  await page.waitForTimeout(500);
+  await dragBox(page, A_AT, 80, 120);
+  await clickEmptyCanvas(page);
+  // The other tab still shows A where the agent drew it.
+  await other.mouse.click(EMPTY_SPOT.x, EMPTY_SPOT.y);
+  await other.waitForTimeout(AUTOSYNC_WAIT_MS);
+  await a.read();
+  await page.bringToFront();
+  await clickEmptyCanvas(page);
+  expect((await a.update('A', { x: 50, y: 40 })).status).toBe(409);
 });
