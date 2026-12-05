@@ -2,15 +2,14 @@ import { parseArgs, CliUsageError } from '../args.js';
 import { printJson, readJsonInput } from '../util.js';
 import { prepareElement, prepareElementUpdate } from '../../core/normalize.js';
 import {
+  applyChangesStrict,
   batchCreateElementsStrict,
   updateElementStrict,
-  deleteElementStrict,
   getElementStrict,
   getElements,
   searchElements
 } from '../../core/canvas-client.js';
 import { ServerElement } from '../../types.js';
-import { LayoutProblem, layoutProblemIds } from '../../core/layout-check.js';
 
 // apply: primary mutation command — {create:[], update:[], delete:[]} in one
 // invocation; a bare JSON array is shorthand for {create: [...]}.
@@ -45,45 +44,30 @@ export async function apply(argv: string[]): Promise<void> {
   }
 
 
-  let created: ServerElement[] = [];
-  let layoutProblems: LayoutProblem[] = [];
-  // A later write reports every problem of the element it wrote, as it now
-  // stands, so earlier reports about that element are dropped.
-  const without = (id: string): LayoutProblem[] => layoutProblems.filter(p => !layoutProblemIds(p).includes(id));
-  if (patch.create?.length) {
-    ({ elements: created, layoutProblems } = await batchCreateElementsStrict(patch.create.map(el => prepareElement(el))));
-  }
-
-  const updated: ServerElement[] = [];
+  const create = (patch.create || []).map(el => prepareElement(el));
+  const update: (Partial<ServerElement> & { id: string })[] = [];
   if (patch.update?.length) {
-    const typeById = new Map((await getElements()).map(element => [element.id, element.type]));
-    for (const update of patch.update) {
-      const { id, updates } = normalizePatchUpdate(update);
+    // An update may name an element the patch creates.
+    const typeById = new Map<string, string>([...await getElements(), ...create].map(element => [element.id, element.type]));
+    for (const entry of patch.update) {
+      const { id, updates } = normalizePatchUpdate(entry);
       const existingType = typeById.get(id);
       if (!existingType) throw new Error(`Element ${id} not found`);
-
-      const written = await updateElementStrict(prepareElementUpdate(id, updates, existingType));
-      typeById.set(id, written.element.type);
-      updated.push(written.element);
-      const reported = new Set(written.layoutProblems.map(p => JSON.stringify(p)));
-      layoutProblems = [...without(id).filter(p => !reported.has(JSON.stringify(p))), ...written.layoutProblems];
+      if (typeof updates.type === 'string') typeById.set(id, updates.type);
+      update.push(prepareElementUpdate(id, updates, existingType));
     }
   }
+  const deleteIds = patch.delete || [];
 
-  const deleted: string[] = [];
-  for (const id of patch.delete || []) {
-    await deleteElementStrict(id);
-    deleted.push(id);
-    layoutProblems = without(id);
-  }
-
+  // One write, so a drawing the user changed refuses the whole patch.
+  const written = await applyChangesStrict({ create, update, delete: deleteIds });
   printJson({
     success: true,
-    created: created.length,
-    updated: updated.length,
-    deleted: deleted.length,
-    elements: created,
-    layoutProblems
+    created: written.created.length,
+    updated: written.updated.length,
+    deleted: deleteIds.length,
+    elements: written.created,
+    layoutProblems: written.layoutProblems
   });
 }
 
@@ -134,9 +118,8 @@ export async function del(argv: string[]): Promise<void> {
   const { positionals } = parseArgs(argv, {});
   if (positionals.length === 0) throw new CliUsageError('Usage: delete <id> [<id> ...]');
 
-  for (const id of positionals) {
-    await deleteElementStrict(id);
-  }
+  // One write, so a drawing the user changed refuses every delete.
+  await applyChangesStrict({ delete: positionals });
   printJson({ success: true, deleted: positionals, count: positionals.length });
 }
 

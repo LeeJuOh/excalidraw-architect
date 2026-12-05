@@ -401,7 +401,7 @@ app.post('/api/elements', (req: Request, res: Response) => {
     logger.info('Creating element via API', { type: params.type });
 
     const element = buildCreatedElement(params);
-    const touched = framesOf([element, elements.get(element.id)]);
+    const touched = framesOfCreated([element]);
     if (refuseStaleWrite(res, base, touched)) return;
     const grownFrames = storeCreatedElements([element]);
     const revisions = revisionsAfterWrite(touched);
@@ -429,6 +429,20 @@ app.post('/api/elements', (req: Request, res: Response) => {
   }
 });
 
+// An update as sent: `body` names the fields it touches.
+interface ElementUpdate {
+  id: string;
+  body: Record<string, unknown>;
+  updates: z.infer<typeof UpdateElementSchema>;
+}
+
+// The drawings an update touches: the element's frame and the frame it moves to.
+function framesOfUpdate(existing: ServerElement, { updates }: ElementUpdate): Set<string> {
+  const touched = framesOf([existing]);
+  if (typeof updates.frameId === 'string') touched.add(updates.frameId);
+  return touched;
+}
+
 // Update element
 app.put('/api/elements/:id', (req: Request, res: Response) => {
   try {
@@ -444,6 +458,7 @@ app.put('/api/elements/:id', (req: Request, res: Response) => {
       });
     }
 
+    const update: ElementUpdate = { id, body, updates };
     const existingElement = elements.get(id);
     if (!existingElement) {
       return res.status(404).json({
@@ -451,127 +466,16 @@ app.put('/api/elements/:id', (req: Request, res: Response) => {
         error: `Element with ID ${id} not found`
       });
     }
-    const touched = framesOf([existingElement]);
-    if (typeof updates.frameId === 'string') touched.add(updates.frameId);
+    const touched = framesOfUpdate(existingElement, update);
     if (refuseStaleWrite(res, base, touched)) return;
 
-    const { label: labelUpdate, ...otherUpdates } = updates;
-    const updatedElement: ServerElement = {
-      ...existingElement,
-      ...otherUpdates,
-      fontFamily: updates.fontFamily !== undefined ? normalizeFontFamily(updates.fontFamily) : existingElement.fontFamily,
-      updatedAt: new Date().toISOString(),
-      version: (existingElement.version || 0) + 1
-    };
-
-    const touches = (keys: string[]): boolean =>
-      keys.some(key => Object.prototype.hasOwnProperty.call(body, key));
-
-    // A box turned borderless gets dark label text, as at creation.
-    const darkLabel = touches(['strokeColor']) ? labelStrokeColorFor(updatedElement) : undefined;
-    const labelChange = labelUpdate ?? (darkLabel ? { strokeColor: darkLabel } : undefined);
-    if (labelChange && updatedElement.type !== 'text') {
-      const label = mergeLabel(updatedElement, existingElement.label ?? storedLabelOf(existingElement), labelChange);
-      if (label) updatedElement.label = label;
-    }
-    const labelChanged = Boolean(labelChange && updatedElement.label);
-    if (touches(['frameId']) || updatedElement.type === 'frame') {
-      assertFrameMembership([updatedElement], elements);
-    }
-    if (touches(['evidence'])) assertEvidence([updatedElement], PROJECT_ROOT!);
-
-    const movedMembers: ServerElement[] = [];
-    if (updatedElement.type === 'frame') {
-      const members = frameMembers(id, elements);
-      if (touches(['width', 'height'])) {
-        clampFrameSize(updatedElement, members);
-        assertFramesHaveContent([updatedElement, ...members]);
-      }
-      const dx = updatedElement.x - existingElement.x;
-      const dy = updatedElement.y - existingElement.y;
-      if (dx !== 0 || dy !== 0) {
-        moveFrameMembers(members, dx, dy, updatedElement.updatedAt!);
-        movedMembers.push(...members);
-      }
-    }
-
-    // A browser-measured size belongs to the old text; without it the frame
-    // grows by the estimate until the browser measures again.
-    if (updatedElement.type === 'text' && !updatedElement.containerId &&
-        touches(['text', 'fontSize']) && !touches(['width', 'height'])) {
-      delete updatedElement.width;
-      delete updatedElement.height;
-    }
-
-    // A changed label replaces the stored label text, or export and describe
-    // would keep showing the old text until the next browser sync.
-    if (labelChanged && updatedElement.label) {
-      const label = updatedElement.label;
-      const staleTexts = [...elements.values()].filter(el =>
-        el.type === 'text' && el.containerId === id &&
-        ((el.originalText ?? el.text) !== label.text ||
-         (label.fontFamily !== undefined && el.fontFamily !== label.fontFamily) ||
-         (label.fontSize !== undefined && el.fontSize !== label.fontSize) ||
-         (label.strokeColor !== undefined && el.strokeColor !== label.strokeColor)));
-      for (const text of staleTexts) elements.delete(text.id);
-      if (staleTexts.length > 0 && Array.isArray(updatedElement.boundElements)) {
-        const staleIds = new Set(staleTexts.map(el => el.id));
-        updatedElement.boundElements = updatedElement.boundElements.filter(b => !staleIds.has(b.id));
-      }
-    }
-
-    // Keep Excalidraw text source in sync when clients update text via REST.
-    // If originalText lags behind text, rendered wrapping/position can drift.
-    const hasTextUpdate = Object.prototype.hasOwnProperty.call(body, 'text');
-    const hasOriginalTextUpdate = Object.prototype.hasOwnProperty.call(body, 'originalText');
-    if (updatedElement.type === EXCALIDRAW_ELEMENT_TYPES.TEXT && hasTextUpdate && !hasOriginalTextUpdate) {
-      const incomingText = updates.text ?? '';
-      const existingText = typeof existingElement.text === 'string' ? existingElement.text : '';
-      const existingOriginalText = typeof existingElement.originalText === 'string'
-        ? existingElement.originalText
-        : '';
-      const existingOriginalHasBr = /<\s*b\s*r\s*\/?\s*>/i.test(existingOriginalText);
-      const normalizedExistingText = normalizeLineBreakMarkup(existingText);
-      const normalizedExistingOriginalText = normalizeLineBreakMarkup(existingOriginalText);
-
-      // Handle common cleanup flow: caller normalizes the rendered text value.
-      // In this case, prefer normalized originalText so words aren't split by stale wraps.
-      if (existingOriginalHasBr && incomingText === normalizedExistingText && normalizedExistingOriginalText) {
-        updatedElement.text = normalizedExistingOriginalText;
-        updatedElement.originalText = normalizedExistingOriginalText;
-      } else {
-        updatedElement.originalText = incomingText;
-      }
-    }
-
-    elements.set(id, updatedElement);
-
-    // Broadcast to all connected clients
-    const message: ElementUpdatedMessage = {
-      type: 'element_updated',
-      element: labelChanged ? updatedElement : withoutLabel(updatedElement)
-    };
-    broadcast(message);
-
-    // Moving/resizing a shape must drag its bound arrows along
-    const geometryChanged = touches(['x', 'y', 'width', 'height']);
-    const moved = new Map<string, ServerElement>(movedMembers.map(el => [el.id, el]));
-    if (geometryChanged && updatedElement.type !== 'arrow' && updatedElement.type !== 'line') {
-      for (const movedId of [id, ...movedMembers.map(el => el.id)]) {
-        for (const arrow of rerouteBoundArrows(movedId)) moved.set(arrow.id, arrow);
-      }
-    }
-    broadcastUpdated([...moved.values()]);
-
-    const resized = [...moved.values()];
-    if (updatedElement.type !== 'frame' && touches(FRAME_FIT_KEYS)) resized.push(updatedElement);
-    broadcastUpdated(growFramesOf(resized));
+    const { element, movedIds } = writeUpdate(existingElement, update);
     const revisions = revisionsAfterWrite(touched);
 
     res.json({
       success: true,
-      element: updatedElement,
-      layoutProblems: layoutProblemsFor([id, ...moved.keys()], elements),
+      element,
+      layoutProblems: layoutProblemsFor([id, ...movedIds], elements),
       revisions
     });
   } catch (error) {
@@ -582,6 +486,123 @@ app.put('/api/elements/:id', (req: Request, res: Response) => {
     });
   }
 });
+
+// Stores an update and announces it, with the frame members and arrows it
+// moved. Returns the stored element and the ids of the elements it moved.
+function writeUpdate(existingElement: ServerElement, { id, body, updates }: ElementUpdate): { element: ServerElement; movedIds: string[] } {
+  const { label: labelUpdate, ...otherUpdates } = updates;
+  const updatedElement: ServerElement = {
+    ...existingElement,
+    ...otherUpdates,
+    fontFamily: updates.fontFamily !== undefined ? normalizeFontFamily(updates.fontFamily) : existingElement.fontFamily,
+    updatedAt: new Date().toISOString(),
+    version: (existingElement.version || 0) + 1
+  };
+
+  const touches = (keys: string[]): boolean =>
+    keys.some(key => Object.prototype.hasOwnProperty.call(body, key));
+
+  // A box turned borderless gets dark label text, as at creation.
+  const darkLabel = touches(['strokeColor']) ? labelStrokeColorFor(updatedElement) : undefined;
+  const labelChange = labelUpdate ?? (darkLabel ? { strokeColor: darkLabel } : undefined);
+  if (labelChange && updatedElement.type !== 'text') {
+    const label = mergeLabel(updatedElement, existingElement.label ?? storedLabelOf(existingElement), labelChange);
+    if (label) updatedElement.label = label;
+  }
+  const labelChanged = Boolean(labelChange && updatedElement.label);
+  if (touches(['frameId']) || updatedElement.type === 'frame') {
+    assertFrameMembership([updatedElement], elements);
+  }
+  if (touches(['evidence'])) assertEvidence([updatedElement], PROJECT_ROOT!);
+
+  const movedMembers: ServerElement[] = [];
+  if (updatedElement.type === 'frame') {
+    const members = frameMembers(id, elements);
+    if (touches(['width', 'height'])) {
+      clampFrameSize(updatedElement, members);
+      assertFramesHaveContent([updatedElement, ...members]);
+    }
+    const dx = updatedElement.x - existingElement.x;
+    const dy = updatedElement.y - existingElement.y;
+    if (dx !== 0 || dy !== 0) {
+      moveFrameMembers(members, dx, dy, updatedElement.updatedAt!);
+      movedMembers.push(...members);
+    }
+  }
+
+  // A browser-measured size belongs to the old text; without it the frame
+  // grows by the estimate until the browser measures again.
+  if (updatedElement.type === 'text' && !updatedElement.containerId &&
+      touches(['text', 'fontSize']) && !touches(['width', 'height'])) {
+    delete updatedElement.width;
+    delete updatedElement.height;
+  }
+
+  // A changed label replaces the stored label text, or export and describe
+  // would keep showing the old text until the next browser sync.
+  if (labelChanged && updatedElement.label) {
+    const label = updatedElement.label;
+    const staleTexts = [...elements.values()].filter(el =>
+      el.type === 'text' && el.containerId === id &&
+      ((el.originalText ?? el.text) !== label.text ||
+       (label.fontFamily !== undefined && el.fontFamily !== label.fontFamily) ||
+       (label.fontSize !== undefined && el.fontSize !== label.fontSize) ||
+       (label.strokeColor !== undefined && el.strokeColor !== label.strokeColor)));
+    for (const text of staleTexts) elements.delete(text.id);
+    if (staleTexts.length > 0 && Array.isArray(updatedElement.boundElements)) {
+      const staleIds = new Set(staleTexts.map(el => el.id));
+      updatedElement.boundElements = updatedElement.boundElements.filter(b => !staleIds.has(b.id));
+    }
+  }
+
+  // Keep Excalidraw text source in sync when clients update text via REST.
+  // If originalText lags behind text, rendered wrapping/position can drift.
+  const hasTextUpdate = Object.prototype.hasOwnProperty.call(body, 'text');
+  const hasOriginalTextUpdate = Object.prototype.hasOwnProperty.call(body, 'originalText');
+  if (updatedElement.type === EXCALIDRAW_ELEMENT_TYPES.TEXT && hasTextUpdate && !hasOriginalTextUpdate) {
+    const incomingText = updates.text ?? '';
+    const existingText = typeof existingElement.text === 'string' ? existingElement.text : '';
+    const existingOriginalText = typeof existingElement.originalText === 'string'
+      ? existingElement.originalText
+      : '';
+    const existingOriginalHasBr = /<\s*b\s*r\s*\/?\s*>/i.test(existingOriginalText);
+    const normalizedExistingText = normalizeLineBreakMarkup(existingText);
+    const normalizedExistingOriginalText = normalizeLineBreakMarkup(existingOriginalText);
+
+    // Handle common cleanup flow: caller normalizes the rendered text value.
+    // In this case, prefer normalized originalText so words aren't split by stale wraps.
+    if (existingOriginalHasBr && incomingText === normalizedExistingText && normalizedExistingOriginalText) {
+      updatedElement.text = normalizedExistingOriginalText;
+      updatedElement.originalText = normalizedExistingOriginalText;
+    } else {
+      updatedElement.originalText = incomingText;
+    }
+  }
+
+  elements.set(id, updatedElement);
+
+  // Broadcast to all connected clients
+  const message: ElementUpdatedMessage = {
+    type: 'element_updated',
+    element: labelChanged ? updatedElement : withoutLabel(updatedElement)
+  };
+  broadcast(message);
+
+  // Moving/resizing a shape must drag its bound arrows along
+  const geometryChanged = touches(['x', 'y', 'width', 'height']);
+  const moved = new Map<string, ServerElement>(movedMembers.map(el => [el.id, el]));
+  if (geometryChanged && updatedElement.type !== 'arrow' && updatedElement.type !== 'line') {
+    for (const movedId of [id, ...movedMembers.map(el => el.id)]) {
+      for (const arrow of rerouteBoundArrows(movedId)) moved.set(arrow.id, arrow);
+    }
+  }
+  broadcastUpdated([...moved.values()]);
+
+  const resized = [...moved.values()];
+  if (updatedElement.type !== 'frame' && touches(FRAME_FIT_KEYS)) resized.push(updatedElement);
+  broadcastUpdated(growFramesOf(resized));
+  return { element: updatedElement, movedIds: [...moved.keys()] };
+}
 
 // Clear all elements (must be before /:id route)
 app.delete('/api/elements/clear', (req: Request, res: Response) => {
@@ -634,25 +655,15 @@ app.delete('/api/elements/:id', (req: Request, res: Response) => {
     const touched = framesOf([target]);
     if (refuseStaleWrite(res, base, touched)) return;
 
-    // A frame takes its drawing with it. Children go first: a child announced
-    // after its frame would point at a missing frame in the browser. Labels
-    // go before their containers for the same reason.
-    const members = target.type === 'frame' ? frameMembers(id, elements).reverse() : [];
-    for (const elementId of [...members.map(el => el.id), id]) {
-      elements.delete(elementId);
-      const message: ElementDeletedMessage = {
-        type: 'element_deleted',
-        elementId
-      };
-      broadcast(message);
-    }
+    const deletedIds = writeDelete(target);
+    const children = deletedIds.length - 1;
 
     res.json({
       success: true,
-      message: members.length > 0
-        ? `Element ${id} and its ${members.length} children deleted successfully`
+      message: children > 0
+        ? `Element ${id} and its ${children} children deleted successfully`
         : `Element ${id} deleted successfully`,
-      deletedIds: [...members.map(el => el.id), id],
+      deletedIds,
       revisions: revisionsAfterWrite(touched)
     });
   } catch (error) {
@@ -663,6 +674,24 @@ app.delete('/api/elements/:id', (req: Request, res: Response) => {
     });
   }
 });
+
+// Removes an element and announces it. Returns the removed ids.
+function writeDelete(target: ServerElement): string[] {
+  // A frame takes its drawing with it. Children go first: a child announced
+  // after its frame would point at a missing frame in the browser. Labels
+  // go before their containers for the same reason.
+  const members = target.type === 'frame' ? frameMembers(target.id, elements).reverse() : [];
+  const deletedIds = [...members.map(el => el.id), target.id];
+  for (const elementId of deletedIds) {
+    elements.delete(elementId);
+    const message: ElementDeletedMessage = {
+      type: 'element_deleted',
+      elementId
+    };
+    broadcast(message);
+  }
+  return deletedIds;
+}
 
 // Query elements with filters
 app.get('/api/elements/search', (req: Request, res: Response) => {
@@ -910,6 +939,22 @@ function storeCreatedElements(created: ServerElement[], options: { copy?: boolea
   return growFramesOf(created).filter(frame => !createdIds.has(frame.id));
 }
 
+// The drawings new elements touch: their own and those of any elements they replace.
+function framesOfCreated(created: ServerElement[]): Set<string> {
+  return framesOf(created.flatMap(el => [el, elements.get(el.id)]));
+}
+
+// Stores new elements and announces them with the frames that grew to fit.
+function writeCreated(created: ServerElement[], options: { copy?: boolean } = {}): void {
+  const grownFrames = storeCreatedElements(created, options);
+  const message: BatchCreatedMessage = {
+    type: 'elements_batch_created',
+    elements: created
+  };
+  broadcast(message);
+  broadcastUpdated(grownFrames);
+}
+
 // Changing any of these on a child may push it past its frame's border.
 const FRAME_FIT_KEYS = ['x', 'y', 'width', 'height', 'points', 'frameId', 'text', 'fontSize'];
 
@@ -990,19 +1035,11 @@ app.post('/api/elements/batch', (req: Request, res: Response) => {
 
     const createdElements: ServerElement[] = elementsToCreate
       .map(elementData => buildCreatedElement(CreateElementSchema.parse(elementData)));
-    const touched = framesOf(createdElements.flatMap(el => [el, elements.get(el.id)]));
+    const touched = framesOfCreated(createdElements);
     if (refuseStaleWrite(res, base, touched)) return;
     const staleEvidence = copy === true ? findEvidenceProblems(createdElements, PROJECT_ROOT!) : [];
-    const grownFrames = storeCreatedElements(createdElements, { copy: copy === true });
+    writeCreated(createdElements, { copy: copy === true });
     const revisions = revisionsAfterWrite(touched);
-
-    // Broadcast to all connected clients
-    const message: BatchCreatedMessage = {
-      type: 'elements_batch_created',
-      elements: createdElements
-    };
-    broadcast(message);
-    broadcastUpdated(grownFrames);
 
     // Restore, import and copy put back a drawing as it was; they draw nothing.
     res.json({
@@ -1015,6 +1052,85 @@ app.post('/api/elements/batch', (req: Request, res: Response) => {
     });
   } catch (error) {
     logger.error('Error batch creating elements:', error);
+    res.status(400).json({
+      success: false,
+      error: (error as Error).message
+    });
+  }
+});
+
+// Creates, updates and deletes elements in one write, in that order. Every
+// drawing it touches is checked before anything is stored, so a drawing the
+// user changed refuses all of it. An update or delete may name an element
+// this write creates.
+app.post('/api/elements/apply', (req: Request, res: Response) => {
+  try {
+    const base = takeBaseRevisions(req);
+    const { create = [], update = [], delete: remove = [] } = req.body ?? {};
+    if (!Array.isArray(create) || !Array.isArray(update) || !Array.isArray(remove)) {
+      return res.status(400).json({
+        success: false,
+        error: 'Expected create, update and delete to be arrays'
+      });
+    }
+
+    const created: ServerElement[] = create.map(data => buildCreatedElement(CreateElementSchema.parse(data)));
+    const updates: ElementUpdate[] = update.map(body => {
+      const parsed = UpdateElementSchema.parse(body);
+      return { id: parsed.id, body, updates: parsed };
+    });
+    const deleteIds = z.array(z.string()).parse(remove);
+
+    const createdById = new Map(created.map(el => [el.id, el]));
+    const missing = [...updates.map(u => u.id), ...deleteIds].find(id => !createdById.has(id) && !elements.has(id));
+    if (missing !== undefined) {
+      return res.status(404).json({
+        success: false,
+        error: `Element with ID ${missing} not found`
+      });
+    }
+    const target = (id: string): ServerElement => (createdById.get(id) ?? elements.get(id))!;
+    const touched = new Set([
+      ...framesOfCreated(created),
+      ...updates.flatMap(u => [...framesOfUpdate(target(u.id), u)]),
+      ...framesOf(deleteIds.map(target))
+    ]);
+    if (refuseStaleWrite(res, base, touched)) return;
+
+    const updated: ServerElement[] = [];
+    const deletedIds: string[] = [];
+    const writtenIds = created.map(el => el.id);
+    try {
+      if (created.length > 0) writeCreated(created);
+      for (const u of updates) {
+        const existing = elements.get(u.id);
+        if (!existing) throw new Error(`Element with ID ${u.id} not found`);
+        const { element, movedIds } = writeUpdate(existing, u);
+        updated.push(element);
+        writtenIds.push(u.id, ...movedIds);
+      }
+      for (const id of deleteIds) {
+        const existing = elements.get(id);
+        // Gone already: an earlier part of this write removed it, as a frame takes its members.
+        if (existing) deletedIds.push(...writeDelete(existing));
+      }
+    } catch (error) {
+      // What was stored before the error is the agent's write, not the user's.
+      revisionsAfterWrite(touched);
+      throw error;
+    }
+    const revisions = revisionsAfterWrite(touched);
+
+    res.json({
+      success: true,
+      elements: created,
+      updated,
+      deletedIds,
+      layoutProblems: layoutProblemsFor(writtenIds, elements),
+      revisions
+    });
+  } catch (error) {
+    logger.error('Error applying element changes:', error);
     res.status(400).json({
       success: false,
       error: (error as Error).message

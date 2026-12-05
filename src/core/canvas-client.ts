@@ -100,6 +100,8 @@ export interface ApiResponse {
   staleEvidence?: EvidenceProblem[];
   layoutProblems?: LayoutProblem[];
   revisions?: Revisions;
+  updated?: ServerElement[];
+  deletedIds?: string[];
 }
 
 export interface SyncResponse {
@@ -107,6 +109,8 @@ export interface SyncResponse {
   elements?: ServerElement[];
   staleEvidence?: EvidenceProblem[];
   layoutProblems?: LayoutProblem[];
+  updated?: ServerElement[];
+  deletedIds?: string[];
 }
 
 export interface CreatedBatch {
@@ -118,6 +122,22 @@ export interface CreatedBatch {
 // A drawn element and the layout problems the write left.
 export interface WrittenElement {
   element: ServerElement;
+  layoutProblems: LayoutProblem[];
+}
+
+// Element changes the canvas makes as one write: creates, then updates, then
+// deletes. A drawing the user changed refuses all of them.
+export interface ElementChanges {
+  create?: ServerElement[];
+  update?: (Partial<ServerElement> & { id: string })[];
+  delete?: string[];
+}
+
+// What one write of element changes did, and the layout problems it left.
+export interface WrittenChanges {
+  created: ServerElement[];
+  updated: ServerElement[];
+  deletedIds: string[];
   layoutProblems: LayoutProblem[];
 }
 
@@ -151,6 +171,9 @@ export async function syncToCanvas(operation: string, data: any): Promise<SyncRe
     case 'batch_create':
     case 'batch_copy':
       request = ['/api/elements/batch', 'POST', { elements: data, copy: operation === 'batch_copy' }];
+      break;
+    case 'apply':
+      request = ['/api/elements/apply', 'POST', data];
       break;
     default:
       logger.warn(`Unknown sync operation: ${operation}`);
@@ -202,6 +225,22 @@ export async function batchCreateElementsOnCanvas(
   const result = await syncToCanvas(options.copy ? 'batch_copy' : 'batch_create', elementsData);
   if (!result?.elements) return null;
   return { elements: result.elements, staleEvidence: result.staleEvidence ?? [], layoutProblems: result.layoutProblems ?? [] };
+}
+
+function writtenChanges(data: SyncResponse): WrittenChanges {
+  return {
+    created: data.elements ?? [],
+    updated: data.updated ?? [],
+    deletedIds: data.deletedIds ?? [],
+    layoutProblems: data.layoutProblems ?? []
+  };
+}
+
+// Sends element changes as one write (same failure semantics as
+// updateElementOnCanvas: null when the canvas is unavailable).
+export async function applyChangesOnCanvas(changes: ElementChanges): Promise<WrittenChanges | null> {
+  const result = await syncToCanvas('apply', changes);
+  return result ? writtenChanges(result) : null;
 }
 
 // Helper to fetch element from canvas
@@ -361,16 +400,16 @@ export async function updateElementStrict(element: Partial<ServerElement> & { id
   return { element: data.element!, layoutProblems: data.layoutProblems ?? [] };
 }
 
-export async function deleteElementStrict(id: string): Promise<ApiResponse> {
-  return writeJson(`/api/elements/${id}`, 'DELETE', {});
-}
-
 export async function getElementStrict(id: string): Promise<ServerElement> {
   const data = await requestJson<ApiResponse>(`/api/elements/${id}`);
   if (!data.element) {
     throw new Error(`Element ${id} not found`);
   }
   return data.element;
+}
+
+export async function applyChangesStrict(changes: ElementChanges): Promise<WrittenChanges> {
+  return writtenChanges(await writeJson('/api/elements/apply', 'POST', changes));
 }
 
 export async function batchCreateElementsStrict(
@@ -396,8 +435,8 @@ export function foreignServiceError(): Error {
 // not reach a foreign service squatting on the canvas port. The verification
 // is cached only briefly (burst-coalescing TTL) so a long-lived MCP server
 // re-checks identity after its verified canvas goes away — a service swapped
-// onto the port is refused within seconds, while batch operations (align =
-// many concurrent requests) share a single probe instead of stampeding
+// onto the port is refused within seconds, while batch operations (group =
+// many concurrent reads) share a single probe instead of stampeding
 // /health. Note this is defense-in-depth against accidents, not a security
 // boundary: local processes can always reach a loopback port directly.
 const IDENTITY_TTL_MS = 3000;
