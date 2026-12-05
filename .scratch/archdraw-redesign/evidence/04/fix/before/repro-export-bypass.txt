@@ -1,0 +1,2 @@
+{"path":"mcp","exportResponseToAgent":"Scene exported to $TMPDIR/archdraw-exp-M3lbL6/proj/saved.excalidraw (3 elements)","writeAfterFileExportRefused":false,"finalAX":40}
+{"path":"cli","exportStdout":{"success":true,"file":"$TMPDIR/archdraw-exp-M3lbL6/proj/saved-cli.excalidraw","elements":3,"format":"json"},"updateExitCode":0,"finalAX":40}

@@ -1,0 +1,361 @@
+
+Running 14 tests using 1 worker
+
+  ✘   1 tests/browser/stale-write.spec.mjs:120:3 › the user only clicks after the agent draws a label with a tab character: the next write is accepted (2.8s)
+  ✘   2 tests/browser/stale-write.spec.mjs:120:3 › the user only clicks after the agent draws a free text with a tab character: the next write is accepted (2.8s)
+  ✘   3 tests/browser/stale-write.spec.mjs:120:3 › the user only clicks after the agent draws a free text an arrow points at: the next write is accepted (2.8s)
+  ✘   4 tests/browser/stale-write.spec.mjs:120:3 › the user only clicks after the agent draws a diamond whose label is wider than the diamond: the next write is accepted (2.8s)
+  ✘   5 tests/browser/stale-write.spec.mjs:120:3 › the user only clicks after the agent draws a box drawn without a size: the next write is accepted (2.8s)
+  ✘   6 tests/browser/stale-write.spec.mjs:120:3 › the user only clicks after the agent draws a label set to empty: the next write is accepted (2.8s)
+  ✘   7 tests/browser/stale-write.spec.mjs:120:3 › the user only clicks after the agent draws an image: the next write is accepted (2.8s)
+  ✘   8 tests/browser/stale-write.spec.mjs:120:3 › the user only clicks after the agent draws a copied box whose original is deleted: the next write is accepted (3.4s)
+  ✘   9 tests/browser/stale-write.spec.mjs:159:1 › the user presses Sync without changing anything: the next write is accepted (813ms)
+  ✘  10 tests/browser/stale-write.spec.mjs:170:1 › the user drags a box in one drawing: a write to another drawing the tab rewrote is accepted (3.5s)
+  ✓  11 tests/browser/stale-write.spec.mjs:186:1 › a box the user drags is protected, and only its drawing (3.5s)
+  ✓  12 tests/browser/stale-write.spec.mjs:199:1 › a label the user rewrites is protected (3.3s)
+  ✓  13 tests/browser/stale-write.spec.mjs:217:1 › a drag right after an agent write to the same drawing is protected (3.8s)
+  ✓  14 tests/browser/stale-write.spec.mjs:232:1 › a move still waiting to sync when the agent writes is protected after the next click (6.8s)
+
+
+  1) tests/browser/stale-write.spec.mjs:120:3 › the user only clicks after the agent draws a label with a tab character: the next write is accepted 
+
+    Error: {"success":false,"error":"stale_drawing","frameId":"F","message":"The user changed the drawing \"Flow\" (frame F) in the browser after you last read it, so nothing was written. Read it again with describe_scene (CLI: describe), then redo your change on top of the user's change."}
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 200
+    Received: 409
+
+      49 |
+      50 | async function expectAccepted(written) {
+    > 51 |   expect(written.status, JSON.stringify(written.body)).toBe(200);
+         |                                                        ^
+      52 | }
+      53 |
+      54 | async function openTab(page) {
+        at expectAccepted (<repo>/tests/browser/stale-write.spec.mjs:51:56)
+        at <repo>/tests/browser/stale-write.spec.mjs:135:11
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/stale-write-the-user-only--5b10d--the-next-write-is-accepted/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/stale-write-the-user-only--5b10d--the-next-write-is-accepted/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/stale-write-the-user-only--5b10d--the-next-write-is-accepted/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/stale-write-the-user-only--5b10d--the-next-write-is-accepted/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) tests/browser/stale-write.spec.mjs:120:3 › the user only clicks after the agent draws a free text with a tab character: the next write is accepted 
+
+    Error: {"success":false,"error":"stale_drawing","frameId":"F","message":"The user changed the drawing \"Flow\" (frame F) in the browser after you last read it, so nothing was written. Read it again with describe_scene (CLI: describe), then redo your change on top of the user's change."}
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 200
+    Received: 409
+
+      49 |
+      50 | async function expectAccepted(written) {
+    > 51 |   expect(written.status, JSON.stringify(written.body)).toBe(200);
+         |                                                        ^
+      52 | }
+      53 |
+      54 | async function openTab(page) {
+        at expectAccepted (<repo>/tests/browser/stale-write.spec.mjs:51:56)
+        at <repo>/tests/browser/stale-write.spec.mjs:135:11
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/stale-write-the-user-only--3d7f9--the-next-write-is-accepted/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/stale-write-the-user-only--3d7f9--the-next-write-is-accepted/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/stale-write-the-user-only--3d7f9--the-next-write-is-accepted/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/stale-write-the-user-only--3d7f9--the-next-write-is-accepted/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3) tests/browser/stale-write.spec.mjs:120:3 › the user only clicks after the agent draws a free text an arrow points at: the next write is accepted 
+
+    Error: {"success":false,"error":"stale_drawing","frameId":"F","message":"The user changed the drawing \"Flow\" (frame F) in the browser after you last read it, so nothing was written. Read it again with describe_scene (CLI: describe), then redo your change on top of the user's change."}
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 200
+    Received: 409
+
+      49 |
+      50 | async function expectAccepted(written) {
+    > 51 |   expect(written.status, JSON.stringify(written.body)).toBe(200);
+         |                                                        ^
+      52 | }
+      53 |
+      54 | async function openTab(page) {
+        at expectAccepted (<repo>/tests/browser/stale-write.spec.mjs:51:56)
+        at <repo>/tests/browser/stale-write.spec.mjs:135:11
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/stale-write-the-user-only--6aa9a--the-next-write-is-accepted/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/stale-write-the-user-only--6aa9a--the-next-write-is-accepted/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/stale-write-the-user-only--6aa9a--the-next-write-is-accepted/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/stale-write-the-user-only--6aa9a--the-next-write-is-accepted/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  4) tests/browser/stale-write.spec.mjs:120:3 › the user only clicks after the agent draws a diamond whose label is wider than the diamond: the next write is accepted 
+
+    Error: {"success":false,"error":"stale_drawing","frameId":"F","message":"The user changed the drawing \"Flow\" (frame F) in the browser after you last read it, so nothing was written. Read it again with describe_scene (CLI: describe), then redo your change on top of the user's change."}
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 200
+    Received: 409
+
+      49 |
+      50 | async function expectAccepted(written) {
+    > 51 |   expect(written.status, JSON.stringify(written.body)).toBe(200);
+         |                                                        ^
+      52 | }
+      53 |
+      54 | async function openTab(page) {
+        at expectAccepted (<repo>/tests/browser/stale-write.spec.mjs:51:56)
+        at <repo>/tests/browser/stale-write.spec.mjs:135:11
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/stale-write-the-user-only--ccc12--the-next-write-is-accepted/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/stale-write-the-user-only--ccc12--the-next-write-is-accepted/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/stale-write-the-user-only--ccc12--the-next-write-is-accepted/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/stale-write-the-user-only--ccc12--the-next-write-is-accepted/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  5) tests/browser/stale-write.spec.mjs:120:3 › the user only clicks after the agent draws a box drawn without a size: the next write is accepted 
+
+    Error: {"success":false,"error":"stale_drawing","frameId":"F","message":"The user changed the drawing \"Flow\" (frame F) in the browser after you last read it, so nothing was written. Read it again with describe_scene (CLI: describe), then redo your change on top of the user's change."}
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 200
+    Received: 409
+
+      49 |
+      50 | async function expectAccepted(written) {
+    > 51 |   expect(written.status, JSON.stringify(written.body)).toBe(200);
+         |                                                        ^
+      52 | }
+      53 |
+      54 | async function openTab(page) {
+        at expectAccepted (<repo>/tests/browser/stale-write.spec.mjs:51:56)
+        at <repo>/tests/browser/stale-write.spec.mjs:135:11
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/stale-write-the-user-only--96eba--the-next-write-is-accepted/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/stale-write-the-user-only--96eba--the-next-write-is-accepted/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/stale-write-the-user-only--96eba--the-next-write-is-accepted/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/stale-write-the-user-only--96eba--the-next-write-is-accepted/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  6) tests/browser/stale-write.spec.mjs:120:3 › the user only clicks after the agent draws a label set to empty: the next write is accepted 
+
+    Error: {"success":false,"error":"stale_drawing","frameId":"F","message":"The user changed the drawing \"Flow\" (frame F) in the browser after you last read it, so nothing was written. Read it again with describe_scene (CLI: describe), then redo your change on top of the user's change."}
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 200
+    Received: 409
+
+      49 |
+      50 | async function expectAccepted(written) {
+    > 51 |   expect(written.status, JSON.stringify(written.body)).toBe(200);
+         |                                                        ^
+      52 | }
+      53 |
+      54 | async function openTab(page) {
+        at expectAccepted (<repo>/tests/browser/stale-write.spec.mjs:51:56)
+        at <repo>/tests/browser/stale-write.spec.mjs:135:11
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/stale-write-the-user-only--bd182--the-next-write-is-accepted/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/stale-write-the-user-only--bd182--the-next-write-is-accepted/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/stale-write-the-user-only--bd182--the-next-write-is-accepted/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/stale-write-the-user-only--bd182--the-next-write-is-accepted/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  7) tests/browser/stale-write.spec.mjs:120:3 › the user only clicks after the agent draws an image: the next write is accepted 
+
+    Error: {"success":false,"error":"stale_drawing","frameId":"F","message":"The user changed the drawing \"Flow\" (frame F) in the browser after you last read it, so nothing was written. Read it again with describe_scene (CLI: describe), then redo your change on top of the user's change."}
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 200
+    Received: 409
+
+      49 |
+      50 | async function expectAccepted(written) {
+    > 51 |   expect(written.status, JSON.stringify(written.body)).toBe(200);
+         |                                                        ^
+      52 | }
+      53 |
+      54 | async function openTab(page) {
+        at expectAccepted (<repo>/tests/browser/stale-write.spec.mjs:51:56)
+        at <repo>/tests/browser/stale-write.spec.mjs:135:11
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/stale-write-the-user-only--dc5f8--the-next-write-is-accepted/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/stale-write-the-user-only--dc5f8--the-next-write-is-accepted/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/stale-write-the-user-only--dc5f8--the-next-write-is-accepted/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/stale-write-the-user-only--dc5f8--the-next-write-is-accepted/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  8) tests/browser/stale-write.spec.mjs:120:3 › the user only clicks after the agent draws a copied box whose original is deleted: the next write is accepted 
+
+    Error: {"success":false,"error":"stale_drawing","frameId":"F","message":"The user changed the drawing \"Flow\" (frame F) in the browser after you last read it, so nothing was written. Read it again with describe_scene (CLI: describe), then redo your change on top of the user's change."}
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 200
+    Received: 409
+
+      49 |
+      50 | async function expectAccepted(written) {
+    > 51 |   expect(written.status, JSON.stringify(written.body)).toBe(200);
+         |                                                        ^
+      52 | }
+      53 |
+      54 | async function openTab(page) {
+        at expectAccepted (<repo>/tests/browser/stale-write.spec.mjs:51:56)
+        at <repo>/tests/browser/stale-write.spec.mjs:135:11
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/stale-write-the-user-only--a6609--the-next-write-is-accepted/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/stale-write-the-user-only--a6609--the-next-write-is-accepted/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/stale-write-the-user-only--a6609--the-next-write-is-accepted/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/stale-write-the-user-only--a6609--the-next-write-is-accepted/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  9) tests/browser/stale-write.spec.mjs:159:1 › the user presses Sync without changing anything: the next write is accepted 
+
+    Error: {"success":false,"error":"stale_drawing","frameId":"F","message":"The user changed the drawing \"Flow\" (frame F) in the browser after you last read it, so nothing was written. Read it again with describe_scene (CLI: describe), then redo your change on top of the user's change."}
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 200
+    Received: 409
+
+      49 |
+      50 | async function expectAccepted(written) {
+    > 51 |   expect(written.status, JSON.stringify(written.body)).toBe(200);
+         |                                                        ^
+      52 | }
+      53 |
+      54 | async function openTab(page) {
+        at expectAccepted (<repo>/tests/browser/stale-write.spec.mjs:51:56)
+        at <repo>/tests/browser/stale-write.spec.mjs:167:9
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/stale-write-the-user-press-0174c--the-next-write-is-accepted/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/stale-write-the-user-press-0174c--the-next-write-is-accepted/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/stale-write-the-user-press-0174c--the-next-write-is-accepted/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/stale-write-the-user-press-0174c--the-next-write-is-accepted/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  10) tests/browser/stale-write.spec.mjs:170:1 › the user drags a box in one drawing: a write to another drawing the tab rewrote is accepted 
+
+    Error: {"success":false,"error":"stale_drawing","frameId":"G","message":"The user changed the drawing \"Other\" (frame G) in the browser after you last read it, so nothing was written. Read it again with describe_scene (CLI: describe), then redo your change on top of the user's change."}
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 200
+    Received: 409
+
+      49 |
+      50 | async function expectAccepted(written) {
+    > 51 |   expect(written.status, JSON.stringify(written.body)).toBe(200);
+         |                                                        ^
+      52 | }
+      53 |
+      54 | async function openTab(page) {
+        at expectAccepted (<repo>/tests/browser/stale-write.spec.mjs:51:56)
+        at <repo>/tests/browser/stale-write.spec.mjs:181:9
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/stale-write-the-user-drags-76e59-the-tab-rewrote-is-accepted/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/stale-write-the-user-drags-76e59-the-tab-rewrote-is-accepted/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/stale-write-the-user-drags-76e59-the-tab-rewrote-is-accepted/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/stale-write-the-user-drags-76e59-the-tab-rewrote-is-accepted/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  10 failed
+    tests/browser/stale-write.spec.mjs:120:3 › the user only clicks after the agent draws a label with a tab character: the next write is accepted 
+    tests/browser/stale-write.spec.mjs:120:3 › the user only clicks after the agent draws a free text with a tab character: the next write is accepted 
+    tests/browser/stale-write.spec.mjs:120:3 › the user only clicks after the agent draws a free text an arrow points at: the next write is accepted 
+    tests/browser/stale-write.spec.mjs:120:3 › the user only clicks after the agent draws a diamond whose label is wider than the diamond: the next write is accepted 
+    tests/browser/stale-write.spec.mjs:120:3 › the user only clicks after the agent draws a box drawn without a size: the next write is accepted 
+    tests/browser/stale-write.spec.mjs:120:3 › the user only clicks after the agent draws a label set to empty: the next write is accepted 
+    tests/browser/stale-write.spec.mjs:120:3 › the user only clicks after the agent draws an image: the next write is accepted 
+    tests/browser/stale-write.spec.mjs:120:3 › the user only clicks after the agent draws a copied box whose original is deleted: the next write is accepted 
+    tests/browser/stale-write.spec.mjs:159:1 › the user presses Sync without changing anything: the next write is accepted 
+    tests/browser/stale-write.spec.mjs:170:1 › the user drags a box in one drawing: a write to another drawing the tab rewrote is accepted 
+  4 passed (47.6s)

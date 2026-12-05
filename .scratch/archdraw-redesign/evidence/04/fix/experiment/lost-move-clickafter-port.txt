@@ -1,0 +1,12 @@
+canvas url                                   http://127.0.0.1:49415
+settle sync happened                         false
+describe_scene before user move (isError)    false
+server X before drag                         {"x":40,"y":80}
+agent write 1 (Y label) at +305ms refused    false
+user clicks empty canvas once; tab syncs     0
+server X after that click                    {"x":40,"y":80}
+tab syncs in 5 s after drag                  0
+server X 5 s after drag                      {"x":40,"y":80}
+agent write 2 (X label) refused              false
+server X after write 2                       {"x":40,"y":80}
+tab X (via manual Sync button)               {"x":40,"y":80}
