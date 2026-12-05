@@ -307,7 +307,7 @@ async function aSyncTheServerRefitsIsNotTheUsersChange() {
     for (const userChangedIds of [[], undefined]) {
       const res = await api('POST', '/api/elements/sync', { elements: scene(await all()), userChangedIds });
       assert.equal(res.status, 200, JSON.stringify(res.json));
-      assertParts(await all());
+      assert.equal(assertParts(await all()), 1, 'the server fitted the line again');
       const write = await mcp.call('update_element', { id: 'api', text: `order-api ${++writes}` });
       assert.equal(write.isError, false, `${sent}, ${userChangedIds ? 'userChangedIds []' : 'no userChangedIds'}: ${write.text}`);
     }
