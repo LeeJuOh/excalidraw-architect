@@ -1,0 +1,35 @@
+
+Running 28 tests using 1 worker
+
+  ✓   1 tests/browser/export-frame.spec.mjs:28:1 › one frame exports alone, at the size of that frame (7.2s)
+  ✓   2 tests/browser/export-frame.spec.mjs:35:1 › without a frame the image still holds both frames (6.5s)
+  ✓   3 tests/browser/scene-reload.spec.mjs:65:1 › native frame survives real WebSocket load, repeated reload and sync (640ms)
+  ✓   4 tests/browser/scene-reload.spec.mjs:77:1 › HTTP fallback restores frames when the initial WebSocket scene is missed (425ms)
+  ✓   5 tests/browser/scene-reload.spec.mjs:84:1 › a frame drawn with the UI survives sync, reload and another edit (612ms)
+  ✓   6 tests/browser/scene-reload.spec.mjs:112:1 › reconnect and server incremental updates preserve an existing frame (4.0s)
+  ✓   7 tests/browser/scene-reload.spec.mjs:131:1 › successful Mermaid import and SVG export retain the frame scene (3.5s)
+  ✓   8 tests/browser/scene-reload.spec.mjs:150:1 › HTTP failure pauses sync and a successful retry recovers the scene (478ms)
+[WebServer] 2026-12-05 20:46:06.342 [warn] Export error from one client (requestId=mxacjreqwreel4l7dgk): Scene is not fully loaded; export is paused
+  ✓   9 tests/browser/scene-reload.spec.mjs:169:1 › a screenshot from a single paused tab fails at once with the tab error (185ms)
+[WebServer] 2026-12-05 20:46:06.847 [warn] Export error from one client (requestId=mxacjrst9k7w9ytxu0n): Scene is not fully loaded; export is paused
+  ✓  10 tests/browser/scene-reload.spec.mjs:177:1 › a screenshot with one paused tab and one loaded tab returns the loaded image (3.7s)
+  ✓  11 tests/browser/scene-reload.spec.mjs:188:1 › mixed native elements retain stacking order, bindings and shorthand labels (473ms)
+  ✓  12 tests/browser/scene-reload.spec.mjs:208:3 › unknown element type blocks manual, automatic and Mermaid sync without changing server data (2.2s)
+  ✓  13 tests/browser/scene-reload.spec.mjs:208:3 › silently filtered tiny frame blocks manual, automatic and Mermaid sync without changing server data (2.2s)
+  ✓  14 tests/browser/scene-reload.spec.mjs:231:1 › failed remote restore preserves visible scene and cancels a pending autosync (2.1s)
+  ✓  15 tests/browser/scene-reload.spec.mjs:256:1 › an older HTTP success cannot unlock sync after a newer WebSocket failure (614ms)
+  ✓  16 tests/browser/scene-reload.spec.mjs:272:1 › a newer empty WebSocket scene wins over an older HTTP scene (708ms)
+  ✓  17 tests/browser/scene-reload.spec.mjs:287:1 › explicit clear succeeds after loading and remains empty on reload (505ms)
+  ✓  18 tests/browser/scene-reload.spec.mjs:297:1 › normal select-all deletion can still autosync an empty scene (2.4s)
+  ✓  19 tests/browser/scene-reload.spec.mjs:313:1 › failed clear keeps the visible and saved scene protected (417ms)
+  ✓  20 tests/browser/scene-reload.spec.mjs:325:1 › server updates to a labelled box keep one label and apply new label text (467ms)
+  ✓  21 tests/browser/scene-reload.spec.mjs:342:1 › first load measures text after its font file arrives (2.1s)
+  ✓  22 tests/browser/scene-reload.spec.mjs:389:1 › code evidence survives a browser drag and sync (411ms)
+  ✓  23 tests/browser/scene-reload.spec.mjs:398:1 › a browser move syncs even after the evidence code is gone (404ms)
+  ✓  24 tests/browser/scene-reload.spec.mjs:408:1 › code evidence survives a browser reload (342ms)
+  ✓  25 tests/browser/scene-reload.spec.mjs:416:1 › sync ignores the evidence a browser sends (7ms)
+  ✓  26 tests/browser/scene-reload.spec.mjs:426:1 › a browser copy of an evidence arrow carries no evidence (426ms)
+  ✓  27 tests/browser/scene-reload.spec.mjs:438:1 › a canvas screenshot shows no evidence text (3.4s)
+  ✓  28 tests/browser/scene-reload.spec.mjs:453:1 › repeated screenshots leave a bound arrow and its saved state exactly as they were (9.5s)
+
+  28 passed (56.4s)

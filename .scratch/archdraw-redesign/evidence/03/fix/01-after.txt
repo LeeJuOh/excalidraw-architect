@@ -1,0 +1,11 @@
+[Case A: points:[null,...]] a769334 (base)
+  HTTP statuses: POST bad-arr=200, POST valid-box=200, PUT valid-box=200
+  WS broadcasts delivered: ["element_created:bad-arr@x=0","element_created:valid-box@x=10","element_updated:valid-box@x=20"]
+  Store after requests:    ["bad-arr@x=0","valid-box@x=20"]
+[Case A: points:[null,...]] 425df53 (head)
+  HTTP statuses: POST bad-arr=200, POST valid-box=200, PUT valid-box=200
+  WS broadcasts delivered: ["element_created:bad-arr@x=0","element_created:valid-box@x=10","element_updated:valid-box@x=20"]
+  Store after requests:    ["bad-arr@x=0","valid-box@x=20"]
+[Case B: sync fontFamily:null] 425df53 (head)
+  POST valid-box2 status=200, error=undefined
+  Store after 400: ["synced-txt","valid-box2"]

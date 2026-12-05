@@ -1,0 +1,3 @@
+[base] batch of 2999: runs 40.3, 36.3, 36.8, 37.7, 36.4 ms (median 36.8, max 40.3); PUT strokeColor per-run medians: 0.747, 0.473, 0.392, 0.425, 0.455 ms (median 0.455, max 0.747)
+[head] batch of 2999: runs 123.5, 125.5, 121.7, 118.0, 127.7 ms (median 123.5, max 127.7); PUT strokeColor per-run medians: 0.795, 0.798, 0.756, 0.689, 0.690 ms (median 0.756, max 0.798)
+stored 2999 elements on both sides; every answer 200

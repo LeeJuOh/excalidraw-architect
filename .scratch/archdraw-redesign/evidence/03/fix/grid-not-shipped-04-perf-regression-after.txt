@@ -1,0 +1,6 @@
+update-box (2731 elements, frame n_a):
+  a769334 (base) 5-run medians: [0.3,0.25,0.25,0.25,0.23] -> max=0.3 ms
+  425df53 (head) 5-run medians: [0.35,0.29,0.29,0.29,0.26] -> median=0.29 ms (0.97x base max)
+update-frame-rename (2731 elements, frame n_a):
+  a769334 (base) 5-run medians: [0.22,0.23,0.24,0.22,0.2] -> max=0.24 ms
+  425df53 (head) 5-run medians: [0.52,0.52,0.52,0.51,0.47] -> median=0.52 ms (2.17x base max)

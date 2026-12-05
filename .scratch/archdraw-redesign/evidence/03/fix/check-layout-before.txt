@@ -1,0 +1,13 @@
+  33-case fixture: found 20, missed 0, unchecked 0, false 0
+ok - 33-case fixture: all 20 problems found, at most 1 false
+  34-case arrow fixture: found 13, missed 0, unchecked 1 (B13:arrow_through_shape), false 0
+ok - 34-case arrow fixture: 13 of 14 found, the other unchecked, none false
+ok - a batch reports its overlap; the fixing update reports none
+ok - problems among untouched elements are not repeated
+ok - a copy (restore, import) reports nothing
+ok - label growth and a member past the frame border are reported
+ok - the synced form is read once, with the grown box
+  2931 written sets, 1105 problems in the full checks
+ok - one write reports the full check filtered to what it touched
+ok - the agent text names each problem and what to do
+layout checks passed

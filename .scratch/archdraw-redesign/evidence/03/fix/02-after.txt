@@ -1,0 +1,12 @@
+1) rerouted arrow cleared M:
+   apply layoutProblems: []
+   actual canvas problems: []
+2) deleted frame with overlapping members:
+   apply layoutProblems: []
+   actual elements remaining: 0
+3) bound text shortened to fix overflow:
+   apply layoutProblems: []
+   actual canvas problems: []
+4) deleted inner shape -> outer no longer a region:
+   apply layoutProblems: [{"kind":"arrow_through_shape","arrowId":"ar1","shapeId":"outer"}]
+   actual canvas problems: [{"kind":"arrow_through_shape","arrowId":"ar1","shapeId":"outer"}]
