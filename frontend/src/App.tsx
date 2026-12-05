@@ -5,8 +5,7 @@ import {
   CaptureUpdateAction,
   elementsOverlappingBBox,
   exportToBlob,
-  exportToSvg,
-  hashElementsVersion
+  exportToSvg
 } from '@excalidraw/excalidraw'
 import type { ExcalidrawElement } from '@excalidraw/excalidraw/element/types'
 import type { ExcalidrawImperativeAPI } from '@excalidraw/excalidraw/types'
@@ -98,8 +97,6 @@ function App(): JSX.Element {
   const userChangedIdsRef = useRef<Set<string>>(new Set())
   // Syncs this tab sent that the server has not announced yet.
   const ownSyncIdsRef = useRef<Set<string>>(new Set())
-  // The scene as this tab last set it itself, from the server or a part fit.
-  const appliedSceneRef = useRef<number | null>(null)
   const userInteractedRef = useRef<boolean>(false)
   const [sceneLoadStatus, setSceneLoadStatus] = useState<SceneLoadStatus>('loading')
   const sceneLoadStatusRef = useRef<SceneLoadStatus>('loading')
@@ -153,7 +150,6 @@ function App(): JSX.Element {
       collectUserChanges(api)
       api.updateScene(scene)
       serverNoncesRef.current = noncesOf(api.getSceneElementsIncludingDeleted())
-      appliedSceneRef.current = hashElementsVersion(api.getSceneElementsIncludingDeleted())
     } finally {
       setTimeout(() => {
         suppressAutoSyncCountRef.current = Math.max(0, suppressAutoSyncCountRef.current - 1)
@@ -885,16 +881,16 @@ function App(): JSX.Element {
                   console.warn('Failed to save theme to localStorage:', error)
                 }
               }
-              // React reports a scene change after the suppression count may
-              // have run out, so a change that leaves the scene as this tab set
-              // it is not a user edit and must not sync.
               const api = excalidrawAPIRef.current
-              if (api && hashElementsVersion(api.getSceneElementsIncludingDeleted()) === appliedSceneRef.current) return
+              if (!api || sceneLoadStatusRef.current !== 'ready') return
+              // React can report a scene the tab set itself after the
+              // suppression count has run out. Only a change the server lacks syncs.
+              collectUserChanges(api)
+              if (userChangedIdsRef.current.size === 0) return
               scheduleAutoSync()
               // A server scene arrives with its parts fitted. A user edit is
               // fitted here, after the sync above is scheduled, and the fit
               // itself schedules none.
-              if (!api || sceneLoadStatusRef.current !== 'ready') return
               const fitted = fitParts(api.getSceneElementsIncludingDeleted())
               if (fitted) applySceneUpdateWithoutAutoSync(api, { elements: fitted, captureUpdate: CaptureUpdateAction.NEVER })
             }}
