@@ -31,6 +31,7 @@ export interface PartElement {
   locked?: boolean;
   isDeleted?: boolean;
   points?: readonly (readonly [number, number])[];
+  containerId?: string | null;
   customData?: Record<string, any> | null;
 }
 
@@ -68,7 +69,9 @@ export type BodyFix = Pick<PartElement, 'strokeColor' | 'backgroundColor' | 'cus
 
 export interface PartsPlan {
   bodies: Map<string, BodyFix>;
-  // Decorations to create or overwrite, each placed next to its body.
+  // Decorations to create, overwrite or move, each placed right next to its
+  // body: under a cylinder body, whose label it would otherwise cover, or
+  // over a queue body, whose fill would otherwise cover it.
   decorations: Array<{ decoration: Decoration; bodyId: string; below: boolean }>;
   remove: string[];
 }
@@ -220,16 +223,28 @@ function fits(el: PartElement, want: Decoration): boolean {
     points.every((p, i) => close(p[0], want.points[i]![0]) && close(p[1], want.points[i]![1]));
 }
 
-// What must change so each live body has one fitted line and no line is
-// left without its body. Running it on its own result plans nothing.
+// The element drawn right before (step -1) or after (step 1) a body. A label
+// is drawn right after its container wherever it sits, so labels are skipped.
+function besideBody(live: PartElement[], at: number, step: 1 | -1): PartElement | undefined {
+  const bodyId = live[at]!.id;
+  let i = at + step;
+  while (live[i]?.containerId === bodyId) i += step;
+  return live[i];
+}
+
+// What must change so each live body has one fitted line right next to it
+// and no line is left without its body. Running it on its own result plans
+// nothing.
 export function planParts(elements: Iterable<PartElement>): PartsPlan {
   const plan: PartsPlan = { bodies: new Map(), decorations: [], remove: [] };
-  const bodies = new Map<string, PartElement>();
+  const live: PartElement[] = [];
+  const bodies = new Map<string, number>();
   const lines: PartElement[] = [];
   for (const el of elements) {
     if (el.isDeleted) continue;
-    if (partOf(el)) bodies.set(el.id, el);
+    if (partOf(el)) bodies.set(el.id, live.length);
     else if (decorationOf(el) !== undefined) lines.push(el);
+    live.push(el);
   }
   const current = new Map<string, PartElement>();
   for (const line of lines) {
@@ -237,13 +252,15 @@ export function planParts(elements: Iterable<PartElement>): PartsPlan {
     if (bodies.has(of) && line.id === decorationId(of)) current.set(of, line);
     else plan.remove.push(line.id);
   }
-  for (const [id, body] of bodies) {
+  for (const [id, at] of bodies) {
+    const body = live[at]!;
     const fix = bodyFix(body);
     if (fix) plan.bodies.set(id, fix);
     const want = decorationFor(fix ? { ...body, ...fix } : body);
     const line = current.get(id);
-    if (!line || !fits(line, want)) {
-      plan.decorations.push({ decoration: want, bodyId: id, below: partOf(body) === 'cylinder' });
+    const below = partOf(body) === 'cylinder';
+    if (!line || !fits(line, want) || besideBody(live, at, below ? -1 : 1) !== line) {
+      plan.decorations.push({ decoration: want, bodyId: id, below });
     }
   }
   return plan;
