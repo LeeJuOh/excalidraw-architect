@@ -1,0 +1,19 @@
+[Case A: non-overlapping frames, default embedScene=false] Export Frame B:
+  SVG contains Frame A arrow label "LEAKED_ARROW_LABEL": true
+  PNG non-white pixels in Frame B empty left half (x=0..300): 1659
+[Case B: 200px gap, Frame A arrow label at x=450 outside Frame B, embedScene=true] Export Frame B:
+  SVG embedded elements: [
+  'text:OFFSCREEN_A_LABEL(frame=null,container=ax)',
+  'frame:Frame B(frame=null,container=undefined)',
+  'rectangle:undefined(frame=fb,container=undefined)',
+  'text:Bravo(frame=null,container=b1)'
+]
+  PNG embedded elements: [
+  'text:OFFSCREEN_A_LABEL(frame=null,container=ax)',
+  'frame:Frame B(frame=null,container=undefined)',
+  'rectangle:undefined(frame=fb,container=undefined)',
+  'text:Bravo(frame=null,container=b1)'
+]
+[Case C: overlapping frames, default embedScene=false] Export Frame A:
+  SVG contains Frame B box label "SECRET_B_BOX": true
+  PNG non-white pixels in Frame A empty right side (x=420..600): 1077

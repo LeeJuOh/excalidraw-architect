@@ -1,0 +1,19 @@
+Running 4 tests using 1 worker
+  ✓  1 tests/browser/export-frame.spec.mjs:53:1 › one frame exports alone, at the size of that frame (7.2s)
+  ✓  2 tests/browser/export-frame.spec.mjs:60:1 › without a frame the image still holds both frames (6.5s)
+  ✘  3 tests/browser/export-frame.spec.mjs:67:1 › a frame leaves out the label of a box in an overlapping frame (3.6s)
+  ✘  4 tests/browser/export-frame.spec.mjs:77:1 › a frame leaves out the label of an arrow from another frame (3.6s)
+    Error: expect(received).not.toContain(expected) // indexOf
+    Expected substring: not "Bravo box"
+    > 71 |   expect(svg).not.toContain('Bravo box');
+    test-results/export-frame-a-frame-leave-17ff2-box-in-an-overlapping-frame/test-failed-1.png
+    Error: expect(received).not.toContain(expected) // indexOf
+    Expected substring: not "Arrow label"
+    > 81 |   expect(svg).not.toContain('Arrow label');
+    test-results/export-frame-a-frame-leave-f529d-an-arrow-from-another-frame/test-failed-1.png
+  2 failed
+  2 passed (21.6s)
+
+# Same run with the two SVG assertions removed, to show the PNG checks catch the leak alone:
+  Expected: 0  Received: 640   > 73 |   expect(await inkIn(page, png, [420, 180, 180, 120])).toBe(0);
+  Expected: 0  Received: 690   > 82 |   expect(await inkIn(page, png, [0, 0, 300, 300])).toBe(0);

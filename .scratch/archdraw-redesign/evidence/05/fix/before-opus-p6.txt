@@ -1,0 +1,5 @@
+whole export ok: 200
+tab elements: fa:frame:frameId=null | box-a:rectangle:frameId=fa | f15ngeQZpfDPLcdlNhxvw:text:frameId=null:container=box-a | fb:frame:frameId=null | box-b:rectangle:frameId=fb | XqH_Ev90cCffbCvwIDYAv:text:frameId=null:container=box-b
+Frame A SVG status 200  words: [ 'AlphaBox', 'BravoBox' ]
+Frame A embedded ids: fa:frameId=null | box-a:frameId=fa | f15ngeQZpfDPLcdlNhxvw:frameId=null | fb:frameId=null | XqH_Ev90cCffbCvwIDYAv:frameId=null
+Frame A PNG embedded ids: fa,box-a,f15ngeQZpfDPLcdlNhxvw,fb,XqH_Ev90cCffbCvwIDYAv

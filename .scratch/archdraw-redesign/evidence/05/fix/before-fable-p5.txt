@@ -1,0 +1,26 @@
+## Canvas Description
+Total elements: 5
+Types: frame(2), rectangle(2), arrow(1)
+Bounding box: (0, 0) to (1200, 300) = 1200x300
+
+### Drawings (frames), elements top-to-bottom, left-to-right:
+  Frame "Order flow" [fa] at (0, 0) size 872x300 — 2 elements
+    [a1] rectangle | at (40, 40) | size 200x60 | label: "Order API"
+    [ax] arrow | at (248, 70)
+  Frame "Order internals" [fb] at (800, 0) size 400x300 — 1 element
+    [b1] rectangle | at (840, 40) | size 200x60 | label: "Order Domain Service"
+
+### Outside any frame — 0 elements:
+
+[R] frame "Order flow" svg has "Order API": true
+[R] frame "Order flow" svg has "Order Domain Service": true
+[R] viewBox viewBox="0 0 872 300"
+[R] png { width: 872, height: 300 }
+[R] export --frame elements: fa, a1, ax, a1-label("Order API")
+
+[M] Korean name svg ok: true | white background rects with bg: 1 without bg: 0
+[M] no-background png { width: 500, height: 240 } color type 6
+[M] empty frame png { width: 300, height: 200 }
+[M] empty frame svg viewBox="0 0 300 200"
+[M] after the user picked 2x in the export dialog, frame png { width: 500, height: 240 } (frame is 500x240)
+[M] whole canvas png after 2x { width: 1020, height: 280 }

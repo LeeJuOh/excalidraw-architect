@@ -1,0 +1,2 @@
+[overlap] Frame A svg has own "Alpha box": true | other frame's "Bravo box": false | png after-hand-made-overlap.png
+[arrow] Frame B svg has own "Bravo box": true | other frame's "Arrow label": false | png after-hand-made-arrow.png
