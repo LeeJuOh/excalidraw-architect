@@ -14,14 +14,6 @@ export function frameOf(el: Pick<ServerElement, 'type' | 'frameId'> & { id?: str
   return el.type === 'frame' ? el.id : el.frameId;
 }
 
-// The drawing element `id` of `store` belongs to. A label the tab sends
-// without a frameId belongs to its box's drawing.
-export function drawingOf(store: ReadonlyMap<string, ServerElement>, id: string): string | null | undefined {
-  const el = store.get(id);
-  if (!el) return undefined;
-  return frameOf(el) ?? (el.containerId ? store.get(el.containerId)?.frameId : undefined);
-}
-
 // Per drawing the higher number wins, so an older answer never hides a newer one.
 export function mergeRevisions(into: Revisions, from: Revisions): void {
   for (const [frameId, revision] of Object.entries(from)) {
@@ -53,37 +45,88 @@ const isLabel = (el: ServerElement): boolean => el.type === 'text' && !!el.conta
 // their order in both forms, so nothing is sorted.
 export function projectDrawings(store: ReadonlyMap<string, ServerElement>): Map<string, string> {
   const records = new Map<string, string[]>();
-  const labelOf = new Map<string, string>();
+  for (const el of store.values()) if (el.type === 'frame') records.set(el.id, []);
+  const labels = labelsOf(store);
   for (const el of store.values()) {
-    if (el.type === 'frame') records.set(el.id, []);
-    else if (isLabel(el)) labelOf.set(el.containerId!, plain(el.originalText ?? el.text));
-  }
-  for (const el of store.values()) {
-    const drawing = records.get((el.type === 'frame' ? el.id : el.frameId) as string);
-    if (!drawing || el.isDeleted || isLabel(el)) continue;
-    const label = el.label ? plain(el.label.text) : labelOf.get(el.id);
-    if (el.type === 'frame') {
-      drawing.push(`${el.id}${FIELD}frame${FIELD}${int(el.x)}${FIELD}${int(el.y)}${FIELD}${int(el.width)}${FIELD}${int(el.height)}${FIELD}${el.name ?? ''}`);
-    } else if (el.type === 'text') {
-      const text = el as ServerElement & { textAlign?: string; verticalAlign?: string };
-      const x = !text.textAlign || text.textAlign === 'left' ? int(el.x) : '';
-      const y = !text.verticalAlign || text.verticalAlign === 'top' ? int(el.y) : '';
-      drawing.push(`${el.id}${FIELD}text${FIELD}${plain(el.originalText ?? el.text)}${FIELD}${x}${FIELD}${y}`);
-    } else if (el.type === 'arrow' || el.type === 'line') {
-      const line = el as ServerElement & { startBinding?: { elementId: string } | null; endBinding?: { elementId: string } | null };
-      // The tab unbinds an end whose element is gone.
-      const start = line.start?.id ?? line.startBinding?.elementId;
-      const end = line.end?.id ?? line.endBinding?.elementId;
-      drawing.push(`${el.id}${FIELD}${el.type}${FIELD}${start && store.has(start) ? start : ''}${FIELD}${end && store.has(end) ? end : ''}${FIELD}${label ?? ''}${FIELD}${el.strokeColor ?? '#1e1e1e'}${FIELD}${el.strokeStyle ?? 'solid'}`);
-    } else {
-      // A label wraps inside its box, so the tab decides the height.
-      const height = label === undefined ? int(el.height) : '';
-      drawing.push(`${el.id}${FIELD}${el.type}${FIELD}${int(el.x)}${FIELD}${int(el.y)}${FIELD}${int(el.width)}${FIELD}${height}${FIELD}${label ?? ''}${FIELD}${el.strokeColor ?? '#1e1e1e'}${FIELD}${el.backgroundColor ?? 'transparent'}${FIELD}${el.strokeStyle ?? 'solid'}${FIELD}${el.angle ?? 0}`);
-    }
+    const drawing = records.get(frameOf(el) as string);
+    if (drawing && !el.isDeleted && !isLabel(el)) drawing.push(recordOf(store, el, labels));
   }
   const drawings = new Map<string, string>();
   for (const [frameId, list] of records) drawings.set(frameId, list.join(RECORD));
   return drawings;
+}
+
+// Box id -> the text of its bound label.
+function labelsOf(store: ReadonlyMap<string, ServerElement>): Map<string, string> {
+  const labels = new Map<string, string>();
+  for (const el of store.values()) if (isLabel(el)) labels.set(el.containerId!, plain(el.originalText ?? el.text));
+  return labels;
+}
+
+// One element's part of its drawing's projection.
+function recordOf(store: ReadonlyMap<string, ServerElement>, el: ServerElement, labels: ReadonlyMap<string, string>): string {
+  const label = el.label ? plain(el.label.text) : labels.get(el.id);
+  if (el.type === 'frame') {
+    return `${el.id}${FIELD}frame${FIELD}${int(el.x)}${FIELD}${int(el.y)}${FIELD}${int(el.width)}${FIELD}${int(el.height)}${FIELD}${el.name ?? ''}`;
+  }
+  if (el.type === 'text') {
+    const text = el as ServerElement & { textAlign?: string; verticalAlign?: string };
+    const x = !text.textAlign || text.textAlign === 'left' ? int(el.x) : '';
+    const y = !text.verticalAlign || text.verticalAlign === 'top' ? int(el.y) : '';
+    return `${el.id}${FIELD}text${FIELD}${plain(el.originalText ?? el.text)}${FIELD}${x}${FIELD}${y}`;
+  }
+  if (el.type === 'arrow' || el.type === 'line') {
+    const line = el as ServerElement & { startBinding?: { elementId: string } | null; endBinding?: { elementId: string } | null };
+    // The tab unbinds an end whose element is gone.
+    const start = line.start?.id ?? line.startBinding?.elementId;
+    const end = line.end?.id ?? line.endBinding?.elementId;
+    return `${el.id}${FIELD}${el.type}${FIELD}${start && store.has(start) ? start : ''}${FIELD}${end && store.has(end) ? end : ''}${FIELD}${label ?? ''}${FIELD}${el.strokeColor ?? '#1e1e1e'}${FIELD}${el.strokeStyle ?? 'solid'}`;
+  }
+  // A label wraps inside its box, so the tab decides the height.
+  const height = label === undefined ? int(el.height) : '';
+  return `${el.id}${FIELD}${el.type}${FIELD}${int(el.x)}${FIELD}${int(el.y)}${FIELD}${int(el.width)}${FIELD}${height}${FIELD}${label ?? ''}${FIELD}${el.strokeColor ?? '#1e1e1e'}${FIELD}${el.backgroundColor ?? 'transparent'}${FIELD}${el.strokeStyle ?? 'solid'}${FIELD}${el.angle ?? 0}`;
+}
+
+// The elements whose records hold what happened to `ids`: a label is part
+// of its box's record. The tab sends a label as its own element with a new
+// id, so a label one scene has may be missing from the other.
+export function ownersOf(ids: readonly string[], scenes: readonly ReadonlyMap<string, Pick<ServerElement, 'type' | 'containerId'>>[]): string[] {
+  const owners = new Set<string>();
+  for (const id of ids) {
+    const container = scenes.map(scene => scene.get(id)).find(el => el?.type === 'text' && el.containerId)?.containerId;
+    owners.add(container ?? id);
+  }
+  return [...owners];
+}
+
+// The given elements as the projection sees them in `store`: each one's
+// drawing and record. A label stands for its box. An element in no drawing,
+// deleted or absent has none.
+export type ElementRecords = Map<string, { frameId: string; record: string } | undefined>;
+
+export function recordsOf(store: ReadonlyMap<string, ServerElement>, ids: readonly string[]): ElementRecords {
+  const records: ElementRecords = new Map();
+  if (ids.length === 0) return records;
+  const labels = labelsOf(store);
+  for (const id of ids) {
+    const found = store.get(id);
+    const el = found && isLabel(found) ? store.get(found.containerId!) : found;
+    const frameId = el && !el.isDeleted ? frameOf(el) : undefined;
+    records.set(id, el && frameId && store.get(frameId)?.type === 'frame' ? { frameId, record: recordOf(store, el, labels) } : undefined);
+  }
+  return records;
+}
+
+// The drawings where one of the elements left, arrived or changed between two records of it.
+export function changedDrawings(before: ElementRecords, after: ElementRecords): Set<string> {
+  const changed = new Set<string>();
+  for (const [id, was] of before) {
+    const now = after.get(id);
+    if (was?.frameId === now?.frameId && was?.record === now?.record) continue;
+    if (was) changed.add(was.frameId);
+    if (now) changed.add(now.frameId);
+  }
+  return changed;
 }
 
 // One per canvas server. Element versions cannot tell a user's edit apart:
@@ -101,9 +144,9 @@ export class DrawingRevisions {
   }
 
   // A drawing that changed, or appeared, through the browser is the user's
-  // change when it holds an element the user changed (`userFrames`). The rest
-  // changed because the tab rewrote what the agent wrote. A client that does
-  // not say which drawings the user changed has every changed one counted.
+  // change when the user changed it (`userFrames`). The rest changed because
+  // the tab rewrote what the agent wrote. A client that does not say which
+  // drawings the user changed has every changed one counted.
   afterSync(store: ReadonlyMap<string, ServerElement>, userFrames?: ReadonlySet<string>): void {
     this.refresh(store, frameId => !userFrames || userFrames.has(frameId));
   }

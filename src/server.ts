@@ -56,7 +56,7 @@ import {
 import { recordSave, recordSnapshot, saveStateReport } from './core/save-state.js';
 import { assertEvidence, findEvidenceProblems } from './core/evidence.js';
 import { layoutProblemsFor } from './core/layout-check.js';
-import { DrawingRevisions, Revisions, drawingOf, frameOf } from './core/drawing-revisions.js';
+import { DrawingRevisions, Revisions, changedDrawings, frameOf, ownersOf, recordsOf } from './core/drawing-revisions.js';
 
 // Load environment variables
 dotenv.config();
@@ -1198,16 +1198,12 @@ app.post('/api/elements/sync', (req: Request, res: Response) => {
     }
 
     // The tab names the elements the user changed since the server last had
-    // its scene. Their drawings before the sync and after it are the user's.
+    // its scene. A drawing is the user's change where one of them left,
+    // arrived or changed in what the projection compares.
     const userChangedIds = z.array(z.string()).optional().parse(req.body.userChangedIds);
-    const userFrames = userChangedIds && new Set<string>();
-    const addUserFrames = (): void => {
-      for (const id of userChangedIds ?? []) {
-        const frameId = drawingOf(elements, id);
-        if (frameId) userFrames!.add(frameId);
-      }
-    };
-    addUserFrames();
+    const userOwners = userChangedIds &&
+      ownersOf(userChangedIds, [elements, new Map(frontendElements.map((el: ServerElement) => [el.id, el]))]);
+    const userRecordsBefore = userOwners && recordsOf(elements, userOwners);
 
     // Record element count before sync
     const beforeCount = elements.size;
@@ -1251,8 +1247,7 @@ app.post('/api/elements/sync', (req: Request, res: Response) => {
       }
     });
 
-    addUserFrames();
-    drawingRevisions.afterSync(elements, userFrames);
+    drawingRevisions.afterSync(elements, userRecordsBefore && changedDrawings(userRecordsBefore, recordsOf(elements, userOwners!)));
     logger.info(`Sync completed: ${successCount}/${frontendElements.length} elements synced`);
 
     // 3. Broadcast sync event to all WebSocket clients
