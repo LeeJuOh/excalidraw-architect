@@ -288,6 +288,32 @@ async function syncedResizeRefitsTheLine() {
   tab.close();
 }
 
+// The server refitting a line a sync left wrong is not the user's change,
+// whether the sync names what the user changed or, like an older client, does
+// not. The agent's next write, without a read, is accepted.
+async function aSyncTheServerRefitsIsNotTheUsersChange() {
+  await mcp.callOk('batch_create_elements', {
+    elements: [
+      { id: 'f', type: 'frame', name: 'Orders', x: 0, y: 0 },
+      ...orders().map(el => (el.type === 'arrow' ? el : { ...el, frameId: 'f' }))
+    ]
+  });
+  const tabs = [
+    ['a line left where it was', elements => elements.map(el => (el.id === 'db~deco' ? { ...el, x: el.x + 40 } : el))],
+    ['no line', elements => elements.filter(el => el.id !== 'db~deco')]
+  ];
+  let writes = 0;
+  for (const [sent, scene] of tabs) {
+    for (const userChangedIds of [[], undefined]) {
+      const res = await api('POST', '/api/elements/sync', { elements: scene(await all()), userChangedIds });
+      assert.equal(res.status, 200, JSON.stringify(res.json));
+      assertParts(await all());
+      const write = await mcp.call('update_element', { id: 'api', text: `order-api ${++writes}` });
+      assert.equal(write.isError, false, `${sent}, ${userChangedIds ? 'userChangedIds []' : 'no userChangedIds'}: ${write.text}`);
+    }
+  }
+}
+
 async function moveAlignAndFrameKeepTheLineOnTheBody() {
   await mcp.callOk('batch_create_elements', {
     elements: [
@@ -382,6 +408,7 @@ const cases = [
   ['the layout check reports a part once, as its body', layoutCheckSeesOnlyTheBody],
   ['PUT resizing the body refits the stored line and tells the tabs', putResizeRefitsTheLine],
   ['a sync that resized the body gets a fitted line back', syncedResizeRefitsTheLine],
+  ['a line the server refits after a sync is not the user\'s change', aSyncTheServerRefitsIsNotTheUsersChange],
   ['move, align and a frame move keep the line on the body', moveAlignAndFrameKeepTheLineOnTheBody],
   ['stroke, dash and opacity written to the body show on its line', colorsFollowTheBody],
   ['delete, duplicate, restore and import keep one line per body', deleteDuplicateRestoreAndImportKeepOneLinePerBody],
