@@ -380,7 +380,8 @@ function App(): JSX.Element {
               if (exportingFrame) {
                 // With "Embed scene" on, the PNG and the SVG embed every element they are
                 // given, so pass only this frame's, picked as Excalidraw's own frame export does.
-                elements = elementsOverlappingBBox({ elements, bounds: exportingFrame, type: 'overlap' })
+                // A label with a null frameId would pass as frameless, so it takes its container's.
+                elements = elementsOverlappingBBox({ elements: withLabelFrameIds(elements), bounds: exportingFrame, type: 'overlap' })
                   .filter((el: ExcalidrawElement) => !el.frameId || el.frameId === exportingFrame.id)
               }
 
