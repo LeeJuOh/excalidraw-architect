@@ -1,0 +1,43 @@
+ok      | plain label (control) | update_element: accepted | tab synced: true | plain write after it: accepted | tab synced: true
+ok      | label with a tab character | update_element: accepted | tab synced: true | plain write after it: accepted | tab synced: true
+ok      | label with spaces around it | update_element: accepted | tab synced: true | plain write after it: accepted | tab synced: true
+ok      | label with a blank line | update_element: accepted | tab synced: true | plain write after it: accepted | tab synced: true
+ok      | label ending in a newline | update_element: accepted | tab synced: true | plain write after it: accepted | tab synced: true
+ok      | label set to empty | update_element: accepted | tab synced: true | plain write after it: accepted | tab synced: true
+ok      | label back | update_element: accepted | tab synced: true | plain write after it: accepted | tab synced: true
+ok      | one long word in a narrow box | create_element: accepted | tab synced: true | plain write after it: accepted | tab synced: true
+ok      | box at half pixels | create_element: accepted | tab synced: true | plain write after it: accepted | tab synced: true
+ok      | box at .49 pixels | create_element: accepted | tab synced: true | plain write after it: accepted | tab synced: true
+ok      | rotated box | create_element: accepted | tab synced: true | plain write after it: accepted | tab synced: true
+ok      | upper-case colour | update_element: accepted | tab synced: true | plain write after it: accepted | tab synced: true
+ok      | named colour | update_element: accepted | tab synced: true | plain write after it: accepted | tab synced: true
+ok      | dotted stroke | update_element: accepted | tab synced: true | plain write after it: accepted | tab synced: true
+ok      | right-aligned text | create_element: accepted | tab synced: true | plain write after it: accepted | tab synced: true
+ok      | text with a tab character | create_element: accepted | tab synced: true | plain write after it: accepted | tab synced: true
+ok      | text ending in a newline | create_element: accepted | tab synced: true | plain write after it: accepted | tab synced: true
+ok      | text with a fixed width | create_element: accepted | tab synced: true | plain write after it: accepted | tab synced: true
+ok      | diamond with a long label | create_element: accepted | tab synced: true | plain write after it: accepted | tab synced: true
+ok      | ellipse | create_element: accepted | tab synced: true | plain write after it: accepted | tab synced: true
+ok      | arrow to a free text | create_element: accepted | tab synced: true | plain write after it: accepted | tab synced: true
+ok      | arrow into the other drawing | create_element: accepted | tab synced: true | plain write after it: accepted | tab synced: true
+ok      | arrow with one end | create_element: accepted | tab synced: true | plain write after it: accepted | tab synced: true
+ok      | rebind an arrow | update_element: accepted | tab synced: true | plain write after it: accepted | tab synced: true
+ok      | line | create_element: accepted | tab synced: true | plain write after it: accepted | tab synced: true
+ok      | box inside the frame without frameId | create_element: accepted | tab synced: true | plain write after it: accepted | tab synced: true
+ok      | box moved in by frameId | update_element: accepted | tab synced: true | plain write after it: accepted | tab synced: true
+ok      | box moved to the other drawing | update_element: accepted | tab synced: true | plain write after it: accepted | tab synced: true
+ok      | group | group_elements: accepted | tab synced: true | plain write after it: accepted | tab synced: true
+ok      | lock | lock_elements: accepted | tab synced: true | plain write after it: accepted | tab synced: true
+ok      | unlock | unlock_elements: accepted | tab synced: true | plain write after it: accepted | tab synced: true
+ok      | duplicate | duplicate_elements: accepted | tab synced: true | plain write after it: accepted | tab synced: true
+ok      | align | align_elements: accepted | tab synced: true | plain write after it: accepted | tab synced: true
+ok      | distribute | distribute_elements: accepted | tab synced: true | plain write after it: accepted | tab synced: true
+ok      | delete a box an arrow points at | delete_element: accepted | tab synced: true | plain write after it: accepted | tab synced: true
+ok      | rename the frame | update_element: accepted | tab synced: true | plain write after it: accepted | tab synced: true
+ok      | shrink the frame below its boxes | update_element: accepted | tab synced: true | plain write after it: accepted | tab synced: true
+ok      | move the frame | update_element: accepted | tab synced: true | plain write after it: accepted | tab synced: true
+ok      | export to a file | export_scene: accepted | tab synced: true | plain write after it: accepted | tab synced: true
+ok      | import that file as a copy | import_scene: accepted | tab synced: true | plain write after it: accepted | tab synced: true
+ok      | font size of a label | update_element: accepted | tab synced: true | plain write after it: accepted | tab synced: true
+ok      | opacity and link | update_element: accepted | tab synced: true | plain write after it: accepted | tab synced: true
+42 cases, 0 with a refusal, 85 tab syncs

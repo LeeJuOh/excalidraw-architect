@@ -1,0 +1,12 @@
+ok      | plain label (control) | update_element: accepted | tab synced: true | plain write after it: accepted | tab synced: true
+ok      | label with a tab character | update_element: accepted | tab synced: true | plain write after it: accepted | tab synced: true
+ok      | text with a tab character | create_element: accepted | tab synced: true | plain write after it: accepted | tab synced: true
+ok      | diamond with a long label | create_element: accepted | tab synced: true | plain write after it: accepted | tab synced: true
+ok      | arrow to a free text | create_element: accepted | tab synced: true | plain write after it: accepted | tab synced: true
+ok      | delete a box an arrow points at | delete_element: accepted | tab synced: true | plain write after it: accepted | tab synced: true
+ok      | delete a plain box with a bound arrow | delete_element: error "Error: Failed to delete element: HTTP server unavailable or element not found" | tab synced: true | plain write after it: accepted | tab synced: true
+ok      | delete a grouped box | delete_element: error "Error: Failed to delete element: HTTP server unavailable or element not found" | tab synced: true | plain write after it: accepted | tab synced: true
+  setup duplicate_elements failed: Error: No elements could be duplicated (none found)
+ok      | delete a duplicated box | delete_element: error "Error: Failed to delete element: HTTP server unavailable or element not found" | tab synced: true | plain write after it: accepted | tab synced: true
+ok      | arrow from a free text | create_element: accepted | tab synced: true | plain write after it: accepted | tab synced: true
+10 cases, 0 with a refusal, 25 tab syncs
