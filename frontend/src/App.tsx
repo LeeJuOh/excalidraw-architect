@@ -97,7 +97,10 @@ function App(): JSX.Element {
   const userChangedIdsRef = useRef<Set<string>>(new Set())
   // Syncs this tab sent that the server has not announced yet.
   const ownSyncIdsRef = useRef<Set<string>>(new Set())
-  // A server change cleared the timer of an edit still waiting to sync.
+  // Each element's versionNonce when the tab last looked for user changes.
+  const seenNoncesRef = useRef<Map<string, number>>(new Map())
+  // A hold kept back the sync of an edit: a server change cleared its timer,
+  // or the user edited while the hold was on.
   const heldSyncRef = useRef<boolean>(false)
   const userInteractedRef = useRef<boolean>(false)
   const [sceneLoadStatus, setSceneLoadStatus] = useState<SceneLoadStatus>('loading')
@@ -135,27 +138,50 @@ function App(): JSX.Element {
   const noncesOf = (elements: readonly ExcalidrawElement[]): Map<string, number> =>
     new Map(elements.map(el => [el.id, el.versionNonce]))
 
-  const collectUserChanges = (api: ExcalidrawImperativeAPI): void => {
+  // Marks what the server lacks as the user's. True when an element changed
+  // since the last look: an edit, not a scene the tab set and recorded.
+  const collectUserChanges = (api: ExcalidrawImperativeAPI): boolean => {
     const server = serverNoncesRef.current
+    const seen = seenNoncesRef.current
+    const now = new Map<string, number>()
+    let edited = false
     for (const el of api.getSceneElementsIncludingDeleted()) {
-      if (server.get(el.id) !== el.versionNonce) userChangedIdsRef.current.add(el.id)
+      now.set(el.id, el.versionNonce)
+      if (server.get(el.id) === el.versionNonce) continue
+      userChangedIdsRef.current.add(el.id)
+      if (seen.get(el.id) !== el.versionNonce) edited = true
     }
+    seenNoncesRef.current = now
+    return edited
+  }
+
+  // Autosync waits while the tab applies a change. The release runs after the
+  // React updates the change caused, and the last one gives back a sync the
+  // holds kept back.
+  const holdAutoSync = (): void => {
+    suppressAutoSyncCountRef.current += 1
+  }
+  const releaseAutoSync = (): void => {
+    setTimeout(() => {
+      suppressAutoSyncCountRef.current = Math.max(0, suppressAutoSyncCountRef.current - 1)
+      if (suppressAutoSyncCountRef.current > 0 || !heldSyncRef.current) return
+      heldSyncRef.current = false
+      if (userChangedIdsRef.current.size > 0) scheduleAutoSync()
+    }, 0)
   }
 
   const applySceneUpdateWithoutAutoSync = (
     api: ExcalidrawImperativeAPI,
     scene: Parameters<ExcalidrawImperativeAPI['updateScene']>[0]
   ): void => {
-    suppressAutoSyncCountRef.current += 1
+    holdAutoSync()
     try {
       // An edit still waiting to sync stays the user's after the tab rewrites the scene.
       collectUserChanges(api)
       api.updateScene(scene)
       serverNoncesRef.current = noncesOf(api.getSceneElementsIncludingDeleted())
     } finally {
-      setTimeout(() => {
-        suppressAutoSyncCountRef.current = Math.max(0, suppressAutoSyncCountRef.current - 1)
-      }, 0)
+      releaseAutoSync()
     }
   }
 
@@ -180,7 +206,10 @@ function App(): JSX.Element {
       applySceneUpdateWithoutAutoSync(api, { elements: previous, captureUpdate: CaptureUpdateAction.NEVER })
       throw error
     }
-    if (replaces) userChangedIdsRef.current = new Set()
+    if (replaces) {
+      userChangedIdsRef.current = new Set()
+      heldSyncRef.current = false
+    }
     sceneLoadStatusRef.current = 'ready'
     setSceneLoadStatus('ready')
   }
@@ -300,7 +329,7 @@ function App(): JSX.Element {
     // before it, undo it on the server and read as the user's edit.
     const holdsAutoSync = SCENE_MUTATIONS.has(data.type)
     if (holdsAutoSync) {
-      suppressAutoSyncCountRef.current += 1
+      holdAutoSync()
       if (autoSyncTimerRef.current) {
         clearTimeout(autoSyncTimerRef.current)
         autoSyncTimerRef.current = null
@@ -310,16 +339,7 @@ function App(): JSX.Element {
     try {
       await applyWebSocketMessage(excalidrawAPI, data)
     } finally {
-      if (holdsAutoSync) {
-        setTimeout(() => {
-          suppressAutoSyncCountRef.current = Math.max(0, suppressAutoSyncCountRef.current - 1)
-          // The last hold of a write gives back the sync it cleared.
-          if (heldSyncRef.current && suppressAutoSyncCountRef.current === 0) {
-            heldSyncRef.current = false
-            scheduleAutoSync()
-          }
-        }, 0)
-      }
+      if (holdsAutoSync) releaseAutoSync()
     }
   }
 
@@ -894,8 +914,9 @@ function App(): JSX.Element {
               if (!api || sceneLoadStatusRef.current !== 'ready') return
               // React can report a scene the tab set itself after the
               // suppression count has run out. Only a change the server lacks syncs.
-              collectUserChanges(api)
+              const edited = collectUserChanges(api)
               if (userChangedIdsRef.current.size === 0) return
+              if (edited && suppressAutoSyncCountRef.current > 0) heldSyncRef.current = true
               scheduleAutoSync()
               // A server scene arrives with its parts fitted. A user edit is
               // fitted here, after the sync above is scheduled, and the fit
