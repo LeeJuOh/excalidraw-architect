@@ -133,7 +133,9 @@ export async function distributeElements(
       currentY += (el.height || 0) + gap;
     }
   }
-  await writeUpdates(updates);
+  if (await writeUpdates(updates) === 0) {
+    throw new Error('Failed to distribute any elements: HTTP server unavailable');
+  }
 
   return { distributed: true, elementIds, direction, count: elementsToDist.length };
 }

@@ -29,6 +29,7 @@ interface WebSocketMessage {
   count?: number;
   timestamp?: string;
   source?: string;
+  syncId?: string;
   mermaidDiagram?: string;
   config?: MermaidConfig;
   requestId?: string;
@@ -94,6 +95,8 @@ function App(): JSX.Element {
   // Elements the user changed that no sync has delivered yet. The server
   // counts only their drawings as changed by the user.
   const userChangedIdsRef = useRef<Set<string>>(new Set())
+  // Syncs this tab sent that the server has not announced yet.
+  const ownSyncIdsRef = useRef<Set<string>>(new Set())
   const userInteractedRef = useRef<boolean>(false)
   const [sceneLoadStatus, setSceneLoadStatus] = useState<SceneLoadStatus>('loading')
   const sceneLoadStatusRef = useRef<SceneLoadStatus>('loading')
@@ -154,10 +157,12 @@ function App(): JSX.Element {
     }
   }
 
+  // `replaces`: the scene takes the place of the tab's, with any unsent edit.
   const applyServerScene = (
     incoming: readonly Partial<ExcalidrawElement>[],
     generation: number,
-    files?: Record<string, unknown>
+    files?: Record<string, unknown>,
+    replaces = false
   ): void => {
     const api = excalidrawAPIRef.current
     if (!api || generation !== sceneGenerationRef.current) return
@@ -173,6 +178,7 @@ function App(): JSX.Element {
       applySceneUpdateWithoutAutoSync(api, { elements: previous, captureUpdate: CaptureUpdateAction.NEVER })
       throw error
     }
+    if (replaces) userChangedIdsRef.current = new Set()
     sceneLoadStatusRef.current = 'ready'
     setSceneLoadStatus('ready')
   }
@@ -225,7 +231,7 @@ function App(): JSX.Element {
       }
       await waitForSceneFonts(result.elements)
       if (generation !== sceneGenerationRef.current) return
-      applyServerScene(result.elements.map(cleanElementForExcalidraw), generation, filesResult.files)
+      applyServerScene(result.elements.map(cleanElementForExcalidraw), generation, filesResult.files, true)
     } catch (error) {
       failSceneLoad(error, generation)
     }
@@ -350,7 +356,7 @@ function App(): JSX.Element {
           {
             const generation = pauseSceneSync()
             if (!Array.isArray(data.elements)) throw new Error('Invalid initial scene')
-            applyServerScene(data.elements.map(cleanElementForExcalidraw), generation, (data as any).files)
+            applyServerScene(data.elements.map(cleanElementForExcalidraw), generation, (data as any).files, true)
           }
           break
 
@@ -396,7 +402,9 @@ function App(): JSX.Element {
 
         case 'elements_synced':
           console.log(`Sync confirmed by server: ${data.count} elements`)
-          // Sync confirmation already handled by HTTP response
+          // Another tab's sync replaced the scene on the server, so this tab no
+          // longer knows what the server holds: its next sync names every element.
+          if (!data.syncId || !ownSyncIdsRef.current.delete(data.syncId)) serverNoncesRef.current = new Map()
           break
 
         case 'sync_status':
@@ -405,7 +413,7 @@ function App(): JSX.Element {
 
         case 'canvas_cleared':
           console.log('Canvas cleared by server')
-          applyServerScene([], pauseSceneSync())
+          applyServerScene([], pauseSceneSync(), undefined, true)
           break
 
         case 'export_image_request':
@@ -705,6 +713,8 @@ function App(): JSX.Element {
       collectUserChanges(api)
       const userChangedIds = [...userChangedIdsRef.current]
       const sentNonces = noncesOf(api.getSceneElementsIncludingDeleted())
+      const syncId = crypto.randomUUID()
+      ownSyncIdsRef.current.add(syncId)
 
       // 4. Send to backend
       const response = await fetch('/api/elements/sync', {
@@ -715,19 +725,20 @@ function App(): JSX.Element {
         body: JSON.stringify({
           elements: backendElements,
           timestamp: new Date().toISOString(),
-          userChangedIds
+          userChangedIds,
+          syncId
         })
       })
 
       if (response.ok) {
-        // The server has the scene as sent. An element changed again since
-        // then, by the user or by a server change, keeps its mark.
+        // The server has the scene as sent. An element the user changed again
+        // since keeps its mark; one a server change replaced since does not.
         const now = noncesOf(api.getSceneElementsIncludingDeleted())
         for (const [id, nonce] of sentNonces) {
           if (now.get(id) === nonce) serverNoncesRef.current.set(id, nonce)
         }
         for (const id of userChangedIds) {
-          if (now.get(id) === sentNonces.get(id)) userChangedIdsRef.current.delete(id)
+          if (now.get(id) === serverNoncesRef.current.get(id)) userChangedIdsRef.current.delete(id)
         }
         const result: ApiResponse = await response.json()
         setLastSyncTime(new Date())

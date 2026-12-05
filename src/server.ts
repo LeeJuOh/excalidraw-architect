@@ -338,12 +338,15 @@ function takeBaseRevisions(req: Request): Revisions | undefined {
   return BaseRevisionsSchema.parse(baseRevisions);
 }
 
-// The drawings a write touches: the frame of each element before and after it.
+// The drawings a write touches: the frame of each element before and after
+// it. A label belongs to its box's drawing too, with or without a frameId.
 function framesOf(els: (ServerElement | undefined)[]): Set<string> {
   const frames = new Set<string>();
   for (const el of els) {
-    const frameId = el && frameOf(el);
-    if (frameId) frames.add(frameId);
+    if (!el) continue;
+    for (const frameId of [frameOf(el), el.containerId ? elements.get(el.containerId)?.frameId : undefined]) {
+      if (frameId) frames.add(frameId);
+    }
   }
   return frames;
 }
@@ -437,9 +440,10 @@ interface ElementUpdate {
 }
 
 // The drawings an update touches: the element's frame and the frame it moves to.
-function framesOfUpdate(existing: ServerElement, { updates }: ElementUpdate): Set<string> {
+function framesOfUpdate(existing: ServerElement | undefined, { updates }: ElementUpdate): Set<string> {
   const touched = framesOf([existing]);
   if (typeof updates.frameId === 'string') touched.add(updates.frameId);
+  if (typeof updates.containerId === 'string') for (const frameId of framesOf([elements.get(updates.containerId)])) touched.add(frameId);
   return touched;
 }
 
@@ -1082,20 +1086,22 @@ app.post('/api/elements/apply', (req: Request, res: Response) => {
     const deleteIds = z.array(z.string()).parse(remove);
 
     const createdById = new Map(created.map(el => [el.id, el]));
-    const missing = [...updates.map(u => u.id), ...deleteIds].find(id => !createdById.has(id) && !elements.has(id));
+    const target = (id: string): ServerElement | undefined => createdById.get(id) ?? elements.get(id);
+    const touched = new Set([
+      ...framesOfCreated(created),
+      ...updates.flatMap(u => [...framesOfUpdate(target(u.id), u)]),
+      ...framesOf(deleteIds.map(target))
+    ]);
+    // Before a missing element: the user may have deleted it, and the agent
+    // must read the drawing again either way.
+    if (refuseStaleWrite(res, base, touched)) return;
+    const missing = [...updates.map(u => u.id), ...deleteIds].find(id => !target(id));
     if (missing !== undefined) {
       return res.status(404).json({
         success: false,
         error: `Element with ID ${missing} not found`
       });
     }
-    const target = (id: string): ServerElement => (createdById.get(id) ?? elements.get(id))!;
-    const touched = new Set([
-      ...framesOfCreated(created),
-      ...updates.flatMap(u => [...framesOfUpdate(target(u.id), u)]),
-      ...framesOf(deleteIds.map(target))
-    ]);
-    if (refuseStaleWrite(res, base, touched)) return;
 
     const updated: ServerElement[] = [];
     const deletedIds: string[] = [];
@@ -1255,7 +1261,9 @@ app.post('/api/elements/sync', (req: Request, res: Response) => {
       type: 'elements_synced',
       count: successCount,
       timestamp: new Date().toISOString(),
-      source: 'manual_sync'
+      source: 'manual_sync',
+      // The tab that sent it knows it; every other tab learns its scene is no longer the server's.
+      syncId: typeof req.body.syncId === 'string' ? req.body.syncId : undefined
     });
 
     // 4. Return sync results
