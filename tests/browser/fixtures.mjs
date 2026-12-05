@@ -35,6 +35,31 @@ export function twoFrameScene() {
   ].map((element, i) => ({ ...element, index: `a${i}` }));
 }
 
+// The tab makes each box's label from `label`, and Excalidraw 0.18.1 leaves the
+// label's frameId null. Frame B overlaps Frame A, as after the server grows a
+// frame or the user drags one, so Bravo's label lies inside Frame A.
+export function overlappingFramesScene() {
+  return [
+    { ...base, id: 'frame-a', type: 'frame', name: 'Frame A', x: 0, width: 600 },
+    { ...base, id: 'box-a', type: 'rectangle', x: 40, y: 40, width: 160, height: 60, frameId: 'frame-a', label: { text: 'Alpha box' } },
+    { ...base, id: 'frame-b', type: 'frame', name: 'Frame B', x: 420, width: 600 },
+    { ...base, id: 'box-b', type: 'rectangle', x: 440, y: 200, width: 160, height: 60, frameId: 'frame-b', label: { text: 'Bravo box' } },
+  ].map((element, i) => ({ ...element, index: `a${i}` }));
+}
+
+// Apart frames, with an arrow of Frame A whose label lies inside Frame B.
+export function arrowAcrossFramesScene() {
+  return [
+    { ...base, id: 'frame-a', type: 'frame', name: 'Frame A', x: 0, width: 300 },
+    { ...base, id: 'box-a', type: 'rectangle', x: 40, y: 120, width: 160, height: 60, frameId: 'frame-a', label: { text: 'Alpha box' } },
+    { ...base, id: 'frame-b', type: 'frame', name: 'Frame B', x: 350, width: 600 },
+    { ...base, id: 'box-b', type: 'rectangle', x: 700, y: 120, width: 160, height: 60, frameId: 'frame-b', label: { text: 'Bravo box' } },
+    { ...base, id: 'arrow-x', type: 'arrow', x: 200, y: 150, width: 500, height: 0, points: [[0, 0], [500, 0]], frameId: 'frame-a',
+      startBinding: { elementId: 'box-a', focus: 0, gap: 1 }, endBinding: { elementId: 'box-b', focus: 0, gap: 1 },
+      endArrowhead: 'arrow', startArrowhead: null, label: { text: 'Arrow label' } },
+  ].map((element, i) => ({ ...element, index: `a${i}` }));
+}
+
 export function mixedScene() {
   return [
     { ...base, id: 'shape', type: 'rectangle', x: 450, width: 140, height: 80,
