@@ -16,7 +16,13 @@ plan.md 04절의 단위·실제·성능 확인 기록이다. 이미지(`*.png`)�
 
 ## 단위
 
-`unit.txt`. 커밋 `8126bfa`에서 CI 순서의 다섯 명령을 돌렸고 모두 종료 코드 0이다. 새 `check-stale-write`의 일곱 경우가 모두 통과했고, Playwright는 새 검사 하나를 더해 29개가 통과했다.
+`unit.txt`. 커밋 `d71e979`에서 CI 순서의 다섯 명령을 돌렸고 모두 종료 코드 0이다. 새 `check-stale-write`의 여덟 경우가 모두 통과했고, Playwright는 새 검사 하나를 더해 29개가 통과했다. 그 전 기록(커밋 `8126bfa`, 일곱 경우)은 이 파일의 git 기록에 있다.
+
+## 박스 몇 개만 읽은 뒤의 쓰기
+
+`partial-read.txt`. 커밋 `fbbd510`까지는 `get_element`와 `query_elements`도 응답에 든 박스의 그림 번호를 기억했다. 그래서 사용자가 박스 A를 옮긴 뒤 에이전트가 박스 B만 읽고 A를 예전 자리로 고치면, 쓰기가 받아들여져 사용자의 이동이 사라졌다. 새 경우 `readingSomeElementsIsNotReadingTheDrawing`이 그 빌드에서 실패했다. A는 x 40으로 되돌아갔다. CLI의 `get`, `query` 뒤 쓰기를 보는 단언도 실패했다.
+
+커밋 `d71e979`부터 그림 번호는 그림 전체를 보여 주는 읽기(`describe_scene`, `export_scene`, `get_resource`의 `elements`, CLI `describe`, `export`)에서만 기억한다. 같은 경우가 통과한다. B만 읽은 뒤의 쓰기와 `query_elements` 뒤의 쓰기가 모두 거절되고, A는 사용자가 둔 자리 그대로다. `describe_scene` 뒤의 쓰기는 받아들여진다.
 
 ## 실제 탭
 
@@ -49,9 +55,20 @@ plan.md 04절의 단위·실제·성능 확인 기록이다. 이미지(`*.png`)�
 
 넷째 실행도 같다. 2단계에서 탭이 42번 동기화하는 동안 거절은 0번이고, 3단계와 4단계도 거절 없이 끝났다. A는 사용자가 둔 (100, 240)과 "사용자가 고친 주문 API" 그대로다. 다만 에이전트가 B 라벨의 둘째 줄(`service`)을 남겨 라벨이 "결제 서비스\nservice"가 되었고, 그때 스크립트는 라벨 전체가 "결제 서비스"와 같은지 봐서 `bLabelChanged`를 false로 적었다. 지금 스크립트는 첫 줄을 본다.
 
-거절된 뒤 다시 읽고 고치는 흐름은 실제 탭 확인의 2부가 보인다. 호스트는 이번에 쓰기 전에 스스로 읽어서 거절을 받지 않았다.
+셋째와 넷째 실행의 4단계에서 거절이 없었던 이유는 `get_element`(B)가 그 그림의 번호를 기억했기 때문이다. 그것이 위 "박스 몇 개만 읽은 뒤의 쓰기"의 빈틈이다.
 
-- `step3-user-edit.png`, `step4-final.png`(커밋 안 함). 사용자가 고친 뒤와 마지막 탭 화면이다.
+다섯째 실행(커밋 `d71e979`, 빈틈을 막은 뒤)의 기록이 `host/result-run5.json`과 `host/tool-calls-run5.txt`다. 단계마다 호스트는 새 MCP 프로세스를 띄우므로, 그 프로세스는 아무것도 읽지 않은 채 시작한다.
+
+- 2단계. 에이전트는 같은 그림에 다섯 번 썼다(수정 셋, 화살표 삭제와 다시 그리기). 그동안 탭은 75번 동기화했고, 거절은 0번이다.
+- 3단계. 사용자가 A를 (40, 160)에서 (100, 240)으로 옮기고 라벨을 "사용자가 고친 주문 API"로 바꿨다. 둘째 그림 "정산"의 라벨 수정은 거절 없이 받아들여졌다.
+- 4단계. "B 라벨을 결제 서비스로 바꿔 줘." 호스트는 `get_element`로 B를 읽고 `update_element`를 보냈고, 그 쓰기가 `stale_drawing`으로 거절되었다. 호스트는 거절 문장대로 `describe_scene`을 부른 뒤 같은 쓰기를 다시 보냈고, 그 쓰기는 받아들여졌다(`result-run5.json`의 `steps.labelB.recovery`).
+- 결과. B 라벨은 "결제 서비스"이고, A는 사용자가 둔 (100, 240)과 "사용자가 고친 주문 API" 그대로다. 통과 조건 다섯 개가 모두 참이다.
+
+스크린샷은 커밋하지 않고 [secret gist](https://gist.github.com/LeeJuOh/fe90b6b2f333f6f03c5ebad3c3f03adb)에 올렸다.
+
+- `host-run5-step3-user-edit.png`, `host-run5-step4-final.png`. 다섯째 실행에서 사용자가 고친 뒤와 마지막 탭 화면이다.
+- `host-step3-user-edit.png`, `host-step4-final.png`. 넷째 실행의 같은 두 화면이다.
+- `tab-part2-user-edit.png`. 실제 탭 확인 2부에서 사용자가 박스 N을 고친 뒤의 화면이다.
 - 2단계에서 에이전트는 B를 옮긴 뒤 화살표가 따라오지 않는 것을 보고 화살표를 지우고 다시 그렸다. 탭이 동기화한 화살표에는 `start`/`end`가 없어서 서버의 `rerouteBoundArrows`가 찾지 못한다. main에 이미 있는 문제다.
 
 ## 성능

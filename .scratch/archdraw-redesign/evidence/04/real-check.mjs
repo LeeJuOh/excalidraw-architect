@@ -11,6 +11,9 @@
 //    three times in one turn (consecutive writes, no user edit in between).
 // 3. The user drags box A in the tab and rewrites its label; 2 s later the
 //    host is asked to change the second drawing, then "B 라벨을 바꿔 줘".
+//    Each step is a new MCP process that has read nothing, and reading B
+//    alone is not reading the drawing, so the write to B should be refused
+//    until the host reads the drawing with describe_scene.
 // Writes agent-*.jsonl transcripts, tool-calls.txt, result.json and *.png.
 
 import { spawn, spawnSync } from 'node:child_process';
@@ -164,7 +167,19 @@ try {
     B: b ? { id: b.id, label: labelOf(final, b.id), backgroundColor: b.backgroundColor } : null,
     settlement: labelOf(final, boxByLabel(final, '정산')?.id)
   };
-  result.refusals = calls.filter(c => /The user changed the drawing/.test(c.result)).map(c => ({ step: c.step, tool: c.tool, input: c.input }));
+  const refused = c => /The user changed the drawing/.test(c.result);
+  result.refusals = calls.filter(refused).map(c => ({ step: c.step, tool: c.tool, input: c.input }));
+  // Step 4 in order: a refused write, then describe_scene, then a write that lands.
+  const step4 = calls.filter(c => c.step === '4-label-b');
+  const refusedAt = step4.findIndex(refused);
+  const rereadAt = refusedAt < 0 ? -1 : step4.findIndex((c, i) => i > refusedAt && c.tool === 'describe_scene');
+  const wroteAt = rereadAt < 0 ? -1 : step4.findIndex((c, i) => i > rereadAt && /^(update_element|create_element|batch_create_elements|delete_element)$/.test(c.tool) && !c.isError);
+  result.steps.labelB.recovery = {
+    refused: refusedAt >= 0,
+    rereadWithDescribeScene: rereadAt >= 0,
+    wroteAfterReread: wroteAt >= 0,
+    tools: step4.map(c => `${c.tool}${refused(c) ? ' (refused)' : c.isError ? ' (error)' : ''}`)
+  };
   result.pass = {
     consecutiveWritesNotRefused: !result.refusals.some(r => r.step === '2-consecutive'),
     secondDrawingNotRefused: !result.refusals.some(r => r.step === '3-second-drawing'),

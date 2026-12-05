@@ -1,0 +1,36 @@
+# 부분 읽기 빈틈. 수정 전, 커밋 fbbd510 빌드 + 새 경우
+$ node scripts/check-stale-write.mjs readingSome
+  FAIL readingSomeElementsIsNotReadingTheDrawing
+AssertionError [ERR_ASSERTION]: the write is refused: Element updated successfully!
+
+{
+  "id": "A",
+  "type": "rectangle",
+  "x": 40,
+  "y": 40,
+  "width": 200,
+  "height": 60,
+  "label": {
+    "text": "Cart",
+
+$ node scripts/check-stale-write.mjs cliRemembers
+  FAIL cliRemembersWhatItReadBetweenCalls
+AssertionError [ERR_ASSERTION]: reading some elements is not reading the drawing
+
+0 !== 1
+
+    at cliRemembersWhatItReadBetweenCalls (file:///Users/leejuo/.t3/worktrees/excalidraw-architect/feat-stale-write-5323e3d1c927d256/scripts/check-stale-write.mjs:357:12)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async file:///Users/leejuo/.t3/worktrees/excalidraw-architect/feat-stale-write-5323e3d1c927d256/scripts/check-stale-write.mjs:453:7
+stale-write: 1 of 8 cases failed
+
+# 수정 뒤, 커밋 d71e979 (npm test 안의 test:stale-write)
+  ok  theProjectionSeesUserChangesButNotWhatTheTabDerives
+  ok  mcpRefusesAWriteToADrawingTheUserChangedUntilItIsReadAgain
+  ok  readingSomeElementsIsNotReadingTheDrawing
+  ok  aSyncOfTheAgentsOwnWritesInTabFormIsNotAUserChange
+  ok  writesThatReadFirstAreStillRefused
+  ok  cliRemembersWhatItReadBetweenCalls
+  ok  rawRestIsNotCheckedAndNeverStoresTheRevisions
+  ok  aRevisionSeenBeforeAClearDoesNotPassAfterIt
+stale-write: all 8 cases passed
