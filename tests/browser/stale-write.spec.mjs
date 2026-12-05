@@ -534,6 +534,39 @@ test('a cylinder colour the user picks is protected', async ({ page, request }) 
   expect(syncs.flatMap(s => s.userChangedIds ?? [])).not.toContain('DB~deco');
 });
 
+// The tab refits a part's line after each user edit. A second move made
+// while the first move's sync is answered is still the user's.
+for (const [name, target] of [['a box', box('DB', 40, 40, { width: 200, height: 80, text: 'orders' })], ['a cylinder', cylinder]]) {
+  test(`${name} the user moves again while its first sync is answered is protected`, async ({ page, request }) => {
+    const a = agent(request);
+    await openTab(page);
+    await expectAccepted(await a.draw([frame, target, next]));
+    await page.waitForTimeout(500);
+    const syncs = syncsOf(page);
+    let sent = 0;
+    await page.route('**/api/elements/sync', async route => {
+      // A slow connection: the first sync takes 400 ms to reach the server.
+      if (++sent === 1) await new Promise(resolve => setTimeout(resolve, 400));
+      await route.continue();
+    });
+    await dragBox(page, { x: 40, y: 40, width: 200, height: 80 }, 40, 40);
+    await page.waitForRequest(r => r.method() === 'POST' && r.url().endsWith('/api/elements/sync'));
+    // The style panel now covers the left of the box, so take it near its right edge.
+    const from = await onCanvas(page, 262, 120);
+    await page.mouse.move(from.x, from.y);
+    await page.mouse.down();
+    for (let i = 1; i <= 10; i++) await page.mouse.move(from.x + 4 * i, from.y + 12 * i);
+    await page.mouse.up();
+    await page.waitForResponse(r => r.url().endsWith('/api/elements/sync'));
+    await a.read();
+    await page.waitForTimeout(2500);
+    const stored = (await (await request.get('/api/elements')).json()).elements.find(el => el.id === 'DB');
+    expect([stored.x, stored.y], 'the second move reached the server').toEqual([120, 200]);
+    expect(syncs.map(s => s.userChangedIds.includes('DB'))).toEqual([true, true]);
+    expect((await a.update('NEXT', { text: 'Next v2' })).status).toBe(409);
+  });
+}
+
 // The cylinder ends as it was, so the tab's form of it matches the server's.
 test('the user drags a cylinder and undoes it: the next write to that drawing is accepted', async ({ page, request }) => {
   const a = agent(request);

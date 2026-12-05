@@ -185,6 +185,28 @@ function App(): JSX.Element {
     }
   }
 
+  // The tab's own fit of the parts after a user edit. Unlike a server scene,
+  // it does not tell what the server has: an element it rewrote counts as
+  // the server's only if the version it replaced did, so an edit still on
+  // its way to the server stays the user's.
+  const applyOwnFit = (api: ExcalidrawImperativeAPI, elements: readonly ExcalidrawElement[]): void => {
+    holdAutoSync()
+    try {
+      collectUserChanges(api)
+      const before = noncesOf(api.getSceneElementsIncludingDeleted())
+      api.updateScene({ elements, captureUpdate: CaptureUpdateAction.NEVER })
+      const server = serverNoncesRef.current
+      for (const el of api.getSceneElementsIncludingDeleted()) {
+        const replaced = before.get(el.id)
+        if (replaced !== undefined && replaced !== el.versionNonce && server.get(el.id) === replaced) {
+          server.set(el.id, el.versionNonce)
+        }
+      }
+    } finally {
+      releaseAutoSync()
+    }
+  }
+
   // `replaces`: the scene takes the place of the tab's, with any unsent edit.
   const applyServerScene = (
     incoming: readonly Partial<ExcalidrawElement>[],
@@ -922,7 +944,7 @@ function App(): JSX.Element {
               // fitted here, after the sync above is scheduled, and the fit
               // itself schedules none.
               const fitted = fitParts(api.getSceneElementsIncludingDeleted())
-              if (fitted) applySceneUpdateWithoutAutoSync(api, { elements: fitted, captureUpdate: CaptureUpdateAction.NEVER })
+              if (fitted) applyOwnFit(api, fitted)
             }}
             onLinkOpen={(element, event) => {
               // Excalidraw reads only absolute URLs as element links, so a relative "?element=<id>" would open a new tab.
