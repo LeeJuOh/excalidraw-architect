@@ -331,6 +331,112 @@ test('a move still waiting to sync when the agent writes reaches the server with
   expect((await a.update('A', { text: 'A v2' })).status).toBe(409);
 });
 
+// The tab wraps the long label, so the body grows and the tab refits the
+// part's line. That refit holds autosync too, and may be the last hold to end.
+const LONG_LABEL = 'orders database primary PostgreSQL cluster with read replicas in three regions';
+const storedDb = box('DB', 300, 200, { width: 200, height: 80, part: 'cylinder', text: 'orders' });
+const storedA = async request => (await (await request.get('/api/elements')).json()).elements.find(el => el.id === 'A');
+for (const how of ['draws', 'relabels']) {
+  test(`a move still waiting to sync when the agent ${how} a cylinder with a long label reaches the server without another input`, async ({ page, request }) => {
+    const a = agent(request);
+    await openTab(page);
+    await expectAccepted(await a.draw([frame, boxA, next, ...(how === 'relabels' ? [storedDb] : [])]));
+    await page.waitForTimeout(500);
+    await dragBox(page, A_AT, 80, 120);
+    await page.waitForTimeout(300);
+    await expectAccepted(how === 'draws'
+      ? await a.draw([{ ...storedDb, text: LONG_LABEL }])
+      : await a.update('DB', { text: LONG_LABEL }));
+    await page.waitForTimeout(3000);
+    // Read past the agent, which would take the drawing's new revision.
+    const stored = await storedA(request);
+    expect([stored.x, stored.y]).toEqual([120, 160]);
+    expect((await a.update('A', { text: 'A v2' })).status).toBe(409);
+  });
+}
+
+// A viewport change the agent asks for lands right after its write, so the
+// tab's hold for the viewport can be the last to end.
+test('a move still waiting to sync when a viewport change overlaps the agent\'s write reaches the server without another input', async ({ page, request }) => {
+  test.setTimeout(60000);
+  let overlap = false;
+  const caught = [];
+  await page.routeWebSocket(/^ws:/, ws => {
+    const server = ws.connectToServer();
+    ws.onMessage(message => server.send(message));
+    server.onMessage(message => {
+      const type = overlap ? JSON.parse(message).type : undefined;
+      if (type !== 'element_updated' && type !== 'set_viewport') return ws.send(message);
+      caught.push({ type, message });
+      if (caught.length < 2) return;
+      overlap = false;
+      const [write, viewport] = ['element_updated', 'set_viewport'].map(t => caught.find(c => c.type === t).message);
+      caught.length = 0;
+      ws.send(write);
+      setTimeout(() => ws.send(viewport), 0);
+    });
+  });
+  await openTab(page);
+  for (let trial = 0; trial < 4; trial++) {
+    expect((await request.delete('/api/elements/clear')).ok()).toBeTruthy();
+    const a = agent(request);
+    await expectAccepted(await a.draw([frame, boxA, next]));
+    expect((await request.post('/api/viewport', { data: { zoom: 1, offsetX: 0, offsetY: 0 } })).ok()).toBeTruthy();
+    await page.waitForTimeout(400);
+    await dragBox(page, A_AT, 80, 120);
+    await page.waitForTimeout(200);
+    overlap = true;
+    const [written] = await Promise.all([
+      a.update('NEXT', { text: `Next ${trial}` }),
+      request.post('/api/viewport', { data: { zoom: 1.01 } })
+    ]);
+    await expectAccepted(written);
+    await page.waitForTimeout(2800);
+    const stored = await storedA(request);
+    expect([stored.x, stored.y], `trial ${trial}`).toEqual([120, 160]);
+  }
+});
+
+// A sync a hold kept back belongs to the scene of that moment. Once the
+// canvas is cleared, the tab has no edit to send.
+test('after a long-label write and a cleared canvas, an agent drawing makes the tab send nothing', async ({ page, request }) => {
+  const a = agent(request);
+  await openTab(page);
+  await expectAccepted(await a.draw([frame, boxA, next]));
+  await page.waitForTimeout(500);
+  await dragBox(page, A_AT, 80, 120);
+  await page.waitForTimeout(300);
+  await expectAccepted(await a.draw([{ ...storedDb, text: LONG_LABEL }]));
+  await page.waitForTimeout(3000);
+  expect((await request.delete('/api/elements/clear')).ok()).toBeTruthy();
+  await page.waitForTimeout(300);
+  const syncs = syncsOf(page);
+  await expectAccepted(await a.draw([frame, box('FRESH', 40, 40, { text: 'Fresh' })]));
+  await page.waitForTimeout(AUTOSYNC_WAIT_MS + 500);
+  expect(syncs).toHaveLength(0);
+});
+
+// The user drags while the agent's write waits for a font it uses.
+test('a move made while an agent write waits for its font reaches the server without another input', async ({ page, request }) => {
+  const a = agent(request);
+  await openTab(page);
+  await expectAccepted(await a.draw([frame, boxA, next]));
+  await page.waitForTimeout(500);
+  await page.route('**/*.woff2', async route => {
+    await new Promise(resolve => setTimeout(resolve, 1200));
+    await route.continue();
+  });
+  // Font family 7 is one the tab has not loaded yet.
+  const written = a.draw([box('NF', 220, 260, { text: 'Hello', fontFamily: 7 })]);
+  await page.waitForTimeout(150);
+  await dragBox(page, A_AT, 80, 120);
+  await expectAccepted(await written);
+  await page.waitForTimeout(3500);
+  const stored = await storedA(request);
+  expect([stored.x, stored.y]).toEqual([120, 160]);
+  expect((await a.update('A', { text: 'A v2' })).status).toBe(409);
+});
+
 // Each tab's sync replaces the whole scene, so a tab that syncs after another
 // cannot know what the server holds.
 test('with two tabs, a move one tab sends back after the other tab synced is protected', async ({ page, request, context }) => {
