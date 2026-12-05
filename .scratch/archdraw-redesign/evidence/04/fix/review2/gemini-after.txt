@@ -1,0 +1,25 @@
+== repro 1
+{"case":"clear_canvas_button","aPos":[80,100],"syncUserChangedIds":[[]],"refused":false,"error":null}
+{"case":"restore_snapshot","aPos":[80,100],"syncUserChangedIds":[[]],"refused":false,"error":null}
+{"case":"ws_reconnect_reload","aPos":[80,100],"syncUserChangedIds":[[]],"refused":false,"error":null}
+== repro 2
+{"case":"drag_A_in_F_cross_frame_arrow_in_G_with_diamond","aPos":[60,190],"cPos":[560,100],"dWidth":142,"syncUserChangedIds":[["A","UBkofKxthQ70OghMB35RB","AC"]],"gRefused":false,"error":null}
+{"case":"control_drag_A_in_F_without_diamond_in_G","syncUserChangedIds":[["A","ZzfQ3oDDSK7AlH9k5QZ51","AC"]],"gRefused":false}
+{"case":"delete_arrow_in_F_pointing_to_G_with_diamond","syncUserChangedIds":[["A","B","AB"]],"gRefused":false,"error":null}
+{"case":"control_delete_arrow_in_F_without_diamond_in_G","syncUserChangedIds":[["A","B","AB"]],"gRefused":false}
+{"case":"drag_then_undo_with_diamond","aPos":[80,100],"syncUserChangedIds":[["A","Y22YmarmcWpWZlhsRdB-U"]],"fRefused":false,"error":null}
+{"case":"label_type_backspace_with_diamond","aLabel":"Cart","syncUserChangedIds":[["96EVzb2yXi9-N6Gca3-Fu"]],"fRefused":false,"error":null}
+{"case":"nudge_right_then_left_with_diamond","aPos":[80,100],"syncUserChangedIds":[["A","K0AA-Uexx3XQ-fvAWWCOB"]],"fRefused":false,"error":null}
+== repro 3
+{"case":"with_diamond_in_F","serverBeforeUserSync":{"aFrameId":"G","labelFrameId":"F"},"syncUserChangedIds":[[],["A","ykPE-5c7HKQ2jKthR3Yg-"]],"fRefused":false,"gRefused":true,"fError":null}
+{"case":"control_without_diamond_in_F","serverBeforeUserSync":{"aFrameId":"G","labelFrameId":"F"},"syncUserChangedIds":[[],["A","OgqQXUlHzLfnthuaBrepI"]],"fRefused":false,"gRefused":true,"fError":null}
+== repro 4
+{"case":"real_tab_cli_containerId_without_frameId","updateBoxAExit":1,"bindLooseTextExit":1,"applyCreateBoundLabelExit":1,"describeLineForA":"    [A] rectangle | at (80, 100) | size 160x60 | label: \"User Cart\" | stroke: #1e1e1e"}
+{"case":"null_frameId_bound_label_mcp","updateBoxARefused":true,"updateLabelL1Refused":true,"l1TextAfterUpdate":"User Cart","deleteLabelL1Refused":true,"l1ExistsAfterDelete":true}
+== repro 5
+{"syncUserChangedIds":[["A","c3_C9u33HVxrxIYJkVyQW"],[]],"refused":false,"error":null}
+== repro 6
+{"op":"distribute","applyStatus":409,"applyBody":{"success":false,"error":"stale_drawing","frameId":"F","message":"The user changed the drawing \"Flow\" (frame F) in the browser after you last read it, so nothing was written. Read it again with describe_scene (CLI: describe), then redo your change on top of the user's change."},"outcome":{"threw":true,"error":"The user changed the drawing \"Flow\" (frame F) in the browser after you last read it, so nothing was written. Read it again with describe_scene (CLI: describe), then redo your change on top of the user's change."},"before":[["A",40,80],["B",180,120],["C",640,160]],"after":[["A",40,80],["B",180,120]]}
+{"op":"align","applyStatus":409,"applyBody":{"success":false,"error":"stale_drawing","frameId":"F","message":"The user changed the drawing \"Flow\" (frame F) in the browser after you last read it, so nothing was written. Read it again with describe_scene (CLI: describe), then redo your change on top of the user's change."},"outcome":{"threw":true,"error":"The user changed the drawing \"Flow\" (frame F) in the browser after you last read it, so nothing was written. Read it again with describe_scene (CLI: describe), then redo your change on top of the user's change."},"before":[["A",40,80],["B",180,120],["C",640,160]],"after":[["A",40,80],["B",180,120]]}
+== repro 7
+{"aAfterTab1":180,"aAfterTab2":80,"tab2UserChangedIds":[["F","A","Wcm0EEKdJOzWgyqhpp6-H","NEXT","Wmr2z_nnFXHdwqDDPkZjM"]],"nextWriteRefused":true}
