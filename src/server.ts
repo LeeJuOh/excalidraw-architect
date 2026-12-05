@@ -1330,11 +1330,11 @@ app.post('/api/elements/sync', (req: Request, res: Response) => {
       }
     });
 
+    // The tab fits parts as the user edits; this catches a tab that did not.
+    // It comes first, so the line the server redraws is never the user's change.
+    const parts = fitParts();
     drawingRevisions.afterSync(elements, userRecordsBefore && changedDrawings(userRecordsBefore, recordsOf(elements, userOwners!)));
     logger.info(`Sync completed: ${successCount}/${frontendElements.length} elements synced`);
-
-    // The tab fits parts as the user edits; this catches a tab that did not.
-    const parts = fitParts();
 
     // 3. Broadcast sync event to all WebSocket clients
     broadcast({
