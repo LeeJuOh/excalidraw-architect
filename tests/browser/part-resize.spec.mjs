@@ -223,3 +223,51 @@ test('the user duplicates the cylinder and the queue by Alt-drag and the queue b
   cylinders(tabScene());
   expect(linesBesideBodies(await serverScene(request))).toHaveLength(5);
 });
+
+// What the tab holds, read from a Sync the server never gets: the request is
+// caught and aborted, so the store stays as it was.
+async function peekTab(page) {
+  let caught;
+  const abort = async route => {
+    caught = route.request().postDataJSON().elements;
+    await route.abort();
+  };
+  await page.route('**/api/elements/sync', abort);
+  await syncButton(page).click();
+  await expect.poll(() => caught !== undefined).toBeTruthy();
+  await page.unroute('**/api/elements/sync', abort);
+  return caught;
+}
+
+// The tab wraps a long label and grows the body. With no input from the user,
+// the line it draws, and so its PNG export, fits the grown body.
+test('the agent draws a cylinder and a queue with long labels: the tab fits their lines to the grown bodies', async ({ page, request }) => {
+  const long = 'orders database: primary PostgreSQL cluster with read replicas in three regions and a standby in a fourth';
+  const parts = [
+    { id: 'longdb', type: 'rectangle', x: 760, y: 200, width: 200, height: 80, label: { text: long, fontSize: 16 }, ...S, customData: { archdraw: { part: 'cylinder' } } },
+    { id: 'longq', type: 'rectangle', x: 760, y: 420, width: 200, height: 60, label: { text: long, fontSize: 16 }, ...S, customData: { archdraw: { part: 'queue' } } }
+  ];
+  expect((await request.post('/api/elements/batch', { data: { elements: parts } })).ok()).toBeTruthy();
+  await expect.poll(async () => (await peekTab(page)).find(e => e.id === 'longq~deco') !== undefined).toBeTruthy();
+  await page.waitForTimeout(500);
+  const elements = await peekTab(page);
+  expect(elements.find(e => e.id === 'longdb').height, 'the tab grew the cylinder').toBeGreaterThan(80);
+  expect(elements.find(e => e.id === 'longq').height, 'the tab grew the queue').toBeGreaterThan(60);
+  cylinders(elements);
+  queueBars(elements, 'longq');
+  linesBesideBodies(elements);
+});
+
+// The server makes a line for a body the tab already shows. The tab puts it
+// right under the body, not on top of the drawing.
+test('a line the server makes for a body the tab already shows goes right under the body', async ({ page, request }) => {
+  expect((await peekTab(page)).find(e => e.id === 'db~deco')).toBeTruthy();
+  expect((await request.delete('/api/elements/db~deco')).ok()).toBeTruthy();
+  const billing = { id: 'billing', type: 'rectangle', x: 40, y: 450, width: 200, height: 80, label: { text: 'billing', fontSize: 16 }, ...S, customData: { archdraw: { part: 'cylinder' } } };
+  expect((await request.post('/api/elements/batch', { data: { elements: [billing] } })).ok()).toBeTruthy();
+  await expect.poll(async () => (await peekTab(page)).find(e => e.id === 'billing~deco') !== undefined).toBeTruthy();
+  await page.waitForTimeout(500);
+  const elements = await peekTab(page);
+  expect(linesBesideBodies(elements).map(e => e.id).sort()).toEqual(['billing', 'db', 'q']);
+  cylinders(elements);
+});

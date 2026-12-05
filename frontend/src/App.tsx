@@ -218,7 +218,10 @@ function App(): JSX.Element {
     if (!api || generation !== sceneGenerationRef.current) return
     // Prepare everything before replacing the visible scene. restoreElements()
     // can silently filter elements, so both conversion and API readback need checks.
-    const prepared = prepareServerScene(incoming)
+    const converted = prepareServerScene(incoming)
+    // The conversion grows a body to fit a label the server cannot measure,
+    // and a line the server adds arrives after the tab's elements.
+    const prepared = fitParts(converted) ?? converted
     const previous = api.getSceneElementsIncludingDeleted()
     try {
       if (files) api.addFiles(Object.values(files) as Parameters<typeof api.addFiles>[0])
@@ -940,7 +943,7 @@ function App(): JSX.Element {
               if (userChangedIdsRef.current.size === 0) return
               if (edited && suppressAutoSyncCountRef.current > 0) heldSyncRef.current = true
               scheduleAutoSync()
-              // A server scene arrives with its parts fitted. A user edit is
+              // applyServerScene fits a server scene's parts. A user edit is
               // fitted here, after the sync above is scheduled, and the fit
               // itself schedules none.
               const fitted = fitParts(api.getSceneElementsIncludingDeleted())
