@@ -1,0 +1,236 @@
+### ToolSearch {"query":"select:mcp__plugin_excalidraw-architect_archdraw__session_attach,mcp__plugin_excalidraw-architect_archdraw__batch_create_elements,mcp__plugin_excalidraw-architect_archdraw__get_canvas_screenshot,mcp__plugin_excalidraw-architect_archdraw__describe_scene"}
+[tool_reference]
+[tool_reference]
+[tool_reference]
+[tool_reference]
+
+### mcp__plugin_excalidraw-architect_archdraw__session_attach {"key":"98b95c"}
+Attached to canvas session 98b95c at http://127.0.0.1:60632 (project root $TMPDIR/real2/proj). Further tool calls draw there.
+
+### mcp__plugin_excalidraw-architect_archdraw__describe_scene {}
+The canvas is empty. No elements to describe.
+
+### Bash {"command":"git ls-files | head -50","description":"List tracked project files"}
+fatal: not a git repository (or any of the parent directories): .git
+
+### Bash {"command":"find . -maxdepth 3 -not -path '*/node_modules*' | head -50","description":"List project files"}
+.
+./.git
+
+### mcp__plugin_excalidraw-architect_archdraw__batch_create_elements {"elements":[{"type":"frame","id":"f","name":"주문 데이터 흐름","x":0,"y":0},{"type":"text","frameId":"f","x":40,"y":40,"fontSize":28,"text":"주문 데이터 흐름"},{"type":"text","frameId":"f","x":40,"y":90,"fontSize":16,"text":"order-api가 orders DB에 주문을 쓰고, billing이 그 주문을 읽어 간다."},{"type":"rectangle","frameId":"f","id":"api","x":40,"y":160,"width":200,"height":60,"fillStyle":"solid","backgroundColor":"#ffffff","fontSize":16,"text":"주문 처리\nservice · order-api","evidence":{"tag":"design"}},{"type":"rectangle","part":"cylinder","frameId":"f","id":"db","x":360,"y":150,"width":200,"height":80,"fillStyle":"solid","backgroundColor":"#ffffff","fontSize":16,"text":"주문 저장소\ndatabase · orders DB","evidence":{"tag":"design"}},{"type":"rectangle","frameId":"f","id":"bill","x":680,"y":160,"width":200,"height":60,"fillStyle":"solid","backgroundColor":"#ffffff","fontSize":16,"text":"청구 처리\nservice · billing","evidence":{"tag":"design"}},{"type":"arrow","frameId":"f","x":240,"y":190,"startElementId":"api","endElementId":"db","fontSize":16,"text":"쓰기\nwrite","evidence":{"tag":"design"}},{"type":"arrow","frameId":"f","x":560,"y":190,"startElementId":"db","endElementId":"bill","fontSize":16,"text":"읽기\nread","evidence":{"tag":"design"}},{"type":"text","frameId":"f","x":40,"y":280,"fontSize":16,"text":"범례: 상자 = 서비스 · 원통 = 데이터 저장소 · 화살표 = 데이터가 흐르는 방향"}]}
+9 elements created successfully!
+
+{
+  "success": true,
+  "elements": [
+    {
+      "id": "f",
+      "name": "주문 데이터 흐름",
+      "type": "frame",
+      "x": 0,
+      "y": 0,
+      "createdAt": "2026-12-05T17:38:28.773Z",
+      "updatedAt": "2026-12-05T17:38:28.773Z",
+      "version": 1,
+      "width": 920,
+      "height": 342
+    },
+    {
+      "id": "mxap4x0e27ow2v5497y",
+      "type": "text",
+      "x": 40,
+      "y": 40,
+      "text": "주문 데이터 흐름",
+      "fontSize": 28,
+      "fontFamily": 6,
+      "frameId": "f",
+      "createdAt": "2026-12-05T17:38:28.773Z",
+      "updatedAt": "2026-12-05T17:38:28.773Z",
+      "version": 1
+    },
+    {
+      "id": "mxap4x0euxepriqelb",
+      "type": "text",
+      "x": 40,
+      "y": 90,
+      "text": "order-api가 orders DB에 주문을 쓰고, billing이 그 주문을 읽어 간다.",
+      "fontSize": 16,
+      "fontFamily": 6,
+      "frameId": "f",
+      "createdAt": "2026-12-05T17:38:28.773Z",
+      "updatedAt": "2026-12-05T17:38:28.773Z",
+      "version": 1
+    },
+    {
+      "id": "api",
+      "type": "rectangle",
+      "x": 40,
+      "y": 160,
+      "width": 200,
+      "height": 60,
+      "backgroundColor": "#ffffff",
+      "label": {
+        "text": "주문 처리\nservice · order-api",
+        "fontFamily": 6,
+        "fontSize": 16
+      },
+      "fontSize": 16,
+      "frameId": "f",
+      "fillStyle": "solid",
+      "evidence": {
+        "tag": "design"
+      },
+      "createdAt": "2026-12-05T17:38:28.773Z",
+      "updatedAt": "2026-12-05T17:38:28.773Z",
+      "version": 1
+    },
+    {
+      "id": "db",
+      "type": "rectangle",
+      "x": 360,
+      "y": 150,
+      "width": 200,
+      "height": 80,
+      "backgroundColor": "transparent",
+      "label": {
+        "text": "주문 저장소\ndatabase · orders DB",
+        "fontFamily": 6,
+        "fontSize": 16,
+        "strokeColor": "#1e1e1e"
+      },
+      "fontSize": 16,
+      "frameId": "f",
+      "fillStyle": "solid",
+      "evidence": {
+        "tag": "design"
+      },
+      "customData": {
+        "archdraw": {
+          "part": "cylinder",
+          "backgroundColor": "#ffffff"
+        }
+      },
+      "createdAt": "2026-12-05T17:38:28.773Z",
+      "updatedAt": "2026-12-05T17:38:28.774Z",
+      "version": 2,
+      "strokeColor": "transparent"
+    },
+    {
+      "id": "bill",
+      "type": "rectangle",
+      "x": 680,
+      "y": 160,
+      "width": 200,
+      "height": 60,
+      "backgroundColor": "#ffffff",
+      "label": {
+        "text": "청구 처리\nservice · billing",
+        "fontFamily": 6,
+        "fontSize": 16
+      },
+      "fontSize": 16,
+      "frameId": "f",
+      "fillStyle": "solid",
+      "evidence": {
+        "tag": "design"
+      },
+      "createdAt": "2026-12-05T17:38:28.773Z",
+      "updatedAt": "2026-12-05T17:38:28.773Z",
+      "version": 1
+    },
+    {
+      "id": "mxap4x0eoxsrtfkcz6",
+      "type": "arrow",
+      "x": 248,
+      "y": 190,
+      "label": {
+        "text": "쓰기\nwrite",
+        "fontFamily": 6,
+        "fontSize": 16
+      },
+      "fontSize": 16,
+      "frameId": "f",
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          104,
+          0
+        ]
+      ],
+      "start": {
+        "id": "api"
+      },
+      "end": {
+        "id": "db"
+      },
+      "evidence": {
+        "tag": "design"
+      },
+      "createdAt": "2026-12-05T17:38:28.773Z",
+      "updatedAt": "2026-12-05T17:38:28.773Z",
+      "version": 1
+    },
+    {
+      "id": "mxap4x0egs0ycghlc6d",
+      "type": "arrow",
+      "x": 568,
+      "y": 190,
+      "label": {
+        "text": "읽기\nread",
+        "fontFamily": 6,
+        "fontSize": 16
+      },
+      "fontSize": 16,
+      "frameId": "f",
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          104,
+          0
+        ]
+      ],
+      "start": {
+        "id": "db"
+      },
+      "end": {
+        "id": "bill"
+      },
+      "evidence": {
+        "tag": "design"
+      },
+      "createdAt": "2026-12-05T17:38:28.773Z",
+      "updatedAt": "2026-12-05T17:38:28.773Z",
+      "version": 1
+    },
+    {
+      "id": "mxap4x0e6wlbyud2qvy",
+      "type": "text",
+      "x": 40,
+      "y": 280,
+      "text": "범례: 상자 = 서비스 · 원통 = 데이터 저장소 · 화살표 = 데이터가 흐르는 방향",
+      "fontSize": 16,
+      "fontFamily": 6,
+      "frameId": "f",
+      "createdAt": "2026-12-05T17:38:28.773Z",
+      "updatedAt": "2026-12-05T17:38:28.773Z",
+      "version": 1
+    }
+  ],
+  "count": 9,
+  "syncedToCanvas": true,
+  "layoutProblems": []
+}
+
+✅ All elements synced to canvas
+
+### mcp__plugin_excalidraw-architect_archdraw__get_canvas_screenshot {}
+[image]
+[Image: source: <host tool-results folder>/mcp-plugin_excalidraw-architect_archdraw-blob-1796492313824-mkoy0g.png]
+Canvas screenshot captured. This is what the diagram currently looks like.
+{"drawings":[{"id":"f","name":"주문 데이터 흐름","state":"unsaved"}],"snapshot":null}
