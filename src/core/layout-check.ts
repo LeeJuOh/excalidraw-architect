@@ -789,8 +789,9 @@ function problemsNear(frameId: string, drawing: ServerElement[], written: Server
     const query = unionBoxes(written.flatMap(el => { const e = modelOf(el).extent; return e ? [e] : []; }));
     pickNear(query && grow(query, NEAR), false);
     // An untouched arrow's inferred end shapes decide which shapes it may cross.
+    const isWritten = new Set(written);
     const ends = [...selected].flatMap(el => {
-      const arrow = written.includes(el) ? undefined : modelOf(el).arrow;
+      const arrow = isWritten.has(el) ? undefined : modelOf(el).arrow;
       return arrow ? unboundEnds(arrow).map(([x, y]) => ({ x: x - 12.5, y: y - 12.5, w: 25, h: 25 })) : [];
     });
     pickNear(unionBoxes(ends), true);
@@ -841,7 +842,8 @@ function problemsOfWrite(writtenIds: Iterable<string>, store: Map<string, Server
     if (written.has(owner.id)) continue;
     written.set(owner.id, owner);
     const key = drawingOf(owner);
-    byDrawing.set(key, [...(byDrawing.get(key) ?? []), owner]);
+    const list = byDrawing.get(key);
+    if (list) list.push(owner); else byDrawing.set(key, [owner]);
   }
   if (written.size === 0) return [];
   // The members of each drawing, in one pass that reads one field of most
