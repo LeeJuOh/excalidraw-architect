@@ -35,7 +35,8 @@ export function setCanvasTarget(next: CanvasTarget | null): void {
 }
 
 // Writes remember their own revisions. Otherwise call this only where a read
-// shows the agent whole drawings (describe, export, the elements resource).
+// shows the agent whole drawings (describe, an export answered with the scene,
+// the elements resource). An export to a file shows only its path.
 // A read of some elements (get, query) must not: the user may have moved
 // another box of that drawing. Nor may a read inside a write path (update,
 // align, apply), or no write would ever be stale.

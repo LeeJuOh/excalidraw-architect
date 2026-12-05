@@ -498,7 +498,6 @@ export async function callExcalidrawTool(
             ? wrapSceneAsObsidianMd(scene)
             : JSON.stringify(scene, null, 2);
           writeOutputFile(file, output, params.force ?? false);
-          rememberRevisions(revisions);
           await recordSave(file, frameIds, canvasElements);
           return {
             content: [{
@@ -508,6 +507,7 @@ export async function callExcalidrawTool(
           };
         }
 
+        // Only the scene in the answer shows the agent the drawings; a file does not.
         rememberRevisions(revisions);
         return {
           content: [{
