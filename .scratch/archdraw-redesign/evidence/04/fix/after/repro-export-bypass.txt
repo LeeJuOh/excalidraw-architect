@@ -1,2 +1,2 @@
-{"path":"mcp","exportResponseToAgent":"Scene exported to $TMPDIR/archdraw-exp-qyYZlZ/proj/saved.excalidraw (3 elements)","writeAfterFileExportRefused":true,"finalAX":140}
-{"path":"cli","exportStdout":{"success":true,"file":"$TMPDIR/archdraw-exp-qyYZlZ/proj/saved-cli.excalidraw","elements":3,"format":"json"},"updateExitCode":1,"finalAX":240}
+{"path":"mcp","exportResponseToAgent":"Scene exported to $TMPDIR/archdraw-exp-b5iPqj/proj/saved.excalidraw (3 elements)","writeAfterFileExportRefused":true,"finalAX":140}
+{"path":"cli","exportStdout":{"success":true,"file":"$TMPDIR/archdraw-exp-b5iPqj/proj/saved-cli.excalidraw","elements":3,"format":"json"},"updateExitCode":1,"finalAX":240}

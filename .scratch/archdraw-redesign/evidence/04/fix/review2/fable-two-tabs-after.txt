@@ -1,0 +1,14 @@
+1. user drags A by +80,+120 in tab 1
+  tab 1 -> server: sync, A at [120,160], userChangedIds ["A","Z3x-E4ZMblVa89bxt7-6U"]
+  server: A at [120,160]
+2. user clicks empty canvas in tab 2, which still shows A at [40,40]
+  tab 1 -> server: sync, A at [120,160], userChangedIds []
+  tab 2 -> server: sync, A at [40,40], userChangedIds ["F","A","oY0-Wsg1vqbdROEWPP5rx","NEXT","sfy1aAY3q6tXHqbWVQe2Z"]
+3. agent reads the scene (describe_scene): A at [40,40]
+4. user goes back to tab 1, which shows A at [120,160], and clicks empty canvas
+  tab 2 -> server: sync, A at [40,40], userChangedIds []
+  tab 1 -> server: sync, A at [120,160], userChangedIds ["F","A","Z3x-E4ZMblVa89bxt7-6U","NEXT","EuOvmCclTtc7doIZsdzRi"]
+  server: A at [120,160]
+5. agent update_element A {x:50,y:40}, based on its read in step 3: HTTP 409 stale_drawing
+  server: A at [120,160]
+  1 passed (5.3s)
