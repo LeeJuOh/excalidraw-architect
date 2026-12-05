@@ -1,4 +1,4 @@
-20:46  up 16 days, 21:17, 1 user, load averages: 1.90 2.10 1.82
-[base] batch of 2999: runs 39.9, 37.8, 37.2, 36.5, 38.0 ms (median 37.8, max 39.9); PUT strokeColor per-run medians: 0.747, 0.474, 0.434, 0.433, 0.455 ms (median 0.455, max 0.747)
-[head] batch of 2999: runs 56.2, 56.4, 55.2, 56.6, 56.1 ms (median 56.2, max 56.6); PUT strokeColor per-run medians: 0.765, 0.749, 0.701, 0.714, 0.703 ms (median 0.714, max 0.765)
+20:57  up 16 days, 21:28, 1 user, load averages: 2.00 2.19 1.98
+[base] batch of 2999: runs 40.5, 38.9, 38.3, 38.4, 38.6 ms (median 38.6, max 40.5); PUT strokeColor per-run medians: 0.708, 0.513, 0.511, 0.441, 0.450 ms (median 0.511, max 0.708)
+[head] batch of 2999: runs 53.7, 53.0, 55.0, 55.7, 55.3 ms (median 55.0, max 55.7); PUT strokeColor per-run medians: 0.822, 0.734, 0.742, 0.855, 0.745 ms (median 0.745, max 0.855)
 stored 2999 elements on both sides; every answer 200

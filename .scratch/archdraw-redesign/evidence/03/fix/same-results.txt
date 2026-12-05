@@ -1,0 +1,1 @@
+same results on 73 scenes: 50213 written sets, 301 problems in the full checks
