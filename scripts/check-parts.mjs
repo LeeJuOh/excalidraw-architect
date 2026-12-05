@@ -369,6 +369,21 @@ async function colorsFollowTheBody() {
   assert.equal((await get('q')).strokeColor, '#1971c2', 'a queue box draws itself');
 }
 
+// The agent makes a cylinder's fill or stroke transparent like a box's, later
+// or when it draws the cylinder.
+async function transparentReachesTheLine() {
+  await mcp.callOk('create_element', cylinder('db', 0, 0, 'orders', { strokeColor: '#1971c2', backgroundColor: '#a5d8ff' }));
+  const colors = async () => { const [line] = lineOf(await all(), 'db'); return [line.strokeColor, line.backgroundColor]; };
+  await mcp.callOk('update_element', { id: 'db', backgroundColor: 'transparent' });
+  const fillCleared = await colors();
+  await mcp.callOk('update_element', { id: 'db', strokeColor: 'transparent', backgroundColor: '#ffc9c9' });
+  const strokeCleared = await colors();
+  assert.deepEqual([fillCleared, strokeCleared], [['#1971c2', 'transparent'], ['transparent', '#ffc9c9']], 'update_element sets transparent');
+  await mcp.callOk('create_element', cylinder('hollow', 320, 0, 'cache', { backgroundColor: 'transparent' }));
+  assert.equal(lineOf(await all(), 'hollow')[0].backgroundColor, 'transparent', 'a cylinder drawn without fill');
+  assertParts(await all());
+}
+
 async function deleteDuplicateRestoreAndImportKeepOneLinePerBody() {
   await mcp.callOk('batch_create_elements', { elements: [...orders(), queue('q', 360, 300, 'events')] });
   await mcp.callOk('duplicate_elements', { elementIds: ['db', 'q'], offsetX: 0, offsetY: 400 });
@@ -429,6 +444,16 @@ async function partIsSetAtCreationOnly() {
   assert.equal(lineOf(await all(), 'plain').length, 0);
 }
 
+// Another type would leave a body that draws nothing and no line.
+async function aPartKeepsItsRectangle() {
+  await mcp.callOk('create_element', cylinder('db', 0, 0, 'orders'));
+  const update = await mcp.call('update_element', { id: 'db', type: 'ellipse' });
+  assert.equal(update.isError, true, update.text);
+  assert.match(update.text, /delete the element and create it again/);
+  assert.equal((await get('db')).type, 'rectangle');
+  assertParts(await all());
+}
+
 const cases = [
   ['MCP draws a cylinder as one body and one locked line; describe shows the body', mcpCylinderIsOneBodyAndOneLockedLine],
   ['the layout check reports a part once, as its body', layoutCheckSeesOnlyTheBody],
@@ -438,10 +463,12 @@ const cases = [
   ['a sync that reorders bodies gets their lines moved back beside them', aSyncThatReordersBodiesGetsTheLinesMovedBack],
   ['move, align and a frame move keep the line on the body', moveAlignAndFrameKeepTheLineOnTheBody],
   ['stroke, dash and opacity written to the body show on its line', colorsFollowTheBody],
+  ['the agent makes a cylinder\'s fill or stroke transparent', transparentReachesTheLine],
   ['delete, duplicate, restore and import keep one line per body', deleteDuplicateRestoreAndImportKeepOneLinePerBody],
   ['a single create sends the body with its line, in drawing order', singleCreateSendsTheBodyWithItsLine],
   ['CLI apply answers a new part as stored', applyAnswersAPartAsStored],
-  ['part is set on a rectangle at creation only', partIsSetAtCreationOnly]
+  ['part is set on a rectangle at creation only', partIsSetAtCreationOnly],
+  ['a part keeps its rectangle', aPartKeepsItsRectangle]
 ];
 
 let failed = 0;

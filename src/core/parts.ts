@@ -91,7 +91,7 @@ const QUEUE_BARS = [34, 23, 12];
 const ARC_STEPS = 16;
 const SAME = 0.01;
 
-export function partOf(el: PartElement): PartKind | undefined {
+export function partOf(el: Pick<PartElement, 'type' | 'isDeleted' | 'customData'>): PartKind | undefined {
   const part = el.customData?.archdraw?.part;
   return el.type === 'rectangle' && !el.isDeleted && PART_KINDS.includes(part) ? part : undefined;
 }
@@ -103,8 +103,18 @@ export function decorationOf(el: PartElement): string | undefined {
 
 export const decorationId = (bodyId: string): string => `${bodyId}~deco`;
 
+// The fill a filled cylinder's body has in the tab, and only there. It
+// paints nothing, but Excalidraw does not take it for transparent, so an
+// arrow binds inside the body and a click inside selects it, as on a box.
+export const BODY_HIT_FILL = 'rgba(255, 255, 255, 0)';
+
 const shown = (color: string | undefined): string | undefined =>
-  color && color !== 'transparent' ? color : undefined;
+  color && color !== 'transparent' && color !== BODY_HIT_FILL ? color : undefined;
+
+// The fill a cylinder body has in the tab: BODY_HIT_FILL while its line
+// shows a fill, transparent otherwise.
+export const tabBodyFill = (body: PartElement): string =>
+  partColors(body).backgroundColor === 'transparent' ? 'transparent' : BODY_HIT_FILL;
 
 // The colours the reader sees on a part.
 export function partColors(body: PartElement): { strokeColor: string; backgroundColor: string } {
@@ -115,11 +125,25 @@ export function partColors(body: PartElement): { strokeColor: string; background
   return { strokeColor: body.strokeColor ?? INK, backgroundColor: body.backgroundColor ?? 'transparent' };
 }
 
+// A colour the agent names for a cylinder, transparent included, is a colour
+// its line draws in. Written onto the body, transparent could not be told
+// from the body's own.
+export function withNamedColors<T extends Pick<PartElement, 'type' | 'isDeleted' | 'customData'>>(body: T, named: { strokeColor?: unknown; backgroundColor?: unknown }): T {
+  if (partOf(body) !== 'cylinder') return body;
+  const colors: Partial<BodyData> = {};
+  for (const key of ['strokeColor', 'backgroundColor'] as const) {
+    const color = named[key];
+    if (typeof color === 'string') colors[key] = color;
+  }
+  if (Object.keys(colors).length === 0) return body;
+  return { ...body, customData: { ...body.customData, archdraw: { ...body.customData!.archdraw, ...colors } } };
+}
+
 // A cylinder body draws nothing itself. A stroke or fill written onto it, by
 // an agent or from the tab's style panel, moves to the line it draws.
 export function bodyFix(body: PartElement): BodyFix | null {
   if (partOf(body) !== 'cylinder') return null;
-  if (body.strokeColor === 'transparent' && body.backgroundColor === 'transparent') return null;
+  if (body.strokeColor === 'transparent' && (body.backgroundColor === 'transparent' || body.backgroundColor === BODY_HIT_FILL)) return null;
   const data = body.customData!.archdraw as BodyData;
   const strokeColor = shown(body.strokeColor);
   const backgroundColor = shown(body.backgroundColor);

@@ -271,3 +271,49 @@ test('a line the server makes for a body the tab already shows goes right under 
   expect(linesBesideBodies(elements).map(e => e.id).sort()).toEqual(['billing', 'db', 'q']);
   cylinders(elements);
 });
+
+// A filled cylinder takes arrows and clicks inside it, as a filled box does.
+// The fill that makes it solid in the tab stays out of the store.
+test('the user draws arrows into and out of a filled cylinder and selects it by its inside', async ({ page, request }) => {
+  const raw = { id: 'raw', type: 'rectangle', x: 760, y: 360, width: 240, height: 110, ...S, strokeColor: '#1971c2', backgroundColor: '#a5d8ff', customData: { archdraw: { part: 'cylinder' } } };
+  expect((await request.post('/api/elements/batch', { data: { elements: [raw] } })).ok()).toBeTruthy();
+  await expect.poll(async () => (await peekTab(page)).find(e => e.id === 'raw~deco') !== undefined).toBeTruthy();
+  const origin = await page.locator('.excalidraw').boundingBox();
+  const at = (x, y) => ({ x: origin.x + x, y: origin.y + y });
+  const empty = at(1150, 800);
+  const inside = at(880, 415);
+  await page.mouse.click(empty.x, empty.y);
+  await page.mouse.click(inside.x, inside.y);
+  await expect.poll(() => page.getByRole('region', { name: 'Selected shape actions' }).count(), 'the inside click selects').toBeGreaterThan(0);
+  await page.mouse.click(empty.x, empty.y);
+  const arrow = async (from, to) => {
+    await page.keyboard.press('a');
+    const a = at(from[0], from[1]), b = at(to[0], to[1]);
+    await page.mouse.move(a.x, a.y);
+    await page.mouse.down();
+    await page.mouse.move(b.x, b.y, { steps: 12 });
+    await page.mouse.up();
+    await page.keyboard.press('Escape');
+  };
+  await arrow([700, 300], [820, 415]);
+  await arrow([940, 415], [1100, 300]);
+  await expect.poll(() => tabScene().filter(e => e.type === 'arrow').length).toBe(3);
+  const drawn = tabScene().filter(e => e.type === 'arrow' && e.id !== 'w');
+  expect(drawn.map(a => [a.startBinding?.elementId ?? null, a.endBinding?.elementId ?? null]).sort())
+    .toEqual([[null, 'raw'], ['raw', null]]);
+  const stored = (await serverScene(request)).filter(e => e.customData?.archdraw?.part === 'cylinder');
+  expect(stored.map(e => e.backgroundColor)).toEqual(['transparent', 'transparent']);
+});
+
+test('a filled cylinder shows the Fill controls, and the fill style the user picks reaches its line', async ({ page, request }) => {
+  const origin = await page.locator('.excalidraw').boundingBox();
+  const centre = { x: origin.x + 500, y: origin.y + 240 };
+  await page.mouse.click(centre.x, centre.y);
+  const panel = page.getByRole('region', { name: 'Selected shape actions' });
+  await expect(panel.getByText('Fill', { exact: true })).toBeVisible();
+  await panel.getByTitle(/Hachure/i).click();
+  await expect.poll(async () => (await serverScene(request)).find(e => e.id === 'db~deco').fillStyle).toBe('hachure');
+  const body = (await serverScene(request)).find(e => e.id === 'db');
+  expect([body.backgroundColor, body.customData.archdraw.backgroundColor]).toEqual(['transparent', '#ffffff']);
+  cylinders(await serverScene(request));
+});
