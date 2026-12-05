@@ -93,12 +93,12 @@ export async function exportCmd(argv: string[]): Promise<void> {
   if (outPath) {
     const resolved = path.resolve(outPath);
     writeOutputFile(resolved, output, Boolean(flags.force));
-    rememberRevisions(revisions);
     await recordSave(resolved, frameIds, canvasElements);
     printJson({ success: true, file: resolved, elements: elementCount, format });
     return;
   }
 
+  // Only the scene on stdout shows the caller the drawings; a file does not.
   rememberRevisions(revisions);
   process.stdout.write(output + '\n');
 }
