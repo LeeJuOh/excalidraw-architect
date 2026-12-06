@@ -1,4 +1,5 @@
 import type { ServerElement } from '../types.js';
+import { legendOf } from './legend.js';
 import { partColors } from './parts.js';
 
 // frameId -> revision. Reads return it; writes send back what was last seen.
@@ -38,6 +39,10 @@ const int = (n: unknown): number | '' => (typeof n === 'number' ? Math.round(n) 
 const plain = (t: unknown): string => (typeof t !== 'string' ? '' : t.includes('\r') ? t.replace(/\r\n?/g, '\n') : t);
 // A label whose box is gone is detached by the tab and leaves the drawing.
 const isLabel = (el: ServerElement): boolean => el.type === 'text' && !!el.containerId;
+// The server draws the legend from the rest of the drawing and redraws it
+// over any change, so it holds nothing the user decided. Unlike a part's
+// line, its records would carry positions.
+const isLegend = (el: ServerElement): boolean => legendOf(el) !== undefined;
 
 // What the user can change in a drawing and the tab never derives by itself.
 // On every scene the server sends, the tab turns a label into a bound text
@@ -50,7 +55,7 @@ export function projectDrawings(store: ReadonlyMap<string, ServerElement>): Map<
   const labels = labelsOf(store);
   for (const el of store.values()) {
     const drawing = records.get(frameOf(el) as string);
-    if (drawing && !el.isDeleted && !isLabel(el)) drawing.push(recordOf(store, el, labels));
+    if (drawing && !el.isDeleted && !isLabel(el) && !isLegend(el)) drawing.push(recordOf(store, el, labels));
   }
   const drawings = new Map<string, string>();
   for (const [frameId, list] of records) drawings.set(frameId, list.join(RECORD));
@@ -104,7 +109,7 @@ export function ownersOf(ids: readonly string[], scenes: readonly ReadonlyMap<st
 
 // The given elements as the projection sees them in `store`: each one's
 // drawing and record. A label stands for its box. An element in no drawing,
-// deleted or absent has none.
+// deleted, absent or in a legend has none.
 export type ElementRecords = Map<string, { frameId: string; record: string } | undefined>;
 
 export function recordsOf(store: ReadonlyMap<string, ServerElement>, ids: readonly string[]): ElementRecords {
@@ -114,7 +119,7 @@ export function recordsOf(store: ReadonlyMap<string, ServerElement>, ids: readon
   for (const id of ids) {
     const found = store.get(id);
     const el = found && isLabel(found) ? store.get(found.containerId!) : found;
-    const frameId = el && !el.isDeleted ? frameOf(el) : undefined;
+    const frameId = el && !el.isDeleted && !isLegend(el) ? frameOf(el) : undefined;
     records.set(id, el && frameId && store.get(frameId)?.type === 'frame' ? { frameId, record: recordOf(store, el, labels) } : undefined);
   }
   return records;

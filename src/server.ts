@@ -58,6 +58,7 @@ import { assertEvidence, findEvidenceProblems } from './core/evidence.js';
 import { layoutProblemsFor } from './core/layout-check.js';
 import { DrawingRevisions, Revisions, changedDrawings, frameOf, ownersOf, recordsOf } from './core/drawing-revisions.js';
 import { BODY_HIT_FILL, partOf, planIsEmpty, planParts, withNamedColors } from './core/parts.js';
+import { legendPlanIsEmpty, planLegends } from './core/legend.js';
 
 // Load environment variables
 dotenv.config();
@@ -407,10 +408,10 @@ app.post('/api/elements', (req: Request, res: Response) => {
     const element = buildCreatedElement(params);
     const touched = framesOfCreated([element]);
     if (refuseStaleWrite(res, base, touched)) return;
-    const { grownFrames, parts } = storeCreatedElements([element]);
+    const { grownFrames, derived } = storeCreatedElements([element]);
     const revisions = revisionsAfterWrite(touched);
-    broadcastWrite([element.id], parts);
-    broadcastUpdated(grownFrames);
+    broadcastWrite([element.id], derived);
+    broadcastUpdated(grownFrames.filter(frame => !derived.changed.includes(frame)));
 
     res.json({
       success: true,
@@ -590,17 +591,6 @@ function writeUpdate(existingElement: ServerElement, { id, body, updates }: Elem
   }
 
   elements.set(id, updatedElement);
-  const parts = fitParts();
-  // Fitting may have moved a cylinder body's colours onto its line.
-  const stored = elements.get(id)!;
-
-  // Broadcast to all connected clients
-  const message: ElementUpdatedMessage = {
-    type: 'element_updated',
-    element: labelChanged ? stored : withoutLabel(stored)
-  };
-  broadcast(message);
-  broadcastWrite([], { ...parts, changed: parts.changed.filter(el => el.id !== id) });
 
   // Moving/resizing a shape must drag its bound arrows along
   const geometryChanged = touches(['x', 'y', 'width', 'height']);
@@ -610,11 +600,27 @@ function writeUpdate(existingElement: ServerElement, { id, body, updates }: Elem
       for (const arrow of rerouteBoundArrows(movedId)) moved.set(arrow.id, arrow);
     }
   }
-  broadcastUpdated([...moved.values()]);
-
   const resized = [...moved.values()];
   if (updatedElement.type !== 'frame' && touches(FRAME_FIT_KEYS)) resized.push(updatedElement);
-  broadcastUpdated(growFramesOf(resized));
+  const grown = growFramesOf(resized);
+
+  // After everything the update moved, so a legend sits under the drawing as
+  // it now is. Fitting may also move a cylinder body's colours onto its line.
+  const derived = fitDerived(framesOf([existingElement, updatedElement, ...moved.values(), ...grown]));
+  const stored = elements.get(id)!;
+
+  // Broadcast to all connected clients
+  const message: ElementUpdatedMessage = {
+    type: 'element_updated',
+    element: labelChanged ? stored : withoutLabel(stored)
+  };
+  broadcast(message);
+  broadcastWrite([], { ...derived, changed: derived.changed.filter(el => el.id !== id) });
+  // As stored now: fitting may have replaced an element the update moved.
+  const sent = new Set([id, ...derived.added, ...derived.changed.map(el => el.id)]);
+  broadcastUpdated([...moved.keys(), ...grown.map(frame => frame.id)]
+    .filter(movedId => !sent.has(movedId))
+    .flatMap(movedId => elements.get(movedId) ?? []));
   return { element: stored, movedIds: [...moved.keys()] };
 }
 
@@ -696,6 +702,7 @@ function writeDelete(target: ServerElement): string[] {
   // go before their containers for the same reason.
   const members = target.type === 'frame' ? frameMembers(target.id, elements).reverse() : [];
   const deletedIds = [...members.map(el => el.id), target.id];
+  const touched = framesOf([target]);
   for (const elementId of deletedIds) {
     elements.delete(elementId);
     const message: ElementDeletedMessage = {
@@ -704,8 +711,9 @@ function writeDelete(target: ServerElement): string[] {
     };
     broadcast(message);
   }
-  // A part's line goes with its body; a deleted line alone comes back.
-  broadcastWrite([], fitParts());
+  // A part's line goes with its body; a deleted line alone comes back, and
+  // so does a legend element.
+  broadcastWrite([], fitDerived(touched));
   return deletedIds;
 }
 
@@ -941,14 +949,15 @@ function buildCreatedElement(params: z.infer<typeof CreateElementSchema>): Serve
 
 // Validates frame membership and evidence before anything is stored, so a bad
 // request creates nothing. Returns the existing frames that grew to fit new
-// children, and what fitting the parts changed.
+// children, and what fitting the parts and legends changed.
 function storeCreatedElements(
   created: ServerElement[],
   options: { copy?: boolean } = {}
-): { grownFrames: ServerElement[]; parts: PartsChange } {
+): { grownFrames: ServerElement[]; derived: DerivedChange } {
   assertFrameMembership(created, elements);
   assertFramesHaveContent(created);
   if (!options.copy) assertEvidence(created, PROJECT_ROOT!);
+  const touched = framesOfCreated(created);
   // Resolve arrow bindings (computes positions, startBinding, endBinding, boundElements)
   resolveArrowBindings(created);
   created.forEach(el => elements.set(el.id, el));
@@ -957,7 +966,7 @@ function storeCreatedElements(
   }
   const createdIds = new Set(created.map(el => el.id));
   const grownFrames = growFramesOf(created).filter(frame => !createdIds.has(frame.id));
-  return { grownFrames, parts: fitParts() };
+  return { grownFrames, derived: fitDerived(touched) };
 }
 
 // The drawings new elements touch: their own and those of any elements they replace.
@@ -969,10 +978,10 @@ function framesOfCreated(created: ServerElement[]): Set<string> {
 // Returns them as stored: a copied part line whose body got a new id is
 // replaced, not kept.
 function writeCreated(created: ServerElement[], options: { copy?: boolean } = {}): ServerElement[] {
-  const { grownFrames, parts } = storeCreatedElements(created, options);
+  const { grownFrames, derived } = storeCreatedElements(created, options);
   const createdIds = created.map(el => el.id);
-  broadcastWrite(createdIds, parts);
-  broadcastUpdated(grownFrames);
+  broadcastWrite(createdIds, derived);
+  broadcastUpdated(grownFrames.filter(frame => !derived.changed.includes(frame)));
   return createdIds.flatMap(id => elements.get(id) ?? []);
 }
 
@@ -1045,10 +1054,46 @@ function broadcastDeleted(ids: string[]): void {
   for (const elementId of ids) broadcast({ type: 'element_deleted', elementId } as ElementDeletedMessage);
 }
 
-interface PartsChange {
+// What the server drew itself after a write: part lines and legends.
+interface DerivedChange {
   added: Set<string>;
   changed: ServerElement[];
   removed: string[];
+}
+
+// Everything the server derives from the drawings, after every write and
+// sync: each part's line and each drawing's legend. Every write path calls
+// this, so none can leave one of them stale. `scope` names the drawings a
+// write touched; the legends of other drawings cannot have changed. A sync
+// leaves it out and every drawing is fitted.
+function fitDerived(scope?: ReadonlySet<string>): DerivedChange {
+  const change: DerivedChange = { added: new Set(), changed: [], removed: [] };
+  fitParts(change);
+  fitLegends(change, scope);
+  return change;
+}
+
+// Draws each drawing's legend (core/legend.ts): new legend elements go last,
+// a frame grows in place to hold its legend.
+function fitLegends(change: DerivedChange, scope?: ReadonlySet<string>): void {
+  const plan = planLegends(elements, scope);
+  if (legendPlanIsEmpty(plan)) return;
+  const at = new Date().toISOString();
+  for (const id of plan.remove) {
+    if (elements.delete(id)) change.removed.push(id);
+  }
+  for (const el of plan.elements) {
+    const existing = elements.get(el.id);
+    const next = { createdAt: at, ...existing, ...el, updatedAt: at, version: (existing?.version || 0) + 1 } as ServerElement;
+    elements.set(el.id, next);
+    if (existing) change.changed.push(next);
+    else change.added.add(el.id);
+  }
+  for (const [id, geometry] of plan.frames) {
+    const frame = elements.get(id)!;
+    Object.assign(frame, geometry, { updatedAt: at, version: (frame.version || 0) + 1 });
+    change.changed.push(frame);
+  }
 }
 
 // Fits each part's line to its body (core/parts.ts) after any write, so the
@@ -1056,8 +1101,7 @@ interface PartsChange {
 // right under a cylinder body, whose label it would otherwise cover, or right
 // over a queue body. BODY_HIT_FILL is a tab's own fill: a scene that carries
 // it, from a saved file or an older tab, is stored as transparent.
-function fitParts(): PartsChange {
-  const change: PartsChange = { added: new Set(), changed: [], removed: [] };
+function fitParts(change: DerivedChange): void {
   const touched = (el: ServerElement): ServerElement =>
     ({ ...el, updatedAt: new Date().toISOString(), version: (el.version || 0) + 1 });
   for (const el of [...elements.values()]) {
@@ -1067,7 +1111,7 @@ function fitParts(): PartsChange {
     change.changed.push(clear);
   }
   const plan = planParts(elements.values());
-  if (planIsEmpty(plan)) return change;
+  if (planIsEmpty(plan)) return;
 
   for (const [id, fix] of plan.bodies) {
     const body = touched({ ...elements.get(id)!, ...fix });
@@ -1077,7 +1121,7 @@ function fitParts(): PartsChange {
     change.changed.push(body);
   }
   for (const id of plan.remove) elements.delete(id);
-  change.removed = plan.remove;
+  change.removed.push(...plan.remove);
 
   const under = new Map<string, ServerElement>();
   const over = new Map<string, ServerElement>();
@@ -1102,20 +1146,19 @@ function fitParts(): PartsChange {
       if (lineOver) elements.set(lineOver.id, lineOver);
     }
   }
-  return change;
 }
 
-// Tells the tabs about a write's new elements and its part changes. New
-// elements go out in one message in store order, so a part's line keeps its
-// place against its body.
-function broadcastWrite(createdIds: string[], parts: PartsChange): void {
-  const announce = new Set([...createdIds, ...parts.added]);
+// Tells the tabs about a write's new elements and what the server derived.
+// New elements go out in one message in store order, so a part's line keeps
+// its place against its body.
+function broadcastWrite(createdIds: string[], derived: DerivedChange): void {
+  const announce = new Set([...createdIds, ...derived.added]);
   const created = [...elements.values()].filter(el => announce.has(el.id));
   if (created.length === 1) broadcast({ type: 'element_created', element: created[0]! } as ElementCreatedMessage);
   else if (created.length > 1) broadcast({ type: 'elements_batch_created', elements: created } as BatchCreatedMessage);
-  broadcastUpdated(parts.changed.filter(el => !announce.has(el.id)));
+  broadcastUpdated(derived.changed.filter(el => !announce.has(el.id)));
   const sent = new Set(createdIds);
-  broadcastDeleted(parts.removed.filter(id => !sent.has(id)));
+  broadcastDeleted(derived.removed.filter(id => !sent.has(id)));
 }
 
 // Batch create elements
@@ -1349,8 +1392,9 @@ app.post('/api/elements/sync', (req: Request, res: Response) => {
     });
 
     // The tab fits parts as the user edits; this catches a tab that did not.
-    // It comes first, so the line the server redraws is never the user's change.
-    const parts = fitParts();
+    // It comes first, so a line or a legend the server redraws is never the
+    // user's change.
+    const derived = fitDerived();
     drawingRevisions.afterSync(elements, userRecordsBefore && changedDrawings(userRecordsBefore, recordsOf(elements, userOwners!)));
     logger.info(`Sync completed: ${successCount}/${frontendElements.length} elements synced`);
 
@@ -1363,7 +1407,7 @@ app.post('/api/elements/sync', (req: Request, res: Response) => {
       // The tab that sent it knows it; every other tab learns its scene is no longer the server's.
       syncId: typeof req.body.syncId === 'string' ? req.body.syncId : undefined
     });
-    broadcastWrite([], parts);
+    broadcastWrite([], derived);
 
     // 4. Return sync results
     res.json({

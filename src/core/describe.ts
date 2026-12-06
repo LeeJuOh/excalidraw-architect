@@ -1,11 +1,13 @@
 import { ServerElement } from '../types.js';
+import { legendOf } from './legend.js';
 import { decorationOf, partColors, partOf } from './parts.js';
 
 // Build an AI-readable description of the current canvas: element types,
 // positions, connections, labels, spatial layout, and bounding box.
 export function describeScene(sceneElements: ServerElement[]): string {
   // A part's line is drawn from its body; the body stands for the whole part.
-  const allElements = sceneElements.filter(el => decorationOf(el) === undefined);
+  // The server draws each legend from its drawing.
+  const allElements = sceneElements.filter(el => decorationOf(el) === undefined && legendOf(el) === undefined);
   if (allElements.length === 0) {
     return 'The canvas is empty. No elements to describe.';
   }

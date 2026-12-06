@@ -1,0 +1,458 @@
+#!/usr/bin/env node
+// The legend the canvas server draws under each drawing (task 07). Drives the
+// real build: a canvas session started by `dist/bin.js`, `dist/index.js` over
+// stdio for the agent's writes, REST for the rest, and a WebSocket client in
+// place of a browser tab. HOME points at a sandbox so the session records do
+// not touch the user's canvases. The real tab is tests/browser/legend.spec.
+
+import assert from 'node:assert/strict';
+import { spawn, spawnSync } from 'node:child_process';
+import fs from 'node:fs';
+import os from 'node:os';
+import path, { dirname, join } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import WebSocket from 'ws';
+
+const repoRoot = join(dirname(fileURLToPath(import.meta.url)), '..');
+const binPath = join(repoRoot, 'dist', 'bin.js');
+const mcpPath = join(repoRoot, 'dist', 'index.js');
+const { findLayoutProblems } = await import(pathToFileURL(join(repoRoot, 'dist', 'core', 'layout-check.js')).href);
+
+const sandbox = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'archdraw-legend-')));
+const home = join(sandbox, 'home');
+const sessionsDir = join(home, '.excalidraw-architect', 'sessions');
+const project = join(sandbox, 'project');
+const elsewhere = join(sandbox, 'elsewhere');
+for (const dir of [join(project, '.git'), elsewhere, home]) fs.mkdirSync(dir, { recursive: true });
+
+const baseEnv = { ...process.env, HOME: home, LOG_LEVEL: 'error' };
+delete baseEnv.PORT;
+
+function cliOk(args, input) {
+  const result = spawnSync(process.execPath, [binPath, ...args], { cwd: elsewhere, env: baseEnv, encoding: 'utf-8', input });
+  assert.equal(result.status, 0, `${args.join(' ')} failed (${result.status}): ${result.stderr}`);
+  return JSON.parse(result.stdout);
+}
+
+function endAll() {
+  if (!fs.existsSync(sessionsDir)) return;
+  for (const file of fs.readdirSync(sessionsDir).filter(f => f.endsWith('.json'))) {
+    try { process.kill(JSON.parse(fs.readFileSync(join(sessionsDir, file), 'utf-8')).pid, 'SIGKILL'); } catch { /* gone */ }
+    fs.rmSync(join(sessionsDir, file), { force: true });
+  }
+}
+
+// One MCP stdio process, talking 2025-era JSON-RPC.
+class McpClient {
+  constructor() {
+    this.child = spawn(process.execPath, [mcpPath], { cwd: elsewhere, env: baseEnv, stdio: ['pipe', 'pipe', 'ignore'] });
+    this.nextId = 1;
+    this.pending = new Map();
+    let buffer = '';
+    this.child.stdout.on('data', chunk => {
+      buffer += chunk.toString();
+      const lines = buffer.split('\n');
+      buffer = lines.pop() ?? '';
+      for (const line of lines.filter(l => l.trim())) {
+        const message = JSON.parse(line);
+        this.pending.get(message.id)?.(message);
+        this.pending.delete(message.id);
+      }
+    });
+  }
+
+  request(method, params = {}) {
+    const id = this.nextId++;
+    return new Promise((resolve, reject) => {
+      const timer = setTimeout(() => reject(new Error(`MCP ${method} timed out`)), 20000);
+      this.pending.set(id, message => { clearTimeout(timer); resolve(message); });
+      this.child.stdin.write(JSON.stringify({ jsonrpc: '2.0', id, method, params }) + '\n');
+    });
+  }
+
+  async init() {
+    await this.request('initialize', {
+      protocolVersion: '2025-06-18',
+      capabilities: {},
+      clientInfo: { name: 'archdraw-legend-test', version: '0.0.0' }
+    });
+    this.child.stdin.write(JSON.stringify({ jsonrpc: '2.0', method: 'notifications/initialized' }) + '\n');
+    return this;
+  }
+
+  async call(name, args = {}) {
+    const response = await this.request('tools/call', { name, arguments: args });
+    assert.equal(response.error, undefined, `${name}: JSON-RPC error ${JSON.stringify(response.error)}`);
+    return { isError: response.result.isError === true, text: response.result.content.map(c => c.text ?? '').join('\n') };
+  }
+
+  async callOk(name, args) {
+    const result = await this.call(name, args);
+    assert.equal(result.isError, false, `${name} failed: ${result.text}`);
+    return result.text;
+  }
+
+  kill() {
+    this.child.kill();
+    return new Promise(resolve => this.child.once('exit', resolve));
+  }
+}
+
+const session = cliOk(['session', 'start', '--project', project]).session;
+const port = JSON.parse(fs.readFileSync(join(sessionsDir, `${session}.json`), 'utf-8')).port;
+const base = `http://127.0.0.1:${port}`;
+const mcp = await new McpClient().init();
+await mcp.callOk('session_attach', { key: session });
+
+async function api(method, route, body) {
+  const response = await fetch(`${base}${route}`, {
+    method,
+    headers: { 'Content-Type': 'application/json' },
+    body: body === undefined ? undefined : JSON.stringify(body)
+  });
+  return { status: response.status, json: await response.json() };
+}
+
+const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+const clear = () => api('DELETE', '/api/elements/clear');
+const all = async () => (await api('GET', '/api/elements')).json.elements;
+const revisions = async () => (await api('GET', '/api/elements')).json.revisions;
+async function sync(elements, userChangedIds) {
+  const res = await api('POST', '/api/elements/sync', { elements, ...(userChangedIds ? { userChangedIds } : {}) });
+  assert.equal(res.status, 200, JSON.stringify(res.json));
+}
+
+// A tab stand-in that records what the server tells tabs.
+async function listen() {
+  const ws = new WebSocket(`ws://127.0.0.1:${port}`);
+  const messages = [];
+  ws.on('message', raw => messages.push(JSON.parse(raw.toString())));
+  await new Promise(resolve => ws.on('open', resolve));
+  await sleep(50);
+  messages.length = 0;
+  return { messages, close: () => ws.close() };
+}
+
+const legendOf = el => el.customData?.archdraw?.legendOf;
+const legend = (elements, frameId) => elements.filter(el => legendOf(el) === frameId);
+// The marks a drawing's legend lists, in its order: one words text per mark.
+function entries(elements, frameId) {
+  const prefix = `${frameId}~legend~`;
+  return legend(elements, frameId)
+    .filter(el => el.type === 'text' && el.id.startsWith(prefix) && !el.id.endsWith('~sample'))
+    .sort((a, b) => a.y - b.y || a.x - b.x)
+    .map(el => el.id.slice(prefix.length));
+}
+
+const bottomOf = el => {
+  if (Array.isArray(el.points) && el.points.length > 0) return el.y + Math.max(...el.points.map(p => p[1]));
+  return el.y + (el.height ?? 0);
+};
+
+// A legend is locked, in its frame, under everything else in the drawing, and
+// inside the frame; it starts with one thin line across the drawing.
+function assertLegendPlaced(elements, frameId) {
+  const own = legend(elements, frameId);
+  assert.ok(own.length > 0, `${frameId} has a legend`);
+  const frame = elements.find(el => el.id === frameId);
+  const others = elements.filter(el => el.frameId === frameId && !legendOf(el) && el.type !== 'text');
+  const drawingBottom = Math.max(...others.map(bottomOf));
+  for (const el of own) {
+    assert.equal(el.locked, true, `${el.id} is locked`);
+    assert.equal(el.frameId, frameId, `${el.id} is in its frame`);
+    assert.ok(el.y > drawingBottom, `${el.id} at y ${el.y} is under the drawing (bottom ${drawingBottom})`);
+    assert.ok(el.x >= frame.x && el.x + (el.width ?? 0) <= frame.x + frame.width, `${el.id} is inside the frame horizontally`);
+    assert.ok(bottomOf(el) <= frame.y + frame.height, `${el.id} is inside the frame: ${bottomOf(el)} > ${frame.y + frame.height}`);
+  }
+  const rule = own.find(el => el.id === `${frameId}~legend`);
+  assert.ok(rule && rule.type === 'line', 'the legend starts with a line');
+  assert.ok(own.every(el => el === rule || el.y > rule.y), 'the rows are under the line');
+  return own;
+}
+
+// What the tab does to the agent's elements before it syncs them back,
+// measured in a real browser: a label becomes a bound text with a new id
+// right after its box, a labelled box grows taller, Excalidraw 0.18.1 leaves
+// a label's frameId null, and free text gets measured.
+let labelIds = 0;
+function inTabForm(elements) {
+  const out = [];
+  for (const el of elements) {
+    const { label, ...rest } = el;
+    const tab = { ...rest };
+    if (tab.type === 'text' && !tab.containerId) {
+      tab.width = (tab.width ?? 40) + 0.4;
+      tab.height = (tab.height ?? 18) + 0.9;
+      tab.originalText = tab.text;
+    }
+    out.push(tab);
+    if (label) {
+      if (tab.type !== 'arrow') tab.height = Math.max(tab.height ?? 60, 75);
+      out.push({
+        id: `tab-label-${labelIds++}`, type: 'text', containerId: el.id, frameId: null,
+        x: el.x + 20, y: el.y + 20, width: 120, height: 40,
+        // The tab wraps a long line in `text` and keeps the line in `originalText`.
+        text: label.text.replace(' ', '\n'), originalText: label.text,
+        fontSize: label.fontSize, fontFamily: label.fontFamily, textAlign: 'center', verticalAlign: 'middle'
+      });
+    }
+  }
+  return out;
+}
+
+const S = { strokeWidth: 1, fillStyle: 'solid', roughness: 1, backgroundColor: '#ffffff' };
+const frame = (id, x, name = id) => ({ id, type: 'frame', name, x, y: 0, width: 800, height: 300 });
+const box = (id, f, x, text, extra = {}) => ({ id, type: 'rectangle', x, y: 120, width: 200, height: 60, frameId: f, strokeColor: '#1e1e1e', text, ...S, ...extra });
+const arrow = (id, f, from, to, text, extra = {}) => ({ id, type: 'arrow', x: 0, y: 0, frameId: f, startElementId: from, endElementId: to, strokeColor: '#1e1e1e', endArrowhead: 'arrow', text, ...S, ...extra });
+const badge = (id, f, x, text, strokeColor, backgroundColor) => ({ id, type: 'rectangle', x, y: 92, width: 96, height: 28, frameId: f, text, fontSize: 14, strokeColor, backgroundColor, strokeWidth: 1, fillStyle: 'solid', roughness: 1 });
+
+// A NEW box sends a message async to a plain box.
+function newAndAsync(f = 'f', x = 0) {
+  return [
+    frame(f, x, 'Orders'),
+    box(`${f}-orders`, f, x + 40, '주문 알림 NEW\nservice · order-api', { strokeColor: '#2f9e44' }),
+    box(`${f}-billing`, f, x + 520, 'billing\nservice · billing'),
+    arrow(`${f}-paid`, f, `${f}-orders`, `${f}-billing`, '결제 알림\nasync · payment.paid', { strokeStyle: 'dashed' })
+  ];
+}
+
+// ---- cases ----
+
+async function aDrawingsLegendListsOnlyTheMarksItUses() {
+  const tab = await listen();
+  const text = await mcp.callOk('batch_create_elements', { elements: newAndAsync() });
+  await sleep(100);
+  tab.close();
+  const elements = await all();
+  assert.deepEqual(entries(elements, 'f'), ['new', 'async']);
+  const own = assertLegendPlaced(elements, 'f');
+  assert.equal(own.length, 5, 'one line, and a sample and words for each mark');
+  for (const kind of ['new', 'async']) {
+    const sample = own.find(el => el.id === `f~legend~${kind}~sample`);
+    assert.ok(sample, `${kind} has a sample`);
+    assert.notEqual(sample.type, 'text', `the ${kind} sample is a shape or a line`);
+    assert.equal(sample.label, undefined, 'a sample carries no label');
+    assert.equal(own.filter(el => el.containerId === sample.id).length, 0, 'a sample carries no label');
+  }
+  assert.equal(own.find(el => el.id === 'f~legend~async~sample').strokeStyle, 'dashed');
+  assert.equal(own.find(el => el.id === 'f~legend~new~sample').strokeColor, '#2f9e44');
+  assert.doesNotMatch(text, /legend/i, 'the agent hears nothing about the legend');
+  const sent = tab.messages.flatMap(m => m.element ? [m.element] : m.elements ?? []).filter(legendOf);
+  assert.ok(sent.length >= 5, 'the tabs get the legend');
+}
+
+async function aSyncThatDeletesTheAsyncArrowDropsItsEntry() {
+  await mcp.callOk('batch_create_elements', { elements: newAndAsync() });
+  // One round trip through the tab, then the user deletes the arrow and its label.
+  await sync(inTabForm(await all()), []);
+  assert.deepEqual(entries(await all(), 'f'), ['new', 'async'], 'the tab form still shows both marks');
+  const scene = await all();
+  const gone = new Set(['f-paid', ...scene.filter(el => el.containerId === 'f-paid').map(el => el.id)]);
+  const tab = await listen();
+  await sync(scene.filter(el => !gone.has(el.id)), ['f-paid']);
+  await sleep(100);
+  tab.close();
+  const elements = await all();
+  assert.deepEqual(entries(elements, 'f'), ['new']);
+  assertLegendPlaced(elements, 'f');
+  assert.equal(elements.filter(el => el.id.startsWith('f~legend~async')).length, 0, 'the async sample and words are gone');
+  const deleted = tab.messages.filter(m => m.type === 'element_deleted').map(m => m.elementId);
+  assert.ok(deleted.includes('f~legend~async') && deleted.includes('f~legend~async~sample'), `the tabs hear the entry go: ${deleted}`);
+}
+
+async function aDrawingWithoutMarksHasNoLegend() {
+  await mcp.callOk('batch_create_elements', {
+    elements: [
+      frame('f', 0),
+      box('a', 'f', 40, 'orders\nservice · order-api'),
+      box('b', 'f', 360, 'billing\nservice · billing'),
+      arrow('ab', 'f', 'a', 'b', '결제 요청\nPOST /payments'),
+      { id: 'title', type: 'text', x: 40, y: 40, text: 'The proposed flow, for example: checkout', frameId: 'f', fontSize: 22 }
+    ]
+  });
+  assert.deepEqual(legend(await all(), 'f'), []);
+}
+
+// The legend the server draws is not the user's change, in the agent's form or
+// the tab's, moved by the tab or not: the agent's next write is accepted. A
+// box the user moves still is the user's change.
+async function theLegendIsNotTheUsersChange() {
+  await mcp.callOk('batch_create_elements', { elements: newAndAsync() });
+  const before = await revisions();
+  await sync(await all(), []);
+  assert.deepEqual(await revisions(), before, 'a sync of the scene as stored changes no revision');
+  await mcp.callOk('update_element', { id: 'f-billing', backgroundColor: '#e9ecef' });
+
+  // The tab's form moves the drawing's bottom, so the legend moves.
+  const ruleY = (await all()).find(el => el.id === 'f~legend').y;
+  await sync(inTabForm(await all()), []);
+  assert.notEqual((await all()).find(el => el.id === 'f~legend').y, ruleY, 'the server moved the legend');
+  await mcp.callOk('update_element', { id: 'f-billing', backgroundColor: '#ffffff' });
+
+  // A tab that moved the legend, as an older tab that names no user change.
+  await sync((await all()).map(el => (legendOf(el) ? { ...el, x: el.x + 30, y: el.y + 30 } : el)));
+  assert.equal((await all()).find(el => el.id === 'f~legend').y > ruleY, true);
+  await mcp.callOk('update_element', { id: 'f-billing', backgroundColor: '#e9ecef' });
+
+  // The user deletes a legend element; the server draws it again.
+  await sync((await all()).filter(el => el.id !== 'f~legend~new'), ['f~legend~new']);
+  assert.deepEqual(entries(await all(), 'f'), ['new', 'async']);
+  await mcp.callOk('update_element', { id: 'f-billing', backgroundColor: '#ffffff' });
+
+  // The check is not blind: a box the user moves refuses the write.
+  await sync((await all()).map(el => (el.id === 'f-billing' ? { ...el, x: el.x + 40 } : el)), ['f-billing']);
+  const refused = await mcp.call('update_element', { id: 'f-billing', backgroundColor: '#e9ecef' });
+  assert.equal(refused.isError, true, `a user's move is still the user's change: ${refused.text}`);
+  assert.match(refused.text, /The user changed the drawing "Orders"/);
+}
+
+async function theLegendRaisesNoLayoutProblem() {
+  const created = await mcp.callOk('batch_create_elements', { elements: newAndAsync() });
+  assert.doesNotMatch(created, /Layout problems/, `drawing the marks reports nothing about the legend: ${created.slice(0, 600)}`);
+  assert.ok(legend(await all(), 'f').length > 0);
+  // The legend is in place now; a write beside it reports nothing about it.
+  const moved = await mcp.callOk('update_element', { id: 'f-billing', y: 140 });
+  assert.doesNotMatch(moved, /Layout problems/);
+  const elements = await all();
+  assert.deepEqual(findLayoutProblems(elements), [], 'the whole scene, legend included');
+  assert.deepEqual(findLayoutProblems(inTabForm(elements)), [], 'and in the tab\'s form');
+}
+
+// The samples look like the marks, and the words can say them too. Deleting
+// every mark, with the legend still in the scene the tab sends, leaves no
+// legend: the legend never finds its own samples.
+async function deletingEveryMarkRemovesTheLegend() {
+  await mcp.callOk('batch_create_elements', {
+    elements: [
+      ...newAndAsync(),
+      badge('f-risk', 'f', 144, 'RISK · A', '#e67700', '#fff3bf'),
+      { id: 'f-info', type: 'text', x: 40, y: 40, text: '2026-12-06 · 5ffc899 · proposed', frameId: 'f', fontSize: 14 }
+    ]
+  });
+  assert.deepEqual(entries(await all(), 'f'), ['new', 'async', 'risk', 'proposed']);
+  const unmarked = (await all()).map(el => {
+    if (el.id === 'f-orders') return { ...el, label: { ...el.label, text: '주문 알림\nservice · order-api' } };
+    if (el.id === 'f-paid') return { ...el, strokeStyle: 'solid', label: { ...el.label, text: '결제 알림\nPOST /paid' } };
+    if (el.id === 'f-info') return { ...el, text: '2026-12-06 · 5ffc899', originalText: '2026-12-06 · 5ffc899' };
+    return el;
+  }).filter(el => el.id !== 'f-risk');
+  await sync(unmarked, ['f-orders', 'f-paid', 'f-info', 'f-risk']);
+  assert.deepEqual(legend(await all(), 'f'), []);
+  // Once more in the tab's form, with a legend copied in from before.
+  await clear();
+  await mcp.callOk('batch_create_elements', { elements: newAndAsync() });
+  const stale = legend(await all(), 'f');
+  await sync([...inTabForm(unmarked.filter(el => !legendOf(el))), ...stale], ['f-orders', 'f-paid']);
+  assert.deepEqual(legend(await all(), 'f'), []);
+}
+
+async function twoDrawingsHaveTheirOwnLegends() {
+  await mcp.callOk('batch_create_elements', {
+    elements: [
+      ...newAndAsync('a', 0),
+      frame('b', 1000, 'Billing'),
+      box('b-ledger', 'b', 1040, 'ledger\nservice · ledger'),
+      badge('b-risk', 'b', 1144, 'RISK · A', '#e67700', '#fff3bf')
+    ]
+  });
+  let elements = await all();
+  assert.deepEqual(entries(elements, 'a'), ['new', 'async']);
+  assert.deepEqual(entries(elements, 'b'), ['risk']);
+  assertLegendPlaced(elements, 'a');
+  assertLegendPlaced(elements, 'b');
+  assert.ok(legend(elements, 'b').every(el => el.id.startsWith('b~legend')));
+
+  // The user deletes the badge in the tab: only Billing's legend goes.
+  await sync(inTabForm(elements).filter(el => el.id !== 'b-risk' && el.containerId !== 'b-risk'), ['b-risk']);
+  elements = await all();
+  assert.deepEqual(entries(elements, 'a'), ['new', 'async']);
+  assert.deepEqual(legend(elements, 'b'), []);
+}
+
+async function theSameSceneSyncedTwiceChangesNothingTheSecondTime() {
+  await mcp.callOk('batch_create_elements', { elements: newAndAsync() });
+  await sync(inTabForm(await all()), []);
+  const scene = await all();
+  assert.ok(legend(scene, 'f').length > 0, 'the tab sends the legend back');
+  const before = await revisions();
+  const tab = await listen();
+  await sync(scene, []);
+  await sleep(100);
+  tab.close();
+  assert.deepEqual(tab.messages.map(m => m.type), ['elements_synced'], 'no legend message');
+  assert.deepEqual(await revisions(), before, 'no revision changed');
+  const rewritten = legend(await all(), 'f').filter(el => el.source !== 'frontend_sync' || el.version !== 1);
+  assert.deepEqual(rewritten.map(el => el.id), [], 'the server rewrote no legend element');
+}
+
+// The agent sees the drawing without the legend, and the legend comes back
+// after the agent changes or deletes a piece of it, like a part's line.
+async function theAgentWorksAroundTheLegend() {
+  await mcp.callOk('batch_create_elements', { elements: newAndAsync() });
+  const scene = await mcp.callOk('describe_scene');
+  assert.doesNotMatch(scene, /~legend/, 'describe does not show the legend');
+  assert.match(scene, /Total elements: 4\b/, 'nor count it');
+  const want = legend(await all(), 'f');
+  await mcp.callOk('update_element', { id: 'f~legend~new', x: 900 });
+  await mcp.callOk('delete_element', { id: 'f~legend~async~sample' });
+  const after = legend(await all(), 'f');
+  const geometry = els => els.map(el => [el.id, el.type, el.x, el.y]).sort();
+  assert.deepEqual(geometry(after), geometry(want), 'the legend is as the server draws it');
+}
+
+// A copied drawing gets a legend for its own frame, and pieces copied from the
+// original's legend go away.
+async function aCopiedDrawingGetsItsOwnLegend() {
+  await mcp.callOk('batch_create_elements', { elements: newAndAsync() });
+  const original = await all();
+  const ids = new Map(original.map(el => [el.id, el.id === 'f' ? 'g' : `${el.id}-copy`]));
+  const copy = original.map(el => ({
+    ...el,
+    id: ids.get(el.id),
+    x: el.x + 1000,
+    frameId: el.frameId ? ids.get(el.frameId) : el.frameId,
+    containerId: el.containerId ? ids.get(el.containerId) : el.containerId
+  }));
+  await sync([...original, ...copy], copy.map(el => el.id));
+  const elements = await all();
+  assert.deepEqual(entries(elements, 'f'), ['new', 'async']);
+  assert.deepEqual(entries(elements, 'g'), ['new', 'async']);
+  assert.equal(elements.filter(el => el.id.endsWith('-copy') && legendOf(el)).length, 0, 'no copied piece is left');
+  assertLegendPlaced(elements, 'g');
+}
+
+const cases = [
+  ['a drawing\'s legend lists only the marks it uses', aDrawingsLegendListsOnlyTheMarksItUses],
+  ['a sync that deletes the async arrow drops its entry', aSyncThatDeletesTheAsyncArrowDropsItsEntry],
+  ['a drawing without marks has no legend', aDrawingWithoutMarksHasNoLegend],
+  ['the legend the server draws is not the user\'s change', theLegendIsNotTheUsersChange],
+  ['the legend raises no layout problem', theLegendRaisesNoLayoutProblem],
+  ['deleting every mark removes the legend', deletingEveryMarkRemovesTheLegend],
+  ['two drawings have their own legends', twoDrawingsHaveTheirOwnLegends],
+  ['the same scene synced twice changes nothing the second time', theSameSceneSyncedTwiceChangesNothingTheSecondTime],
+  ['the agent works around the legend', theAgentWorksAroundTheLegend],
+  ['a copied drawing gets its own legend', aCopiedDrawingGetsItsOwnLegend]
+];
+
+let failed = 0;
+try {
+  for (const [name, fn] of cases) {
+    await clear();
+    try {
+      await fn();
+      console.log(`ok - ${name}`);
+    } catch (error) {
+      failed++;
+      console.log(`not ok - ${name}\n  ${error.stack.split('\n').slice(0, 4).join('\n  ')}`);
+    }
+  }
+} finally {
+  await mcp.kill();
+  endAll();
+  fs.rmSync(sandbox, { recursive: true, force: true });
+}
+if (failed) {
+  console.error(`${failed} legend check(s) failed`);
+  process.exit(1);
+}
+console.log('legend checks passed');
