@@ -1,0 +1,9 @@
+not ok - a frame the legend grows in a sync is not the user's change
+  AssertionError [ERR_ASSERTION]: the agent may still write: Error: The user changed the drawing "Flow" (frame f) in the browser after you last read it, so nothing was written. Read it again with describe_scene (CLI: describe), then redo your change on top of t
+  
+  true !== false
+  
+      at aFrameTheLegendGrowsInASyncIsNotTheUsersChange (file:///Users/leejuo/.t3/worktrees/excalidraw-architect/t3-a4e8ba6c-50168e36dde546bc/scripts/check-legend.mjs:622:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async file:///Users/leejuo/.t3/worktrees/excalidraw-architect/t3-a4e8ba6c-50168e36dde546bc/scripts/check-legend.mjs:660:7
+1 legend check(s) failed

@@ -604,6 +604,29 @@ async function theAgentCanNarrowADrawingWithALegend() {
   assert.equal((await all()).find(el => el.id === 'f').width, orders.x + orders.width + 40 - 100, 'the box stays inside');
 }
 
+// The user nudges the frame and puts it back, and the tab grows a labelled
+// box, so the server moves the legend down and grows the frame in that sync.
+// That growth is not the user's change. A frame the user really moves is.
+async function aFrameTheLegendGrowsInASyncIsNotTheUsersChange() {
+  await mcp.callOk('batch_create_elements', {
+    elements: [
+      { id: 'f', type: 'frame', name: 'Flow', x: 100, y: 100 },
+      { ...box('f-a', 'f', 140, 'pay NEW', { strokeColor: '#2f9e44' }), y: 140 }
+    ]
+  });
+  const before = (await all()).find(el => el.id === 'f');
+  // The tab grew the box by more than the frame's margin.
+  await sync(inTabForm(await all()).map(el => (el.id === 'f-a' ? { ...el, height: 120 } : el)), ['f', 'f-a']);
+  assert.ok((await all()).find(el => el.id === 'f').height > before.height, 'the legend grew the frame in the sync');
+  const written = await mcp.call('update_element', { id: 'f-a', backgroundColor: '#e9ecef' });
+  assert.equal(written.isError, false, `the agent may still write: ${written.text.slice(0, 200)}`);
+
+  await sync((await all()).map(el => (el.id === 'f' ? { ...el, x: el.x + 40 } : el)), ['f']);
+  const refused = await mcp.call('update_element', { id: 'f-a', backgroundColor: '#ffffff' });
+  assert.equal(refused.isError, true, 'a frame the user moves is the user\'s change');
+  assert.match(refused.text, /The user changed the drawing "Flow"/);
+}
+
 const cases = [
   ['a drawing\'s legend lists only the marks it uses', aDrawingsLegendListsOnlyTheMarksItUses],
   ['a sync that deletes the async arrow drops its entry', aSyncThatDeletesTheAsyncArrowDropsItsEntry],
@@ -622,7 +645,8 @@ const cases = [
   ['a copy through a file keeps a wrapped mark', aCopyThroughAFileKeepsAWrappedMark],
   ['a narrow drawing synced unchanged changes nothing', aNarrowDrawingSyncedUnchangedChangesNothing],
   ['planning again on its own result plans nothing', planningAgainOnItsOwnResultPlansNothing],
-  ['the agent can narrow a drawing with a legend', theAgentCanNarrowADrawingWithALegend]
+  ['the agent can narrow a drawing with a legend', theAgentCanNarrowADrawingWithALegend],
+  ['a frame the legend grows in a sync is not the user\'s change', aFrameTheLegendGrowsInASyncIsNotTheUsersChange]
 ];
 // LEGEND_CASES=<substring> runs only the cases whose name contains it.
 const only = process.env.LEGEND_CASES;

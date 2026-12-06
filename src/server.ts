@@ -1063,13 +1063,15 @@ interface DerivedChange {
   removed: string[];
 }
 
+const noChange = (): DerivedChange => ({ added: new Set(), changed: [], removed: [] });
+
 // Everything the server derives from the drawings, after every write and
 // sync: each part's line and each drawing's legend. Every write path calls
 // this, so none can leave one of them stale. `scope` names the drawings a
 // write touched; the legends of other drawings cannot have changed. A sync
-// leaves it out and every drawing is fitted.
-function fitDerived(scope?: ReadonlySet<string>): DerivedChange {
-  const change: DerivedChange = { added: new Set(), changed: [], removed: [] };
+// fits parts and legends itself, around reading the user's change.
+function fitDerived(scope: ReadonlySet<string>): DerivedChange {
+  const change = noChange();
   fitParts(change);
   fitLegends(change, scope);
   return change;
@@ -1394,10 +1396,14 @@ app.post('/api/elements/sync', (req: Request, res: Response) => {
     });
 
     // The tab fits parts as the user edits; this catches a tab that did not.
-    // It comes first, so a line or a legend the server redraws is never the
-    // user's change.
-    const derived = fitDerived();
-    drawingRevisions.afterSync(elements, userRecordsBefore && changedDrawings(userRecordsBefore, recordsOf(elements, userOwners!)));
+    // Parts are fitted before the user's change is read, so a line the server
+    // redraws is never the user's change. Legends are fitted after it, so
+    // neither is a legend nor the size its frame grows to.
+    const derived = noChange();
+    fitParts(derived);
+    const userFrames = userRecordsBefore && changedDrawings(userRecordsBefore, recordsOf(elements, userOwners!));
+    fitLegends(derived);
+    drawingRevisions.afterSync(elements, userFrames);
     logger.info(`Sync completed: ${successCount}/${frontendElements.length} elements synced`);
 
     // 3. Broadcast sync event to all WebSocket clients
