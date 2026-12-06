@@ -6,32 +6,32 @@ Running 4 tests using 1 worker
   server -> tab: elements_synced 
   server -> tab: element_deleted f~legend
   tab console error: Error processing WebSocket message: Error: Scene restore changed frame membership for orders
-    at RF (http://127.0.0.1:52933/assets/index-Jtzl3Hk2.js:349:24705)
-    at vxe (http://127.0.0.1:52933/assets/index-Jtzl3Hk2.js:349:26689)
-    at W (http://127.0.0.1:52933/assets/index-Jtzl3Hk2.js:349:3050
+    at RF (http://127.0.0.1:55377/assets/index-Jtzl3Hk2.js:349:24705)
+    at vxe (http://127.0.0.1:55377/assets/index-Jtzl3Hk2.js:349:26689)
+    at W (http://127.0.0.1:55377/assets/index-Jtzl3Hk2.js:349:3050
   tab console error: Scene load failed; backend sync is paused: Error: Scene restore changed frame membership for orders
-    at RF (http://127.0.0.1:52933/assets/index-Jtzl3Hk2.js:349:24705)
-    at vxe (http://127.0.0.1:52933/assets/index-Jtzl3Hk2.js:349:26689)
-    at W (http://127.0.0.1:52933/assets/index-Jtzl3Hk2.js:3
-  server -> tab: sync answered 200
+    at RF (http://127.0.0.1:55377/assets/index-Jtzl3Hk2.js:349:24705)
+    at vxe (http://127.0.0.1:55377/assets/index-Jtzl3Hk2.js:349:26689)
+    at W (http://127.0.0.1:55377/assets/index-Jtzl3Hk2.js:3
   server -> tab: element_deleted f~lege
+  server -> tab: sync answered 200
   server -> tab: element_deleted f~legend~new
   server -> tab: element_deleted f~lege
   server -> tab: element_deleted f~lege
   tab console error: Scene load failed; backend sync is paused: Error: Scene restore changed frame membership for orders
-    at RF (http://127.0.0.1:52933/assets/index-Jtzl3Hk2.js:349:24705)
-    at vxe (http://127.0.0.1:52933/assets/index-Jtzl3Hk2.js:349:26689)
-    at W (http://127.0.0.1:52933/assets/index-Jtzl3Hk2.js:3
+    at RF (http://127.0.0.1:55377/assets/index-Jtzl3Hk2.js:349:24705)
+    at vxe (http://127.0.0.1:55377/assets/index-Jtzl3Hk2.js:349:26689)
+    at W (http://127.0.0.1:55377/assets/index-Jtzl3Hk2.js:3
   server holds 3 elements [orders(rectangle, frameId f), billing(rectangle, frameId f), paid(arrow, frameId f)]
   Sync button enabled: false
   agent: PUT orders backgroundColor -> 200
   server -> tab: element_updated orders
   tab console error: Scene load failed; backend sync is paused: Error: Scene restore changed frame membership for orders
-    at RF (http://127.0.0.1:52933/assets/index-Jtzl3Hk2.js:349:24705)
-    at vxe (http://127.0.0.1:52933/assets/index-Jtzl3Hk2.js:349:26689)
-    at W (http://127.0.0.1:52933/assets/index-Jtzl3Hk2.js:3
+    at RF (http://127.0.0.1:55377/assets/index-Jtzl3Hk2.js:349:24705)
+    at vxe (http://127.0.0.1:55377/assets/index-Jtzl3Hk2.js:349:26689)
+    at W (http://127.0.0.1:55377/assets/index-Jtzl3Hk2.js:3
   Sync button enabled after the agent's write: false
-  ✘  1 .scratch/review-07/browser/select-all.spec.mjs:29:3 › a drawing with marks, select all and Delete: the tab keeps working (7.0s)
+  ✘  1 .scratch/review-07/browser/select-all.spec.mjs:29:3 › a drawing with marks, select all and Delete: the tab keeps working (7.6s)
   user: select all, Delete
   tab -> server: sync 3 elements [orders, billing, paid]
   server -> tab: elements_synced 
@@ -41,17 +41,17 @@ Running 4 tests using 1 worker
   agent: PUT orders backgroundColor -> 200
   server -> tab: element_updated orders
   tab console error: Error processing WebSocket message: Error: Scene restore changed frame membership for orders
-    at RF (http://127.0.0.1:52933/assets/index-Jtzl3Hk2.js:349:24705)
-    at vxe (http://127.0.0.1:52933/assets/index-Jtzl3Hk2.js:349:26689)
-    at W (http://127.0.0.1:52933/assets/index-Jtzl3Hk2.js:349:3050
+    at RF (http://127.0.0.1:55377/assets/index-Jtzl3Hk2.js:349:24705)
+    at vxe (http://127.0.0.1:55377/assets/index-Jtzl3Hk2.js:349:26689)
+    at W (http://127.0.0.1:55377/assets/index-Jtzl3Hk2.js:349:3050
   tab console error: Scene load failed; backend sync is paused: Error: Scene restore changed frame membership for orders
-    at RF (http://127.0.0.1:52933/assets/index-Jtzl3Hk2.js:349:24705)
-    at vxe (http://127.0.0.1:52933/assets/index-Jtzl3Hk2.js:349:26689)
-    at W (http://127.0.0.1:52933/assets/index-Jtzl3Hk2.js:3
+    at RF (http://127.0.0.1:55377/assets/index-Jtzl3Hk2.js:349:24705)
+    at vxe (http://127.0.0.1:55377/assets/index-Jtzl3Hk2.js:349:26689)
+    at W (http://127.0.0.1:55377/assets/index-Jtzl3Hk2.js:3
   Sync button enabled after the agent's write: false
   ✓  2 .scratch/review-07/browser/select-all.spec.mjs:29:3 › the same drawing without marks, select all and Delete: the tab keeps working (7.0s)
   user: click the frame border, Delete
-  tab -> server: sync 11 elements [orders, ViAKeu, billing, IJ_GuP, paid, ePSYo_, f~legend, f~lege, f~legend~new, f~lege, f~lege]
+  tab -> server: sync 11 elements [orders, 26wnlH, billing, DC72AK, paid, TrOMV7, f~legend, f~lege, f~legend~new, f~lege, f~lege]
   server -> tab: elements_synced 
   server -> tab: element_deleted f~legend
   server -> tab: element_deleted f~lege
@@ -59,17 +59,17 @@ Running 4 tests using 1 worker
   server -> tab: element_deleted f~legend~new
   server -> tab: element_deleted f~lege
   server -> tab: element_deleted f~lege
-  server holds 6 elements [orders(rectangle, frameId null), ViAKeu(text, frameId null), billing(rectangle, frameId null), IJ_GuP(text, frameId null), paid(arrow, frameId null), ePSYo_(text, frameId null)]
+  server holds 6 elements [orders(rectangle, frameId null), 26wnlH(text, frameId null), billing(rectangle, frameId null), DC72AK(text, frameId null), paid(arrow, frameId null), TrOMV7(text, frameId null)]
   Sync button enabled: true
   agent: PUT orders backgroundColor -> 200
   server -> tab: element_updated orders
   Sync button enabled after the agent's write: true
   ✓  3 .scratch/review-07/browser/select-all.spec.mjs:29:3 › a drawing with marks, select the frame and Delete: the tab keeps working (7.0s)
   user: click the frame border, Delete
-  tab -> server: sync 6 elements [orders, eHXACn, billing, NP4sfw, paid, R8WasY]
+  tab -> server: sync 6 elements [orders, oUABkt, billing, w9G5fq, paid, efyIcE]
   server -> tab: elements_synced 
   server -> tab: sync answered 200
-  server holds 6 elements [orders(rectangle, frameId null), eHXACn(text, frameId null), billing(rectangle, frameId null), NP4sfw(text, frameId null), paid(arrow, frameId null), R8WasY(text, frameId null)]
+  server holds 6 elements [orders(rectangle, frameId null), oUABkt(text, frameId null), billing(rectangle, frameId null), w9G5fq(text, frameId null), paid(arrow, frameId null), efyIcE(text, frameId null)]
   Sync button enabled: true
   agent: PUT orders backgroundColor -> 200
   server -> tab: element_updated orders
@@ -99,4 +99,4 @@ Running 4 tests using 1 worker
 
   1 failed
     .scratch/review-07/browser/select-all.spec.mjs:29:3 › a drawing with marks, select all and Delete: the tab keeps working 
-  3 passed (28.5s)
+  3 passed (29.2s)

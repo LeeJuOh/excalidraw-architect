@@ -12,7 +12,7 @@ ok  shrink frame f as far as it goes -> f:["async"] g:[]
 ok  align g1 and g2 -> f:["async"] g:[]
 ok  a free text "no test:" low in g -> f:["async"] g:["no-test"]
 ok  the note loses its mark -> f:["async"] g:[]
-ok  duplicate frame f with a box and the async arrow -> f:["async"] g:[] mxbbp3uefdo0y1n6fpc:[]
+ok  duplicate frame f with a box and the async arrow -> f:["async"] g:[] mxbcf5ni7kcgf517vj8:[]
 ok  draw one drawing with NEW -> f:["new"]
 query_elements {type: "rectangle"} ids: f1, f2
 update_element f~legend~new~sample text "RISK": isError true

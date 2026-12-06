@@ -5,7 +5,7 @@ arrow label after the first sync: x 427.2 y 231.1 width 105.6 height 37.8 textAl
 1 agent write(s) to the free text, then sync: arrow label moved by (-52.8, -18.9); half its size is (52.8, 18.9); box label moved by (0.0, 0.0)
 2 agent write(s) to the free text, then sync: arrow label moved by (-105.6, -37.8); half its size is (52.8, 18.9); box label moved by (0.0, 0.0)
 3 agent write(s) to the free text, then sync: arrow label moved by (-158.4, -56.7); half its size is (52.8, 18.9); box label moved by (0.0, 0.0)
-  ✘  1 .scratch/review-07/browser/drift.spec.mjs:23:1 › agent writes to another element do not move an arrow label in what the tab syncs (5.2s)
+  ✘  1 .scratch/review-07/browser/drift.spec.mjs:23:1 › agent writes to another element do not move an arrow label in what the tab syncs (5.3s)
 
 
   1) .scratch/review-07/browser/drift.spec.mjs:23:1 › agent writes to another element do not move an arrow label in what the tab syncs 

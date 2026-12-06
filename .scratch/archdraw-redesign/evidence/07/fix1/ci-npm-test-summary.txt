@@ -13,7 +13,7 @@ ok - a resource name outside the list is refused
 ok - a missing canvas guide fails startup with a reason
 ok - a missing skill folder fails startup with a reason
 All 13 stdio wire checks passed using node.
-Local bind check passed on port 32483 using node: default bind is IPv4 loopback only, duplicate startup fails, and HOST=:: is guarded.
+Local bind check passed on port 32797 using node: default bind is IPv4 loopback only, duplicate startup fails, and HOST=:: is guarded.
 data-dir: all assertions passed
 ok - session start needs --project
 ok - two session starts give two separate canvases; list and end work per key

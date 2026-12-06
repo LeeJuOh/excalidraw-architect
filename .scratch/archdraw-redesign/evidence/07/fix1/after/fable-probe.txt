@@ -6,7 +6,7 @@ entries: ["new","async","unknown"]
 arrow label as the tab measured it: x 225.3 y 193.3 width 149.3 height 113.4 -> bottom 306.7; text "결제 승인 요청 NEW\nasync ·\npayment.authorize.requ\nested\nunknown: retried on\ntimeout?"
 boxes bottom: 280; legend rule y 347; first legend row y 363..381
 tab sent the label with frameId "f"
-  ✓   1 .scratch/review-07/browser/probe.spec.mjs:100:1 › the legend does not cover the label of an arrow on the bottom row (1.9s)
+  ✓   1 .scratch/review-07/browser/probe.spec.mjs:100:1 › the legend does not cover the label of an arrow on the bottom row (2.0s)
 after the user took NEW off: ["async"]
 agent write before reading again: 409 stale_drawing
 after the user added CHANGED: ["changed","async"]; legend messages ["initial_elements f~legend,f~legend~new~sample,f~legend~new,f~legend~async~sample,f~legend~async","elements_batch_created f~legend~async~sample,f~legend~async","element_deleted f~legend~new~sample","element_deleted f~legend~new","elements_batch_created f~legend~changed~sample,f~legend~changed,f~legend~async~sample,f~legend~async"]
@@ -27,23 +27,23 @@ after the drag: {"frame":"160,230 800x300","pieces":5,"ruleY":450,"bottom":410,"
 resync: legend messages []
   ✓   6 .scratch/review-07/browser/probe.spec.mjs:303:1 › the user drags the frame: the legend goes with the drawing and nothing is rewritten after (5.4s)
 frame f: entries ["new","async"] {"frame":"100,100 800x300","pieces":5,"ruleY":320,"bottom":280,"insideFrame":true,"allInFrame":true}
-frame 2-IEFssb: entries [] {"frame":"110,110 800x300","pieces":0,"bottom":290,"insideFrame":true,"allInFrame":true}
+frame R8THOXY9: entries [] {"frame":"110,110 800x300","pieces":0,"bottom":290,"insideFrame":true,"allInFrame":true}
    f                      frame     frameId null     container          stroke solid text ""
    orders                 rectangle frameId f        container          stroke solid text ""
-   mHAnZh8Sa2_w2mcAh41qX  text      frameId f        container orders   stroke solid text "주문 알림 NEW\nservice · order-api"
+   4OWLf5zB2E2G4_pCluxoG  text      frameId f        container orders   stroke solid text "주문 알림 NEW\nservice · order-api"
    billing                rectangle frameId f        container          stroke solid text ""
-   1-W-SooZ-MHgXZep9uMUF  text      frameId f        container billing  stroke solid text "billing\nservice · billing"
+   0OQF8VFfh6vVIUuVD_9rq  text      frameId f        container billing  stroke solid text "billing\nservice · billing"
    paid                   arrow     frameId f        container          stroke dashed text ""
-   Gxwjo9ou11PwfT9YcrHrc  text      frameId f        container paid     stroke solid text "결제 알림\nasync · payment.paid"
+   YNTrg4p_UwhKd4lQvrZDM  text      frameId f        container paid     stroke solid text "결제 알림\nasync · payment.paid"
    f~legend               line      frameId f        container          stroke solid text ""
    f~legend~new~sample    rectangle frameId f        container          stroke solid text ""
    f~legend~new           text      frameId f        container          stroke solid text "added"
    f~legend~async~sample  line      frameId f        container          stroke dashed text ""
    f~legend~async         text      frameId f        container          stroke solid text "async"
-   BXhViFPqUyyBjYb_vfG_D  rectangle frameId 2-IEFssb container          stroke solid text ""
-   YDpX5PhbAK9op5FcLNzEq  rectangle frameId 2-IEFssb container          stroke solid text ""
-   RFSD8C4L4tK2I1fsjgF7O  arrow     frameId 2-IEFssb container          stroke dashed text ""
-   2-IEFssbxyyNCkbD2h2Vz  frame     frameId null     container          stroke solid text ""
+   6Ng0oAQGW54_6_W5IWBRE  rectangle frameId R8THOXY9 container          stroke solid text ""
+   3WSBxMCgzcB7NEXZ-Jfq7  rectangle frameId R8THOXY9 container          stroke solid text ""
+   4m8RAO_zo1IALPpzkFfOx  arrow     frameId R8THOXY9 container          stroke dashed text ""
+   R8THOXY9UuOTPXowbPas7  frame     frameId null     container          stroke solid text ""
    the tab's last sync sent 21 elements, userChangedIds 9
 legend pieces under another id: 0; legend messages []
   ✘   7 .scratch/review-07/browser/probe.spec.mjs:333:1 › the user duplicates the frame: each drawing has one legend of its own (4.2s)
@@ -59,7 +59,7 @@ agent write after the tab only opened and synced: 200
 legend rule y after each of five syncs with no user edit: 330 (arrow lowest 289.50, boxes 180), 330 (arrow lowest 289.50, boxes 180), 330 (arrow lowest 289.50, boxes 180), 330 (arrow lowest 289.50, boxes 180), 330 (arrow lowest 289.50, boxes 180)
   ✓  11 .scratch/review-07/browser/probe.spec.mjs:426:3 › control: an arrow bound to nothing is the lowest edge, and the legend stays put sync after sync (6.1s)
 legend rule y after each of five syncs with no user edit: 220 (arrow lowest 180.00, boxes 180), 220 (arrow lowest 180.00, boxes 180), 220 (arrow lowest 180.00, boxes 180), 220 (arrow lowest 180.00, boxes 180), 220 (arrow lowest 180.00, boxes 180)
-  ✓  12 .scratch/review-07/browser/probe.spec.mjs:426:3 › control: an arrow bound at its start only is the lowest edge, and the legend stays put sync after sync (6.1s)
+  ✓  12 .scratch/review-07/browser/probe.spec.mjs:426:3 › control: an arrow bound at its start only is the lowest edge, and the legend stays put sync after sync (6.2s)
 
 
   1) .scratch/review-07/browser/probe.spec.mjs:333:1 › the user duplicates the frame: each drawing has one legend of its own 
