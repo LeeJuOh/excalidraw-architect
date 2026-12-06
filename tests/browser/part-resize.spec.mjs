@@ -317,3 +317,115 @@ test('a filled cylinder shows the Fill controls, and the fill style the user pic
   expect([body.backgroundColor, body.customData.archdraw.backgroundColor]).toEqual(['transparent', '#ffffff']);
   cylinders(await serverScene(request));
 });
+
+// --- second review ----------------------------------------------------------
+
+const BODY_HIT_FILL = 'rgba(255, 255, 255, 0)';
+const plain = (id, x, more = {}) => ({ id, type: 'rectangle', x, y: 300, width: 100, height: 60, ...S, ...more });
+const partT = kind => ({
+  id: 't', type: 'rectangle', x: 320, y: 120, width: 200, height: kind === 'queue' ? 60 : 80, label: { text: 'T', fontSize: 16 }, ...S,
+  ...(kind ? { customData: { archdraw: { part: kind } } } : {}),
+});
+
+async function openWith(page, request, elements) {
+  await page.goto('about:blank');
+  expect((await request.post('/api/elements/sync', { data: { elements: [] } })).ok()).toBeTruthy();
+  expect((await request.post('/api/elements/batch', { data: { elements } })).ok()).toBeTruthy();
+  await page.goto('/');
+  await expect(syncButton(page)).toBeEnabled();
+  await page.waitForTimeout(250);
+}
+
+async function layerAction(page, x, y, name) {
+  const origin = await page.locator('canvas.interactive').boundingBox();
+  await page.mouse.click(origin.x + x, origin.y + y, { button: 'right' });
+  await page.getByText(name, { exact: true }).first().click();
+  await page.waitForTimeout(150);
+}
+
+const orderOf = async page => (await peekTab(page)).filter(e => e.type !== 'text' && !e.isDeleted).map(e => e.id);
+
+// A line the tab moves beside its body takes a new place in the order, so
+// Undo and Redo put the body back where a plain box would go.
+test('the user changes a part\'s layer and undoes it: the order is as before, and Redo is as after', async ({ page, request }) => {
+  test.setTimeout(120000);
+  const lineFirst = { cylinder: ['t~deco', 't'], queue: ['t', 't~deco'] };
+  const undo = [
+    ['cylinder', 'Send to back', true],
+    ['cylinder', 'Send to back', false],
+    ['queue', 'Send to back', true],
+    ['queue', 'Send backward', true],
+  ];
+  for (const [kind, action, withC] of undo) {
+    await openWith(page, request, [plain('a', 40), plain('b', 180), partT(kind), ...(withC ? [plain('c', 560)] : [])]);
+    await layerAction(page, 420, 150, action);
+    await page.getByRole('button', { name: 'Undo' }).click();
+    await page.waitForTimeout(150);
+    expect(await orderOf(page), `${kind}, ${action}, Undo`).toEqual(['a', 'b', ...lineFirst[kind], ...(withC ? ['c'] : [])]);
+  }
+  const redo = [['cylinder', 'Bring to front'], ['queue', 'Bring to front'], ['cylinder', 'Bring forward']];
+  for (const [kind, action] of redo) {
+    await openWith(page, request, [plain('a', 40), plain('b', 180), partT(kind), plain('c', 560)]);
+    await layerAction(page, 420, 150, action);
+    await page.getByRole('button', { name: 'Undo' }).click();
+    await page.waitForTimeout(150);
+    await page.getByRole('button', { name: 'Redo' }).click();
+    await page.waitForTimeout(150);
+    expect(await orderOf(page), `${kind}, ${action}, Undo, Redo`).toEqual(['a', 'b', 'c', ...lineFirst[kind]]);
+  }
+});
+
+// A part's line belongs to the groups of its body, so a group moves, copies
+// and undoes as one.
+test('the user moves and copies a group that holds a cylinder: its line stays in the group beside the body', async ({ page, request }) => {
+  await openWith(page, request, [
+    { id: 'b', type: 'rectangle', x: 340, y: 120, width: 120, height: 80, ...S, groupIds: ['g1'] },
+    { id: 'gdb', type: 'rectangle', x: 480, y: 120, width: 200, height: 80, ...S, customData: { archdraw: { part: 'cylinder' } }, groupIds: ['g1'] },
+    plain('c', 420, { y: 240, width: 160, height: 80 }),
+    plain('d', 740, { y: 120, width: 120, height: 80 }),
+  ]);
+  const snap = async () => (await peekTab(page)).filter(e => !e.isDeleted).map(e => `${e.id}:${(e.groupIds ?? []).join()}`);
+  const group = ['b:g1', 'gdb~deco:g1', 'gdb:g1'];
+  expect(await snap()).toEqual([...group, 'c:', 'd:']);
+  await layerAction(page, 380, 160, 'Bring to front');
+  expect(await snap(), 'to front').toEqual(['c:', 'd:', ...group]);
+  await layerAction(page, 380, 160, 'Send to back');
+  expect(await snap(), 'to back').toEqual([...group, 'c:', 'd:']);
+  await layerAction(page, 380, 160, 'Bring forward');
+  expect(await snap(), 'forward').toEqual(['c:', ...group, 'd:']);
+  const origin = await page.locator('canvas.interactive').boundingBox();
+  await page.mouse.click(origin.x + 380, origin.y + 160);
+  await page.keyboard.press('ControlOrMeta+d');
+  await page.waitForTimeout(250);
+  const copied = await peekTab(page);
+  expect(linesBesideBodies(copied)).toHaveLength(2);
+  for (const body of copied.filter(e => e.customData?.archdraw?.part)) {
+    expect(copied.find(e => e.id === `${body.id}~deco`).groupIds, `the line of ${body.id}`).toEqual(body.groupIds);
+  }
+  await page.getByRole('button', { name: 'Undo' }).click();
+  await page.waitForTimeout(250);
+  expect(await snap(), 'the copy undone').toEqual(['c:', ...group, 'd:']);
+});
+
+// The fill that makes a filled cylinder's inside clickable is the tab's own.
+test('a filled cylinder\'s SVG export does not carry the tab-only fill', async ({ page, request }) => {
+  expect((await peekTab(page)).find(e => e.id === 'db').backgroundColor, 'the tab-only fill is not sent').toBe('transparent');
+  const response = await request.post('/api/export/image', { data: { format: 'svg' }, timeout: 40000 });
+  expect(response.ok(), await response.text()).toBeTruthy();
+  const svg = (await response.json()).data;
+  expect(svg).toContain('<svg');
+  expect(svg.replace(/\s/g, '')).not.toContain(BODY_HIT_FILL.replace(/\s/g, ''));
+});
+
+// A fill with zero alpha paints nothing, so the cylinder is hollow: a click
+// inside it selects nothing, as on a transparent box.
+test('a cylinder filled with a zero-alpha colour is hollow in the tab', async ({ page, request }) => {
+  for (const [i, color] of ['#00000000', '#fff0'].entries()) {
+    const id = `hex${i}`;
+    await openWith(page, request, [{ id, type: 'rectangle', x: 300, y: 200, width: 240, height: 100, ...S, strokeColor: '#1971c2', backgroundColor: color, customData: { archdraw: { part: 'cylinder' } } }]);
+    const origin = await page.locator('canvas.interactive').boundingBox();
+    await page.mouse.click(origin.x + 420, origin.y + 250);
+    await page.waitForTimeout(200);
+    expect(await page.getByRole('region', { name: 'Selected shape actions' }).count(), `${color}: a click inside`).toBe(0);
+  }
+});

@@ -180,6 +180,8 @@ function App(): JSX.Element {
       collectUserChanges(api)
       api.updateScene(scene)
       serverNoncesRef.current = noncesOf(api.getSceneElementsIncludingDeleted())
+      // The scene the tab just set is not an edit made during the hold.
+      seenNoncesRef.current = new Map(serverNoncesRef.current)
     } finally {
       releaseAutoSync()
     }
@@ -473,7 +475,7 @@ function App(): JSX.Element {
           if (data.requestId) {
             try {
               if (!canSyncScene()) throw new Error('Scene is not fully loaded; export is paused')
-              let elements = excalidrawAPI.getSceneElements()
+              let elements: readonly ExcalidrawElement[] = withoutBodyHitFill(excalidrawAPI.getSceneElements())
               const appState = excalidrawAPI.getAppState()
               const files = excalidrawAPI.getFiles()
               const found = data.frameId ? elements.find(el => el.id === data.frameId) : undefined

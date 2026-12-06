@@ -32,6 +32,7 @@ export interface PartElement {
   isDeleted?: boolean;
   points?: readonly (readonly [number, number])[];
   containerId?: string | null;
+  groupIds?: readonly string[];
   customData?: Record<string, any> | null;
 }
 
@@ -53,6 +54,8 @@ export interface Decoration {
   points: Point[];
   angle: number;
   frameId: string | null;
+  // The body's groups, so a group that holds a part moves and copies as one.
+  groupIds: string[];
   strokeColor: string;
   backgroundColor: string;
   fillStyle: string;
@@ -111,10 +114,14 @@ export const BODY_HIT_FILL = 'rgba(255, 255, 255, 0)';
 const shown = (color: string | undefined): string | undefined =>
   color && color !== 'transparent' && color !== BODY_HIT_FILL ? color : undefined;
 
+// A fill that paints nothing: transparent, or a hex colour with zero alpha.
+const paintsNothing = (color: string): boolean =>
+  color === 'transparent' || /^#([0-9a-f]{3}0|[0-9a-f]{6}00)$/i.test(color);
+
 // The fill a cylinder body has in the tab: BODY_HIT_FILL while its line
 // shows a fill, transparent otherwise.
 export const tabBodyFill = (body: PartElement): string =>
-  partColors(body).backgroundColor === 'transparent' ? 'transparent' : BODY_HIT_FILL;
+  paintsNothing(partColors(body).backgroundColor) ? 'transparent' : BODY_HIT_FILL;
 
 // The colours the reader sees on a part.
 export function partColors(body: PartElement): { strokeColor: string; backgroundColor: string } {
@@ -133,7 +140,8 @@ export function withNamedColors<T extends Pick<PartElement, 'type' | 'isDeleted'
   const colors: Partial<BodyData> = {};
   for (const key of ['strokeColor', 'backgroundColor'] as const) {
     const color = named[key];
-    if (typeof color === 'string') colors[key] = color;
+    // BODY_HIT_FILL is the tab's own. Named, it means what it paints.
+    if (typeof color === 'string') colors[key] = color === BODY_HIT_FILL ? 'transparent' : color;
   }
   if (Object.keys(colors).length === 0) return body;
   return { ...body, customData: { ...body.customData, archdraw: { ...body.customData!.archdraw, ...colors } } };
@@ -219,6 +227,7 @@ export function decorationFor(body: PartElement): Decoration {
     points: abs.map(([x, y]) => [x - x0, y - y0]),
     angle,
     frameId: body.frameId ?? null,
+    groupIds: [...(body.groupIds ?? [])],
     strokeColor: colors.strokeColor,
     backgroundColor: kind === 'cylinder' ? colors.backgroundColor : 'transparent',
     fillStyle: body.fillStyle ?? 'solid',
@@ -239,6 +248,7 @@ function fits(el: PartElement, want: Decoration): boolean {
   if (!close(el.x, want.x) || !close(el.y, want.y) || !close(el.width, want.width) ||
       !close(el.height, want.height) || !close(el.angle ?? 0, want.angle)) return false;
   if ((el.frameId ?? null) !== want.frameId) return false;
+  if ((el.groupIds ?? []).join() !== want.groupIds.join()) return false;
   for (const key of ['strokeColor', 'backgroundColor', 'fillStyle', 'strokeWidth', 'strokeStyle', 'roughness', 'opacity'] as const) {
     if (el[key] !== want[key]) return false;
   }
