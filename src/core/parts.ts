@@ -116,7 +116,7 @@ const shown = (color: string | undefined): string | undefined =>
 
 // A fill that paints nothing: transparent, or a hex colour with zero alpha.
 const paintsNothing = (color: string): boolean =>
-  color === 'transparent' || /^#([0-9a-f]{3}0|[0-9a-f]{6}00)$/i.test(color);
+  color === 'transparent' || color === BODY_HIT_FILL || /^#([0-9a-f]{3}0|[0-9a-f]{6}00)$/i.test(color);
 
 // The fill a cylinder body has in the tab: BODY_HIT_FILL while its line
 // shows a fill, transparent otherwise.
