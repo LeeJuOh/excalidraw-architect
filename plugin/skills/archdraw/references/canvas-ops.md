@@ -71,10 +71,10 @@ Both interfaces take the same agent-friendly shape and normalise it:
   frame moves, and deletes them with the frame. A `frameId` that names no
   frame, or a frame inside a frame, rejects the whole batch.
 - **Diagram reference** — a box that zooms into another diagram carries
-  `"link": "?element=<target frame id>"`.
+  `"link": "?element=<target frame id>"` (see **Diagram references** below).
 - **Evidence** — `"evidence": {"tag": "code"|"design"|"log", "path": ..., "quote": ...}`.
   `code` needs both `path` and `quote`. A wrong one refuses the whole write;
-  the error says how to fix it (`references/zoom-levels.md`, "Evidence tags").
+  the error says how to fix it (see **Evidence** below).
   A restore, import or duplicate is not refused; its result lists the
   evidence that no longer checks out first, and the same section says what to
   do with it.
@@ -97,6 +97,56 @@ Send them in the order `guide://canvas` sets out.
    one `apply` patch. **Bound arrows re-route themselves** when their endpoints
    move or resize; do not delete and recreate them.
 3. `get_canvas_screenshot` (`screenshot`) and look at the image.
+
+## Diagram references
+
+A box that zooms into another diagram carries the target in its `link` field
+as `?element=<target frame id>`. To navigate, read that value and move the
+viewport to the frame it names. The reference is by id, not by frame name, so
+it survives renaming and copying.
+
+When the user asks to see the inside of something, look for that diagram on
+the canvas first: if it is there, move the viewport to it; draw it only when
+it is not. If a reference points at a frame that is not on the canvas — a file
+saved with only part of the canvas — say so and draw it anew or ask. Do not
+substitute a different diagram that happens to have the same name.
+
+## Evidence
+
+Every line and every value you draw carries one evidence tag in its
+`evidence` field. Tags are element data, not something drawn: you, the server
+and `describe` read them; the user sees only the lines and labels.
+
+- **`code`** — `path`, relative to the project root, and `quote`: code text
+  that shows the relationship and appears exactly once in that file (spaces
+  and line breaks may differ). The server checks the quote against the file
+  as it is now and refuses the whole write when the file or the quote is
+  wrong; nothing is created or changed. Then correct the quote — when it
+  appears more than once, add the text right next to it — or, if you cannot
+  confirm the relationship in code, drop the `code` evidence and mark the line
+  as not confirmed, the way `guide://canvas` says. The server checks only that
+  the text is there, never whether it proves the relationship; that judgement
+  is yours.
+- **`design`** — agreed or under discussion, not in the code yet: a migration
+  plan, a contract being negotiated, a change proposal. Not checked. Tagged
+  `code`, such a line is refused, because the code is not there yet. A
+  relationship you expect in the code but cannot find is not confirmed, not
+  `design`.
+- **`log`** — an actual recorded occurrence, as in an incident timeline. Not
+  checked.
+
+**What proves what.** A build file, a module declaration or a directory
+convention proves *depends on* and nothing more. "Calls", "subscribes to" and
+"handles the failure of" are confirmed only by the calling, subscribing or
+handling line of code. A dependency inferred from imports alone is not
+confirmed.
+
+**After a restore, import or duplicate.** The result opens with the elements
+whose evidence no longer checks out. For each, search the project for the
+same code. Found — elsewhere, or now in more than one place — correct `path`
+and `quote` so they point at one place, and tell the user what changed. Not
+found — ask the user whether that relationship is gone from the code before
+you change the line.
 
 ## CLI fallback
 
