@@ -1,0 +1,113 @@
+
+Running 4 tests using 1 worker
+
+three agent writes to the note, then sync: arrowLabel moved by (0.0, 0.0); half its size is (52.8, 18.9)
+three agent writes to the note, then sync: boxLabel moved by (0.0, 0.0); half its size is (64.6, 21.6)
+three agent writes to the note, then sync: centredText moved by (0.0, 0.0); half its size is (49.1, 13.5)
+reload, then sync: arrowLabel moved by (0.0, 0.0); half its size is (52.8, 18.9)
+reload, then sync: boxLabel moved by (0.0, 0.0); half its size is (64.6, 21.6)
+reload, then sync: centredText moved by (0.0, 0.0); half its size is (49.1, 13.5)
+  ✓  1 tests/browser/label-position.spec.mjs:52:1 › agent writes to another element and a reload do not move the labels and texts the tab laid out (5.2s)
+three recolours and a frame move, then sync: title centre x 520.0, want 520
+three recolours and a frame move, then sync: right end x 820.0, want 820
+three recolours and a frame move, then sync: middle centre x 520.0, want 520
+three recolours and a frame move, then sync: middle centre y 240.0, want 240
+reload, then sync: title centre x 520.0, want 520
+reload, then sync: right end x 820.0, want 820
+reload, then sync: middle centre x 520.0, want 520
+reload, then sync: middle centre y 240.0, want 240
+  ✓  2 tests/browser/label-position.spec.mjs:84:1 › the agent recolours texts and moves their frame before the tab syncs: each stays at the point the agent gave (1.6s)
+rewrite, recolour, then sync: width 98.2 -> 268.1; centre moved by -49.1
+rewrite back, reload, then sync: width 98.2 -> 98.2; centre moved by -183.1
+  ✘  3 tests/browser/label-position.spec.mjs:134:1 › the agent rewrites a centred text and recolours it before the tab syncs: it keeps its centre, and through a reload (1.5s)
+arrowLabel: width 105.6 -> 181.1; centre moved by (0.0, 0.0)
+centredText: width 98.2 -> 268.1; centre moved by (-49.1, 0.0)
+  ✘  4 tests/browser/label-position.spec.mjs:165:1 › the agent rewrites the arrow label and the centred text: the tab measures each again around the same centre (1.2s)
+
+
+  1) tests/browser/label-position.spec.mjs:134:1 › the agent rewrites a centred text and recolours it before the tab syncs: it keeps its centre, and through a reload 
+
+    Error: rewrite, recolour, then sync: the centre moved by -49.1
+
+    expect(received).toBeLessThan(expected)
+
+    Expected: < 1
+    Received:   49.0799560546875
+
+      145 |     const moved = centre(now) - centre(start);
+      146 |     console.log(`${step}: width ${start.width.toFixed(1)} -> ${now.width.toFixed(1)}; centre moved by ${moved.toFixed(1)}`);
+    > 147 |     expect.soft(Math.abs(moved), `${step}: the centre moved by ${moved.toFixed(1)}`).toBeLessThan(1);
+          |                                                                                      ^
+      148 |   };
+      149 |
+      150 |   expect((await request.fetch('/api/elements/title', { method: 'PUT', data: { text: 'Order flow, with a longer title' } })).status()).toBe(200);
+        at expectCentred (/Users/leejuo/.t3/worktrees/excalidraw-architect/t3-99bb2fde-96901d4736fb88f0/tests/browser/label-position.spec.mjs:147:86)
+        at /Users/leejuo/.t3/worktrees/excalidraw-architect/t3-99bb2fde-96901d4736fb88f0/tests/browser/label-position.spec.mjs:157:3
+
+    Error: rewrite back, reload, then sync: the centre moved by -183.1
+
+    expect(received).toBeLessThan(expected)
+
+    Expected: < 1
+    Received:   183.1197967529297
+
+      145 |     const moved = centre(now) - centre(start);
+      146 |     console.log(`${step}: width ${start.width.toFixed(1)} -> ${now.width.toFixed(1)}; centre moved by ${moved.toFixed(1)}`);
+    > 147 |     expect.soft(Math.abs(moved), `${step}: the centre moved by ${moved.toFixed(1)}`).toBeLessThan(1);
+          |                                                                                      ^
+      148 |   };
+      149 |
+      150 |   expect((await request.fetch('/api/elements/title', { method: 'PUT', data: { text: 'Order flow, with a longer title' } })).status()).toBe(200);
+        at expectCentred (/Users/leejuo/.t3/worktrees/excalidraw-architect/t3-99bb2fde-96901d4736fb88f0/tests/browser/label-position.spec.mjs:147:86)
+        at /Users/leejuo/.t3/worktrees/excalidraw-architect/t3-99bb2fde-96901d4736fb88f0/tests/browser/label-position.spec.mjs:162:3
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/label-position-the-agent-r-f4e64-centre-and-through-a-reload/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/label-position-the-agent-r-f4e64-centre-and-through-a-reload/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/label-position-the-agent-r-f4e64-centre-and-through-a-reload/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/label-position-the-agent-r-f4e64-centre-and-through-a-reload/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) tests/browser/label-position.spec.mjs:165:1 › the agent rewrites the arrow label and the centred text: the tab measures each again around the same centre 
+
+    Error: centredText's centre moved by (-49.1, 0.0)
+
+    expect(received).toBeLessThan(expected)
+
+    Expected: < 1
+    Received:   49.0799560546875
+
+      188 |     const moved = { x: is.x + is.width / 2 - (was.x + was.width / 2), y: is.y + is.height / 2 - (was.y + was.height / 2) };
+      189 |     console.log(`${name}: width ${was.width.toFixed(1)} -> ${is.width.toFixed(1)}; centre moved by (${moved.x.toFixed(1)}, ${moved.y.toFixed(1)})`);
+    > 190 |     expect.soft(Math.abs(moved.x) + Math.abs(moved.y), `${name}'s centre moved by (${moved.x.toFixed(1)}, ${moved.y.toFixed(1)})`).toBeLessThan(1);
+          |                                                                                                                                    ^
+      191 |   }
+      192 | });
+      193 |
+        at /Users/leejuo/.t3/worktrees/excalidraw-architect/t3-99bb2fde-96901d4736fb88f0/tests/browser/label-position.spec.mjs:190:132
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/label-position-the-agent-r-19eb4-gain-around-the-same-centre/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/label-position-the-agent-r-19eb4-gain-around-the-same-centre/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/label-position-the-agent-r-19eb4-gain-around-the-same-centre/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/label-position-the-agent-r-19eb4-gain-around-the-same-centre/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2 failed
+    tests/browser/label-position.spec.mjs:134:1 › the agent rewrites a centred text and recolours it before the tab syncs: it keeps its centre, and through a reload 
+    tests/browser/label-position.spec.mjs:165:1 › the agent rewrites the arrow label and the centred text: the tab measures each again around the same centre 
+  2 passed (10.1s)

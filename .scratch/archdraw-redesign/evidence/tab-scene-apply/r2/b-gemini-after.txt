@@ -1,0 +1,14 @@
+
+Running 4 tests using 1 worker
+
+B5a alertCount=0 syncDisabled=false errors=[]
+  ✓  1 browser-probes.spec.mjs:198:1 › B5a: select-all Delete then agent updates box in f before autosync (1.5s)
+B5b alertCount=0 syncDisabled=false errors=[]
+  ✓  2 browser-probes.spec.mjs:231:1 › B5b: select-all Delete then agent creates box in f before autosync (853ms)
+B6 afterDelete: alert=0 syncDisabled=false els=orders(f:null), billing(f:null), paid(f:null)
+B6 afterUndo(no agent write): alert=0 els=f(frame,f:null), orders(rectangle,f:f), KLwK4TTm5NrRHfn9RKlZa(text,f:f), billing(rectangle,f:f), FFuUxQVjXA3SSZ0VrIhvX(text,f:f), paid(arrow,f:f), IGmIszSUn7jy4MXbV4Uat(text,f:f)
+  ✓  3 browser-probes.spec.mjs:260:1 › B6: select-all Delete on drawing with legend (sync + undo) (3.8s)
+B16 alert=0 syncDisabled=false errors=[]
+  ✓  4 browser-probes.spec.mjs:619:1 › B16: delete frame only then agent updates box before autosync (778ms)
+
+  4 passed (7.4s)

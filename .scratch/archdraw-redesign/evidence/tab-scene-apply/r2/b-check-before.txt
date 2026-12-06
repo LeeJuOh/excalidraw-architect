@@ -1,0 +1,80 @@
+
+Running 3 tests using 1 worker
+
+the tab syncs after Delete: orders(rectangle, frameId null), billing(rectangle, frameId null), paid(arrow, frameId null)
+the server holds after Delete: orders(rectangle, frameId null), billing(rectangle, frameId null), paid(arrow, frameId null)
+the server holds after the agent's box and a sync: orders(rectangle, frameId null), billing(rectangle, frameId null), paid(arrow, frameId null), later(rectangle, frameId null), oUaBkFQZeJoBLtlQ-FiQ9(text, frameId null)
+  ✓  1 tests/browser/select-all-delete.spec.mjs:34:1 › the user selects all and presses Delete, then the agent draws a new box: the tab keeps syncing (3.0s)
+the server holds after Undo: f(frame, frameId null), orders(rectangle, frameId f), IcI6KwDinFSwdu0t0z0k7(text, frameId f), billing(rectangle, frameId f), VwZos04g5QDK1w28jOA4O(text, frameId f), paid(arrow, frameId f), f58YSicnAF7VOMZS2nUna(text, frameId f)
+  ✓  2 tests/browser/select-all-delete.spec.mjs:74:1 › the user selects all, presses Delete, then Undo: the frame comes back holding its boxes and arrow (2.9s)
+the server holds after Undo: f(frame, frameId null), orders(rectangle, frameId null), QrFsR9uWkiMuKIhBfbyzo(text, frameId null), billing(rectangle, frameId null), DhMjb4DxyTXAxEmJdpJMD(text, frameId null), paid(arrow, frameId null), -9BFb332diUpn1bQDSXUe(text, frameId null), later(rectangle, frameId null), SxUo2yUO042NScWbSXLLB(text, frameId null)
+  ✘  3 tests/browser/select-all-delete.spec.mjs:99:1 › the user selects all, presses Delete, the agent draws a new box, then Undo: the frame comes back holding its boxes and arrow (3.5s)
+
+
+  1) tests/browser/select-all-delete.spec.mjs:99:1 › the user selects all, presses Delete, the agent draws a new box, then Undo: the frame comes back holding its boxes and arrow 
+
+    Error: orders is back in the frame
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "f"
+    Received: null
+
+      123 |   const restored = await serverScene(request);
+      124 |   console.log(`the server holds after Undo: ${describe(restored)}`);
+    > 125 |   for (const id of ['orders', 'billing', 'paid']) expect.soft(restored.find(el => el.id === id)?.frameId ?? null, `${id} is back in the frame`).toBe('f');
+          |                                                                                                                                                 ^
+      126 |   expect(restored.find(el => el.id === 'later')?.frameId ?? null, 'the agent\'s box stays outside the frame').toBe(null);
+      127 |   await expect(warning(page)).toHaveCount(0);
+      128 | });
+        at /Users/leejuo/.t3/worktrees/excalidraw-architect/t3-99bb2fde-96901d4736fb88f0/tests/browser/select-all-delete.spec.mjs:125:145
+
+    Error: billing is back in the frame
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "f"
+    Received: null
+
+      123 |   const restored = await serverScene(request);
+      124 |   console.log(`the server holds after Undo: ${describe(restored)}`);
+    > 125 |   for (const id of ['orders', 'billing', 'paid']) expect.soft(restored.find(el => el.id === id)?.frameId ?? null, `${id} is back in the frame`).toBe('f');
+          |                                                                                                                                                 ^
+      126 |   expect(restored.find(el => el.id === 'later')?.frameId ?? null, 'the agent\'s box stays outside the frame').toBe(null);
+      127 |   await expect(warning(page)).toHaveCount(0);
+      128 | });
+        at /Users/leejuo/.t3/worktrees/excalidraw-architect/t3-99bb2fde-96901d4736fb88f0/tests/browser/select-all-delete.spec.mjs:125:145
+
+    Error: paid is back in the frame
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "f"
+    Received: null
+
+      123 |   const restored = await serverScene(request);
+      124 |   console.log(`the server holds after Undo: ${describe(restored)}`);
+    > 125 |   for (const id of ['orders', 'billing', 'paid']) expect.soft(restored.find(el => el.id === id)?.frameId ?? null, `${id} is back in the frame`).toBe('f');
+          |                                                                                                                                                 ^
+      126 |   expect(restored.find(el => el.id === 'later')?.frameId ?? null, 'the agent\'s box stays outside the frame').toBe(null);
+      127 |   await expect(warning(page)).toHaveCount(0);
+      128 | });
+        at /Users/leejuo/.t3/worktrees/excalidraw-architect/t3-99bb2fde-96901d4736fb88f0/tests/browser/select-all-delete.spec.mjs:125:145
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/select-all-delete-the-user-9d3b8-holding-its-boxes-and-arrow/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/select-all-delete-the-user-9d3b8-holding-its-boxes-and-arrow/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/select-all-delete-the-user-9d3b8-holding-its-boxes-and-arrow/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/select-all-delete-the-user-9d3b8-holding-its-boxes-and-arrow/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    tests/browser/select-all-delete.spec.mjs:99:1 › the user selects all, presses Delete, the agent draws a new box, then Undo: the frame comes back holding its boxes and arrow 
+  2 passed (9.8s)

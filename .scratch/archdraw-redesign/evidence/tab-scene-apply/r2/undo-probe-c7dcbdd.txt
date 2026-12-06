@@ -1,0 +1,11 @@
+
+Running 2 tests using 1 worker
+
+after Delete      server: billing:- orders:- paid:-
+after Undo        server: billing:f f:- orders:f paid:f text-label:f text-label:f text-label:f  (tab synced: true, paused banner: 0, sync enabled: true)
+  ✓  1 tests/browser/zz-undo.spec.mjs:15:3 › select all, Delete, Undo (3.9s)
+after Delete      server: billing:- orders:- paid:-
+after Undo        server: billing:- f:- later:- orders:- paid:- text-label:- text-label:- text-label:-  (tab synced: true, paused banner: 0, sync enabled: true)
+  ✓  2 tests/browser/zz-undo.spec.mjs:15:3 › select all, Delete, agent writes, Undo (4.0s)
+
+  2 passed (8.2s)

@@ -1,0 +1,97 @@
+
+Running 4 tests using 1 worker
+
+[plain] after Delete the server holds: orders(rectangle, frame null), billing(rectangle, frame null), paid(arrow, frame null)
+[plain] after Undo the server holds: f(frame, frame null), orders(rectangle, frame f), ZT6nsyywFicYe4gMBPRHV(text, frame f), billing(rectangle, frame f), oPomnANYfE-X98HJSHZAY(text, frame f), paid(arrow, frame f), I5Icp8KaZMRlch9VEA8T1(text, frame f)
+[plain] legend after Undo: []
+  ✓  1 .scratch/review-07-r2/browser/r2b.spec.mjs:85:3 › select-all Delete then Undo, plain drawing, without a manual sync first (8.3s)
+[marked] after Delete the server holds: orders(rectangle, frame null), billing(rectangle, frame null), paid(arrow, frame null)
+[marked] after Undo the server holds: f(frame, frame null), orders(rectangle, frame f), nPGGP1rieLNn-KN0hqn-2(text, frame f), billing(rectangle, frame f), EVziUeDGhleXV0gEyhqEy(text, frame f), paid(arrow, frame f), H_k77dLxuBTEIl_nwThXS(text, frame f)
+[marked] legend after Undo: []
+  ✘  2 .scratch/review-07-r2/browser/r2b.spec.mjs:85:3 › select-all Delete then Undo, marked drawing, without a manual sync first (7.6s)
+A. drawn, then synced untouched: title left 450.9, centre 500.0
+B. the agent recolours it before any sync; the server holds x 500, width undefined
+C. a tab that loads that scene fresh: title left 450.9, centre 500.0
+D. the tab that was open during the recolour: title left 500.0, centre 549.1
+the recolour moved the title by 49.1 px in the open tab; half its width is 49.1
+  ✘  3 .scratch/review-07-r2/browser/r2b.spec.mjs:113:1 › the agent recolours a centred free text the tab has not synced: where the tab shows it, before and after a reload (4.7s)
+[quick] syncs sent before Undo: 0
+[quick] syncs sent in all: 1; after Undo the server holds: f(frame, frame null), orders(rectangle, frame f), itgT-JifNhWcXdMS7cVYK(text, frame f), billing(rectangle, frame f), z1ayFFzDx5DKevwTRERVS(text, frame f), paid(arrow, frame f), qxkCdWXo_hREpdaQ61zkW(text, frame f)
+[quick] legend after Undo: []
+  ✘  4 .scratch/review-07-r2/browser/r2b.spec.mjs:156:1 › select-all Delete then Undo within 300 ms, marked drawing (5.2s)
+
+
+  1) .scratch/review-07-r2/browser/r2b.spec.mjs:85:3 › select-all Delete then Undo, marked drawing, without a manual sync first 
+
+    Error: the legend lists the mark again
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 3
+    + Received  + 1
+
+    - Array [
+    -   "new",
+    - ]
+    + Array []
+
+      104 |     for (const error of errors) console.log(`[${name}] tab console error: ${error.slice(0, 300)}`);
+      105 |     for (const id of ['orders', 'billing', 'paid']) expect.soft(restored.find(el => el.id === id)?.frameId ?? null, `${id} is back in the frame`).toBe('f');
+    > 106 |     if (mark) expect.soft(entries(restored, 'f'), 'the legend lists the mark again').toEqual(['new']);
+          |                                                                                      ^
+      107 |     expect.soft(await warning(page).count(), 'sync paused').toBe(0);
+      108 |   });
+      109 | }
+        at /Users/leejuo/.t3/worktrees/excalidraw-architect/t3-99bb2fde-96901d4736fb88f0/.scratch/review-07-r2/browser/r2b.spec.mjs:106:86
+
+    Error Context: .scratch/review-07-r2/pw-results/r2b-select-all-Delete-then-c00d5-without-a-manual-sync-first/error-context.md
+
+  2) .scratch/review-07-r2/browser/r2b.spec.mjs:113:1 › the agent recolours a centred free text the tab has not synced: where the tab shows it, before and after a reload 
+
+    Error: a recolour moved the centred text
+
+    expect(received).toBeLessThan(expected)
+
+    Expected: < 1
+    Received:   49.0799560546875
+
+      149 |   const moved = live.x - asDrawn.x;
+      150 |   console.log(`the recolour moved the title by ${moved.toFixed(1)} px in the open tab; half its width is ${(asDrawn.width / 2).toFixed(1)}`);
+    > 151 |   expect.soft(Math.abs(moved), 'a recolour moved the centred text').toBeLessThan(1);
+          |                                                                     ^
+      152 |   expect.soft(Math.abs(reloaded.x - asDrawn.x), 'a reload after the recolour moved the centred text').toBeLessThan(1);
+      153 | });
+      154 |
+        at /Users/leejuo/.t3/worktrees/excalidraw-architect/t3-99bb2fde-96901d4736fb88f0/.scratch/review-07-r2/browser/r2b.spec.mjs:151:69
+
+    Error Context: .scratch/review-07-r2/pw-results/r2b-the-agent-recolours-a--c9019-t-before-and-after-a-reload/error-context.md
+
+  3) .scratch/review-07-r2/browser/r2b.spec.mjs:156:1 › select-all Delete then Undo within 300 ms, marked drawing 
+
+    Error: the legend lists the mark
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 3
+    + Received  + 1
+
+    - Array [
+    -   "new",
+    - ]
+    + Array []
+
+      172 |   for (const error of errors) console.log(`[quick] tab console error: ${error.slice(0, 300)}`);
+      173 |   for (const id of ['orders', 'billing', 'paid']) expect.soft(restored.find(el => el.id === id)?.frameId ?? null, `${id} is in the frame`).toBe('f');
+    > 174 |   expect.soft(entries(restored, 'f'), 'the legend lists the mark').toEqual(['new']);
+          |                                                                    ^
+      175 | });
+      176 |
+        at /Users/leejuo/.t3/worktrees/excalidraw-architect/t3-99bb2fde-96901d4736fb88f0/.scratch/review-07-r2/browser/r2b.spec.mjs:174:68
+
+    Error Context: .scratch/review-07-r2/pw-results/r2b-select-all-Delete-then-Undo-within-300-ms-marked-drawing/error-context.md
+
+  3 failed
+    .scratch/review-07-r2/browser/r2b.spec.mjs:85:3 › select-all Delete then Undo, marked drawing, without a manual sync first 
+    .scratch/review-07-r2/browser/r2b.spec.mjs:113:1 › the agent recolours a centred free text the tab has not synced: where the tab shows it, before and after a reload 
+    .scratch/review-07-r2/browser/r2b.spec.mjs:156:1 › select-all Delete then Undo within 300 ms, marked drawing 
+  1 passed (27.0s)
