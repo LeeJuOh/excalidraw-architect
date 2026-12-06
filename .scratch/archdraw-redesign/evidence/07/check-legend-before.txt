@@ -1,0 +1,49 @@
+# scripts/check-legend.mjs on origin/main 5ffc899 code (before legend.ts), 2026-12-06 10:48:55
+not ok - a drawing's legend lists only the marks it uses
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + []
+not ok - a sync that deletes the async arrow drops its entry
+  AssertionError [ERR_ASSERTION]: the tab form still shows both marks
+  + actual - expected
+  
+  + []
+ok - a drawing without marks has no legend
+not ok - the legend the server draws is not the user's change
+  TypeError: Cannot read properties of undefined (reading 'y')
+      at theLegendIsNotTheUsersChange (file:///Users/leejuo/.t3/worktrees/excalidraw-architect/t3-a4e8ba6c-50168e36dde546bc/scripts/check-legend.mjs:287:63)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async file:///Users/leejuo/.t3/worktrees/excalidraw-architect/t3-a4e8ba6c-50168e36dde546bc/scripts/check-legend.mjs:444:7
+not ok - the legend raises no layout problem
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert.ok(legend(elements, 'f').length > 0)
+  
+not ok - deleting every mark removes the legend
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + []
+not ok - two drawings have their own legends
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + []
+not ok - the same scene synced twice changes nothing the second time
+  AssertionError [ERR_ASSERTION]: the tab sends the legend back
+      at theSameSceneSyncedTwiceChangesNothingTheSecondTime (file:///Users/leejuo/.t3/worktrees/excalidraw-architect/t3-a4e8ba6c-50168e36dde546bc/scripts/check-legend.mjs:378:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async file:///Users/leejuo/.t3/worktrees/excalidraw-architect/t3-a4e8ba6c-50168e36dde546bc/scripts/check-legend.mjs:444:7
+not ok - the agent works around the legend
+  AssertionError [ERR_ASSERTION]: update_element failed: Error: Failed to update element: HTTP server unavailable or element not found
+  
+  true !== false
+  
+not ok - a copied drawing gets its own legend
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + []
+9 legend check(s) failed
+exit 1

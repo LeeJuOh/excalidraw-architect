@@ -1,0 +1,35 @@
+# CI order at 174e990, 2026-12-06 11:28:07, node v24.22.1
+$ npm run type-check
+> npx tsc --noEmit
+
+exit 0
+$ npm run type-check:frontend
+> tsc --noEmit -p frontend/tsconfig.json
+
+exit 0
+$ npm run build
+> npx tsc
+
+exit 0
+$ npm test
+Generated files match package.json (7 files).
+skill-docs: all assertions passed (SKILL.md 306 lines, 23 situations)
+All 13 stdio wire checks passed using node.
+Local bind check passed on port 33566 using node: default bind is IPv4 loopback only, duplicate startup fails, and HOST=:: is guarded.
+data-dir: all assertions passed
+All 11 session checks passed.
+frame checks passed
+font checks passed
+snapshots: all 10 cases passed
+export: all 33 cases passed
+origin: all 8 cases passed
+evidence checks passed
+  2931 written sets, 1105 problems in the full checks
+layout checks passed
+stale-write: all 13 cases passed
+part checks passed
+legend checks passed
+exit 0 (141s)
+$ npx playwright test
+  80 passed (4.6m)
+exit 0

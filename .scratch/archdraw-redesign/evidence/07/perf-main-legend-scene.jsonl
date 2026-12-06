@@ -1,0 +1,11 @@
+# origin/main 5ffc899 build fed the branch's store (2833 elements, legends as plain elements; written by probe.mjs with PROBE_DUMP on the branch), 2026-12-06 11:25:42
+{"repo":"main","mode":"update","storeElements":2833,"timed":30,"medianMs":1.35,"p90Ms":1.47,"maxMs":1.5,"load1":1.47}
+{"repo":"main","mode":"update","storeElements":2833,"timed":30,"medianMs":1.36,"p90Ms":1.49,"maxMs":1.56,"load1":1.47}
+{"repo":"main","mode":"update","storeElements":2833,"timed":30,"medianMs":1.33,"p90Ms":1.48,"maxMs":1.51,"load1":1.47}
+{"repo":"main","mode":"update","storeElements":2833,"timed":30,"medianMs":1.37,"p90Ms":1.53,"maxMs":1.59,"load1":1.47}
+{"repo":"main","mode":"update","storeElements":2833,"timed":30,"medianMs":1.34,"p90Ms":1.58,"maxMs":1.89,"load1":1.47}
+{"repo":"main","mode":"sync","storeElements":2833,"timed":30,"medianMs":7.47,"p90Ms":7.94,"maxMs":10.9,"load1":1.47}
+{"repo":"main","mode":"sync","storeElements":2833,"timed":30,"medianMs":7.41,"p90Ms":8.17,"maxMs":10.7,"load1":1.43}
+{"repo":"main","mode":"sync","storeElements":2833,"timed":30,"medianMs":7.4,"p90Ms":8.32,"maxMs":10.74,"load1":1.43}
+{"repo":"main","mode":"sync","storeElements":2833,"timed":30,"medianMs":7.59,"p90Ms":8.31,"maxMs":10.89,"load1":1.43}
+{"repo":"main","mode":"sync","storeElements":2833,"timed":30,"medianMs":7.45,"p90Ms":8,"maxMs":10.69,"load1":1.43}

@@ -1,0 +1,29 @@
+# 2026-12-06 11:26:38. main = origin/main 5ffc899 build, branch = feat/legend (code as at 2499beb)
+== branch: the user deletes the badge (ungroup, then Delete)
+before [{"c":"a_old","frameId":"chg","inSvg":true},{"c":"a_new1","frameId":"chg","inSvg":true},{"c":"a_new2","frameId":"chg","inSvg":true}]
+after [{"c":"a_old","frameId":"chg","inSvg":false},{"c":"a_new1","frameId":"chg","inSvg":false},{"c":"a_new2","frameId":"chg","inSvg":true}]
+sync 0 a_old label [ 398, 351 ] arrow [ 249, 370 ] userChanged []
+sync 1 a_old label [ 398, 351 ] arrow [ 249, 370 ] userChanged ["order","SZGywVVCXKG6wTvUgbE69","billing","cdGGKfNADcywALH_be2iO","gw","pl8xD9_wR0pSDcoHqAmDa","a_old","q26FP660ymqG2RpWAdaSY","a_new1","xpJQj_7LyUalIYaDjvDHS","a_new2","mmn6kXFoUutv4ICR__LeU","title","gist","info","badge","E5v-tWZtnus_5RGPcjN1b","badges","chg~legend","chg~legend~new~sample","chg~legend~new","chg~legend~changed~sample","chg~legend~changed","chg~legend~removed~sample","chg~legend~removed","chg~legend~unknown~sample","chg~legend~unknown","chg~legend~risk~sample","chg~legend~risk","chg~legend~proposed~sample","chg~legend~proposed"]
+sync 2 a_old label [ -162, 181 ] arrow [ 253, 370 ] userChanged []
+ws [[0,"sync_status:"],[1,"elements_synced:"],[1,"export_image_request:"],[2,"elements_synced:"],[2,"element_updated:chg~legend~new~sample"],[2,"element_updated:chg~legend~new"],[2,"element_updated:chg~legend~changed~sample"],[2,"element_updated:chg~legend~unknown~sample"],[2,"element_updated:chg~legend~unknown"],[2,"element_updated:chg~legend~proposed~sample"],[2,"element_updated:chg~legend~proposed"],[2,"element_deleted:chg~legend~risk~sample"],[2,"element_deleted:chg~legend~risk"],[2,"export_image_request:"],[2,"export_image_request:"],[3,"elements_synced:"]]
+sync 0 frameless 
+sync 1 frameless chg~legend~new~sample(L) chg~legend~new(L) chg~legend~changed~sample(L) chg~legend~unknown~sample(L) chg~legend~unknown(L) chg~legend~risk~sample(L) chg~legend~risk(L) chg~legend~proposed~sample(L) chg~legend~proposed(L)
+sync 2 frameless 
+== main: the same
+before [{"c":"a_old","frameId":"chg","inSvg":true},{"c":"a_new1","frameId":"chg","inSvg":true},{"c":"a_new2","frameId":"chg","inSvg":true}]
+after [{"c":"a_old","frameId":"chg","inSvg":true},{"c":"a_new1","frameId":"chg","inSvg":true},{"c":"a_new2","frameId":"chg","inSvg":true}]
+sync 0 a_old label [ 398, 351 ] arrow [ 249, 370 ] userChanged []
+sync 1 a_old label [ 398, 351 ] arrow [ 249, 370 ] userChanged ["order","K9Z4Pd2Osr8p9N7A78C3N","billing","fvtlM18ckkCGFqQAYJnTY","gw","6wvKXiVmBG3MGF2t_tDhf","a_old","3-k9Ca45KA9epOcq17BbM","a_new1","x5uFkm2dZqqHshUpKAvD0","a_new2","0yZj9rKVRuE-QNGnV45KJ","title","gist","info","badge","RKWsB-n7dgZKROwnpvN56","badges"]
+sync 2 a_old label [ 398, 351 ] arrow [ 249, 370 ] userChanged []
+sync 0 frameless 
+sync 1 frameless 
+sync 2 frameless 
+== main: nine agent writes at once to a free text
+after-puts-9 [{"c":"a_old","frameId":"chg","inSvg":false},{"c":"a_new1","frameId":"chg","inSvg":false},{"c":"a_new2","frameId":"chg","inSvg":true}]
+sync 1 a_old label [ -162, 181 ] arrow [ 253, 370 ] userChanged []
+== branch: nine legend elements put back in their frame by the server
+after-burst-9 [{"c":"a_old","frameId":"chg","inSvg":false},{"c":"a_new1","frameId":"chg","inSvg":false},{"c":"a_new2","frameId":"chg","inSvg":true}]
+sync 1 a_old label [ -162, 181 ] arrow [ 253, 370 ] userChanged ["chg","order","Z1SbYrkdl0AIG7aSdckj7","billing","Ss-qiH1zUog-w9Y9CMgNp","gw","dCcTKGvkqGUbgTLD_pHKR","a_old","Xe9OaW1cxofPVqyx1LZDS","a_new1","73ggmB8_EkVgIyDbSH7Q8","a_new2","RaR3Xf0ljzVYN2tk-heDu","title","gist","info","badge","5kMY8pXyJbTmP6q2Iy0xo","badges","chg~legend","chg~legend~new~sample","chg~legend~new","chg~legend~changed~sample","chg~legend~changed","chg~legend~removed~sample","chg~legend~removed","chg~legend~unknown~sample","chg~legend~unknown","chg~legend~risk~sample","chg~legend~risk","chg~legend~proposed~sample","chg~legend~proposed"]
+== branch: one
+after-burst-1 [{"c":"a_old","frameId":"chg","inSvg":true},{"c":"a_new1","frameId":"chg","inSvg":true},{"c":"a_new2","frameId":"chg","inSvg":true}]
+sync 1 a_old label [ 336, 332 ] arrow [ 249, 370 ] userChanged ["chg","order","EkfRY2GscHHzGTq-YPHO9","billing","S27FYU_iOAhXblUcmuq1A","gw","QBxXICZ6VrY6FeNuHK1VY","a_old","tB76JpUPAdOc-k9HJcNnM","a_new1","P5qhy0YQBO0xg17MPsxxM","a_new2","oV4UMPUyZlfqXKygwNfmZ","title","gist","info","badge","g1ymPvRetnTyfJiLoTHUl","badges","chg~legend","chg~legend~new~sample","chg~legend~new","chg~legend~changed~sample","chg~legend~changed","chg~legend~removed~sample","chg~legend~removed","chg~legend~unknown~sample","chg~legend~unknown","chg~legend~risk~sample","chg~legend~risk","chg~legend~proposed~sample","chg~legend~proposed"]

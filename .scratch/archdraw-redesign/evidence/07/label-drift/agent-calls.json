@@ -1,0 +1,234 @@
+[
+ [
+  "batch_create_elements",
+  {
+   "elements": [
+    {
+     "type": "frame",
+     "id": "chg",
+     "name": "결제 경로 변경: payment-gateway 도입",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "type": "rectangle",
+     "id": "order",
+     "frameId": "chg",
+     "x": 40,
+     "y": 160,
+     "width": 200,
+     "height": 60,
+     "text": "주문 처리 CHANGED\nservice · order-api",
+     "strokeColor": "#1971c2",
+     "backgroundColor": "#ffffff",
+     "fillStyle": "solid",
+     "evidence": {
+      "tag": "design"
+     }
+    },
+    {
+     "type": "rectangle",
+     "id": "billing",
+     "frameId": "chg",
+     "x": 680,
+     "y": 160,
+     "width": 200,
+     "height": 60,
+     "text": "청구\nservice · billing",
+     "strokeColor": "#1e1e1e",
+     "backgroundColor": "#ffffff",
+     "fillStyle": "solid",
+     "evidence": {
+      "tag": "design"
+     }
+    },
+    {
+     "type": "rectangle",
+     "id": "gw",
+     "frameId": "chg",
+     "x": 360,
+     "y": 340,
+     "width": 200,
+     "height": 60,
+     "text": "결제 중계 NEW\nservice · payment-gateway",
+     "strokeColor": "#2f9e44",
+     "backgroundColor": "#ffffff",
+     "fillStyle": "solid",
+     "evidence": {
+      "tag": "design"
+     }
+    },
+    {
+     "type": "arrow",
+     "id": "a_old",
+     "frameId": "chg",
+     "x": 240,
+     "y": 190,
+     "startElementId": "order",
+     "endElementId": "billing",
+     "text": "결제 요청 REMOVED\nunknown: 계약 이름",
+     "strokeColor": "#e03131",
+     "strokeStyle": "dashed",
+     "opacity": 60,
+     "endArrowhead": "arrow",
+     "evidence": {
+      "tag": "design"
+     }
+    },
+    {
+     "type": "arrow",
+     "id": "a_new1",
+     "frameId": "chg",
+     "x": 240,
+     "y": 220,
+     "startElementId": "order",
+     "endElementId": "gw",
+     "text": "결제 요청 NEW\n계약 미정",
+     "strokeColor": "#2f9e44",
+     "endArrowhead": "arrow",
+     "evidence": {
+      "tag": "design"
+     }
+    },
+    {
+     "type": "arrow",
+     "id": "a_new2",
+     "frameId": "chg",
+     "x": 560,
+     "y": 340,
+     "startElementId": "gw",
+     "endElementId": "billing",
+     "text": "결제 전달 NEW\n계약 미정",
+     "strokeColor": "#2f9e44",
+     "endArrowhead": "arrow",
+     "evidence": {
+      "tag": "design"
+     }
+    },
+    {
+     "type": "text",
+     "id": "title",
+     "frameId": "chg",
+     "x": 40,
+     "y": 40,
+     "text": "결제 경로 변경: payment-gateway 도입",
+     "fontSize": 22,
+     "strokeColor": "#1e1e1e"
+    },
+    {
+     "type": "text",
+     "id": "gist",
+     "frameId": "chg",
+     "x": 40,
+     "y": 76,
+     "text": "order-api는 결제를 billing에 직접 보내지 않고, 새 payment-gateway를 거쳐 보낸다.",
+     "fontSize": 16,
+     "strokeColor": "#1e1e1e"
+    },
+    {
+     "type": "text",
+     "id": "info",
+     "frameId": "chg",
+     "x": 40,
+     "y": 104,
+     "text": "2026-12-06 · 2499beb · proposed",
+     "fontSize": 14,
+     "strokeColor": "#495057"
+    },
+    {
+     "type": "rectangle",
+     "id": "badge",
+     "frameId": "chg",
+     "x": 464,
+     "y": 312,
+     "width": 96,
+     "height": 28,
+     "text": "RISK · A",
+     "fontSize": 14,
+     "strokeColor": "#e67700",
+     "backgroundColor": "#fff3bf",
+     "fillStyle": "solid"
+    },
+    {
+     "type": "text",
+     "id": "badges",
+     "frameId": "chg",
+     "x": 920,
+     "y": 160,
+     "text": "RISK · A  payment-gateway: 모든 결제가 새 서비스를\n거친다. 이 서비스가 멈추면 결제가 멈춘다.\n코드가 아직 없어 계약과 재시도 방식은 미정이다.",
+     "fontSize": 14,
+     "strokeColor": "#495057"
+    }
+   ]
+  }
+ ],
+ [
+  "update_element",
+  {
+   "id": "order",
+   "y": 340
+  }
+ ],
+ [
+  "update_element",
+  {
+   "id": "billing",
+   "y": 340
+  }
+ ],
+ [
+  "update_element",
+  {
+   "id": "gw",
+   "y": 160,
+   "width": 240
+  }
+ ],
+ [
+  "update_element",
+  {
+   "id": "badge",
+   "x": 488,
+   "y": 132,
+   "width": 112
+  }
+ ],
+ [
+  "update_element",
+  {
+   "id": "badge",
+   "y": 120,
+   "height": 40
+  }
+ ],
+ [
+  "group_elements",
+  {
+   "elementIds": [
+    "gw",
+    "badge"
+   ]
+  }
+ ],
+ [
+  "update_element",
+  {
+   "id": "gw",
+   "width": 280
+  }
+ ],
+ [
+  "update_element",
+  {
+   "id": "badge",
+   "x": 528
+  }
+ ],
+ [
+  "update_element",
+  {
+   "id": "gw",
+   "text": "결제 중계 NEW\nservice · payment-gateway"
+  }
+ ]
+]

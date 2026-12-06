@@ -1,0 +1,11 @@
+# feat/legend 2499beb build (code as at 2499beb), 2026-12-06 11:25:27, node v24.22.1
+{"repo":"t3-a4e8ba6c-50168e36dde546bc","mode":"update","storeElements":2833,"timed":30,"medianMs":1.41,"p90Ms":1.72,"maxMs":1.78,"load1":1.33}
+{"repo":"t3-a4e8ba6c-50168e36dde546bc","mode":"update","storeElements":2833,"timed":30,"medianMs":1.41,"p90Ms":1.57,"maxMs":1.64,"load1":1.33}
+{"repo":"t3-a4e8ba6c-50168e36dde546bc","mode":"update","storeElements":2833,"timed":30,"medianMs":1.41,"p90Ms":1.58,"maxMs":1.85,"load1":1.33}
+{"repo":"t3-a4e8ba6c-50168e36dde546bc","mode":"update","storeElements":2833,"timed":30,"medianMs":1.44,"p90Ms":1.69,"maxMs":1.76,"load1":1.33}
+{"repo":"t3-a4e8ba6c-50168e36dde546bc","mode":"update","storeElements":2833,"timed":30,"medianMs":1.44,"p90Ms":1.6,"maxMs":1.66,"load1":1.33}
+{"repo":"t3-a4e8ba6c-50168e36dde546bc","mode":"sync","storeElements":2833,"timed":30,"medianMs":7.87,"p90Ms":8.78,"maxMs":11.04,"load1":1.33}
+{"repo":"t3-a4e8ba6c-50168e36dde546bc","mode":"sync","storeElements":2833,"timed":30,"medianMs":7.82,"p90Ms":9.38,"maxMs":10.36,"load1":1.46}
+{"repo":"t3-a4e8ba6c-50168e36dde546bc","mode":"sync","storeElements":2833,"timed":30,"medianMs":7.98,"p90Ms":9.31,"maxMs":10.9,"load1":1.46}
+{"repo":"t3-a4e8ba6c-50168e36dde546bc","mode":"sync","storeElements":2833,"timed":30,"medianMs":7.81,"p90Ms":9.5,"maxMs":10.36,"load1":1.46}
+{"repo":"t3-a4e8ba6c-50168e36dde546bc","mode":"sync","storeElements":2833,"timed":30,"medianMs":7.87,"p90Ms":9.21,"maxMs":10.29,"load1":1.46}
