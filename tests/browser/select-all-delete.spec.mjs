@@ -93,3 +93,36 @@ test('the user selects all, presses Delete, then Undo: the frame comes back hold
   expect(restored.filter(el => el.type === 'text' && el.containerId)).toHaveLength(3);
   await expect(warning(page)).toHaveCount(0);
 });
+
+// A server message between the Delete and the Undo rebuilds the tab's scene
+// outside its undo history.
+test('the user selects all, presses Delete, the agent draws a new box, then Undo: the frame comes back holding its boxes and arrow', async ({ page, request }) => {
+  expect((await request.post('/api/elements/sync', { data: { elements: [] } })).ok()).toBeTruthy();
+  expect((await request.post('/api/elements/batch', { data: { elements: scene.map(prepareElement) } })).status()).toBe(200);
+  const created = [];
+  page.on('websocket', ws => ws.on('framereceived', frame => {
+    if (JSON.parse(String(frame.payload)).type === 'element_created') created.push(frame);
+  }));
+  await page.goto('/');
+  await expect(syncButton(page)).toBeEnabled();
+  const nextSync = () => page.waitForResponse(r => r.url().endsWith('/api/elements/sync') && r.request().method() === 'POST');
+
+  await page.mouse.click(EMPTY_SPOT.x, EMPTY_SPOT.y);
+  let synced = nextSync();
+  await page.keyboard.press('ControlOrMeta+a');
+  await page.keyboard.press('Delete');
+  expect((await synced).ok()).toBeTruthy();
+  const drawn = await request.post('/api/elements', { data: prepareElement({ id: 'later', type: 'rectangle', x: 300, y: 500, width: 200, height: 60, text: 'later', ...S }) });
+  expect(drawn.status()).toBe(200);
+  await expect.poll(() => created.length).toBe(1);
+  await page.waitForTimeout(500);
+  synced = nextSync();
+  await page.keyboard.press('ControlOrMeta+z');
+  expect((await synced).ok()).toBeTruthy();
+
+  const restored = await serverScene(request);
+  console.log(`the server holds after Undo: ${describe(restored)}`);
+  for (const id of ['orders', 'billing', 'paid']) expect.soft(restored.find(el => el.id === id)?.frameId ?? null, `${id} is back in the frame`).toBe('f');
+  expect(restored.find(el => el.id === 'later')?.frameId ?? null, 'the agent\'s box stays outside the frame').toBe(null);
+  await expect(warning(page)).toHaveCount(0);
+});
