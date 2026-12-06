@@ -1,0 +1,116 @@
+
+Running 2 tests using 1 worker
+
+three agent writes to the note, then sync: arrowLabel moved by (0.0, 0.0); half its size is (52.8, 18.9)
+three agent writes to the note, then sync: boxLabel moved by (0.0, 0.0); half its size is (64.6, 21.6)
+three agent writes to the note, then sync: centredText moved by (-147.2, 0.0); half its size is (49.1, 13.5)
+reload, then sync: arrowLabel moved by (0.0, 0.0); half its size is (52.8, 18.9)
+reload, then sync: boxLabel moved by (0.0, 0.0); half its size is (64.6, 21.6)
+reload, then sync: centredText moved by (-196.3, 0.0); half its size is (49.1, 13.5)
+  ✘  1 tests/browser/label-position.spec.mjs:52:1 › agent writes to another element and a reload do not move the labels and texts the tab laid out (5.3s)
+arrowLabel: width 105.6 -> 181.1; centre moved by (37.8, 0.0)
+centredText: width 98.2 -> 268.1; centre moved by (-49.1, 0.0)
+  ✘  2 tests/browser/label-position.spec.mjs:82:1 › the agent rewrites the arrow label and the centred text: the tab measures each again around the same centre (1.2s)
+
+
+  1) tests/browser/label-position.spec.mjs:52:1 › agent writes to another element and a reload do not move the labels and texts the tab laid out 
+
+    Error: three agent writes to the note, then sync: centredText moved by (-147.2, 0.0)
+
+    expect(received).toBeLessThan(expected)
+
+    Expected: < 1
+    Received:   147.2398681640625
+
+      46 |     const moved = `(${(is.x - was.x).toFixed(1)}, ${(is.y - was.y).toFixed(1)})`;
+      47 |     console.log(`${step}: ${name} moved by ${moved}; half its size is (${(was.width / 2).toFixed(1)}, ${(was.height / 2).toFixed(1)})`);
+    > 48 |     expect.soft(Math.abs(is.x - was.x) + Math.abs(is.y - was.y), `${step}: ${name} moved by ${moved}`).toBeLessThan(1);
+         |                                                                                                        ^
+      49 |   }
+      50 | }
+      51 |
+        at expectInPlace (/Users/leejuo/.t3/worktrees/excalidraw-architect/t3-99bb2fde-96901d4736fb88f0/tests/browser/label-position.spec.mjs:48:104)
+        at /Users/leejuo/.t3/worktrees/excalidraw-architect/t3-99bb2fde-96901d4736fb88f0/tests/browser/label-position.spec.mjs:70:3
+
+    Error: reload, then sync: centredText moved by (-196.3, 0.0)
+
+    expect(received).toBeLessThan(expected)
+
+    Expected: < 1
+    Received:   196.31982421875
+
+      46 |     const moved = `(${(is.x - was.x).toFixed(1)}, ${(is.y - was.y).toFixed(1)})`;
+      47 |     console.log(`${step}: ${name} moved by ${moved}; half its size is (${(was.width / 2).toFixed(1)}, ${(was.height / 2).toFixed(1)})`);
+    > 48 |     expect.soft(Math.abs(is.x - was.x) + Math.abs(is.y - was.y), `${step}: ${name} moved by ${moved}`).toBeLessThan(1);
+         |                                                                                                        ^
+      49 |   }
+      50 | }
+      51 |
+        at expectInPlace (/Users/leejuo/.t3/worktrees/excalidraw-architect/t3-99bb2fde-96901d4736fb88f0/tests/browser/label-position.spec.mjs:48:104)
+        at /Users/leejuo/.t3/worktrees/excalidraw-architect/t3-99bb2fde-96901d4736fb88f0/tests/browser/label-position.spec.mjs:73:3
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/label-position-agent-write-de75e--and-texts-the-tab-laid-out/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/label-position-agent-write-de75e--and-texts-the-tab-laid-out/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/label-position-agent-write-de75e--and-texts-the-tab-laid-out/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/label-position-agent-write-de75e--and-texts-the-tab-laid-out/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) tests/browser/label-position.spec.mjs:82:1 › the agent rewrites the arrow label and the centred text: the tab measures each again around the same centre 
+
+    Error: arrowLabel's centre moved by (37.8, 0.0)
+
+    expect(received).toBeLessThan(expected)
+
+    Expected: < 1
+    Received:   37.7579345703125
+
+      105 |     const moved = { x: is.x + is.width / 2 - (was.x + was.width / 2), y: is.y + is.height / 2 - (was.y + was.height / 2) };
+      106 |     console.log(`${name}: width ${was.width.toFixed(1)} -> ${is.width.toFixed(1)}; centre moved by (${moved.x.toFixed(1)}, ${moved.y.toFixed(1)})`);
+    > 107 |     expect.soft(Math.abs(moved.x) + Math.abs(moved.y), `${name}'s centre moved by (${moved.x.toFixed(1)}, ${moved.y.toFixed(1)})`).toBeLessThan(1);
+          |                                                                                                                                    ^
+      108 |   }
+      109 | });
+      110 |
+        at /Users/leejuo/.t3/worktrees/excalidraw-architect/t3-99bb2fde-96901d4736fb88f0/tests/browser/label-position.spec.mjs:107:132
+
+    Error: centredText's centre moved by (-49.1, 0.0)
+
+    expect(received).toBeLessThan(expected)
+
+    Expected: < 1
+    Received:   49.0799560546875
+
+      105 |     const moved = { x: is.x + is.width / 2 - (was.x + was.width / 2), y: is.y + is.height / 2 - (was.y + was.height / 2) };
+      106 |     console.log(`${name}: width ${was.width.toFixed(1)} -> ${is.width.toFixed(1)}; centre moved by (${moved.x.toFixed(1)}, ${moved.y.toFixed(1)})`);
+    > 107 |     expect.soft(Math.abs(moved.x) + Math.abs(moved.y), `${name}'s centre moved by (${moved.x.toFixed(1)}, ${moved.y.toFixed(1)})`).toBeLessThan(1);
+          |                                                                                                                                    ^
+      108 |   }
+      109 | });
+      110 |
+        at /Users/leejuo/.t3/worktrees/excalidraw-architect/t3-99bb2fde-96901d4736fb88f0/tests/browser/label-position.spec.mjs:107:132
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/label-position-the-agent-r-19eb4-gain-around-the-same-centre/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/label-position-the-agent-r-19eb4-gain-around-the-same-centre/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/label-position-the-agent-r-19eb4-gain-around-the-same-centre/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/label-position-the-agent-r-19eb4-gain-around-the-same-centre/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2 failed
+    tests/browser/label-position.spec.mjs:52:1 › agent writes to another element and a reload do not move the labels and texts the tab laid out 
+    tests/browser/label-position.spec.mjs:82:1 › the agent rewrites the arrow label and the centred text: the tab measures each again around the same centre 

@@ -117,6 +117,21 @@ const isFreedrawElement = (element: Partial<ExcalidrawElement>): boolean => {
   return element.type === 'freedraw'
 }
 
+// The skeleton converter measures a text again and reads its x, y as the point
+// its alignment hangs from (Excalidraw's getTextElementPositionOffsets). A text
+// Excalidraw already laid out keeps x, y as its top left, so it goes in at
+// that point: unchanged, it comes back where it was; rewritten, it keeps its
+// centre. A text with no size yet has never been laid out.
+const atAlignmentPoint = (element: Partial<ExcalidrawElement>): Partial<ExcalidrawElement> => {
+  if (element.type !== 'text' || !element.width || !element.height) return element
+  const { textAlign, verticalAlign } = element as Partial<Extract<ExcalidrawElement, { type: 'text' }>>
+  return {
+    ...element,
+    x: element.x! + (textAlign === 'center' ? element.width / 2 : textAlign === 'right' ? element.width : 0),
+    y: element.y! + (verticalAlign === 'middle' ? element.height / 2 : 0),
+  }
+}
+
 const isShapeContainerType = (type: string | undefined): boolean => {
   return type === 'rectangle' || type === 'ellipse' || type === 'diamond'
 }
@@ -346,7 +361,7 @@ export const prepareServerScene = (
   const validated = validateAndFixBindings([...elements])
   // Native frames express membership through the children's frameId. The
   // skeleton converter instead requires frame.children and recalculates bounds.
-  const skeletons = validated.filter(el => !isFrame(el) && !isImageElement(el) && !isFreedrawElement(el))
+  const skeletons = validated.filter(el => !isFrame(el) && !isImageElement(el) && !isFreedrawElement(el)).map(atAlignmentPoint)
   const converted = restoreBindings(
     convertToExcalidrawElements(skeletons as any, { regenerateIds: false }),
     skeletons

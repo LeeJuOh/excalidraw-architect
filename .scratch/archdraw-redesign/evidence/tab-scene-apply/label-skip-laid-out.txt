@@ -1,0 +1,48 @@
+
+Running 2 tests using 1 worker
+
+three agent writes to the note, then sync: arrowLabel moved by (0.0, 0.0); half its size is (52.8, 18.9)
+three agent writes to the note, then sync: boxLabel moved by (0.0, 0.0); half its size is (64.6, 21.6)
+three agent writes to the note, then sync: centredText moved by (0.0, 0.0); half its size is (49.1, 13.5)
+reload, then sync: arrowLabel moved by (0.0, 0.0); half its size is (52.8, 18.9)
+reload, then sync: boxLabel moved by (0.0, 0.0); half its size is (64.6, 21.6)
+reload, then sync: centredText moved by (0.0, 0.0); half its size is (49.1, 13.5)
+  ✓  1 tests/browser/label-position.spec.mjs:52:1 › agent writes to another element and a reload do not move the labels and texts the tab laid out (5.2s)
+  ✘  2 tests/browser/label-position.spec.mjs:82:1 › the agent rewrites the arrow label and the centred text: the tab measures each again around the same centre (1.2s)
+
+
+  1) tests/browser/label-position.spec.mjs:82:1 › the agent rewrites the arrow label and the centred text: the tab measures each again around the same centre 
+
+    Error: arrowLabel is measured again
+
+    expect(received).toBeGreaterThan(expected)
+
+    Expected: > 106.58787536621094
+    Received:   105.58787536621094
+
+      102 |     const is = now[name];
+      103 |     expect(is.text).toBe(text);
+    > 104 |     expect(is.width, `${name} is measured again`).toBeGreaterThan(was.width + 1);
+          |                                                   ^
+      105 |     const moved = { x: is.x + is.width / 2 - (was.x + was.width / 2), y: is.y + is.height / 2 - (was.y + was.height / 2) };
+      106 |     console.log(`${name}: width ${was.width.toFixed(1)} -> ${is.width.toFixed(1)}; centre moved by (${moved.x.toFixed(1)}, ${moved.y.toFixed(1)})`);
+      107 |     expect.soft(Math.abs(moved.x) + Math.abs(moved.y), `${name}'s centre moved by (${moved.x.toFixed(1)}, ${moved.y.toFixed(1)})`).toBeLessThan(1);
+        at /Users/leejuo/.t3/worktrees/excalidraw-architect/t3-99bb2fde-96901d4736fb88f0/tests/browser/label-position.spec.mjs:104:51
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/label-position-the-agent-r-19eb4-gain-around-the-same-centre/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/label-position-the-agent-r-19eb4-gain-around-the-same-centre/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/label-position-the-agent-r-19eb4-gain-around-the-same-centre/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/label-position-the-agent-r-19eb4-gain-around-the-same-centre/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    tests/browser/label-position.spec.mjs:82:1 › the agent rewrites the arrow label and the centred text: the tab measures each again around the same centre 
+  1 passed (6.8s)
