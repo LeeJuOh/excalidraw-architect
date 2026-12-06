@@ -1,4 +1,4 @@
-# CI order at 174e990, 2026-12-06 11:28:07, node v24.22.1
+# CI order at d46bde6 (code as at 174e990; checks as at a607eed), 2026-12-06 11:46:03, node v24.22.1
 $ npm run type-check
 > npx tsc --noEmit
 
@@ -15,7 +15,7 @@ $ npm test
 Generated files match package.json (7 files).
 skill-docs: all assertions passed (SKILL.md 306 lines, 23 situations)
 All 13 stdio wire checks passed using node.
-Local bind check passed on port 33566 using node: default bind is IPv4 loopback only, duplicate startup fails, and HOST=:: is guarded.
+Local bind check passed on port 32571 using node: default bind is IPv4 loopback only, duplicate startup fails, and HOST=:: is guarded.
 data-dir: all assertions passed
 All 11 session checks passed.
 frame checks passed
