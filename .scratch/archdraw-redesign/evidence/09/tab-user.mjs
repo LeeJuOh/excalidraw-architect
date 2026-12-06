@@ -77,5 +77,6 @@ export async function freehand(page, points) {
   await page.waitForTimeout(AUTOSYNC_WAIT_MS);
 }
 
+// A label is a bound text once the tab has synced, and `label.text` before.
 export const labelOf = (elements, el) =>
-  elements.find(t => t.type === 'text' && t.containerId === el.id)?.text ?? el.text ?? '';
+  elements.find(t => t.type === 'text' && t.containerId === el.id)?.text ?? el.label?.text ?? el.text ?? '';
