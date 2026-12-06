@@ -1,0 +1,200 @@
+
+> excalidraw-architect@0.2.0 build
+> npm run build:frontend && npm run build:server
+
+
+> excalidraw-architect@0.2.0 build:frontend
+> vite build
+
+vite v6.4.3 building for production...
+transforming...
+✓ 2585 modules transformed.
+rendering chunks...
+computing gzip size...
+../dist/frontend/index.html                                                4.27 kB │ gzip:   1.23 kB
+../dist/frontend/assets/Assistant-SemiBold-SCI4bEL9.woff2                 20.21 kB
+../dist/frontend/assets/Assistant-Regular-DVxZuzxb.woff2                  20.23 kB
+../dist/frontend/assets/Assistant-Medium-DrcxCXg3.woff2                   20.32 kB
+../dist/frontend/assets/Assistant-Bold-gm-uSS1B.woff2                     20.38 kB
+../dist/frontend/assets/index-B9Rh8YyQ.css                               145.62 kB │ gzip:  23.02 kB
+../dist/frontend/assets/array-BKyUJesY.js                                  0.09 kB │ gzip:   0.10 kB
+../dist/frontend/assets/clone-Ci-2jOGR.js                                  0.09 kB │ gzip:   0.11 kB
+../dist/frontend/assets/channel-B9eUiJFi.js                                0.11 kB │ gzip:   0.12 kB
+../dist/frontend/assets/init-Gi6I4Gst.js                                   0.15 kB │ gzip:   0.13 kB
+../dist/frontend/assets/chunk-2Q5K7J3B-oTL0GyVD.js                         0.19 kB │ gzip:   0.16 kB
+../dist/frontend/assets/Tableau10-CvOaoHrI.js                              0.19 kB │ gzip:   0.18 kB
+../dist/frontend/assets/_commonjs-dynamic-modules-TDtrdbi3.js              0.24 kB │ gzip:   0.19 kB
+../dist/frontend/assets/chunk-XXDRQBXY-Bu74h4Ib.js                         0.26 kB │ gzip:   0.22 kB
+../dist/frontend/assets/chunk-JWPE2WC7-CNXuF_jJ.js                         0.29 kB │ gzip:   0.20 kB
+../dist/frontend/assets/chunk-5VM5RSS4-CNB2SnOs.js                         0.36 kB │ gzip:   0.27 kB
+../dist/frontend/assets/subset-worker.chunk.js                             0.37 kB │ gzip:   0.28 kB
+../dist/frontend/assets/file-open-7c801643-684qeFg4.js                     0.45 kB │ gzip:   0.32 kB
+../dist/frontend/assets/chunk-POPQ4Y6H-xaaDnDxT.js                         0.53 kB │ gzip:   0.37 kB
+../dist/frontend/assets/stateDiagram-v2-4QOOHH4V-Cnxq-fU7.js               0.53 kB │ gzip:   0.34 kB
+../dist/frontend/assets/file-open-002ab408-DIuFHtCF.js                     0.54 kB │ gzip:   0.33 kB
+../dist/frontend/assets/classDiagram-DTDB5LWJ-CnbICW9P.js                  0.57 kB │ gzip:   0.36 kB
+../dist/frontend/assets/classDiagram-v2-JRS7N3AN-CnbICW9P.js               0.57 kB │ gzip:   0.36 kB
+../dist/frontend/assets/directory-open-01563666-DWU9wJ6I.js                0.59 kB │ gzip:   0.36 kB
+../dist/frontend/assets/swimlanesDiagram-VK2B7HYN-DzzvRvLW.js              0.65 kB │ gzip:   0.41 kB
+../dist/frontend/assets/infoDiagram-RXCK75RN-CO5Re-Bp.js                   0.69 kB │ gzip:   0.45 kB
+../dist/frontend/assets/file-save-3189631c-x92wctJd.js                     0.71 kB │ gzip:   0.46 kB
+../dist/frontend/assets/flowDiagram-v2-ffc7f31a-Kkc7J0j4.js                0.82 kB │ gzip:   0.47 kB
+../dist/frontend/assets/file-save-745eba88-Bb9F9Kg7.js                     0.87 kB │ gzip:   0.50 kB
+../dist/frontend/assets/line-B09Xw__W.js                                   0.95 kB │ gzip:   0.47 kB
+../dist/frontend/assets/sizeCapture-X5ZJPWSS-CtBeutj5.js                   1.10 kB │ gzip:   0.60 kB
+../dist/frontend/assets/ordinal-Cboi1Yqb.js                                1.19 kB │ gzip:   0.57 kB
+../dist/frontend/assets/pie-BIA33rzS.js                                    1.26 kB │ gzip:   0.58 kB
+../dist/frontend/assets/band-dPffDWoQ.js                                   1.33 kB │ gzip:   0.62 kB
+../dist/frontend/assets/svgDrawCommon-3ba9043b-B1IziBOd.js                 1.34 kB │ gzip:   0.58 kB
+../dist/frontend/assets/directory-open-4ed118d0-BzWybGaI.js                1.55 kB │ gzip:   0.79 kB
+../dist/frontend/assets/railroadDiagram-O6MQD6OU-Cqrbv4h5.js               1.71 kB │ gzip:   0.80 kB
+../dist/frontend/assets/chunk-F27PBJKO-tHtrYuZY.js                         1.91 kB │ gzip:   0.84 kB
+../dist/frontend/assets/abnfDiagram-VCTEODGH-Bc0SVt3X.js                   1.91 kB │ gzip:   0.94 kB
+../dist/frontend/assets/pegDiagram-XKGWAZYB-vWqDN2-W.js                    2.06 kB │ gzip:   0.97 kB
+../dist/frontend/assets/ebnfDiagram-PWID7BFC-Bh2gZf-Q.js                   2.11 kB │ gzip:   0.93 kB
+../dist/frontend/assets/path-CbwjOpE9.js                                   2.28 kB │ gzip:   0.99 kB
+../dist/frontend/assets/roundRect-0PYZxl1G.js                              3.05 kB │ gzip:   1.08 kB
+../dist/frontend/assets/arc-BT5NEm7l.js                                    3.45 kB │ gzip:   1.48 kB
+../dist/frontend/assets/has-BwhN2jDu.js                                    3.50 kB │ gzip:   1.45 kB
+../dist/frontend/assets/cose-bilkent-JH36ORCC-BDpP4yyq.js                  4.33 kB │ gzip:   1.89 kB
+../dist/frontend/assets/diagram-Z3DM3KII-DcpcTgWX.js                       4.35 kB │ gzip:   1.91 kB
+../dist/frontend/assets/zipObject-BuUq4cA-.js                              4.52 kB │ gzip:   2.04 kB
+../dist/frontend/assets/defaultLocale-C4B-KCzX.js                          4.55 kB │ gzip:   2.13 kB
+../dist/frontend/assets/stateDiagram-v2-51a3dcff-vqEqr99R.js               4.95 kB │ gzip:   2.36 kB
+../dist/frontend/assets/classDiagram-v2-d5a6b087-CPUpBssn.js               5.09 kB │ gzip:   2.26 kB
+../dist/frontend/assets/pieDiagram-E7YTZNPT-tHgZOtDP.js                    5.34 kB │ gzip:   2.27 kB
+../dist/frontend/assets/graph-B9KmrKTe.js                                  5.63 kB │ gzip:   1.81 kB
+../dist/frontend/assets/linear-tYW-RuN6.js                                 5.65 kB │ gzip:   2.30 kB
+../dist/frontend/assets/diagram-UQ7AKVKN-DKMbHUIo.js                       6.33 kB │ gzip:   2.73 kB
+../dist/frontend/assets/diagram-S7CK7UJ4-CttSf4s8.js                       8.45 kB │ gzip:   3.77 kB
+../dist/frontend/assets/sankeyLinkHorizontal-CgO6js3K.js                   8.46 kB │ gzip:   2.89 kB
+../dist/frontend/assets/si-LK-N5RQ5JYF-BGQrVmWK.js                         8.58 kB │ gzip:   3.33 kB
+../dist/frontend/assets/infoDiagram-4a4f5b27-BROJKLSa.js                   8.59 kB │ gzip:   3.23 kB
+../dist/frontend/assets/az-AZ-76LH7QW2-C-ng1SRC.js                         8.60 kB │ gzip:   3.56 kB
+../dist/frontend/assets/union-DYekwhW-.js                                  8.67 kB │ gzip:   3.59 kB
+../dist/frontend/assets/zh-HK-E62DVLB3-BizKFpPh.js                         9.08 kB │ gzip:   4.06 kB
+../dist/frontend/assets/classDiagram-d40c83e7-qitR-tA4.js                  9.33 kB │ gzip:   2.91 kB
+../dist/frontend/assets/styles-2ab5d517-BHNOaAA1.js                       10.07 kB │ gzip:   3.69 kB
+../dist/frontend/assets/kk-KZ-P5N5QNE5-ugA-jHkd.js                        10.12 kB │ gzip:   4.17 kB
+../dist/frontend/assets/kaa-6HZHGXH3-DtAE9RCz.js                          10.16 kB │ gzip:   4.15 kB
+../dist/frontend/assets/cynefinDiagram-5FMLGOSQ-DXURiqN7.js               10.20 kB │ gzip:   3.68 kB
+../dist/frontend/assets/stateDiagram-9c5f0230-DZPr-XmG.js                 10.21 kB │ gzip:   3.55 kB
+../dist/frontend/assets/stateDiagram-HBIQ2CUA-B1JMiFSl.js                 10.53 kB │ gzip:   3.69 kB
+../dist/frontend/assets/diagram-VSXAHHWV-Emri5Bp6.js                      10.93 kB │ gzip:   4.21 kB
+../dist/frontend/assets/dagre-3AP2YEHR-C1J-edJB.js                        11.29 kB │ gzip:   4.26 kB
+../dist/frontend/assets/index-6079d271-C4YW55cb.js                        12.06 kB │ gzip:   4.15 kB
+../dist/frontend/assets/lt-LT-XHIRWOB4-DQlzOTXr.js                        12.50 kB │ gzip:   5.33 kB
+../dist/frontend/assets/sankeyDiagram-23345273-Gdcrtl8z.js                12.86 kB │ gzip:   5.00 kB
+../dist/frontend/assets/vi-VN-M7AON7JQ-DSMd9MAR.js                        13.86 kB │ gzip:   5.76 kB
+../dist/frontend/assets/pieDiagram-421022e6-BbD5alLF.js                   13.87 kB │ gzip:   5.21 kB
+../dist/frontend/assets/da-DK-5WZEPLOC-aJgwgs6c.js                        14.41 kB │ gzip:   6.03 kB
+../dist/frontend/assets/sankeyDiagram-P5KCCOFB-Sy4NXoY-.js                15.00 kB │ gzip:   5.84 kB
+../dist/frontend/assets/th-TH-HPSO5L25-BU-w_0PR.js                        15.52 kB │ gzip:   5.17 kB
+../dist/frontend/assets/chunk-SVP7TREG-C69LjRgh.js                        15.75 kB │ gzip:   4.42 kB
+../dist/frontend/assets/nn-NO-6E72VCQL-uvoFYdCq.js                        15.95 kB │ gzip:   6.68 kB
+../dist/frontend/assets/diagram-VX7I27RA-RxcUFb0P.js                      16.18 kB │ gzip:   5.78 kB
+../dist/frontend/assets/nl-NL-IS3SIHDZ-dNYA_ygk.js                        16.72 kB │ gzip:   6.89 kB
+../dist/frontend/assets/my-MM-5M5IBNSE-yX7GEZ6_.js                        17.57 kB │ gzip:   5.29 kB
+../dist/frontend/assets/ishikawaDiagram-5VMMS53U-RSCBgLu6.js              17.67 kB │ gzip:   6.72 kB
+../dist/frontend/assets/hu-HU-A5ZG7DT2-C3YtIMer.js                        18.08 kB │ gzip:   7.56 kB
+../dist/frontend/assets/fi-FI-Z5N7JZ37-CWPJTNq1.js                        18.40 kB │ gzip:   7.49 kB
+../dist/frontend/assets/kab-KAB-ZGHBKWFO-9YzlcYz-.js                      18.78 kB │ gzip:   7.50 kB
+../dist/frontend/assets/zh-TW-RAJ6MFWO-CQwvjBju.js                        18.99 kB │ gzip:   8.84 kB
+../dist/frontend/assets/zh-CN-LNUGB5OW-Dat_ieS3.js                        19.05 kB │ gzip:   8.86 kB
+../dist/frontend/assets/lv-LV-5QDEKY6T-DMxQyeEx.js                        19.13 kB │ gzip:   7.75 kB
+../dist/frontend/assets/gl-ES-HMX3MZ6V-BaIN4HpD.js                        19.38 kB │ gzip:   7.71 kB
+../dist/frontend/assets/tr-TR-DEFEU3FU-vVaUwaLl.js                        19.50 kB │ gzip:   7.94 kB
+../dist/frontend/assets/cs-CZ-2BRQDIVT-CIPa4Dk-.js                        19.52 kB │ gzip:   8.36 kB
+../dist/frontend/assets/pt-PT-UZXXM6DQ-1VCkXM8x.js                        19.65 kB │ gzip:   7.75 kB
+../dist/frontend/assets/id-ID-SAP4L64H-PQEbqiw2.js                        19.68 kB │ gzip:   7.66 kB
+../dist/frontend/assets/ca-ES-6MX7JW3Y-C-5TE_IW.js                        19.79 kB │ gzip:   7.87 kB
+../dist/frontend/assets/oc-FR-POXYY2M6-19h9NGVJ.js                        19.84 kB │ gzip:   7.79 kB
+../dist/frontend/assets/nb-NO-T6EIAALU-CeEns3bE.js                        20.10 kB │ gzip:   8.18 kB
+../dist/frontend/assets/he-IL-6SHJWFNN-BTXnhOoU.js                        20.32 kB │ gzip:   7.54 kB
+../dist/frontend/assets/bg-BG-XCXSNQG7-rFeKwW8M.js                        20.76 kB │ gzip:   7.36 kB
+../dist/frontend/assets/kanban-definition-3QL26DDD-BIDHLYD2.js            20.80 kB │ gzip:   7.34 kB
+../dist/frontend/assets/pt-BR-5N22H2LF-azRJyonX.js                        21.04 kB │ gzip:   8.17 kB
+../dist/frontend/assets/eu-ES-A7QVB2H4-DvD92O7G.js                        21.20 kB │ gzip:   8.19 kB
+../dist/frontend/assets/es-ES-U4NZUMDT-CJU0SEEv.js                        21.35 kB │ gzip:   8.44 kB
+../dist/frontend/assets/sl-SI-NN7IZMDC-DgNR4q0y.js                        21.36 kB │ gzip:   8.53 kB
+../dist/frontend/assets/sv-SE-XGPEYMSR-DgQg55nv.js                        21.51 kB │ gzip:   8.52 kB
+../dist/frontend/assets/journeyDiagram-29694f62-D366Zyjb.js               21.67 kB │ gzip:   7.63 kB
+../dist/frontend/assets/flowDiagram-cbd28bf7-DE3iCJsE.js                  21.74 kB │ gzip:   7.16 kB
+../dist/frontend/assets/it-IT-JPQ66NNP-3UF8n-tY.js                        22.06 kB │ gzip:   8.54 kB
+../dist/frontend/assets/sk-SK-C5VTKIMK-BPXwlEDj.js                        22.31 kB │ gzip:   9.06 kB
+../dist/frontend/assets/pl-PL-T2D74RX3-CzaiNJAJ.js                        22.47 kB │ gzip:   9.19 kB
+../dist/frontend/assets/timeline-definition-7e6b55e7-Bx9VOn7D.js          22.63 kB │ gzip:   7.90 kB
+../dist/frontend/assets/mindmap-definition-ac74a2e8-DC49cp5K.js           22.67 kB │ gzip:   7.66 kB
+../dist/frontend/assets/ro-RO-JPDTUUEW-B0xKLkMA.js                        23.14 kB │ gzip:   8.90 kB
+../dist/frontend/assets/de-DE-XR44H4JA-BIs_9xj_.js                        23.34 kB │ gzip:   8.95 kB
+../dist/frontend/assets/ja-JP-DBVTYXUO-BRT-_RZC.js                        23.40 kB │ gzip:   8.79 kB
+../dist/frontend/assets/fr-FR-RHASNOE6-BrJDH-7E.js                        23.44 kB │ gzip:   8.85 kB
+../dist/frontend/assets/mindmap-definition-FBJOCRG2-B3GCmq9B.js           23.47 kB │ gzip:   7.94 kB
+../dist/frontend/assets/bn-BD-2XOGV67Q-x8NygAuq.js                        23.60 kB │ gzip:   6.68 kB
+../dist/frontend/assets/journeyDiagram-EYS64GPL-CX9D2ScL.js               23.69 kB │ gzip:   8.40 kB
+../dist/frontend/assets/ko-KR-MTYHY66A-C0FHfWzV.js                        23.88 kB │ gzip:   9.15 kB
+../dist/frontend/assets/fa-IR-HGAKTJCU-rWHlXM33.js                        24.24 kB │ gzip:   8.43 kB
+../dist/frontend/assets/layout-BH3Yjn9a.js                                24.68 kB │ gzip:   8.82 kB
+../dist/frontend/assets/requirementDiagram-23d650b8-DgEZZr8q.js           24.71 kB │ gzip:   8.50 kB
+../dist/frontend/assets/layout-CFjB3_dz.js                                25.32 kB │ gzip:   8.90 kB
+../dist/frontend/assets/ar-SA-G6X2FPQ2-Bdm5obmO.js                        25.66 kB │ gzip:   9.10 kB
+../dist/frontend/assets/advancedFormat-Ct8kAu4d.js                        25.91 kB │ gzip:   9.39 kB
+../dist/frontend/assets/wardleyDiagram-VM6X3IG4-7X8Vlc5G.js               26.20 kB │ gzip:   6.99 kB
+../dist/frontend/assets/styles-edf9a4b0-BKFZCS3s.js                       26.43 kB │ gzip:   8.45 kB
+../dist/frontend/assets/pa-IN-N4M65BXN-DwjdaqjP.js                        27.97 kB │ gzip:   7.96 kB
+../dist/frontend/assets/ku-TR-6OUDTVRD-DPZebxfC.js                        29.32 kB │ gzip:   9.25 kB
+../dist/frontend/assets/quadrantDiagram-0957ecba-CUBF0HX0.js              29.45 kB │ gzip:   8.34 kB
+../dist/frontend/assets/el-GR-BZB4AONW-D2TsEhUm.js                        29.67 kB │ gzip:   9.59 kB
+../dist/frontend/assets/gitGraphDiagram-WWUBYQGX-b_XsBbKy.js              30.04 kB │ gzip:   8.92 kB
+../dist/frontend/assets/ru-RU-B4JR7IUQ-CvrAsgKX.js                        30.74 kB │ gzip:   9.87 kB
+../dist/frontend/assets/erDiagram-880f2ed8-2VrhVRzb.js                    30.89 kB │ gzip:  10.03 kB
+../dist/frontend/assets/erDiagram-SSCWMZ5O-kKJaG54N.js                    31.03 kB │ gzip:  10.68 kB
+../dist/frontend/assets/requirementDiagram-EFPCY7ZU-CJWCY71_.js           31.31 kB │ gzip:   9.86 kB
+../dist/frontend/assets/timeline-definition-24CTP7MA-NOk8a3Ia.js          31.46 kB │ gzip:  10.48 kB
+../dist/frontend/assets/uk-UA-QMV73CPH-BZTmKuiZ.js                        31.64 kB │ gzip:  10.10 kB
+../dist/frontend/assets/hi-IN-IWLTKZ5I-7z_uVJOY.js                        32.35 kB │ gzip:   9.14 kB
+../dist/frontend/assets/pica-DFXU37pM.js                                  32.47 kB │ gzip:  12.90 kB
+../dist/frontend/assets/edges-332bd1c7-Cr_t4Srk.js                        34.39 kB │ gzip:   8.91 kB
+../dist/frontend/assets/quadrantDiagram-AXDQQJYC-PxdLjwQZ.js              34.60 kB │ gzip:  10.17 kB
+../dist/frontend/assets/ganttDiagram-04f9e578-CrU1QxGq.js                 34.82 kB │ gzip:  11.52 kB
+../dist/frontend/assets/ta-IN-2NMHFXQM-CwIZZkXC.js                        35.26 kB │ gzip:   8.54 kB
+../dist/frontend/assets/xychartDiagram-b6496bcd-BCGT15nQ.js               36.07 kB │ gzip:   9.96 kB
+../dist/frontend/assets/km-KH-HSX4SM5Z-CxNhGCyz.js                        36.64 kB │ gzip:   9.28 kB
+../dist/frontend/assets/blockDiagram-68f4deed-IKhIJN3l.js                 37.77 kB │ gzip:  11.99 kB
+../dist/frontend/assets/styles-5f03d8d2-BfQJPNUF.js                       37.86 kB │ gzip:  12.58 kB
+../dist/frontend/assets/chunk-G27WJ6UU-D1XfNaDO.js                        38.60 kB │ gzip:  12.66 kB
+../dist/frontend/assets/gitGraphDiagram-21fc4d3e-BzsdwEWZ.js              38.74 kB │ gzip:  11.56 kB
+../dist/frontend/assets/mr-IN-CRQNXWMA-ckN78EMA.js                        42.24 kB │ gzip:  10.68 kB
+../dist/frontend/assets/vennDiagram-4TSXK5OY-DnVz109H.js                  42.48 kB │ gzip:  15.85 kB
+../dist/frontend/assets/blockDiagram-NRAW4CY4-DFalYd-g.js                 43.26 kB │ gzip:  13.95 kB
+../dist/frontend/assets/xychartDiagram-S5SC5T6Z-CKBd4dU5.js               43.38 kB │ gzip:  12.18 kB
+../dist/frontend/assets/ganttDiagram-EL5Y4UJY-B2NQnakZ.js                 44.23 kB │ gzip:  14.71 kB
+../dist/frontend/assets/image-blob-reduce.esm-B6b2_-a4.js                 45.93 kB │ gzip:  16.78 kB
+../dist/frontend/assets/flowDb-7c981674-DIsTaATV.js                       46.77 kB │ gzip:  15.28 kB
+../dist/frontend/assets/chunk-LCL6LL3I-Bu6phS9_.js                        49.32 kB │ gzip:  15.79 kB
+../dist/frontend/assets/createText-d213de94-BzVsHPbV.js                   60.22 kB │ gzip:  17.89 kB
+../dist/frontend/assets/flowDiagram-A5DVABFB-lE6Adhcs.js                  62.63 kB │ gzip:  20.05 kB
+../dist/frontend/assets/c4Diagram-UCG6FXSJ-u4cOMKid.js                    65.66 kB │ gzip:  18.87 kB
+../dist/frontend/assets/c4Diagram-15b5d702-CNHCBIbd.js                    68.41 kB │ gzip:  19.16 kB
+../dist/frontend/assets/cytoscape-cose-bilkent-EZ8Plh9B.js                77.46 kB │ gzip:  20.79 kB
+../dist/frontend/assets/sequenceDiagram-17ac3bff-BmcFDEWF.js              84.11 kB │ gzip:  24.20 kB
+../dist/frontend/assets/swimlanes-XN3QIQJK-_7GF7XyM.js                   117.23 kB │ gzip:  42.88 kB
+../dist/frontend/assets/sequenceDiagram-WJ2MYXX4-si3cGk8B.js             117.55 kB │ gzip:  31.32 kB
+../dist/frontend/assets/architectureDiagram-5GKGNRK7-5bC_cUUm.js         151.98 kB │ gzip:  43.26 kB
+../dist/frontend/assets/katex-C5jXJg4s.js                                261.33 kB │ gzip:  77.57 kB
+../dist/frontend/assets/cytoscape.esm-Dz9tvMTw.js                        443.81 kB │ gzip: 142.40 kB
+../dist/frontend/assets/index-VHjRYGzn.js                                653.68 kB │ gzip: 157.54 kB
+../dist/frontend/assets/cynefin-OW5HDTMX-BFBrKatA.js                     690.65 kB │ gzip: 155.09 kB
+../dist/frontend/assets/flowchart-elk-definition-36e2d292-DgL4jIM0.js  1,451.75 kB │ gzip: 444.17 kB
+../dist/frontend/assets/index-D1G3tACr.js                              1,606.51 kB │ gzip: 510.99 kB
+../dist/frontend/assets/subset-shared.chunk.js                         1,823.50 kB │ gzip: 736.83 kB
+
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 7.13s
+
+> excalidraw-architect@0.2.0 build:server
+> npx tsc
+
