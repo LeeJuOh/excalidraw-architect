@@ -5,6 +5,7 @@
 //
 //   node replay.mjs <checkout with a built dist/> agent-calls.json
 //   PUTS=9 node replay.mjs ...   instead: nine agent writes at once to a free text
+//                                (GAP=ms: one after another, that far apart)
 //   BURST=9 node replay.mjs ...  instead: a sync that takes nine legend elements
 //                                out of their frame, which the server puts back
 //   LOCKED=1 AGENT_WRITE=reframe ...  a locked box in the frame, put back by the agent
@@ -58,7 +59,8 @@ try {
   if (process.env.PUTS) {
     // The agent moves a free text n times in a row, each a separate write.
     const n = Number(process.env.PUTS);
-    await Promise.all(Array.from({ length: n }, (_, i) => api('PUT', '/api/elements/info', { x: 41 + i })));
+    if (process.env.GAP) for (let i = 0; i < n; i++) { await api('PUT', '/api/elements/info', { x: 41 + i }); await sleep(Number(process.env.GAP)); }
+    else await Promise.all(Array.from({ length: n }, (_, i) => api('PUT', '/api/elements/info', { x: 41 + i })));
     await sleep(2000);
     await labels('after-puts-' + n);
     await sync.click(); await sleep(1500); globalThis.dumpSyncs(); process.exit(0);

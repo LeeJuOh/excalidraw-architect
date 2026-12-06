@@ -39,6 +39,10 @@ echo "== 5. a sync does not fit legends (server.ts fitDerived)"
 sed -i '' 's/    fitLegends(change, scope);/    if (scope) fitLegends(change, scope);/' dist/server.js
 check; restore
 
+echo "== 7. a scoped fit leaves a legend piece another drawing names in place (legend.ts readDrawings)"
+sed -i '' 's/read(owner) ? owner : read(el.frameId) ? el.frameId : undefined/read(owner) ? owner : undefined/' dist/core/legend.js
+check; restore
+
 echo "== 6. the fit compares a text's width, which the tab measures again (legend.ts fits); real tab"
 sed -i '' 's/return (el.originalText ?? el.text) === want.text \&\&/return close(el.width, want.width) \&\& (el.originalText ?? el.text) === want.text \&\&/' dist/core/legend.js
 grep -c 'close(el.width, want.width) && (el.originalText' dist/core/legend.js

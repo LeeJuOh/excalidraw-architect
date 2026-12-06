@@ -1,4 +1,4 @@
-# bash gates.sh at 2499beb (code as at 2499beb, check-legend with the older-tab step), 2026-12-06 11:25:56
+# bash gates.sh at 5961f0e code (check-legend with all 12 cases), 2026-12-06 11:45:36
 == head: no guard taken out
 legend checks passed
 == 1. the legend reads its own elements as marks (readDrawings ignores legendOf)
@@ -9,7 +9,9 @@ not ok - two drawings have their own legends
 not ok - the same scene synced twice changes nothing the second time
 not ok - the agent works around the legend
 not ok - a copied drawing gets its own legend
-7 legend check(s) failed
+not ok - the agent's writes refit the legend
+not ok - duplicate, restore and import keep one legend per drawing
+9 legend check(s) failed
 == 2. legend elements stay in the drawing projection (drawing-revisions.ts)
 not ok - the legend the server draws is not the user's change
 1 legend check(s) failed
@@ -25,10 +27,13 @@ not ok - deleting every mark removes the legend
 not ok - two drawings have their own legends
 not ok - a copied drawing gets its own legend
 5 legend check(s) failed
+== 7. a scoped fit leaves a legend piece another drawing names in place (legend.ts readDrawings)
+not ok - duplicate, restore and import keep one legend per drawing
+1 legend check(s) failed
 == 6. the fit compares a text's width, which the tab measures again (legend.ts fits); real tab
 1
     - Expected  - 1
     + Received  + 4
     test-results/legend-a-scene-the-tab-syn-0c8e0-ed-gets-no-legend-rewritten/test-failed-1.png
   1 failed
-  2 passed (5.1s)
+  2 passed (4.5s)

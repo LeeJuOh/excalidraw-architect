@@ -27,3 +27,23 @@ sync 1 a_old label [ -162, 181 ] arrow [ 253, 370 ] userChanged ["chg","order","
 == branch: one
 after-burst-1 [{"c":"a_old","frameId":"chg","inSvg":true},{"c":"a_new1","frameId":"chg","inSvg":true},{"c":"a_new2","frameId":"chg","inSvg":true}]
 sync 1 a_old label [ 336, 332 ] arrow [ 249, 370 ] userChanged ["chg","order","EkfRY2GscHHzGTq-YPHO9","billing","S27FYU_iOAhXblUcmuq1A","gw","QBxXICZ6VrY6FeNuHK1VY","a_old","tB76JpUPAdOc-k9HJcNnM","a_new1","P5qhy0YQBO0xg17MPsxxM","a_new2","oV4UMPUyZlfqXKygwNfmZ","title","gist","info","badge","g1ymPvRetnTyfJiLoTHUl","badges","chg~legend","chg~legend~new~sample","chg~legend~new","chg~legend~changed~sample","chg~legend~changed","chg~legend~removed~sample","chg~legend~removed","chg~legend~unknown~sample","chg~legend~unknown","chg~legend~risk~sample","chg~legend~risk","chg~legend~proposed~sample","chg~legend~proposed"]
+== 2026-12-06 11:42:15 branch: n legend elements put back in their frame by the server; where the tab then puts a_old's label (one rebuild: 336, 332)
+-- BURST=2
+sync 1 a_old label [ 274, 313 ] arrow [ 250, 370 ]
+-- BURST=3
+sync 1 a_old label [ 211, 294 ] arrow [ 250, 370 ]
+-- BURST=4
+sync 1 a_old label [ 149, 276 ] arrow [ 251, 370 ]
+-- BURST=6
+sync 1 a_old label [ 25, 238 ] arrow [ 252, 370 ]
+-- BURST=7
+sync 1 a_old label [ -37, 219 ] arrow [ 252, 370 ]
+-- BURST=8
+sync 1 a_old label [ -99, 200 ] arrow [ 253, 370 ]
+== main: agent writes to a free text one after another, apart
+-- PUTS=3 GAP=300
+sync 1 a_old label [ 211, 294 ] arrow [ 250, 370 ]
+-- PUTS=3 GAP=1500
+sync 1 a_old label [ 211, 294 ] arrow [ 250, 370 ]
+-- PUTS=1
+sync 1 a_old label [ 336, 332 ] arrow [ 249, 370 ]
