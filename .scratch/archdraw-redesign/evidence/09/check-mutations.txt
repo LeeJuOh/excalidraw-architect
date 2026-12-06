@@ -1,4 +1,4 @@
-# check-skill-docs mutations at f643991
+# check-skill-docs mutations at 3f8f498
 Each mutation edits the working tree, runs the check, and is undone with git checkout.
 
 ## 1. remove the alternatives line from the reading order
@@ -11,6 +11,9 @@ AssertionError [ERR_ASSERTION]: SKILL.md's reading order does not link reference
 AssertionError [ERR_ASSERTION]: SKILL.md's reading order does not link references/alternatives.md and say when to read it
 
 ## 4. keep 'when', delete the condition after it
+AssertionError [ERR_ASSERTION]: SKILL.md's reading order does not link references/feedback.md and say when to read it
+
+## 4b. keep 'when', leave only a full stop after it
 AssertionError [ERR_ASSERTION]: SKILL.md's reading order does not link references/feedback.md and say when to read it
 
 ## 5. empty references/feedback.md down to its title
