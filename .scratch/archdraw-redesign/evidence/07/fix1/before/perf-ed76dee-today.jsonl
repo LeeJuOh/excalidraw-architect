@@ -1,0 +1,6 @@
+{"repo":"t3-a4e8ba6c-50168e36dde546bc","mode":"update","storeElements":2833,"timed":30,"medianMs":1.56,"p90Ms":1.77,"maxMs":1.86,"load1":2.06}
+{"repo":"t3-a4e8ba6c-50168e36dde546bc","mode":"update","storeElements":2833,"timed":30,"medianMs":1.51,"p90Ms":1.67,"maxMs":1.83,"load1":2.06}
+{"repo":"t3-a4e8ba6c-50168e36dde546bc","mode":"update","storeElements":2833,"timed":30,"medianMs":1.57,"p90Ms":1.82,"maxMs":1.91,"load1":2.13}
+{"repo":"t3-a4e8ba6c-50168e36dde546bc","mode":"sync","storeElements":2833,"timed":30,"medianMs":8.54,"p90Ms":9.24,"maxMs":11.57,"load1":2.13}
+{"repo":"t3-a4e8ba6c-50168e36dde546bc","mode":"sync","storeElements":2833,"timed":30,"medianMs":8.74,"p90Ms":9.43,"maxMs":11.74,"load1":2.13}
+{"repo":"t3-a4e8ba6c-50168e36dde546bc","mode":"sync","storeElements":2833,"timed":30,"medianMs":10.81,"p90Ms":14.58,"maxMs":17.75,"load1":2.13}

@@ -1,0 +1,31 @@
+# CI at e7b238e, 2026-12-06 13:14:54, node v24.22.1
+## npm run type-check
+
+> excalidraw-architect@0.2.0 type-check
+> npx tsc --noEmit
+
+exit 0 (1 s)
+## npm run type-check:frontend
+
+> excalidraw-architect@0.2.0 type-check:frontend
+> tsc --noEmit -p frontend/tsconfig.json
+
+exit 0 (1 s)
+## npm run build
+
+> excalidraw-architect@0.2.0 build:server
+> npx tsc
+
+exit 0 (9 s)
+## npm test
+ok - a label goes with its box into another drawing
+ok - the agent cannot write to the legend
+ok - a text bound to a legend element is no mark
+legend checks passed
+exit 0 (141 s)
+## npx playwright test
+  ✓  81 tests/browser/stale-write.spec.mjs:612:1 › the user sends a loose cylinder to the back while a sync is answered: a write to the other drawing is accepted (7.9s)
+  ✓  82 tests/browser/stale-write.spec.mjs:660:1 › with two tabs, an agent write that arrives right before the other tab's sync does not make the tab the user left alone send (7.3s)
+
+  82 passed (4.7m)
+exit 0 (280 s)

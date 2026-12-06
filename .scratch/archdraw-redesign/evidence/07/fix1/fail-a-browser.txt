@@ -18,7 +18,7 @@ Running 1 test using 1 worker
       156 |   const arrowLabel = sent.find(el => el.type === 'text' && el.containerId === 'ar');
       157 |   expect(ruleY(sent, 'seq')).toBeGreaterThan(arrowLabel.y + arrowLabel.height);
       158 |
-        at /Users/leejuo/.t3/worktrees/excalidraw-architect/t3-a4e8ba6c-50168e36dde546bc/tests/browser/legend.spec.mjs:155:31
+        at tests/browser/legend.spec.mjs:155:31
 
     attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
     test-results/legend-the-legend-is-under-06789-nd-under-a-long-arrow-label/test-failed-1.png

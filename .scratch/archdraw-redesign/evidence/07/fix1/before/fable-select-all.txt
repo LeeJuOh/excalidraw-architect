@@ -1,0 +1,102 @@
+
+Running 4 tests using 1 worker
+
+  user: select all, Delete
+  tab -> server: sync 8 elements [orders, billing, paid, f~legend, f~lege, f~legend~new, f~lege, f~lege]
+  server -> tab: elements_synced 
+  server -> tab: element_deleted f~legend
+  tab console error: Error processing WebSocket message: Error: Scene restore changed frame membership for orders
+    at RF (http://127.0.0.1:64948/assets/index-Jtzl3Hk2.js:349:24705)
+    at vxe (http://127.0.0.1:64948/assets/index-Jtzl3Hk2.js:349:26689)
+    at W (http://127.0.0.1:64948/assets/index-Jtzl3Hk2.js:349:3050
+  tab console error: Scene load failed; backend sync is paused: Error: Scene restore changed frame membership for orders
+    at RF (http://127.0.0.1:64948/assets/index-Jtzl3Hk2.js:349:24705)
+    at vxe (http://127.0.0.1:64948/assets/index-Jtzl3Hk2.js:349:26689)
+    at W (http://127.0.0.1:64948/assets/index-Jtzl3Hk2.js:3
+  server -> tab: sync answered 200
+  server -> tab: element_deleted f~lege
+  server -> tab: element_deleted f~legend~new
+  server -> tab: element_deleted f~lege
+  server -> tab: element_deleted f~lege
+  tab console error: Scene load failed; backend sync is paused: Error: Scene restore changed frame membership for orders
+    at RF (http://127.0.0.1:64948/assets/index-Jtzl3Hk2.js:349:24705)
+    at vxe (http://127.0.0.1:64948/assets/index-Jtzl3Hk2.js:349:26689)
+    at W (http://127.0.0.1:64948/assets/index-Jtzl3Hk2.js:3
+  server holds 3 elements [orders(rectangle, frameId f), billing(rectangle, frameId f), paid(arrow, frameId f)]
+  Sync button enabled: false
+  agent: PUT orders backgroundColor -> 200
+  server -> tab: element_updated orders
+  tab console error: Scene load failed; backend sync is paused: Error: Scene restore changed frame membership for orders
+    at RF (http://127.0.0.1:64948/assets/index-Jtzl3Hk2.js:349:24705)
+    at vxe (http://127.0.0.1:64948/assets/index-Jtzl3Hk2.js:349:26689)
+    at W (http://127.0.0.1:64948/assets/index-Jtzl3Hk2.js:3
+  Sync button enabled after the agent's write: false
+  ✘  1 .scratch/review-07/browser/select-all.spec.mjs:29:3 › a drawing with marks, select all and Delete: the tab keeps working (7.6s)
+  user: select all, Delete
+  tab -> server: sync 3 elements [orders, billing, paid]
+  server -> tab: elements_synced 
+  server -> tab: sync answered 200
+  server holds 3 elements [orders(rectangle, frameId f), billing(rectangle, frameId f), paid(arrow, frameId f)]
+  Sync button enabled: true
+  agent: PUT orders backgroundColor -> 200
+  server -> tab: element_updated orders
+  tab console error: Error processing WebSocket message: Error: Scene restore changed frame membership for orders
+    at RF (http://127.0.0.1:64948/assets/index-Jtzl3Hk2.js:349:24705)
+    at vxe (http://127.0.0.1:64948/assets/index-Jtzl3Hk2.js:349:26689)
+    at W (http://127.0.0.1:64948/assets/index-Jtzl3Hk2.js:349:3050
+  tab console error: Scene load failed; backend sync is paused: Error: Scene restore changed frame membership for orders
+    at RF (http://127.0.0.1:64948/assets/index-Jtzl3Hk2.js:349:24705)
+    at vxe (http://127.0.0.1:64948/assets/index-Jtzl3Hk2.js:349:26689)
+    at W (http://127.0.0.1:64948/assets/index-Jtzl3Hk2.js:3
+  Sync button enabled after the agent's write: false
+  ✓  2 .scratch/review-07/browser/select-all.spec.mjs:29:3 › the same drawing without marks, select all and Delete: the tab keeps working (7.0s)
+  user: click the frame border, Delete
+  tab -> server: sync 11 elements [orders, hBnlHn, billing, Q3A2ei, paid, MKWVBr, f~legend, f~lege, f~legend~new, f~lege, f~lege]
+  server -> tab: elements_synced 
+  server -> tab: element_deleted f~legend
+  server -> tab: element_deleted f~lege
+  server -> tab: element_deleted f~legend~new
+  server -> tab: element_deleted f~lege
+  server -> tab: element_deleted f~lege
+  server -> tab: sync answered 200
+  server holds 6 elements [orders(rectangle, frameId null), hBnlHn(text, frameId null), billing(rectangle, frameId null), Q3A2ei(text, frameId null), paid(arrow, frameId null), MKWVBr(text, frameId null)]
+  Sync button enabled: true
+  agent: PUT orders backgroundColor -> 200
+  server -> tab: element_updated orders
+  Sync button enabled after the agent's write: true
+  ✓  3 .scratch/review-07/browser/select-all.spec.mjs:29:3 › a drawing with marks, select the frame and Delete: the tab keeps working (7.0s)
+  user: click the frame border, Delete
+  tab -> server: sync 6 elements [orders, ZA8um4, billing, FwsnmE, paid, 79aJ5y]
+  server -> tab: elements_synced 
+  server -> tab: sync answered 200
+  server holds 6 elements [orders(rectangle, frameId null), ZA8um4(text, frameId null), billing(rectangle, frameId null), FwsnmE(text, frameId null), paid(arrow, frameId null), 79aJ5y(text, frameId null)]
+  Sync button enabled: true
+  agent: PUT orders backgroundColor -> 200
+  server -> tab: element_updated orders
+  Sync button enabled after the agent's write: true
+  ✓  4 .scratch/review-07/browser/select-all.spec.mjs:29:3 › the same drawing without marks, select the frame and Delete: the tab keeps working (7.0s)
+
+
+  1) .scratch/review-07/browser/select-all.spec.mjs:29:3 › a drawing with marks, select all and Delete: the tab keeps working 
+
+    Error: the tab can still sync after the delete
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      82 |     const enabledAfterWrite = await syncButton(page).isEnabled();
+      83 |     console.log(`  Sync button enabled after the agent's write: ${enabledAfterWrite}`);
+    > 84 |     expect(enabled, 'the tab can still sync after the delete').toBe(true);
+         |                                                                ^
+      85 |   });
+      86 | }
+      87 |
+        at .scratch/review-07/browser/select-all.spec.mjs:84:64
+
+    Error Context: .scratch/review-07/pw-results/select-all-a-drawing-with--3ba6c-elete-the-tab-keeps-working/error-context.md
+
+  1 failed
+    .scratch/review-07/browser/select-all.spec.mjs:29:3 › a drawing with marks, select all and Delete: the tab keeps working 
+  3 passed (29.2s)

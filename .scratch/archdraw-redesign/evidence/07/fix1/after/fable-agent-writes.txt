@@ -1,0 +1,28 @@
+ok  draw two drawings, marks only in f -> f:["new","async"] g:[]
+ok  move the NEW box from f into g (frameId) -> f:["async"] g:["new"]
+ok  move it back -> f:["new","async"] g:[]
+ok  an arrow of g bound to a box of f, labelled unknown: -> f:["new","async"] g:["unknown"]
+ok  move f1 down: the arrow of g follows -> f:["new","async"] g:["unknown"]
+ok  delete f1 (the cross arrow loses an end) -> f:["async"] g:["unknown"]
+ok  delete the cross arrow -> f:["async"] g:[]
+ok  g12 turns dashed with a standard label -> f:["async"] g:["dashed"]
+ok  g12 turns solid again -> f:["async"] g:[]
+ok  move frame g -> f:["async"] g:[]
+ok  shrink frame f as far as it goes -> f:["async"] g:[]
+ok  align g1 and g2 -> f:["async"] g:[]
+ok  a free text "no test:" low in g -> f:["async"] g:["no-test"]
+ok  the note loses its mark -> f:["async"] g:[]
+ok  duplicate frame f with a box and the async arrow -> f:["async"] g:[] mxbbp3uefdo0y1n6fpc:[]
+ok  draw one drawing with NEW -> f:["new"]
+query_elements {type: "rectangle"} ids: f1, f2
+update_element f~legend~new~sample text "RISK": isError true
+ok  the agent gave a legend sample a label -> f:["new"]
+group_elements [f2, f~legend~new]: isError true
+ok  the agent grouped a box with a legend text -> f:["new"]
+create_element arrow f2 -> f~legend~new~sample: isError true Error: to-legend would be bound to f~legend~new~sample, which is part of a legend, so nothing was written. The canvas draws each drawing's legend from the marks the drawing uses: change the marks in t
+ok  the agent bound an arrow to a legend sample -> f:["new"]
+   sync 1 unchanged: elements_synced; rule y 220; frame height 300
+   sync 2 unchanged: elements_synced; rule y 220; frame height 300
+   sync 3 unchanged: elements_synced; rule y 220; frame height 300
+ok  after three syncs of the unchanged scene -> f:["new"]
+every step left the legend as a full fit draws it

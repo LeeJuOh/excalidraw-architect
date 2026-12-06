@@ -1,0 +1,21 @@
+# feat/legend e7b238e build (1st fix) and ed76dee build, interleaved, 2026-12-06, node v24.22.1
+{"build":"e7b238e","run":1,"repo":"t3-a4e8ba6c-50168e36dde546bc","mode":"update","storeElements":2833,"timed":30,"medianMs":1.43,"p90Ms":1.66,"maxMs":1.74,"load1":1.33}
+{"build":"ed76dee","run":1,"repo":"base","mode":"update","storeElements":2833,"timed":30,"medianMs":1.43,"p90Ms":1.53,"maxMs":1.53,"load1":1.33}
+{"build":"e7b238e","run":1,"repo":"t3-a4e8ba6c-50168e36dde546bc","mode":"sync","storeElements":2833,"timed":30,"medianMs":7.95,"p90Ms":8.85,"maxMs":10.76,"load1":1.38}
+{"build":"ed76dee","run":1,"repo":"base","mode":"sync","storeElements":2833,"timed":30,"medianMs":7.82,"p90Ms":9.31,"maxMs":10.22,"load1":1.38}
+{"build":"e7b238e","run":2,"repo":"t3-a4e8ba6c-50168e36dde546bc","mode":"update","storeElements":2833,"timed":30,"medianMs":1.41,"p90Ms":1.6,"maxMs":1.69,"load1":1.38}
+{"build":"ed76dee","run":2,"repo":"base","mode":"update","storeElements":2833,"timed":30,"medianMs":1.4,"p90Ms":1.64,"maxMs":1.76,"load1":1.38}
+{"build":"e7b238e","run":2,"repo":"t3-a4e8ba6c-50168e36dde546bc","mode":"sync","storeElements":2833,"timed":30,"medianMs":8.03,"p90Ms":9.18,"maxMs":11.04,"load1":1.38}
+{"build":"ed76dee","run":2,"repo":"base","mode":"sync","storeElements":2833,"timed":30,"medianMs":7.71,"p90Ms":9.27,"maxMs":10.13,"load1":1.38}
+{"build":"e7b238e","run":3,"repo":"t3-a4e8ba6c-50168e36dde546bc","mode":"update","storeElements":2833,"timed":30,"medianMs":1.42,"p90Ms":1.73,"maxMs":1.92,"load1":1.38}
+{"build":"ed76dee","run":3,"repo":"base","mode":"update","storeElements":2833,"timed":30,"medianMs":1.56,"p90Ms":1.77,"maxMs":1.81,"load1":1.38}
+{"build":"e7b238e","run":3,"repo":"t3-a4e8ba6c-50168e36dde546bc","mode":"sync","storeElements":2833,"timed":30,"medianMs":7.8,"p90Ms":9.18,"maxMs":11.19,"load1":1.38}
+{"build":"ed76dee","run":3,"repo":"base","mode":"sync","storeElements":2833,"timed":30,"medianMs":7.91,"p90Ms":8.9,"maxMs":11.05,"load1":1.38}
+{"build":"e7b238e","run":4,"repo":"t3-a4e8ba6c-50168e36dde546bc","mode":"update","storeElements":2833,"timed":30,"medianMs":1.46,"p90Ms":1.65,"maxMs":1.73,"load1":1.38}
+{"build":"ed76dee","run":4,"repo":"base","mode":"update","storeElements":2833,"timed":30,"medianMs":1.42,"p90Ms":1.59,"maxMs":1.73,"load1":1.38}
+{"build":"e7b238e","run":4,"repo":"t3-a4e8ba6c-50168e36dde546bc","mode":"sync","storeElements":2833,"timed":30,"medianMs":7.88,"p90Ms":9.46,"maxMs":10.73,"load1":1.67}
+{"build":"ed76dee","run":4,"repo":"base","mode":"sync","storeElements":2833,"timed":30,"medianMs":7.77,"p90Ms":8.43,"maxMs":11.01,"load1":1.67}
+{"build":"e7b238e","run":5,"repo":"t3-a4e8ba6c-50168e36dde546bc","mode":"update","storeElements":2833,"timed":30,"medianMs":1.43,"p90Ms":1.67,"maxMs":1.89,"load1":1.67}
+{"build":"ed76dee","run":5,"repo":"base","mode":"update","storeElements":2833,"timed":30,"medianMs":1.41,"p90Ms":1.62,"maxMs":1.64,"load1":1.67}
+{"build":"e7b238e","run":5,"repo":"t3-a4e8ba6c-50168e36dde546bc","mode":"sync","storeElements":2833,"timed":30,"medianMs":8.61,"p90Ms":9.37,"maxMs":11.01,"load1":1.67}
+{"build":"ed76dee","run":5,"repo":"base","mode":"sync","storeElements":2833,"timed":30,"medianMs":7.75,"p90Ms":9.3,"maxMs":10.29,"load1":1.67}

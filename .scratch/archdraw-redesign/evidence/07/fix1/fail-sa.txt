@@ -9,8 +9,8 @@ not ok - a narrow drawing synced unchanged changes nothing
   +   'element_updated steps~legend'
     ]
   
-      at aNarrowDrawingSyncedUnchangedChangesNothing (file:///Users/leejuo/.t3/worktrees/excalidraw-architect/t3-a4e8ba6c-50168e36dde546bc/scripts/check-legend.mjs:550:10)
-      at async file:///Users/leejuo/.t3/worktrees/excalidraw-architect/t3-a4e8ba6c-50168e36dde546bc/scripts/check-legend.mjs:615:7
+      at aNarrowDrawingSyncedUnchangedChangesNothing (file://scripts/check-legend.mjs:550:10)
+      at async file://scripts/check-legend.mjs:615:7
 1 legend check(s) failed
 not ok - planning again on its own result plans nothing
   AssertionError [ERR_ASSERTION]: 445 of 2000 scenes planned again

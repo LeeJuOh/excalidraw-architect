@@ -7,9 +7,9 @@ not ok - a contract number before async still says async
   -   'async'
     ]
   
-      at aContractNumberBeforeAsyncStillSaysAsync (file:///Users/leejuo/.t3/worktrees/excalidraw-architect/t3-a4e8ba6c-50168e36dde546bc/scripts/check-legend.mjs:487:10)
+      at aContractNumberBeforeAsyncStillSaysAsync (file://scripts/check-legend.mjs:487:10)
       at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
-      at async file:///Users/leejuo/.t3/worktrees/excalidraw-architect/t3-a4e8ba6c-50168e36dde546bc/scripts/check-legend.mjs:526:7
+      at async file://scripts/check-legend.mjs:526:7
 not ok - a dashed arrow labelled with spaces has no entry
   AssertionError [ERR_ASSERTION]: a dashed arrow labelled with spaces only has no entry
   + actual - expected

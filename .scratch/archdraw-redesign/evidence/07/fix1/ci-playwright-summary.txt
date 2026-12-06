@@ -1,0 +1,83 @@
+  ✓   1 tests/browser/export-frame.spec.mjs:53:1 › one frame exports alone, at the size of that frame 
+  ✓   2 tests/browser/export-frame.spec.mjs:60:1 › without a frame the image still holds both frames 
+  ✓   3 tests/browser/export-frame.spec.mjs:67:1 › a frame leaves out the label of a box in an overlapping frame 
+  ✓   4 tests/browser/export-frame.spec.mjs:77:1 › a frame leaves out the label of an arrow from another frame 
+  ✓   5 tests/browser/legend.spec.mjs:82:1 › after the tab syncs the drawing back untouched, the legend keeps both marks 
+  ✓   6 tests/browser/legend.spec.mjs:102:1 › deleting one mark in the tab drops only its entry 
+  ✓   7 tests/browser/legend.spec.mjs:121:1 › a scene the tab syncs again unchanged gets no legend rewritten 
+  ✓   8 tests/browser/legend.spec.mjs:139:1 › the legend is under a diamond the tab grows and under a long arrow label 
+  ✓   9 tests/browser/legend.spec.mjs:169:1 › deleting a NEW box in the tab sends its legend change in one batch, and the pieces land where the server has them 
+  ✓  10 tests/browser/part-resize.spec.mjs:104:1 › resizing, an arrow, duplicate and delete keep the cylinder whole 
+  ✓  11 tests/browser/part-resize.spec.mjs:169:1 › an agent resize with the tab open fits the line without a tab sync 
+  ✓  12 tests/browser/part-resize.spec.mjs:185:1 › the user sends the cylinder to the back and brings the queue to the front: each line stays beside its body 
+  ✓  13 tests/browser/part-resize.spec.mjs:205:1 › the user duplicates the cylinder and the queue by Alt-drag and the queue by Ctrl+D: each line stays beside its body 
+  ✓  14 tests/browser/part-resize.spec.mjs:244:1 › the agent draws a cylinder and a queue with long labels: the tab fits their lines to the grown bodies 
+  ✓  15 tests/browser/part-resize.spec.mjs:263:1 › a line the server makes for a body the tab already shows goes right under the body 
+  ✓  16 tests/browser/part-resize.spec.mjs:277:1 › the user draws arrows into and out of a filled cylinder and selects it by its inside 
+  ✓  17 tests/browser/part-resize.spec.mjs:308:1 › a filled cylinder shows the Fill controls, and the fill style the user picks reaches its line 
+  ✓  18 tests/browser/part-resize.spec.mjs:350:1 › the user changes a part's layer and undoes it: the order is as before, and Redo is as after 
+  ✓  19 tests/browser/part-resize.spec.mjs:380:1 › the user moves and copies a group that holds a cylinder: its line stays in the group beside the body 
+  ✓  20 tests/browser/part-resize.spec.mjs:411:1 › a filled cylinder's SVG export does not carry the tab-only fill 
+  ✓  21 tests/browser/part-resize.spec.mjs:422:1 › a cylinder filled with a zero-alpha colour is hollow in the tab 
+  ✓  22 tests/browser/scene-reload.spec.mjs:65:1 › native frame survives real WebSocket load, repeated reload and sync 
+  ✓  23 tests/browser/scene-reload.spec.mjs:77:1 › HTTP fallback restores frames when the initial WebSocket scene is missed 
+  ✓  24 tests/browser/scene-reload.spec.mjs:84:1 › a frame drawn with the UI survives sync, reload and another edit 
+  ✓  25 tests/browser/scene-reload.spec.mjs:112:1 › reconnect and server incremental updates preserve an existing frame 
+  ✓  26 tests/browser/scene-reload.spec.mjs:131:1 › successful Mermaid import and SVG export retain the frame scene 
+  ✓  27 tests/browser/scene-reload.spec.mjs:150:1 › HTTP failure pauses sync and a successful retry recovers the scene 
+  ✓  28 tests/browser/scene-reload.spec.mjs:169:1 › a screenshot from a single paused tab fails at once with the tab error 
+  ✓  29 tests/browser/scene-reload.spec.mjs:177:1 › a screenshot with one paused tab and one loaded tab returns the loaded image 
+  ✓  30 tests/browser/scene-reload.spec.mjs:188:1 › mixed native elements retain stacking order, bindings and shorthand labels 
+  ✓  31 tests/browser/scene-reload.spec.mjs:208:3 › unknown element type blocks manual, automatic and Mermaid sync without changing server data 
+  ✓  32 tests/browser/scene-reload.spec.mjs:208:3 › silently filtered tiny frame blocks manual, automatic and Mermaid sync without changing server data 
+  ✓  33 tests/browser/scene-reload.spec.mjs:231:1 › failed remote restore preserves visible scene and cancels a pending autosync 
+  ✓  34 tests/browser/scene-reload.spec.mjs:256:1 › an older HTTP success cannot unlock sync after a newer WebSocket failure 
+  ✓  35 tests/browser/scene-reload.spec.mjs:272:1 › a newer empty WebSocket scene wins over an older HTTP scene 
+  ✓  36 tests/browser/scene-reload.spec.mjs:287:1 › explicit clear succeeds after loading and remains empty on reload 
+  ✓  37 tests/browser/scene-reload.spec.mjs:297:1 › normal select-all deletion can still autosync an empty scene 
+  ✓  38 tests/browser/scene-reload.spec.mjs:313:1 › failed clear keeps the visible and saved scene protected 
+  ✓  39 tests/browser/scene-reload.spec.mjs:325:1 › server updates to a labelled box keep one label and apply new label text 
+  ✓  40 tests/browser/scene-reload.spec.mjs:342:1 › first load measures text after its font file arrives 
+  ✓  41 tests/browser/scene-reload.spec.mjs:366:1 › an autosync waits for a server change that is still loading its font 
+  ✓  42 tests/browser/scene-reload.spec.mjs:419:1 › code evidence survives a browser drag and sync 
+  ✓  43 tests/browser/scene-reload.spec.mjs:428:1 › a browser move syncs even after the evidence code is gone 
+  ✓  44 tests/browser/scene-reload.spec.mjs:438:1 › code evidence survives a browser reload 
+  ✓  45 tests/browser/scene-reload.spec.mjs:446:1 › sync ignores the evidence a browser sends 
+  ✓  46 tests/browser/scene-reload.spec.mjs:456:1 › a browser copy of an evidence arrow carries no evidence 
+  ✓  47 tests/browser/scene-reload.spec.mjs:468:1 › a canvas screenshot shows no evidence text 
+  ✓  48 tests/browser/scene-reload.spec.mjs:483:1 › repeated screenshots leave a bound arrow and its saved state exactly as they were 
+  ✓  49 tests/browser/stale-write.spec.mjs:120:3 › the user only clicks after the agent draws a label with a tab character: the next write is accepted 
+  ✓  50 tests/browser/stale-write.spec.mjs:120:3 › the user only clicks after the agent draws a free text with a tab character: the next write is accepted 
+  ✓  51 tests/browser/stale-write.spec.mjs:120:3 › the user only clicks after the agent draws a free text an arrow points at: the next write is accepted 
+  ✓  52 tests/browser/stale-write.spec.mjs:120:3 › the user only clicks after the agent draws a diamond whose label is wider than the diamond: the next write is accepted 
+  ✓  53 tests/browser/stale-write.spec.mjs:120:3 › the user only clicks after the agent draws a box drawn without a size: the next write is accepted 
+  ✓  54 tests/browser/stale-write.spec.mjs:120:3 › the user only clicks after the agent draws a label set to empty: the next write is accepted 
+  ✓  55 tests/browser/stale-write.spec.mjs:120:3 › the user only clicks after the agent draws an image: the next write is accepted 
+  ✓  56 tests/browser/stale-write.spec.mjs:120:3 › the user only clicks after the agent draws a copied box whose original is deleted: the next write is accepted 
+  ✓  57 tests/browser/stale-write.spec.mjs:139:1 › the user opens the tab after the agent drew and only clicks: the next write is accepted 
+  ✓  58 tests/browser/stale-write.spec.mjs:170:1 › the user presses Sync without changing anything: the next write is accepted 
+  ✓  59 tests/browser/stale-write.spec.mjs:181:1 › the user drags a box in one drawing: a write to another drawing the tab rewrote is accepted 
+  ✓  60 tests/browser/stale-write.spec.mjs:196:1 › the user drags a box and undoes it: the next write to that drawing is accepted 
+  ✓  61 tests/browser/stale-write.spec.mjs:212:1 › the agent replaces a box while the user's sync is answered: the next click is not the user's 
+  ✓  62 tests/browser/stale-write.spec.mjs:241:1 › an edit waiting to sync when the canvas is cleared is not the user's after the agent draws again 
+  ✓  63 tests/browser/stale-write.spec.mjs:258:1 › a box the user drags is protected, and only its drawing 
+  ✓  64 tests/browser/stale-write.spec.mjs:271:1 › a label the user rewrites is protected 
+  ✓  65 tests/browser/stale-write.spec.mjs:289:1 › a drag right after an agent write to the same drawing is protected 
+  ✓  66 tests/browser/stale-write.spec.mjs:304:1 › a move still waiting to sync when the agent writes is protected after the next click 
+  ✓  67 tests/browser/stale-write.spec.mjs:319:1 › a move still waiting to sync when the agent writes reaches the server without another input 
+  ✓  68 tests/browser/stale-write.spec.mjs:340:3 › a move still waiting to sync when the agent draws a cylinder with a long label reaches the server without another input 
+  ✓  69 tests/browser/stale-write.spec.mjs:340:3 › a move still waiting to sync when the agent relabels a cylinder with a long label reaches the server without another input 
+  ✓  70 tests/browser/stale-write.spec.mjs:360:1 › a move still waiting to sync when a viewport change overlaps the agent's write reaches the server without another input 
+  ✓  71 tests/browser/stale-write.spec.mjs:402:1 › after a long-label write and a cleared canvas, an agent drawing makes the tab send nothing 
+  ✓  72 tests/browser/stale-write.spec.mjs:420:1 › a move made while an agent write waits for its font reaches the server without another input 
+  ✓  73 tests/browser/stale-write.spec.mjs:442:1 › with two tabs, a move one tab sends back after the other tab synced is protected 
+  ✓  74 tests/browser/stale-write.spec.mjs:462:1 › with two tabs, an agent write does not make the tab the user left alone send its older scene 
+  ✓  75 tests/browser/stale-write.spec.mjs:496:1 › a cylinder the user resizes is protected 
+  ✓  76 tests/browser/stale-write.spec.mjs:521:1 › a cylinder colour the user picks is protected 
+  ✓  77 tests/browser/stale-write.spec.mjs:540:3 › a box the user moves again while its first sync is answered is protected 
+  ✓  78 tests/browser/stale-write.spec.mjs:540:3 › a cylinder the user moves again while its first sync is answered is protected 
+  ✓  79 tests/browser/stale-write.spec.mjs:571:1 › the user drags a cylinder and undoes it: the next write to that drawing is accepted 
+  ✓  80 tests/browser/stale-write.spec.mjs:588:1 › an agent resize and recolour of a cylinder with the tab open are not the user's change 
+  ✓  81 tests/browser/stale-write.spec.mjs:612:1 › the user sends a loose cylinder to the back while a sync is answered: a write to the other drawing is accepted 
+  ✓  82 tests/browser/stale-write.spec.mjs:660:1 › with two tabs, an agent write that arrives right before the other tab's sync does not make the tab the user left alone send 
+  82 passed (4.7m)

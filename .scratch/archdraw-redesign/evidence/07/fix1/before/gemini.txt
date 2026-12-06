@@ -1,0 +1,128 @@
+
+--- scope-move ---
+after move A->B: { A: [], B: [ 'new' ], labelFrameId: 'A' }
+after edit c in B: { B: [], bFrameId: 'B', labelText: 'orders NEW\nservice · orders' }
+
+--- scope-move-crash ---
+update(B~legend~new, x=600): {
+  isError: true,
+  text: "Error: Cannot destructure property 'label' of 'element' as it is undefined."
+} wsCount: 0 serverBLegend: 0
+update(B~legend~new~sample, text=x): {
+  isError: true,
+  text: 'Error: Failed to update element: HTTP server unavailable or element not found'
+} wsIn: [
+  { type: 'element_updated' },
+  { type: 'element_deleted', elementId: 'B~legend' },
+  { type: 'element_deleted', elementId: 'B~legend~new~sample' },
+  { type: 'element_deleted', elementId: 'B~legend~new' }
+] consoleErrors: []
+
+--- orphan-label ---
+before deletes: { entries: [ 'unknown', 'no-test' ], ruleY: 480 }
+after delete(ar): { entries: [ 'unknown', 'no-test' ], arrows: 0 }
+after delete(a,b,low): {
+  entries: [ 'unknown', 'example', 'no-test', 'proposed' ],
+  ruleY: 461,
+  nonLegendNonFrame: [
+    'text(container=a,frame=f)',
+    'text(container=b,frame=f)',
+    'text(container=ar,frame=f)',
+    'text(container=low,frame=f)'
+  ]
+}
+
+--- mutate-legend ---
+after updates: {
+  sampleLabel: 'ghost REMOVED',
+  ruleEndArrowhead: 'arrow',
+  sampleGroupIdsLen: 1
+}
+after Chromium sync: { entries: [ 'new', 'removed' ] }
+after removing NEW from a: {
+  entries: [ 'removed' ],
+  orphanTexts: [ { text: 'ghost REMOVED', containerId: 'f~legend~new~sample' } ]
+}
+after create(id=f~legend~new, part=cylinder): { orphanDeco: true, elType: 'text', leakedLabel: 'my db' }
+
+--- narrow-sync ---
+after create: { frameW: 247, ruleW: 120, saveState: 'saved' }
+after identical sync: {
+  ruleW: 167,
+  ruleVersion: 2,
+  ws: [ 'elements_synced:', 'element_updated:f~legend' ],
+  saveState: 'modified'
+}
+
+--- narrow-frame-resize ---
+frame.width after update_element(width=500): 1200
+
+--- legend-bloat-frame ---
+f: { w: 2080, h: 1059, ruleW: 2000 }
+g: { x: 34, w: 1566, ruleW: 1486 }
+h (part db~deco): { w: 2040, h: 612 }
+after duplicate legend offsetY=500: { isError: false, fHeight: 795 }
+
+--- overlap ---
+8a diamond on load: { y: 120, height: 150, bottom: 270, ruleY: 220, rowY: 236 }
+8b arrow label after sync: {
+  arrowY: 200,
+  labelTop: 135.2,
+  labelBottom: 264.8,
+  ruleY: 240,
+  rowY: 256
+}
+
+--- async-contract ---
+① async · payment.paid -> [ 'dashed' ]
+whitespace dashed arrow -> [ 'dashed' ]
+
+--- false-stale-tab ---
+{
+  fBefore: { x: 100, y: 100, h: 215 },
+  fSent: { x: 100, y: 100, h: 215 },
+  fAfter: { x: 100, y: 100, h: 305 },
+  userChangedIdsIncludesF: true,
+  agentUpdateIsError: true,
+  agentUpdateMsg: 'Error: The user changed the drawing "Flow" (frame f) in the browser after you last read it, so nothing was written. Read'
+}
+
+--- query-leaks ---
+{
+  queryRect: [ 'a', 'db', 'f~legend~new~sample' ],
+  queryGreen: [ 'a', 'f~legend~new~sample' ],
+  queryText: [ 'f~legend~new' ],
+  queryLine: [ 'db~deco', 'f~legend' ],
+  resourceElements: [
+    'f',
+    'a',
+    'db~deco',
+    'db',
+    'f~legend',
+    'f~legend~new~sample',
+    'f~legend~new'
+  ],
+  cliQueryRect: [ 'a', 'db', 'f~legend~new~sample' ]
+}
+
+--- export-import-wrap ---
+{
+  beforeText: '주문 결제 승인 알림 전송\nNEW\nservice · order-api',
+  beforeOriginalText: '주문 결제 승인 알림 전송 NEW\nservice · order-api',
+  beforeEntries: [ 'new' ],
+  copyOriginalText: '주문 결제 승인 알림 전송\nNEW\nservice · order-api',
+  copyEntries: []
+}
+
+--- arrow-label-drift ---
+single Delete of NEW box: {
+  wsMutations: 12,
+  before: [ 363.73, 231.1 ],
+  size: [ 92.54, 37.8 ],
+  align: [ 'center', 'middle' ],
+  after: [ -191.509, 4.3 ],
+  actualDelta: [ -555.239, -226.8 ],
+  expectedDelta: [ -555.239, -226.8 ],
+  inSvg: false
+}
+1 PUT to unrelated text: { actualDelta: [ -46.27, -18.9 ], halfSize: [ -46.27, -18.9 ] }

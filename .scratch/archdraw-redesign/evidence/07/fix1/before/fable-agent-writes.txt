@@ -1,0 +1,34 @@
+ok  draw two drawings, marks only in f -> f:["new","async"] g:[]
+ok  move the NEW box from f into g (frameId) -> f:["async"] g:["new"]
+ok  move it back -> f:["new","async"] g:[]
+ok  an arrow of g bound to a box of f, labelled unknown: -> f:["new","async"] g:["unknown"]
+ok  move f1 down: the arrow of g follows -> f:["new","async"] g:["unknown"]
+ok  delete f1 (the cross arrow loses an end) -> f:["async"] g:["unknown"]
+ok  delete the cross arrow -> f:["async"] g:[]
+ok  g12 turns dashed with a standard label -> f:["async"] g:["dashed"]
+ok  g12 turns solid again -> f:["async"] g:[]
+ok  move frame g -> f:["async"] g:[]
+ok  shrink frame f as far as it goes -> f:["async"] g:[]
+ok  align g1 and g2 -> f:["async"] g:[]
+ok  a free text "no test:" low in g -> f:["async"] g:["no-test"]
+ok  the note loses its mark -> f:["async"] g:[]
+ok  duplicate frame f with a box and the async arrow -> f:["async"] g:[] mxbahvad87dwevifs4j:[]
+ok  draw one drawing with NEW -> f:["new"]
+query_elements {type: "rectangle"} ids: f1, f2, f~legend~new~sample
+update_element f~legend~new~sample text "RISK": isError false
+BAD the agent gave a legend sample a label -> f:["new"]
+      f~legend~new~sample carries a label "RISK"
+group_elements [f2, f~legend~new]: isError false
+BAD the agent grouped a box with a legend text -> f:["new"]
+      f~legend~new~sample carries a label "RISK"
+      f~legend~new is in group mxbahvaloxsuhnoo66g
+create_element arrow f2 -> f~legend~new~sample: isError false 
+BAD the agent bound an arrow to a legend sample -> f:["new"]
+      f~legend~new~sample carries a label "RISK"
+   rule y 283; arrow to-legend y 168.29891495405474 points [[0,0],[-436.2252945001044,73.98874253005306]]
+   sync 1 unchanged: elements_synced; rule y 283; frame height 358
+   sync 2 unchanged: elements_synced; rule y 283; frame height 358
+   sync 3 unchanged: elements_synced; rule y 283; frame height 358
+BAD after three syncs of the unchanged scene -> f:["new"]
+      f~legend~new~sample carries a label "RISK"
+4 step(s) left the legend wrong

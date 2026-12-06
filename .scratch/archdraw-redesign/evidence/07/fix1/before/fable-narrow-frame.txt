@@ -1,0 +1,13 @@
+after the agent's draw: entries ["unknown"], frame 0,0 236x395, rule x 40 width 100
+layout problems in the agent's answer: none
+sync 1 of the scene exactly as stored, userChangedIds []:
+  server -> tabs: elements_synced
+  server -> tabs: element_updated f~legend
+  rule x 40 width 156; revisions {"f":1} -> {"f":1}
+sync 2 of the scene exactly as stored, userChangedIds []:
+  server -> tabs: elements_synced
+  rule x 40 width 156; revisions {"f":1} -> {"f":1}
+sync 3 of the scene exactly as stored, userChangedIds []:
+  server -> tabs: elements_synced
+  rule x 40 width 156; revisions {"f":1} -> {"f":1}
+legend pieces: 3

@@ -1,0 +1,38 @@
+--- shrink200 isError
+false
+--- frame after width:300
+[0,0,300,300]
+--- shrink200NoMark isError
+false
+--- frame after width:300
+[0,0,300,300]
+--- update mentions layout problem
+false
+--- frames y-range
+{"f":[0,405],"g":[340,640]}
+--- legend of f [id,x,y,w,h]
+[["f~legend",40,330,720,0],["f~legend~new~sample",40,349,28,14],["f~legend~new",74,346,40,19]]
+--- g-a [x,y,w,h]
+[40,350,200,60]
+--- findLayoutProblems on whole scene
+[]
+--- rotated box visual y-range and x-range
+{"y":[50,250],"x":[470,530],"angle":1.5707963267948966}
+--- legend [id,x,y,w,h]
+[["f~legend",40,290,720,0],["f~legend~new~sample",40,309,28,14],["f~legend~new",74,306,40,19]]
+--- replay batch create adds NEW box
+tab == store
+--- replay update adds CHANGED
+tab == store
+--- replay update removes CHANGED
+tab == store
+--- replay delete NEW box
+tab == store
+--- replay move lowest box
+tab == store
+--- replay move frame
+tab == store
+--- replay duplicate box
+tab == store
+--- replay update arrow to dashed async
+tab == store

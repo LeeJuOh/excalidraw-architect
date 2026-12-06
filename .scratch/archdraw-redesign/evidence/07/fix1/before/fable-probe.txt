@@ -1,0 +1,174 @@
+
+Running 12 tests using 1 worker
+
+layoutProblems the agent got: [{"kind":"arrow_label_overlap","arrowId":"pay","otherId":"billing"},{"kind":"arrow_label_overlap","arrowId":"pay","otherId":"orders"}]
+entries: ["new","async","unknown"]
+arrow label as the tab measured it: x 225.3 y 193.3 width 149.3 height 113.4 -> bottom 306.7; text "결제 승인 요청 NEW\nasync ·\npayment.authorize.requ\nested\nunknown: retried on\ntimeout?"
+boxes bottom: 280; legend rule y 320; first legend row y 336..354
+tab sent the label with frameId "f"
+  ✓   1 .scratch/review-07/browser/probe.spec.mjs:100:1 › the legend does not cover the label of an arrow on the bottom row (1.9s)
+after the user took NEW off: ["async"]
+agent write before reading again: 409 stale_drawing
+after the user added CHANGED: ["changed","async"]; legend messages ["initial_elements f~legend,f~legend~new~sample,f~legend~new,f~legend~async~sample,f~legend~async","element_updated f~legend~async~sample","element_updated f~legend~async","element_deleted f~legend~new~sample","element_deleted f~legend~new","elements_batch_created f~legend~changed~sample,f~legend~changed","element_updated f~legend~async~sample","element_updated f~legend~async"]
+resync: tab sent entries ["changed","async"], userChangedIds [], legend messages []
+agent's second write after its own first: 200 
+  ✓   2 .scratch/review-07/browser/probe.spec.mjs:143:1 › editing a label in the tab drops and adds its mark (8.6s)
+second sync: legend messages []; userChangedIds []
+widest gain of a legend text in the tab over the server's estimate: 0.0px (entries are 24px apart)
+  ✓   3 .scratch/review-07/browser/probe.spec.mjs:206:1 › every mark: the tab and the server do not rewrite the legend, and its entries do not run into each other (2.3s)
+agent update of the legend sample: 200; stored label "RISK"
+after the tab's sync: entries ["new","risk"]; texts bound to the sample [["16S8N-","RI\nS\nK","f",null]]
+  ✘   4 .scratch/review-07/browser/probe.spec.mjs:249:1 › a label the agent puts on a legend sample does not stay and is not read as a mark (1.6s)
+agent arrow billing -> f~legend~new~sample: 200
+legend rule y / frame height after each of five syncs with no user edit: 282/358, 281/358, 279/358, 278/358, 276/358
+  ✘   5 .scratch/review-07/browser/probe.spec.mjs:267:1 › an arrow the agent binds to a legend sample does not push the legend down sync after sync (6.2s)
+before: {"frame":"100,100 800x300","pieces":5,"ruleY":320,"bottom":280,"insideFrame":true,"allInFrame":true}
+after the drag: {"frame":"160,230 800x300","pieces":5,"ruleY":450,"bottom":410,"insideFrame":true,"allInFrame":true}; legend messages []
+resync: legend messages []
+  ✓   6 .scratch/review-07/browser/probe.spec.mjs:303:1 › the user drags the frame: the legend goes with the drawing and nothing is rewritten after (5.4s)
+frame f: entries ["new","async"] {"frame":"100,100 800x300","pieces":5,"ruleY":320,"bottom":280,"insideFrame":true,"allInFrame":true}
+frame ULcCanmD: entries [] {"frame":"110,110 800x300","pieces":0,"bottom":290,"insideFrame":true,"allInFrame":true}
+   f                      frame     frameId null     container          stroke solid text ""
+   orders                 rectangle frameId f        container          stroke solid text ""
+   zNCY1_ALKuk0nSmXWSVBa  text      frameId f        container orders   stroke solid text "주문 알림 NEW\nservice · order-api"
+   billing                rectangle frameId f        container          stroke solid text ""
+   otVFGICteIZrhrPPtmBMv  text      frameId f        container billing  stroke solid text "billing\nservice · billing"
+   paid                   arrow     frameId f        container          stroke dashed text ""
+   8Xgwcx9VeK0dVmCLpvLna  text      frameId f        container paid     stroke solid text "결제 알림\nasync · payment.paid"
+   f~legend               line      frameId f        container          stroke solid text ""
+   f~legend~new~sample    rectangle frameId f        container          stroke solid text ""
+   f~legend~new           text      frameId f        container          stroke solid text "added"
+   f~legend~async~sample  line      frameId f        container          stroke dashed text ""
+   f~legend~async         text      frameId f        container          stroke solid text "async"
+   0yUkHEfS1bj7iRk_nQYGo  rectangle frameId ULcCanmD container          stroke solid text ""
+   hruk6Y2Uawns-sbzYFstW  rectangle frameId ULcCanmD container          stroke solid text ""
+   VSJm3XoQOJ86IltOFCWYM  arrow     frameId ULcCanmD container          stroke dashed text ""
+   ULcCanmDoKJlHadH-xxcH  frame     frameId null     container          stroke solid text ""
+   the tab's last sync sent 21 elements, userChangedIds 9
+legend pieces under another id: 0; legend messages []
+  ✘   7 .scratch/review-07/browser/probe.spec.mjs:333:1 › the user duplicates the frame: each drawing has one legend of its own (4.2s)
+server after select-all and Delete: 3 elements ["orders","billing","paid"]
+  ✘   8 .scratch/review-07/browser/probe.spec.mjs:359:1 › the user selects everything and deletes it: no legend is left (1.0m)
+after undo: entries ["new","async"], {"frame":"100,100 800x300","pieces":5,"ruleY":320,"bottom":280,"insideFrame":true,"allInFrame":true}
+the tab holds legend pieces ["f~legend","f~legend~new~sample","f~legend~new","f~legend~async~sample","f~legend~async"]
+  ✓   9 .scratch/review-07/browser/probe.spec.mjs:376:1 › the user deletes the async arrow and undoes it: the entry comes back once (8.4s)
+as drawn {"frame":"100,100 800x300","pieces":7,"ruleY":320,"bottom":280,"insideFrame":true,"allInFrame":true}
+after the tab's first sync {"frame":"100,100 800x375","pieces":7,"ruleY":400,"bottom":360,"insideFrame":true,"allInFrame":true}; userChangedIds []
+agent write after the tab only opened and synced: 200 
+  ✓  10 .scratch/review-07/browser/probe.spec.mjs:404:1 › the tab grows a labelled box, the legend moves, and the agent may still write (2.0s)
+legend rule y after each of five syncs with no user edit: 330 (arrow lowest 289.50, boxes 180), 330 (arrow lowest 289.50, boxes 180), 330 (arrow lowest 289.50, boxes 180), 330 (arrow lowest 289.50, boxes 180), 330 (arrow lowest 289.50, boxes 180)
+  ✓  11 .scratch/review-07/browser/probe.spec.mjs:426:3 › control: an arrow bound to nothing is the lowest edge, and the legend stays put sync after sync (6.1s)
+legend rule y after each of five syncs with no user edit: 220 (arrow lowest 180.00, boxes 180), 220 (arrow lowest 180.00, boxes 180), 220 (arrow lowest 180.00, boxes 180), 220 (arrow lowest 180.00, boxes 180), 220 (arrow lowest 180.00, boxes 180)
+  ✓  12 .scratch/review-07/browser/probe.spec.mjs:426:3 › control: an arrow bound at its start only is the lowest edge, and the legend stays put sync after sync (6.1s)
+
+
+  1) .scratch/review-07/browser/probe.spec.mjs:249:1 › a label the agent puts on a legend sample does not stay and is not read as a mark 
+
+    Error: the drawing uses NEW only
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 0
+    + Received  + 1
+
+      Array [
+        "new",
+    +   "risk",
+      ]
+
+      261 |   console.log(`after the tab's sync: entries ${JSON.stringify(entries(scene, 'f'))}; texts bound to the sample ${JSON.stringify(bound.map(el => [el.id.slice(0, 6), el.text, el.frameId, legendOf(el) ?? null]))}`);
+      262 |   await page.screenshot({ path: join(import.meta.dirname, '..', 'label-on-legend-sample.png') });
+    > 263 |   expect(entries(scene, 'f'), 'the drawing uses NEW only').toEqual(['new']);
+          |                                                            ^
+      264 |   expect(bound, 'the sample carries no label').toEqual([]);
+      265 | });
+      266 |
+        at .scratch/review-07/browser/probe.spec.mjs:263:60
+
+    Error Context: .scratch/review-07/pw-results/probe-a-label-the-agent-pu-39bb0-y-and-is-not-read-as-a-mark/error-context.md
+
+  2) .scratch/review-07/browser/probe.spec.mjs:267:1 › an arrow the agent binds to a legend sample does not push the legend down sync after sync 
+
+    Error: the legend stays where it is
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 4
+
+      279 |   }
+      280 |   console.log(`legend rule y / frame height after each of five syncs with no user edit: ${seen.join(', ')}`);
+    > 281 |   expect(new Set(seen.slice(1)).size, 'the legend stays where it is').toBe(1);
+          |                                                                       ^
+      282 | });
+      283 |
+      284 | // ---- 5. the user works on the whole drawing in the tab ----
+        at .scratch/review-07/browser/probe.spec.mjs:281:71
+
+    Error Context: .scratch/review-07/pw-results/probe-an-arrow-the-agent-b-f4408-legend-down-sync-after-sync/error-context.md
+
+  3) .scratch/review-07/browser/probe.spec.mjs:333:1 › the user duplicates the frame: each drawing has one legend of its own 
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 4
+    + Received  + 1
+
+    - Array [
+    -   "new",
+    -   "async",
+    - ]
+    + Array []
+
+      347 |   console.log(`   the tab's last sync sent ${synced.at(-1).elements.length} elements, userChangedIds ${synced.at(-1).userChangedIds.length}`);
+      348 |   console.log(`legend pieces under another id: ${strays.length}; legend messages ${JSON.stringify(legendMessages.slice(1))}`);
+    > 349 |   for (const frame of frames) expect(entries(scene, frame.id)).toEqual(['new', 'async']);
+          |                                                                ^
+      350 |   expect(strays).toEqual([]);
+      351 |   expect(scene.filter(legendOf).length).toBe(10);
+      352 |   legendMessages.length = 0;
+        at .scratch/review-07/browser/probe.spec.mjs:349:64
+
+    Error Context: .scratch/review-07/pw-results/probe-the-user-duplicates--4f013-g-has-one-legend-of-its-own/error-context.md
+
+  4) .scratch/review-07/browser/probe.spec.mjs:359:1 › the user selects everything and deletes it: no legend is left 
+
+    Test timeout of 60000ms exceeded.
+
+    Error: locator.click: Test timeout of 60000ms exceeded.
+    Call log:
+      - waiting for getByRole('button', { name: 'Sync to Backend', exact: true })
+        - locator resolved to <button disabled class="btn-primary ">Sync to Backend</button>
+      - attempting click action
+        2 × waiting for element to be visible, enabled and stable
+          - element is not enabled
+        - retrying click action
+        - waiting 20ms
+        2 × waiting for element to be visible, enabled and stable
+          - element is not enabled
+        - retrying click action
+          - waiting 100ms
+        103 × waiting for element to be visible, enabled and stable
+            - element is not enabled
+          - retrying click action
+            - waiting 500ms
+
+
+      72 | async function syncNow(page) {
+      73 |   const before = synced.length;
+    > 74 |   await syncButton(page).click();
+         |                          ^
+      75 |   await expect.poll(() => synced.length).toBeGreaterThan(before);
+      76 |   await page.waitForTimeout(400);
+      77 |   return synced.at(-1);
+        at syncNow (.scratch/review-07/browser/probe.spec.mjs:74:26)
+        at .scratch/review-07/browser/probe.spec.mjs:370:21
+
+    Error Context: .scratch/review-07/pw-results/probe-the-user-selects-eve-1f26f-eletes-it-no-legend-is-left/error-context.md
+
+  4 failed
+    .scratch/review-07/browser/probe.spec.mjs:249:1 › a label the agent puts on a legend sample does not stay and is not read as a mark 
+    .scratch/review-07/browser/probe.spec.mjs:267:1 › an arrow the agent binds to a legend sample does not push the legend down sync after sync 
+    .scratch/review-07/browser/probe.spec.mjs:333:1 › the user duplicates the frame: each drawing has one legend of its own 
+    .scratch/review-07/browser/probe.spec.mjs:359:1 › the user selects everything and deletes it: no legend is left 
+  8 passed (1.9m)

@@ -1,0 +1,31 @@
+
+Running 1 test using 1 worker
+
+arrow label after the first sync: x 427.2 y 231.1 width 105.6 height 37.8 textAlign center verticalAlign middle
+1 agent write(s) to the free text, then sync: arrow label moved by (-52.8, -18.9); half its size is (52.8, 18.9); box label moved by (0.0, 0.0)
+2 agent write(s) to the free text, then sync: arrow label moved by (-105.6, -37.8); half its size is (52.8, 18.9); box label moved by (0.0, 0.0)
+3 agent write(s) to the free text, then sync: arrow label moved by (-158.4, -56.7); half its size is (52.8, 18.9); box label moved by (0.0, 0.0)
+  ✘  1 .scratch/review-07/browser/drift.spec.mjs:23:1 › agent writes to another element do not move an arrow label in what the tab syncs (5.2s)
+
+
+  1) .scratch/review-07/browser/drift.spec.mjs:23:1 › agent writes to another element do not move an arrow label in what the tab syncs 
+
+    Error: the arrow label is where it was
+
+    expect(received).toBeLessThan(expected)
+
+    Expected: < 1
+    Received:   430.16362609863285
+
+      51 |     at = next;
+      52 |   }
+    > 53 |   expect(Math.abs(at.arrow.x - start.arrow.x) + Math.abs(at.arrow.y - start.arrow.y), 'the arrow label is where it was').toBeLessThan(1);
+         |                                                                                                                          ^
+      54 | });
+      55 |
+        at .scratch/review-07/browser/drift.spec.mjs:53:122
+
+    Error Context: .scratch/review-07/pw-results/drift-agent-writes-to-anot-3df2e-label-in-what-the-tab-syncs/error-context.md
+
+  1 failed
+    .scratch/review-07/browser/drift.spec.mjs:23:1 › agent writes to another element do not move an arrow label in what the tab syncs 

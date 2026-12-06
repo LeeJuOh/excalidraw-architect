@@ -8,9 +8,9 @@ not ok - the agent works around the legend
   +   'f~legend~new~sample'
     ]
   
-      at theAgentWorksAroundTheLegend (file:///Users/leejuo/.t3/worktrees/excalidraw-architect/t3-a4e8ba6c-50168e36dde546bc/scripts/check-legend.mjs:403:10)
+      at theAgentWorksAroundTheLegend (file://scripts/check-legend.mjs:403:10)
       at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
-      at async file:///Users/leejuo/.t3/worktrees/excalidraw-architect/t3-a4e8ba6c-50168e36dde546bc/scripts/check-legend.mjs:812:7
+      at async file://scripts/check-legend.mjs:812:7
 1 legend check(s) failed
 not ok - the agent cannot write to the legend
   AssertionError [ERR_ASSERTION]: change a sample is refused: Element updated successfully!
@@ -36,7 +36,7 @@ not ok - a text bound to a legend element is no mark
   +   'risk'
     ]
   
-      at aTextBoundToALegendElementIsNoMark (file:///Users/leejuo/.t3/worktrees/excalidraw-architect/t3-a4e8ba6c-50168e36dde546bc/scripts/check-legend.mjs:453:10)
+      at aTextBoundToALegendElementIsNoMark (file://scripts/check-legend.mjs:453:10)
       at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
-      at async file:///Users/leejuo/.t3/worktrees/excalidraw-architect/t3-a4e8ba6c-50168e36dde546bc/scripts/check-legend.mjs:812:7
+      at async file://scripts/check-legend.mjs:812:7
 1 legend check(s) failed

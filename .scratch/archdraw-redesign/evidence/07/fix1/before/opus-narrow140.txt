@@ -1,0 +1,8 @@
+--- after write: frame, legend
+{"frame":[0,0,208,200],"legend":[["n~legend",40,160,60,0],["n~legend~risk~sample",40,179,28,14],["n~legend~risk",74,176,94,19]]}
+--- unchanged sync 1
+{"legendOrFrameMessages":[["element_updated","n~legend"]],"revBefore":{"n":1},"revAfter":{"n":1},"frame":[0,0,208,200],"rule":[40,160,128,0]}
+--- unchanged sync 2
+{"legendOrFrameMessages":[],"revBefore":{"n":1},"revAfter":{"n":1},"frame":[0,0,208,200],"rule":[40,160,128,0]}
+--- unchanged sync 3
+{"legendOrFrameMessages":[],"revBefore":{"n":1},"revAfter":{"n":1},"frame":[0,0,208,200],"rule":[40,160,128,0]}

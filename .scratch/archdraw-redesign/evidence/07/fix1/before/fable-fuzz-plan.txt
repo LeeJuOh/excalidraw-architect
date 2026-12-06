@@ -1,0 +1,11 @@
+run 1: frame width given 150, after first plan 236.5; second plan rewrites f~legend; removes none; frames none
+  third plan empty: true
+run 2: frame width given 180, after first plan 247; second plan rewrites f~legend; removes none; frames none
+  third plan empty: true
+run 13: frame width given 150, after first plan 235.6; second plan rewrites f~legend; removes none; frames none
+  third plan empty: true
+run 14: frame width given 180, after first plan 235.6; second plan rewrites f~legend; removes none; frames none
+  third plan empty: true
+run 24: frame width given 200, after first plan 247; second plan rewrites f~legend; removes none; frames none
+  third plan empty: true
+5 scene(s) where the second plan was not empty (stopped at 5)
