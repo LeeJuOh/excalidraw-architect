@@ -3,9 +3,12 @@
 // conditions. This script holds the ones that can drift silently:
 //
 //   - SKILL.md stays under its line budget (spec 7-4)
-//   - there are twelve diagram-kind templates, each with the five sections in
-//     order, the must-draw section among them (redesign spec, Testing
-//     Decisions 2)
+//   - the host may pick the skill by itself: the entry point does not turn
+//     model invocation off and openai.yaml allows implicit invocation
+//     (redesign spec, Testing Decisions 2)
+//   - SKILL.md lists the twelve diagram kinds, each with its own template that
+//     has the five sections in order, the must-draw section among them
+//     (redesign spec, Testing Decisions 2)
 //   - the skill never copies the canvas spec: no hex colors, no px, no
 //     dimensions — it points at the resource guide://canvas (ADR-0006)
 //   - the skill never copies the fixed canvas label strings (ADR-0006)
@@ -23,8 +26,10 @@ const skillDir = join(repoRoot, 'plugin', 'skills', 'archdraw');
 const read = (...parts) => fs.readFileSync(join(skillDir, ...parts), 'utf-8');
 
 const SKILL_MAX_LINES = 500;
-// The redesign spec fixes twelve diagram kinds. The count lives here once.
+// The redesign spec fixes twelve diagram kinds. The count lives here once; the
+// prose in the skill is checked against it rather than repeating it.
 const TEMPLATE_COUNT = 12;
+const TEMPLATE_COUNT_IN_WORDS = 'twelve';
 // Every template has these sections, in this order. The agent reads only the
 // template of the kind it picked, so a missing section is a missing rule.
 const TEMPLATE_SECTIONS = [
@@ -36,6 +41,7 @@ const TEMPLATE_SECTIONS = [
 ];
 
 const skill = read('SKILL.md');
+const openaiYaml = read('agents', 'openai.yaml');
 const ops = read('references', 'canvas-ops.md');
 const saving = read('references', 'saving.md');
 
@@ -66,7 +72,18 @@ assert.ok(
   `SKILL.md is ${skillLines} lines, over the ${SKILL_MAX_LINES}-line budget`
 );
 
-assert.match(skill, /^disable-model-invocation: true$/m, 'SKILL.md stays manual-only');
+// The skill steps in when the user asks about structure or flow, without being
+// named. Turning model invocation off, on either host, stops exactly that.
+assert.doesNotMatch(
+  skill,
+  /^disable-model-invocation:\s*true\s*$/m,
+  'SKILL.md turns model invocation off — the entry point must let the host pick it by itself'
+);
+assert.match(
+  openaiYaml,
+  /^\s*allow_implicit_invocation:\s*true\s*$/m,
+  'agents/openai.yaml does not allow implicit invocation — Codex would only run the skill when the user names it'
+);
 assert.match(
   skill,
   /allowed-tools: Bash\(\$\{CLAUDE_SKILL_DIR\}\/scripts\/archdraw \*\)/,
@@ -130,24 +147,46 @@ for (const [name, text] of Object.entries(FILES)) {
   }
 }
 
-// --- The diagram-kind templates ------------------------------------------
+// --- The diagram kinds and their templates -------------------------------
 
+// A row of SKILL.md's kind table: `| [Name](references/templates/file.md) | Question? |`
+const kinds = [...skill.matchAll(/^\| \[(.+?)\]\(references\/templates\/(.+?\.md)\) \| (.+?) \|$/gm)].map(
+  ([, name, file, question]) => ({ name, file, question })
+);
 assert.equal(
-  templateFiles.length,
+  kinds.length,
   TEMPLATE_COUNT,
-  `references/templates/ holds ${templateFiles.length} templates, expected ${TEMPLATE_COUNT}`
+  `SKILL.md lists ${kinds.length} diagram kinds, expected ${TEMPLATE_COUNT}`
+);
+assert.equal(new Set(kinds.map((k) => k.name)).size, kinds.length, 'diagram kind names are unique');
+assert.deepEqual(
+  [...templateFiles].sort(),
+  kinds.map((k) => k.file).sort(),
+  'references/templates/ holds exactly one template per diagram kind in SKILL.md'
+);
+assert.match(
+  skill,
+  new RegExp(`\\b${TEMPLATE_COUNT_IN_WORDS}\\b`, 'i'),
+  `SKILL.md no longer says how many diagram kinds there are (${TEMPLATE_COUNT_IN_WORDS})`
 );
 
-// Every template is titled, and carries the five sections in order, each once.
-// The must-draw section holds at least one item.
-for (const file of templateFiles) {
+const oneLine = (text) => text.replace(/\s+/g, ' ').trim();
+
+// Every template carries the five sections in order, each once. The must-draw
+// section holds at least one item, and SKILL.md repeats the template's
+// question word for word, so picking a kind and drawing it read the same words.
+for (const { name, file, question } of kinds) {
   const doc = FILES[`references/templates/${file}`];
-  assert.match(doc, /^# \S/m, `templates/${file} has no title`);
+  assert.match(doc, new RegExp(`^# ${name}$`, 'm'), `templates/${file} is not titled "${name}"`);
   const headings = doc.split('\n').filter((line) => line.startsWith('## '));
   assert.deepEqual(headings, TEMPLATE_SECTIONS, `templates/${file} does not have the five sections in order`);
-  const from = doc.indexOf('## Must draw\n') + '## Must draw\n'.length;
-  const mustDraw = doc.slice(from, doc.indexOf('\n## ', from)).trim();
-  assert.match(mustDraw, /^- \S/m, `templates/${file} has nothing under "## Must draw"`);
+  const section = (heading) => {
+    const from = doc.indexOf(`${heading}\n`) + heading.length + 1;
+    const next = doc.indexOf('\n## ', from);
+    return doc.slice(from, next === -1 ? undefined : next).trim();
+  };
+  assert.match(section('## Must draw'), /^- \S/m, `templates/${file} has nothing under "## Must draw"`);
+  assert.equal(question, oneLine(section('## Question it answers')), `the question for "${name}" in SKILL.md differs from templates/${file}`);
 }
 
 // --- Saving ---------------------------------------------------------------
@@ -191,4 +230,4 @@ assert.ok(
   'src/cli/commands/install-skill.ts is back'
 );
 
-console.log(`skill-docs: all assertions passed (SKILL.md ${skillLines} lines, ${templateFiles.length} templates)`);
+console.log(`skill-docs: all assertions passed (SKILL.md ${skillLines} lines, ${kinds.length} templates)`);

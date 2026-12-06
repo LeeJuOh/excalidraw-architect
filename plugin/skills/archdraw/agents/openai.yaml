@@ -1,8 +1,9 @@
 interface:
   display_name: "archdraw"
-  short_description: "Draw and refine backend architecture diagrams on a live Excalidraw canvas."
+  short_description: "Draw software architecture with the user on a live Excalidraw canvas."
 
 policy:
-  # Manual only, same as `disable-model-invocation: true` in SKILL.md for Claude.
+  # Codex may pick the skill by itself when the user asks about structure or
+  # flow, as Claude may (SKILL.md has no `disable-model-invocation`).
   # Explicit `$archdraw` (or picking it from /skills) still works.
-  allow_implicit_invocation: false
+  allow_implicit_invocation: true

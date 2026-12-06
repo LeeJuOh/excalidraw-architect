@@ -1,6 +1,18 @@
 # Saving
 
-Read this when the user asks to save the canvas, a diagram, or a snapshot.
+Read this when the user asks to save, keep, delete or export a drawing, takes
+a snapshot, or says they are done.
+
+**Explanation drawings and kept drawings.** A drawing is an explanation by
+default: just what the question needs, not saved. Accuracy is the same as for
+a kept drawing — only the scope and the polish shrink, so prefer the
+arrangement that makes the point over the one that looks tidy. A drawing is
+kept — standard shapes, even placement, an export to the path the user named
+— only because the user said so ("tidy this up", "save this"). Never ask
+whether to keep one; the save-state line is what you say instead. Only a kept
+drawing gets `align_elements` (`arrange align`). When a before and after pair
+is the point, take a snapshot before the change, then draw the after beside
+it.
 
 **Scope.** "Save this" saves the whole canvas — every diagram, with its
 arrangement — as one `.excalidraw` file. "Save just the order diagram" saves
@@ -33,3 +45,21 @@ name for what the canvas shows — `YYYY-MM-DD_HHmmssZ_<english-name>`, for
 example `2026-09-16_053012Z_order-flow`. A name the user gave is used as is.
 Report the actual name and the full path the save returned; a collision on the
 same second and name is a refusal, not a success.
+
+**Ask once, only right before a drawing would be lost.** "Not saved" means any
+state other than saved: unsaved, modified since save, or file missing.
+
+- The user asks to delete a drawing: if it is not saved, ask once whether to
+  save it first. If it is saved, delete it without asking.
+- The user says they are done: if some drawing is not saved, ask once whether
+  to save, then call `session_end` (`session end`).
+- The user asks to end a canvas session you are not attached to: you cannot
+  see its screenshot, so read `unsaved` and `modified` for that key in
+  `session_list` (`session list`). If either is above 0, or is `null` (the
+  server cannot count), ask once before ending it.
+
+`session_end` with a key ends a canvas session other than yours. Do that only
+when the user asks for that session — another conversation may be drawing on
+it. A canvas session also ends by itself 30 minutes after the last attached
+conversation and the last open browser tab are gone, and its unsaved drawings
+go with it.

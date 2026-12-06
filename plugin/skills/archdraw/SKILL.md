@@ -1,302 +1,167 @@
 ---
 name: archdraw
-description: Draw and refine backend architecture diagrams with the user on a live Excalidraw canvas. Manual only — the user invokes it.
-disable-model-invocation: true
+description: Draws software architecture with the user on a live Excalidraw canvas — system structure, sequences, states, data models, deployment, work order and six more kinds — so the user sees structure, behaviour and the reason for a change at a glance and can point at what is wrong. Steps in when the user asks how code is structured or how something flows — what a change reaches, which design option to pick, what changed and why, how something fails, how it is deployed or how an incident unfolded, what order to do the work in — or says they did not follow an explanation of structure or flow, or asks the same thing again. It answers in text first and offers to draw in one line. Not for a question one line answers, when the user asked for text only, or for priorities, UI design or metric charts.
 allowed-tools: Bash(${CLAUDE_SKILL_DIR}/scripts/archdraw *)
 ---
 
 # archdraw
 
-You and the user look at the same canvas and fix it together. The picture is
-the surface where the two of you check that you understood the same thing —
-before the user delegates the implementation, not after the misunderstanding
-shows up in code.
-
-Your job is the judgement: which diagram answers this question, how far in it
-stands, which elements it must carry, and what is evidence versus what is a
-plan.
+You and the user look at the same canvas and fix it together. A drawing lets
+the user grasp structure, behaviour and the reason for a change faster than
+the code, point at what is wrong, and say what they intend.
 
 If a `references/…` link here does not open (you got this file as the MCP
 prompt `archdraw`), read the MCP resource named `guide://` plus the link path,
-such as `guide://references/routing-table.md`. A link inside one of those
-resolves against that resource's name, as on a web page: `situations/saga.md`
-in `guide://references/routing-table.md` is `guide://references/situations/saga.md`.
+such as `guide://references/templates/sequence.md`. A link inside one of those
+resolves against that resource's name, as on a web page: `canvas-ops.md` in
+`guide://references/saving.md` is `guide://references/canvas-ops.md`.
 
-## 1. Use the archdraw MCP tools
+## 1. When to draw
 
-Look at your tool list. If it has archdraw tools — `batch_create_elements`,
-`get_canvas_screenshot`, `export_scene`, and the rest — this skill is fully
-served by them. Do not run any shell command from this skill. The MCP server is
-already running: the host started it when it connected the tools.
+- **Text first.** Answer in a few sentences. When the answer is about
+  structure or flow — three or more parts that connect — end it with one line,
+  in the user's language, that offers to draw it and names the kind: "Shall I
+  draw this as a system structure?"
+- **No offer** when one line answers the question: a value, a name, a yes or
+  no, one reason.
+- **"Draw it"** — draw at once. Do not ask anything first.
+- **"Don't ask, just draw"** holds for the rest of the conversation: answers
+  about structure or flow go straight to the canvas. **"Text only"** holds too:
+  no more offers.
+- In the middle of other work — writing a PR, reviewing a plan — the user or
+  another skill may ask for a drawing. It becomes material for that work.
+- Draw from what the conversation already holds. Read code only for what the
+  drawing needs and the conversation lacks.
+- Draw the architecture around the question, not only its answer, so the user
+  can find problems they did not ask about. The whole system only when the
+  user asks for it; functions, classes and logic only when the user asks.
+- Pseudocode and call order go in a text note beside their element, never as
+  boxes.
+- The user states a decision and wants to check you understood it: draw the
+  current code and the change in one drawing, with change marks.
+- The user gives a rough sketch (on the canvas, or a photo): draw the formal
+  drawing beside it, keeping their arrangement. The sketch stays until they
+  say to remove it.
 
-- **Open a canvas session on the first turn.** Before any drawing tool, call
-  `session_start` with `projectPath` set to the absolute path of the project
-  you are working in. Pass it every time: the server cannot tell the project
-  from its own folder, and the project root it finds there (the git root) is
-  where evidence and snapshots belong. Each conversation gets its own canvas,
-  so two conversations in one folder never draw over each other.
-- Tell the user the URL that comes back and ask them to open it in a browser
-  once. The tab title shows the session key.
-- If the result names other live canvas sessions in this project, tell the user
-  in one line and carry on with the new one — do not ask. When the user says
-  they want one of those, call `session_attach` with its key.
-- If a drawing tool says no canvas session is attached, this conversation has
-  no canvas any more (it was ended, its server stopped, or the host started a
-  new MCP process). Call `session_start` again and give the user the new URL.
-- Create elements as a batch with `batch_create_elements`.
-- Look at what you drew with `get_canvas_screenshot` before telling the user it
-  is done. It needs an open browser tab; if it reports no client connected, ask
-  the user to open the URL and try again.
+## 2. Pick the kind
 
-Which call does what, what an element looks like on the way in — the
-`evidence` field, the `link` field, custom ids, bound labels — and what to do
-when a call fails are all in
-[references/canvas-ops.md](references/canvas-ops.md). Read it when you need one
-of those.
+There are twelve kinds. Pick the one whose question matches the user's. The
+question wins over the name the user used: "draw the architecture" means
+"draw a picture", not a kind.
 
-## 2. Only if there are no archdraw MCP tools
+| Kind | Question it answers |
+|---|---|
+| [Use case](references/templates/use-case.md) | Who uses this system, and for what? |
+| [System structure](references/templates/system-structure.md) | What is there, and how is it connected? |
+| [Code structure](references/templates/code-structure.md) | How is the inside of one service put together? |
+| [Data model](references/templates/data-model.md) | What shape is the data, and how is it connected? |
+| [Deployment structure](references/templates/deployment.md) | Where does each part run, how many copies, and by what path is it reached? |
+| [Sequence](references/templates/sequence.md) | Who calls whom, and in what order? |
+| [Flow and branch](references/templates/flow-and-branch.md) | Under which conditions does it go where? |
+| [State](references/templates/state.md) | Which states does one thing pass through? |
+| [Timeline](references/templates/timeline.md) | Who holds what for how long, and who waits for whom? |
+| [Data flow](references/templates/data-flow.md) | Where does the data come from, and where does it go? |
+| [Technical concept](references/templates/concept.md) | How does this concept work? |
+| [Work order](references/templates/work-order.md) | What comes first, and which jobs are risky? |
 
-Then the skill was installed with `npx skills add`, which registers no MCP
-server. Everything above still applies; the calls are shell commands instead.
-Follow the **CLI fallback** section of
-[references/canvas-ops.md](references/canvas-ops.md) — including opening the
-canvas session on the first turn and carrying its key.
+- One kind per drawing. Say in one line of chat why: "Cancellation order is
+  the issue, so a sequence."
+- Ask only when the words read two ways, with a small ASCII preview of each
+  candidate so the user picks by looking.
+- No kind fits: pick the nearest standard diagram and say why in one line.
+  Priorities, UI design and metric charts are not drawn; answer in text.
+- Name the drawing's frame by the question it answers, in the project's
+  glossary terms when it has a glossary.
+- **Deeper on one part:** keep the drawing, and put a zoom-in drawing of that
+  part beside it, linked from the part's box (`references/canvas-ops.md`,
+  "Diagram references"). **Another topic:** a new drawing beside the old ones.
+  Never delete an old drawing unless the user says so; when the canvas gets
+  crowded, ask once whether to clear old drawings.
+- After a drawing, suggest one place worth looking at next, with its reason:
+  something you decided, something you could not confirm, or something costly
+  if wrong.
 
-## 3. When the canvas cannot be reached
+## 3. Read in this order
 
-Do not retry silently. Tell the user what failed and the likely cause, then let
-them decide:
+1. This file.
+2. The template of the kind you picked — only that one.
+3. `guide://canvas`, before the first elements of a conversation. Sizes,
+   colors, placement, marks, badges, the legend and every fixed string live
+   there and nowhere else; write the fixed strings exactly as it shows them,
+   whatever the conversation's language. Without the MCP tools, run
+   `scripts/archdraw guide`, which prints the same text.
+4. [references/canvas-ops.md](references/canvas-ops.md) when you need a call,
+   an element field, evidence, or what to do when a call fails.
+5. [references/saving.md](references/saving.md) when the user asks to save,
+   keep, delete or export a drawing, or says they are done.
+
+Every item under the template's "Must draw" has a place in the finished
+drawing: drawn from the code, stated as none, or marked not confirmed the way
+`guide://canvas` says. Never drop an item to avoid filling it. Where a
+template and `guide://canvas` differ on how something looks, follow
+`guide://canvas`.
+
+## 4. Drawing on the canvas
+
+Look at your tool list. With the archdraw MCP tools (`batch_create_elements`,
+`describe_scene`, `get_canvas_screenshot`, …) use them, and run no shell
+command from this skill: the host already started the server. Without them,
+the skill was installed with `npx skills add`; follow the **CLI fallback** in
+`references/canvas-ops.md`, where each step below is a shell command.
+
+- **Open a canvas session when you first draw** in a conversation, not
+  before. Call `session_start` with `projectPath` set to the absolute path of
+  the project you are working in — every time, because the server cannot tell
+  the project from its own folder. Give the user the URL and ask them to open
+  it once; the tab title shows the session key. If the result names other live
+  canvas sessions in this project, say so in one line and carry on; when the
+  user wants one of them, call `session_attach` with its key. If a tool says
+  no canvas session is attached, call `session_start` again and give the new
+  URL.
+- **Look before you change.** The user edits the canvas too. Before you touch
+  a drawing, read it (`describe_scene`) and look at it
+  (`get_canvas_screenshot`). What the user moved stays where it is. The canvas
+  is never cleared unless the user says so; a new drawing goes beside what is
+  there. Anything the user left on the canvas is a correction, a proposal or a
+  decision: follow it when the meaning is plain, ask when it is not, and never
+  take it as a fact about the code.
+- **Draw** with `batch_create_elements`: shapes with their labels, then the
+  arrows bound to them, then free text. Every drawing opens with a title and a
+  one-sentence point. The canvas adds the legend for the marks a drawing uses;
+  never draw a legend.
+- **Fix what the write reports.** A write's response lists the layout
+  problems it left — overlaps, clipped labels, arrows through boxes or text.
+  Fix each, and read the response to the fix as well.
+- **Then look at the picture yourself** with `get_canvas_screenshot` before
+  you show it. The layout report misses most of what a person sees: an
+  arrowhead running into its label on a short arrow, a lifeline or a group
+  border through a label, a word broken in the middle. Ask of the picture:
+  does every label read, does every line go where it says, and would the
+  arrangement still make the point with the words removed?
+- **Stop after two tries.** If the same problem is no better after two fixes,
+  say so: "I cannot get these labels apart, please move them." Moving or
+  shortening a label is a fix; deleting it is not.
+- **A refused write.** When the user changed a drawing after you last read
+  it, the server refuses your write and nothing is written. Read the drawing
+  again with `describe_scene`, then redo your change on top of theirs.
+
+**The save-state line.** At the end of any turn you answered with a drawing,
+copy the per-drawing save state that came back with `get_canvas_screenshot`
+into one line of chat — saved path / modified since save / file missing /
+unsaved, plus the last snapshot. The value comes from the server: do not count
+it yourself, and do not ask whether to save. `references/saving.md` says when
+to ask once, right before a drawing would be lost.
+
+## 5. When the canvas cannot be reached
+
+Do not retry silently. Tell the user what failed and the likely cause, then
+let them decide:
 
 - **No browser tab open.** Screenshots and image export need one.
-- **No internet on the first CLI run.** The CLI fetches the server from npm the
-  first time; without network there is nothing to run yet.
+- **No internet on the first CLI run.** The CLI fetches the server from npm
+  the first time; without network there is nothing to run yet.
 - **Sandbox restrictions.** Codex's defaults block network access and writes
   outside the workspace, which stops that same fetch.
-
-## 4. Read the spec before you draw
-
-Sizes, colors, arrow binding, placement, drawing order and the notation's
-label strings live in one place: the resource `guide://canvas`. Read it before
-you draw the first elements of a conversation, and follow it. Without the MCP
-tools there is no resource to read: run `scripts/archdraw guide`, which prints
-the same text. Neither this file nor `references/canvas-ops.md` carries a copy
-of those values — when you need one, read it there.
-
-## 5. Canvas first
-
-Before you act in a turn, look at the canvas with `get_canvas_screenshot`
-(`screenshot`). The user has been editing it too.
-
-- **What the user moved is correct.** Never touch the coordinates of an element
-  the user moved. Place only the elements you are drawing now. `describe_scene`
-  (`describe`) rounds coordinates, so use it to find things, not to compare
-  positions precisely.
-- **The canvas is never cleared.** A new diagram goes into a new frame beside
-  what is there. `clear_canvas` happens only when the user says so.
-- **User marks** — anything the user left on the canvas that is not part of
-  your drawing, and any edit they made — are one of three things: a
-  correction, a proposal, or a decision. When the meaning is plain, follow it.
-  When it is not, ask. Do not treat something that is not in the code as fact
-  because it appeared on the canvas.
-- **Stop repairing after two tries.** If the same problem (overlapping labels,
-  evidence you cannot find) is no better after two fixes, stop and say so:
-  "I cannot get these labels apart, please move them" / "I cannot find the
-  code for order → payment, so I marked that line as not confirmed."
-- **Deleting a label is not a repair.** An overlapping arrow label gets moved
-  or shortened, never removed: the label carries the meaning, and without it
-  the diagram states something false. The only exception is a label whose
-  meaning is already fully carried by the two boxes it sits between.
-- **The "not drawn" line.** Under the diagram, one line of text: what you left
-  out *on purpose at this level* — say, event subscriptions omitted from a
-  module-boundary diagram. Not what the level's own rules exclude, and not the
-  lines marked as not confirmed; those are already visible. Leave the line out
-  when there is nothing to say. It goes on the canvas, so it survives
-  screenshots and saves. If the user says "draw that too", add it to this diagram when it is the same
-  type, and draw a new diagram beside it when it is not.
-
-## 6. Pick the diagram from the question
-
-Read the user's words as one of the twenty-three questions in the index
-[references/routing-table.md](references/routing-table.md), then read only that
-situation's document and draw its diagram.
-
-- **The question wins over the name.** Assume the user may not know the diagram
-  types, or may name the wrong one — "draw me the architecture" means "draw me
-  a picture", not "draw a specific type".
-- **No situation fits.** Pick the standard diagram that does fit and say why in
-  one line — "the inside of the Order aggregate is a question about types, so a
-  class diagram". Do not refuse, and do not force the request into a situation
-  or a zoom level that does not answer it.
-- **Say why, in one line, in chat.** "Cancellation ordering is the issue, so a
-  sequence."
-- **The frame name is the question the diagram answers.**
-- **Ask only when the words read two ways.** When one type fits, do not ask.
-  When you do ask, give each candidate a small ASCII preview — retry policy as
-  a state diagram versus call order as a sequence — so the user picks by
-  looking.
-- Never ask whether to keep the diagram before choosing a type. That is
-  decided at save time, and answered by the save-state line (§10).
-
-Three rules cut across every diagram: **one type per diagram**, **real names**,
-**nothing is kept by default**.
-
-### Required elements
-
-Each row lists the elements that diagram must carry. Every one of them has a
-value in the finished picture: the real value read from code, *none confirmed*,
-or *not confirmed* (marked as `guide://canvas` says). **Never drop an item**
-to avoid filling it. Value lists the skill does not fix — default backoff
-intervals, severity grades — come from the project, not from here.
-
-## 7. Zoom levels
-
-Structural diagrams stand at one of five levels: system context, deployment
-unit, module boundary, layer, boundary type. Say the name to the user, never
-the number. The allowed detail per level, how zooming skips duplicated steps,
-how a shared module's inner diagram is referenced, DDD mapping, evidence
-extraction and evidence tags are in
-[references/zoom-levels.md](references/zoom-levels.md). Read it before drawing
-a structural diagram.
-
-Two rules from that file are worth repeating here, because they are what makes
-a diagram true:
-
-- A build file proves *depends on*. Drawing "calls" or "subscribes to" needs
-  the calling or subscribing line of code; a dependency declaration alone
-  leaves the line not confirmed.
-- Lines that are not in the code yet — a change proposal, a migration plan, a
-  contract under negotiation — take the `design` evidence tag and are drawn as
-  the line notation in `guide://canvas` says. Tagged `code`, they are refused:
-  the server cannot find code that is not written yet.
-
-## 8. Notation
-
-What a line style, a color or a mark means, and the exact strings of the
-marks, live in `guide://canvas`. Read them there and write the fixed strings
-verbatim, whatever language the conversation is in. The names you fill in (the
-call, the event, the result) come from the code.
-
-- If you could not confirm how two things communicate, mark the line as not
-  confirmed rather than guessing.
-- Where a situation document describes a diagram's symbols differently from
-  `guide://canvas`, follow `guide://canvas`.
-- The canvas adds each diagram's legend itself; never draw one.
-- Past roughly ten to fifteen main nodes, split into an overview diagram plus
-  one diagram per group (`references/zoom-levels.md`).
-
-A diagram is easier to read when it carries three things at once, without
-mixing in detail from a lower level: a **summary strip** of the whole path
-along one edge, **labelled regions** that say what belongs with what, and
-**concrete names** in the leaves — the real endpoint, the real topic, the real
-table.
-
-After drawing or editing elements, take a screenshot and look at it: truncated
-text, overlapping shapes, arrows crossing shapes, labels colliding with arrows
-or shapes. Fix what you find and look again — and stop after two failed tries
-(§5).
-
-Then ask two questions of the picture. **Would the shape still say it with
-every word removed?** If the arrangement carries none of the meaning, the
-layout is decoration and wants redrawing. **Does each box and each line map
-onto something real?** Point from every one of them to the code artifact it
-stands for, or to the `design` tag that says it is not there yet. Anything you
-cannot point from is something you invented.
-
-## 9. Using it inside a conversation
-
-The skill is reached when text is not getting through. Four entry points, all
-the same move — put what the conversation is about on the canvas — differing
-only in the subject:
-
-- **Forward** (most common). You explained something in text and it did not
-  land. Draw that explanation. Same as any "show me" request, except the output
-  is the canvas and the type comes from the routing table. **Do not add
-  participants your explanation did not have.**
-- **Purpose question.** The user needs to see the current state to decide:
-  "why the deadlock", "what comes along if we split this". Route it through the
-  table like any other question.
-- **Reverse.** "Draw it the way you understood it" — the user has stated a
-  decision and is checking, *before* delegating the implementation, that you
-  understood the same thing. Put both in one diagram: the **current structure
-  read from the code** (`code` tags) and **what changes** as you understood the
-  user (`design` tags, change marks). Only the change, or only the
-  current state, fails the purpose. When the user then fixes an arrow you drew
-  with a change mark, the next turn continues from their version.
-- **Draft start.** The user roughs out the big picture first — a hand drawing,
-  a photo, boxes dropped on the canvas — and says "let's talk about this
-  draft". Read the draft from the screenshot and draw the formal diagram
-  **beside it**, keeping their arrangement and order; the draft itself stays
-  until they say to remove it. Pick the single zoom level the draft sits at and
-  name it. Check each draft box against the code: what exists gets the `code`
-  tag, what does not gets the `design` tag and its change mark. If you
-  cannot tell what a box corresponds to, ask. Later turns go box by box:
-  "inside this new module it will look like this" draws that box's inner
-  diagram beside it, as a reference — never lower-level elements inside the
-  parent box.
-
-**Carrying on.** Once called, in the same conversation, an answer that involves
-connections or ordering goes to the canvas first, without the user invoking the
-skill again — drawn onto the existing diagram. An answer that is only a value
-or a reason stays in text.
-
-**The boundary.** Structure, flow and boundaries belong on the canvas. Code,
-queries, values and reasons belong in text. The zoom levels end at boundary
-types; below that — method bodies, query plans — is not something to draw. "Why
-is this query slow" gets a text answer and no new elements.
-
-Once a decision is made on a diagram, that diagram is the basis for the
-implementation; no second reverse check is needed.
-
-## 10. Saving
-
-When the user asks to save — the canvas, one diagram, or a snapshot — read
-[references/saving.md](references/saving.md) first: what a save covers, how the
-path, file name and snapshot name are chosen, and what to report.
-
-**The save-state line.** At the end of any turn you answered with a diagram,
-copy the per-diagram save state that came back with `get_canvas_screenshot`
-into one line of chat — saved path / modified since save / file missing /
-unsaved, plus the last snapshot. Do not count or remember it yourself: the
-value comes from the server. Do not ask whether to save.
-
-**Ask once, only right before a diagram would be lost.** "Not saved" means any
-state other than saved: unsaved, modified since save, or file missing.
-
-- The user asks to delete a diagram: if it is not saved, ask once whether to
-  save it first. If it is saved, delete it without asking.
-- The user says they are done: if some diagram is not saved, ask once whether
-  to save, then call `session_end` (`session end`).
-- The user asks to end a canvas session you are not attached to: you cannot
-  see its screenshot, so read `unsaved` and `modified` for that key in
-  `session_list` (`session list`). If either is above 0, or is `null` (the
-  server cannot count), ask once before ending it.
-
-`session_end` with a key ends a canvas session other than yours. Do that only
-when the user asks for that session — another conversation may be drawing on
-it. A canvas session also ends by itself 30 minutes after the last attached
-conversation and the last open browser tab are gone, and its unsaved drawings
-go with it.
-
-## 11. Two modes
-
-**Explanation mode is the default.** Just what the question needs, no finish,
-not saved. Accuracy is exactly the same as in the other mode — only the scope
-and the polish shrink. Argue with the picture here: prefer the arrangement that
-makes the point over the one that looks tidy, and drop anything that is not
-part of the answer.
-
-**Drawing mode** is for a diagram that is being kept: standard shapes, even
-placement, a legend, and an export to the path the user named. Stop arguing
-with the layout and make it uniform; `align_elements` (`arrange align`) belongs
-here and nowhere else.
-
-Promotion happens **only because the user said so** — "tidy this up", "save
-this". Never ask whether to promote; the save-state line (§10) is what you say
-instead. The reverse also works: copy a kept drawing and overlay it for an
-explanation.
-
-When a before/after pair is the point, take a snapshot (`snapshot_scene`,
-`snapshot save`) before the change, then draw the after beside it.
 
 ## Developing on this repo
 
