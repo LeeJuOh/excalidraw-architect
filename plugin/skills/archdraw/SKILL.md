@@ -101,6 +101,12 @@ question wins over the name the user used: "draw the architecture" means
    an element field, evidence, or what to do when a call fails.
 5. [references/saving.md](references/saving.md) when the user asks to save,
    keep, delete or export a drawing, or says they are done.
+6. [references/alternatives.md](references/alternatives.md) when the user
+   asks to compare design options, or to see one behaviour under different
+   conditions.
+7. [references/feedback.md](references/feedback.md) when the user edited the
+   canvas or points at it: a note, a stroke, an element they moved, added,
+   changed or deleted.
 
 Every item under the template's "Must draw" has a place in the finished
 drawing: drawn from the code, stated as none, or marked not confirmed the way
@@ -133,7 +139,8 @@ the skill was installed with `npx skills add`; follow the **CLI fallback** in
   is never cleared unless the user says so; a new drawing goes beside what is
   there. Anything the user left on the canvas is a correction, a proposal or a
   decision: follow it when the meaning is plain, ask when it is not, and never
-  take it as a fact about the code.
+  take it as a fact about the code. `references/feedback.md` says how to find
+  every change and what to do with each.
 - **Draw** with `batch_create_elements`: shapes with their labels, then the
   arrows bound to them, then free text. Every drawing opens with a title, a
   one-sentence point and the info line with the date and commit it was drawn

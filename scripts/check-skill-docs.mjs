@@ -9,6 +9,9 @@
 //   - SKILL.md lists the twelve diagram kinds, each with its own template that
 //     has the five sections in order, the must-draw section among them
 //     (redesign spec, Testing Decisions 2)
+//   - SKILL.md links the two documents for comparing alternatives and for the
+//     feedback round trip, and says when to read each (redesign spec,
+//     Implementation Decisions)
 //   - the skill never copies the canvas spec: no hex colors, no px, no
 //     dimensions — it points at the resource guide://canvas (ADR-0006)
 //   - the skill never copies the fixed canvas label strings (ADR-0006)
@@ -217,6 +220,21 @@ for (const [name, text] of Object.entries(FILES)) {
       : join(skillDir, dirname(name), target);
     assert.ok(fs.existsSync(file), `${name} points at ${target}, which does not open from there`);
   }
+}
+
+// --- Documents read only when their situation comes up --------------------
+
+// The agent opens these only when SKILL.md's reading order says so, so each
+// needs a line there that links it and says when (redesign spec,
+// Implementation Decisions: one document each for comparing alternatives and
+// for the feedback round trip, read when that comes up).
+const SITUATION_DOCS = ['references/alternatives.md', 'references/feedback.md'];
+for (const doc of SITUATION_DOCS) {
+  assert.ok(FILES[doc], `${doc} is missing`);
+  assert.ok(
+    skill.includes(`[${doc}](${doc}) when `),
+    `SKILL.md's reading order does not link ${doc} and say when to read it`
+  );
 }
 
 // --- Saving ---------------------------------------------------------------
