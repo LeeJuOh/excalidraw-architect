@@ -443,6 +443,26 @@ async function theAgentCannotWriteToTheLegend() {
   assert.deepEqual(await all(), before, 'nothing was stored');
 }
 
+// An update that would give an element a legend mark is refused before
+// anything is stored: the legend fit would take the element as its own piece
+// and remove it.
+async function anUpdateCannotGiveAnElementALegendMark() {
+  await mcp.callOk('batch_create_elements', { elements: [...newAndAsync(), { id: 'loose', type: 'rectangle', x: 1000, y: 60, width: 120, height: 60, text: 'loose box', ...S }] });
+  const before = await all();
+  const mark = { customData: { archdraw: { legendOf: 'f' } } };
+  for (const id of ['f-billing', 'f', 'loose']) {
+    const put = await api('PUT', `/api/elements/${id}`, mark);
+    assert.equal(put.status, 400, `PUT ${id}: ${JSON.stringify(put.json)}`);
+    assert.match(put.json.error, /legend/, `PUT ${id}`);
+  }
+  const apply = await api('POST', '/api/elements/apply', { update: [{ id: 'f-billing', ...mark }] });
+  assert.equal(apply.status, 400, `apply: ${JSON.stringify(apply.json)}`);
+  const cli = spawnSync(process.execPath, [binPath, 'update', 'f-billing', '--set', JSON.stringify(mark), '--session', session], { cwd: elsewhere, env: baseEnv, encoding: 'utf-8' });
+  assert.notEqual(cli.status, 0, `CLI update --set answered ${cli.stdout}`);
+  assert.match(cli.stderr, /legend/, 'CLI update --set says why');
+  assert.deepEqual(await all(), before, 'nothing was stored');
+}
+
 // A text bound to a legend element, as a tab may send it, is no mark.
 async function aTextBoundToALegendElementIsNoMark() {
   await mcp.callOk('batch_create_elements', { elements: newAndAsync() });
@@ -803,7 +823,8 @@ const cases = [
   ['a label left without its box is not read', aLabelLeftWithoutItsBoxIsNotRead],
   ['a label goes with its box into another drawing', aLabelGoesWithItsBoxIntoAnotherDrawing],
   ['the agent cannot write to the legend', theAgentCannotWriteToTheLegend],
-  ['a text bound to a legend element is no mark', aTextBoundToALegendElementIsNoMark]
+  ['a text bound to a legend element is no mark', aTextBoundToALegendElementIsNoMark],
+  ['an update cannot give an element a legend mark', anUpdateCannotGiveAnElementALegendMark]
 ];
 // LEGEND_CASES=<substring> runs only the cases whose name contains it.
 const only = process.env.LEGEND_CASES;
