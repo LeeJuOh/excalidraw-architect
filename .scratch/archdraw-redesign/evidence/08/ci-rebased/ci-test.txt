@@ -1,0 +1,332 @@
+
+> excalidraw-architect@0.2.0 test
+> npm run test:manifests && npm run test:skill-docs && npm run test:mcp && npm run test:bind && npm run test:data-dir && npm run test:sessions && npm run test:frames && npm run test:fonts && npm run test:snapshots && npm run test:export && npm run test:origin && npm run test:evidence && npm run test:layout && npm run test:stale-write && npm run test:parts && npm run test:legend
+
+
+> excalidraw-architect@0.2.0 test:manifests
+> node scripts/generate-manifests.mjs --check
+
+Generated files match package.json (7 files).
+
+> excalidraw-architect@0.2.0 test:skill-docs
+> node scripts/check-skill-docs.mjs
+
+skill-docs: all assertions passed (SKILL.md 184 lines, 12 templates)
+
+> excalidraw-architect@0.2.0 test:mcp
+> npm run build:server && node scripts/check-mcp-stdio.mjs
+
+
+> excalidraw-architect@0.2.0 build:server
+> npx tsc
+
+ok - server/discover advertises the modern era
+ok - direct tool calls work without initialization
+ok - unsupported protocol revisions are refused
+ok - malformed _meta envelopes are refused
+ok - legacy 2025-06-18 initialize still works
+ok - initialize carries the canvas guide summary
+ok - guide://canvas serves the guide verbatim
+ok - the CLI guide command prints the guide verbatim
+ok - prompt archdraw serves the skill body
+ok - the skill references are resources named guide:// plus their path
+ok - a resource name outside the list is refused
+ok - a missing canvas guide fails startup with a reason
+ok - a missing skill folder fails startup with a reason
+All 13 stdio wire checks passed using node.
+
+> excalidraw-architect@0.2.0 test:bind
+> npm run build:server && node scripts/check-local-bind.mjs
+
+
+> excalidraw-architect@0.2.0 build:server
+> npx tsc
+
+Local bind check passed on port 33275 using node: default bind is IPv4 loopback only, duplicate startup fails, and HOST=:: is guarded.
+
+> excalidraw-architect@0.2.0 test:data-dir
+> npm run build:server && node scripts/check-data-dir.mjs
+
+
+> excalidraw-architect@0.2.0 build:server
+> npx tsc
+
+data-dir: all assertions passed
+
+> excalidraw-architect@0.2.0 test:sessions
+> npm run build:server && node scripts/check-sessions.mjs
+
+
+> excalidraw-architect@0.2.0 build:server
+> npx tsc
+
+ok - session start needs --project
+ok - two session starts give two separate canvases; list and end work per key
+ok - project root: git root, plain folder, worktree; not the cwd
+ok - canvas commands without --session fail for 0, 1 and many live sessions
+ok - dead canvas sessions vanish from session list
+ok - a taken session key is never overwritten
+ok - upstream single-server commands and settings are gone
+ok - MCP: nothing starts a canvas before session_start
+ok - MCP: two processes, two canvases; attach and end
+ok - MCP: a killed canvas server is reported with its key
+ok - a canvas outlives its agent and ends after the idle timeout with no connections
+All 11 session checks passed.
+
+> excalidraw-architect@0.2.0 test:frames
+> npm run build:server && node scripts/check-frames.mjs
+
+
+> excalidraw-architect@0.2.0 build:server
+> npx tsc
+
+ok - batch creates a named frame with children, sized from them
+ok - bad frameId is rejected with the id, nothing created
+ok - frame without size or children is rejected
+ok - frame grows for outside children only, with margin 40
+ok - a child the user dragged out does not grow the frame on a sibling write
+ok - a text update grows the frame by the new text, not the old measurement
+ok - server updates keep one label; delete announces labels before boxes
+ok - unmeasured text and arrow bends are estimated
+ok - moving a frame carries children; resize stops at children range
+ok - deleting a frame deletes its children, frame announced last
+ok - describe groups by frame with counts, outside group last
+ok - export label text follows its container frame
+ok - MCP batch keeps name and frameId; a refused batch names the bad id
+frame checks passed
+
+> excalidraw-architect@0.2.0 test:fonts
+> npm run build:server && node scripts/check-fonts.mjs
+
+
+> excalidraw-architect@0.2.0 build:server
+> npx tsc
+
+ok - a box turned borderless, or given its first label, gets a dark label
+ok - a borderless box gets a dark label, on the canvas and in export
+ok - box and arrow labels carry their own font
+ok - missing font gets Nunito, 16 for boxes and text, 14 for arrow labels
+ok - a text-only label update keeps font and size, before and after sync
+ok - a font-only label change replaces the stored label text
+ok - a font-only box update reaches the label
+ok - a label added by an update gets the defaults
+ok - export reads the label font first, then the defaults
+font checks passed
+
+> excalidraw-architect@0.2.0 test:snapshots
+> npm run build:server && node scripts/check-snapshots.mjs
+
+
+> excalidraw-architect@0.2.0 build:server
+> npx tsc
+
+  ok  snapshotSurvivesServerRestart
+  ok  saveCreatesDataFolderAndReportsPath
+  ok  eachProjectSeesOnlyItsOwnSnapshots
+  ok  sessionsOfOneProjectShareSnapshots
+  ok  restoringAMissingNameFailsAndKeepsTheCanvas
+  ok  sameNameIsRejectedUntilForced
+  ok  snapshotNameCannotLeaveTheFolder
+  ok  brokenSnapshotFileDoesNotHideTheOthers
+  ok  syncedSceneSurvivesServerRestart
+  ok  mcpSavesWithPathAndForce
+snapshots: all 10 cases passed
+
+> excalidraw-architect@0.2.0 test:export
+> npm run build:server && node scripts/check-export.mjs
+
+
+> excalidraw-architect@0.2.0 build:server
+> npx tsc
+
+  ok  sessionListCountsDrawingsThatAreNotSaved
+  ok  anEditBetweenWritingAndRecordingLeavesTheDrawingModified
+  ok  aFailedSaveRecordOnlyWarnsAndLeavesTheDrawingUnsaved
+  ok  frameExportMarksOnlyThatDrawingSaved
+  ok  mcpScreenshotCarriesTheSameSaveState
+  ok  saveStateStaysOutOfSavedFiles
+  ok  anImportedCopyIsSavedAtTheFileItCameFrom
+  ok  theLastSnapshotAndWhetherTheCanvasChangedSince
+  ok  looseElementsAreOneUnnamedEntrySavedByAWholeExport
+  ok  changingAnElementOfASavedDrawingMarksItModified
+  ok  deletingTheSavedFileMarksTheDrawingMissing
+  ok  aBrowserResyncWithoutChangesKeepsTheDrawingSaved
+  ok  aRestoreThatChangesASavedDrawingMarksItModified
+  ok  cliExportsToAPathOutsideTheProjectAndMakesItsFolders
+  ok  cliRefusesAnExistingFileUntilForced
+  ok  cliResolvesARelativePathFromItsCwd
+  ok  mcpExportsAnywhereRelativeToTheProjectRoot
+  ok  mcpImportsFromAnywhereRelativeToTheProjectRoot
+  ok  cliScreenshotRefusesAnExistingFileUntilForced
+  ok  mcpImageRefusesAnExistingFileUntilForced
+  ok  mcpImageOfOneFrameAsksTheTabForThatFrame
+  ok  cliScreenshotOfOneFrameAsksTheTabForThatFrame
+  ok  cliExportsOneFrameByName
+  ok  frameExportRefusesAnAmbiguousOrUnknownFrame
+  ok  frameExportTakesLabelsWithTheirBox
+  ok  mcpExportsOneFrame
+  ok  writesOnlyDrawingFileTypes
+  ok  importedFrameCopyLandsBesideTheOriginals
+  ok  aFileWithoutFramesLandsInOneUnnamedFrameAtItsOwnCoordinates
+  ok  mixedFramesAndLooseElementsComeInAsTheyAre
+  ok  wholeCanvasRoundTripKeepsLayoutAndRemapsSharedReferences
+  ok  anExcludedReferenceAttachesToNothingAfterImport
+  ok  cornersAreSavedAsTheCanvasDrawsThem
+export: all 33 cases passed
+
+> excalidraw-architect@0.2.0 test:origin
+> npm run build:server && node scripts/check-origin.mjs
+
+
+> excalidraw-architect@0.2.0 build:server
+> npx tsc
+
+  ok  reboundDomainCannotRead
+  ok  bindHostOriginPasses
+  ok  foreignSiteCannotWriteOrRead
+  ok  foreignSiteCannotOpenASocket
+  ok  nullOriginIsRejected
+  ok  callersWithoutOriginWorkAsBefore
+  ok  ownPageOriginsPass
+  ok  anotherCanvasSessionIsRejected
+origin: all 8 cases passed
+
+> excalidraw-architect@0.2.0 test:evidence
+> npm run build:server && node scripts/check-evidence.mjs
+
+
+> excalidraw-architect@0.2.0 build:server
+> npx tsc
+
+ok - a code arrow whose quote is in the file once is created as drawn
+ok - a quote not in the file is refused with both fixes, nothing created
+ok - a quote found twice is refused with the count until narrowed
+ok - whitespace is ignored, even where one side has none; multi-line quotes match
+ok - missing path or quote, unknown tag and wrong types are refused
+ok - absolute, .., .git and links out of the project are refused
+ok - one bad element refuses the whole batch and every bad one is listed
+ok - a code-tagged box is checked the same way
+ok - valid evidence on an inferred dashed line keeps the dash and label
+ok - text that is in the file but unrelated passes
+ok - design and log tags are stored without a check
+ok - describe shows the tag; the drawn scene has no tag text
+ok - elements without a tag behave as before
+ok - update checks evidence only when the write carries it
+ok - MCP create/batch/update and CLI add/apply/update give the same result
+ok - snapshot restore, import and duplicate keep stale code evidence and list it first, CLI and MCP
+evidence checks passed
+
+> excalidraw-architect@0.2.0 test:layout
+> npm run build:server && node scripts/check-layout.mjs
+
+
+> excalidraw-architect@0.2.0 build:server
+> npx tsc
+
+  33-case fixture: found 20, missed 0, unchecked 0, false 0
+ok - 33-case fixture: all 20 problems found, at most 1 false
+  34-case arrow fixture: found 13, missed 0, unchecked 1 (B13:arrow_through_shape), false 0
+ok - 34-case arrow fixture: 13 of 14 found, the other unchecked, none false
+ok - a batch reports its overlap; the fixing update reports none
+ok - problems among untouched elements are not repeated
+ok - a copy (restore, import) reports nothing
+ok - label growth and a member past the frame border are reported
+ok - a badge drawn as the guide says, on a 200x60 box, reports nothing
+ok - a badge-sized box whose label is too long still reports label_overflow
+ok - the synced form is read once, with the grown box
+  2931 written sets, 1105 problems in the full checks
+ok - one write reports the full check filtered to what it touched
+ok - a write reaches an arrow label that wraps onto it
+ok - a write next to an element the check cannot read answers 200
+ok - CLI apply reports the problems as the canvas stands after the patch
+ok - CLI apply reports an arrow the server moved
+ok - CLI apply does not repeat problems among elements it did not write
+ok - CLI apply next to an element the check cannot read succeeds
+ok - the agent text names each problem and what to do
+layout checks passed
+
+> excalidraw-architect@0.2.0 test:stale-write
+> npm run build:server && node scripts/check-stale-write.mjs
+
+
+> excalidraw-architect@0.2.0 build:server
+> npx tsc
+
+  ok  theProjectionSeesUserChangesButNotWhatTheTabDerives
+  ok  mcpRefusesAWriteToADrawingTheUserChangedUntilItIsReadAgain
+  ok  readingSomeElementsIsNotReadingTheDrawing
+  ok  aSyncOfTheAgentsOwnWritesInTabFormIsNotAUserChange
+  ok  writesThatReadFirstAreStillRefused
+  ok  cliRemembersWhatItReadBetweenCalls
+  ok  rawRestIsNotCheckedAndNeverStoresTheRevisions
+  ok  aRevisionSeenBeforeAClearDoesNotPassAfterIt
+  ok  exportingToAFileIsNotReadingTheDrawing
+  ok  aRefusedCommandWritesNothing
+  ok  aSyncNamesTheElementsTheUserChanged
+  ok  aLabelWriteCountsForItsBoxsDrawing
+  ok  aWriteToADrawingTheUserChangedIsRefusedBeforeAMissingElement
+stale-write: all 13 cases passed
+
+> excalidraw-architect@0.2.0 test:parts
+> npm run build:server && node scripts/check-parts.mjs
+
+
+> excalidraw-architect@0.2.0 build:server
+> npx tsc
+
+ok - MCP draws a cylinder as one body and one locked line; describe shows the body
+ok - the layout check reports a part once, as its body
+ok - PUT resizing the body refits the stored line and tells the tabs
+ok - a sync that resized the body gets a fitted line back
+ok - a line the server refits after a sync is not the user's change
+ok - a sync that reorders bodies gets their lines moved back beside them
+ok - a line the server moves beside its body drops its old index
+ok - a part's line takes the groups of its body
+ok - the tab-only fill never reaches the store
+ok - move, align and a frame move keep the line on the body
+ok - stroke, dash and opacity written to the body show on its line
+ok - the agent makes a cylinder's fill or stroke transparent
+ok - delete, duplicate, restore and import keep one line per body
+ok - a single create sends the body with its line, in drawing order
+ok - CLI apply answers a new part as stored
+ok - part is set on a rectangle at creation only
+ok - a part keeps its rectangle
+part checks passed
+
+> excalidraw-architect@0.2.0 test:legend
+> npm run build:server && node scripts/check-legend.mjs
+
+
+> excalidraw-architect@0.2.0 build:server
+> npx tsc
+
+ok - a drawing's legend lists only the marks it uses
+ok - a sync that deletes the async arrow drops its entry
+ok - a drawing without marks has no legend
+ok - the legend the server draws is not the user's change
+ok - the legend raises no layout problem
+ok - deleting every mark removes the legend
+ok - two drawings have their own legends
+ok - the same scene synced twice changes nothing the second time
+ok - the agent works around the legend
+ok - a copied drawing gets its own legend
+ok - the agent's writes refit the legend
+ok - duplicate, restore and import keep one legend per drawing
+ok - a contract number before async still says async
+ok - a dashed arrow labelled with spaces has no entry
+ok - a copy through a file keeps a wrapped mark
+ok - a narrow drawing synced unchanged changes nothing
+ok - planning again on its own result plans nothing
+ok - the agent can narrow a drawing with a legend
+ok - a frame the legend grows in a sync is not the user's change
+ok - the legend goes under a turned box
+ok - the legend goes under a diamond the tab grows
+ok - the legend goes under an arrow label
+ok - a label left without its box is not read
+ok - a label goes with its box into another drawing
+ok - the agent cannot write to the legend
+ok - a text bound to a legend element is no mark
+ok - an update cannot give an element a legend mark
+ok - a legend piece that lost its frame is left out of a restore and an import
+ok - a refused restore keeps the canvas
+legend checks passed

@@ -1,0 +1,4 @@
+
+> excalidraw-architect@0.2.0 type-check
+> npx tsc --noEmit
+
