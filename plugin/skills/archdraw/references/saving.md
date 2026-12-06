@@ -38,6 +38,13 @@ appending a suffix, and do not report a failed save as a success.
 marks, and tell them which items are unconfirmed. Never make
 filling a value a precondition for saving.
 
+**An image of one drawing.** For a PR or a document, export only that
+drawing: `export_to_image` with `frame` set to the drawing's name or id
+(`screenshot --frame <name-or-id> --out <file>`). The image is the drawing's
+own area, legend included, without the frame's outline or name. It needs an
+open browser tab. The path rules above apply; an existing file is refused
+unless the user asks to overwrite it.
+
 **Snapshots** are kept on disk with no TTL: say that a snapshot survives the
 server stopping and restarting and does not expire. If the user does not name
 one, build the name from the creation time in UTC to the second plus an English

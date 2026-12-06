@@ -41,7 +41,7 @@ because the MCP process stays attached to one canvas session.
 | Duplicate | `duplicate_elements` | `arrange duplicate` |
 | Export the scene, or one drawing (overwrite only when the user asks) | `export_scene` (`frame`, `force: true`) | `export --out <path> [--frame <name-or-id>] [--force]` |
 | Load a drawing file as a copy on the canvas, beside what is there (clears nothing) | `import_scene` | `import <file>` |
-| Export an image (overwrite only when the user asks) | `export_to_image` (`force: true`) | `screenshot --out f.png [--force]`, `screenshot --format svg` |
+| Export an image of the canvas, or of one drawing (overwrite only when the user asks) | `export_to_image` (`frame`, `force: true`) | `screenshot --out f.png [--frame <name-or-id>] [--force]`, `screenshot --format svg` |
 | Share link | `export_to_excalidraw_url` | `share` |
 | Save a snapshot (overwrite only when the user asks) | `snapshot_scene` (`force: true`) | `snapshot save <name> [--force]` |
 | Restore a snapshot | `restore_snapshot` | `snapshot restore <name>` |
@@ -70,6 +70,17 @@ Both interfaces take the same agent-friendly shape and normalise it:
   grows the frame when a child lands outside it, moves the children when the
   frame moves, and deletes them with the frame. A `frameId` that names no
   frame, or a frame inside a frame, rejects the whole batch.
+- **Parts** — a store is a rectangle with `"part": "cylinder"`, a queue a
+  rectangle with `"part": "queue"`. A part is one element: its id takes the
+  label, the arrows, every update and the delete. The server draws the cap or
+  the bars as a locked line and redraws it when the part changes; never draw
+  or address that line. To turn a part into another type, delete it and
+  create it again.
+- **Legend** — the canvas draws each drawing's legend from the marks the
+  drawing uses and redraws it after every change. Never draw one. A write
+  aimed at a legend element is refused and writes nothing; `describe_scene`
+  and the `elements` resource leave the legend out. To change the legend,
+  change the marks in the drawing.
 - **Diagram reference** — a box that zooms into another diagram carries
   `"link": "?element=<target frame id>"` (see **Diagram references** below).
 - **Evidence** — `"evidence": {"tag": "code"|"design"|"log", "path": ..., "quote": ...}`.
@@ -88,15 +99,40 @@ Both interfaces take the same agent-friendly shape and normalise it:
 
 Send them in the order `guide://canvas` sets out.
 
+## What a write tells you
+
+**Layout problems.** `create_element`, `update_element` and
+`batch_create_elements` (`add`, `update`, `apply`) answer with the layout
+problems that involve the elements they wrote: boxes that overlap, a label
+that does not fit, an element outside its frame, text on top of another
+element, an arrow label on something, an arrow through a box or through
+text, an arrow the server could not check. Each names element ids you can pass to `update_element`; a
+box's label is reported by its box, an arrow's label by its arrow. MCP puts
+the list before the result; the CLI returns it as `layoutProblems`. An empty
+list does not mean the drawing reads well: look at a screenshot before you
+show it.
+
+**A refused write.** The server refuses a write to a drawing the user changed
+in the browser after you last read it, and writes nothing — MCP and the CLI
+both say so in the error, naming the drawing. A read that counts is one that
+shows you whole drawings: `describe_scene` (`describe`), `export_scene`
+answered with the scene rather than a file, or the `elements` resource.
+`get_element` and `query_elements` do not count, because the user may have
+moved another element of that drawing. Your own writes count for what they
+wrote. After a refusal, read the drawing again, then redo your change on top
+of the user's.
+
 ## Refining what is already there
 
 1. `describe_scene` (`describe`) to find element ids and what is on the canvas.
-   Identify elements by id or label text, not by coordinates — coordinates
-   move, and when the user moved them, their placement wins.
+   It is also the read that lets your next write through. Identify elements by
+   id or label text, not by coordinates — coordinates move, and when the user
+   moved them, their placement wins.
 2. `update_element` (`update`) to change one, or bundle the whole change into
    one `apply` patch. **Bound arrows re-route themselves** when their endpoints
    move or resize; do not delete and recreate them.
-3. `get_canvas_screenshot` (`screenshot`) and look at the image.
+3. Fix the layout problems the write reports, then `get_canvas_screenshot`
+   (`screenshot`) and look at the image.
 
 ## Diagram references
 
@@ -203,6 +239,10 @@ required.
 - **Browser tab required (exit 4).** Screenshots, image export, viewport moves
   and Mermaid conversion all render in the frontend. Ask the user to open the
   canvas URL, then retry.
+- **The user changed the drawing (refused write).** See "A refused write"
+  above: read it again, then redo the change.
+- **A write to a legend element or a part's line was refused.** Change the
+  drawing's marks or the part itself instead.
 - **Elements not visible.** Check `describe` — they may be off screen. Move the
   camera with `set_viewport` (`scrollToContent`, or `scrollToElementIds` with
   an optional zoom factor).
