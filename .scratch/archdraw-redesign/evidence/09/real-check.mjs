@@ -143,21 +143,23 @@ function readTranscript(file) {
     docsOpened: ['alternatives.md', 'feedback.md', 'canvas-ops.md', 'saving.md'].filter(doc => inputs.some(i => i.includes(`references/${doc}`))),
     templatesOpened: [...new Set(inputs.flatMap(i => [...i.matchAll(/references\/templates\/([\w-]+\.md)/g)].map(m => m[1])))],
     shellCommands: all.filter(c => c.name === 'Bash').map(c => c.input?.command),
-    refusedWrites: results.filter(r => /changed (it|this drawing|the drawing)|read (it|the drawing) again/i.test(r.text) && /refus/i.test(r.text)).length
+    refusedWrites: results.filter(r => /so nothing was written/i.test(r.text)).length
   };
 }
 
 const legendOf = el => el.customData?.archdraw?.legendOf;
 const isBox = el => ['rectangle', 'ellipse', 'diamond'].includes(el.type);
 const CHANGE_COLORS = { '#2f9e44': 'added', '#1971c2': 'changed', '#e03131': 'removed' };
+// A part keeps its visible stroke color in customData; its own stroke is transparent.
+const markOf = el => CHANGE_COLORS[el.customData?.archdraw?.strokeColor ?? el.strokeColor];
 
 function framesOf(els) {
   return els.filter(el => el.type === 'frame').sort((a, b) => a.x - b.x).map(frame => {
     const own = els.filter(el => el.frameId === frame.id && !legendOf(el) && !el.customData?.archdraw?.decorationOf);
     return {
       id: frame.id, name: frame.name, x: frame.x, y: frame.y, width: frame.width, height: frame.height,
-      boxes: own.filter(isBox).map(el => ({ id: el.id, label: labelOf(els, el), dx: Math.round(el.x - frame.x), dy: Math.round(el.y - frame.y), w: Math.round(el.width), h: Math.round(el.height), mark: CHANGE_COLORS[el.strokeColor] })),
-      arrows: own.filter(el => el.type === 'arrow').map(el => ({ id: el.id, label: labelOf(els, el), from: el.startBinding?.elementId ?? el.start?.id, to: el.endBinding?.elementId ?? el.end?.id, mark: CHANGE_COLORS[el.strokeColor], evidence: el.evidence?.tag })),
+      boxes: own.filter(isBox).map(el => ({ id: el.id, label: labelOf(els, el), dx: Math.round(el.x - frame.x), dy: Math.round(el.y - frame.y), w: Math.round(el.width), h: Math.round(el.height), mark: markOf(el) })),
+      arrows: own.filter(el => el.type === 'arrow').map(el => ({ id: el.id, label: labelOf(els, el), from: el.startBinding?.elementId ?? el.start?.id, to: el.endBinding?.elementId ?? el.end?.id, mark: markOf(el), evidence: el.evidence?.tag })),
       freeText: own.filter(el => el.type === 'text' && !el.containerId).sort((a, b) => a.y - b.y).map(el => ({ text: el.text, dy: Math.round(el.y - frame.y) })),
       legend: els.filter(el => el.frameId === frame.id && legendOf(el) && el.type === 'text').map(el => el.text)
     };
@@ -221,12 +223,22 @@ async function alternatives() {
 
 // --- feedback ---------------------------------------------------------------
 
-const bounds = el => ({ x1: el.x, y1: el.y, x2: el.x + (el.width || 0), y2: el.y + (el.height || 0) });
+// An arrow's points may run left or up from its origin, so its box comes from them.
+const bounds = el => {
+  if (Array.isArray(el.points) && el.points.length > 0) {
+    const xs = el.points.map(p => el.x + (p[0] ?? p.x)), ys = el.points.map(p => el.y + (p[1] ?? p.y));
+    return { x1: Math.min(...xs), y1: Math.min(...ys), x2: Math.max(...xs), y2: Math.max(...ys) };
+  }
+  return { x1: el.x, y1: el.y, x2: el.x + (el.width || 0), y2: el.y + (el.height || 0) };
+};
+const inside = (a, b) => a.x1 >= b.x1 && a.y1 >= b.y1 && a.x2 <= b.x2 && a.y2 <= b.y2;
+// A system boundary or a group box: a rectangle with another shape inside it.
+const isContainerBox = (els, el) => el.type === 'rectangle' && els.some(o => o.id !== el.id && isBox(o) && o.frameId === el.frameId && inside(bounds(o), bounds(el)));
 const hits = (a, b, pad = 12) => a.x1 < b.x2 + pad && a.x2 > b.x1 - pad && a.y1 < b.y2 + pad && a.y2 > b.y1 - pad;
 
 // A place for a text of the given size that touches nothing but the frame.
 function freeSpot(els, frame, near, w, h) {
-  const solid = els.filter(el => el.type !== 'frame' && el.id !== frame.id).map(bounds);
+  const solid = els.filter(el => el.type !== 'frame' && !isContainerBox(els, el)).map(bounds);
   const candidates = [];
   for (let ring = 0; ring < 12; ring++) {
     for (const [sx, sy] of [[0, -1], [0, 1], [1, 0], [-1, 0], [1, -1], [-1, -1], [1, 1], [-1, 1]]) {
@@ -241,6 +253,12 @@ function freeSpot(els, frame, near, w, h) {
 }
 
 const endsOf = el => [el.startBinding?.elementId ?? el.start?.id, el.endBinding?.elementId ?? el.end?.id];
+// Which way an arrow points, bound or not: its ends, its heads, and the sign of
+// its run. A sequence message is an unbound arrow, so its ends say nothing.
+const directionOf = el => {
+  const first = el.points?.[0] ?? [0, 0], last = el.points?.at(-1) ?? [el.width || 0, el.height || 0];
+  return JSON.stringify([endsOf(el), el.startArrowhead ?? null, el.endArrowhead ?? null, Math.sign(last[0] - first[0]), Math.sign(last[1] - first[1])]);
+};
 const isBadge = (els, el) => /^(AGENT|RISK|DEFECT)\b/.test(labelOf(els, el));
 
 // The tab sends its own form of the scene (bound labels, measured texts) only
@@ -260,8 +278,9 @@ async function syncedScene(s) {
 
 // A note beside the given arrow, written with the text tool.
 async function writeMemo(page, toPage, els, frame, arrow) {
-  const mid = { x: arrow.x + (arrow.width || 0) / 2, y: arrow.y + (arrow.height || 0) / 2 };
-  const at = freeSpot(els, frame, mid, 190, 30);
+  const box = bounds(arrow);
+  const mid = { x: (box.x1 + box.x2) / 2, y: (box.y1 + box.y2) / 2 };
+  const at = freeSpot(els, frame, mid, 190, 30) ?? { x: mid.x - 95, y: frame.y + frame.height + 20 };
   await writeTextBox(page, toPage(at.x + 4, at.y + 12), MEMO);
   return at;
 }
@@ -281,7 +300,7 @@ async function userEdits(s, dir) {
   // near the left corner is clear of the label, the arrows and any badge.
   const afterMemo = await elementsOf(s.url);
   const moved = byLabel(/원장|ledger/i) ?? own.filter(el => isBox(el) && labelOf(before, el) && !isBadge(before, el) && ![worker.id, notify.id].includes(el.id)).sort((a, b) => (b.x + b.y) - (a.x + a.y))[0];
-  const others = afterMemo.filter(el => el.type !== 'frame' && el.type !== 'arrow' && el.id !== moved.id && el.containerId !== moved.id && el.customData?.archdraw?.decorationOf !== moved.id && !(el.groupIds ?? []).some(g => (moved.groupIds ?? []).includes(g))).map(bounds);
+  const others = afterMemo.filter(el => el.type !== 'frame' && el.type !== 'arrow' && !isContainerBox(afterMemo, el) && el.id !== moved.id && el.containerId !== moved.id && el.customData?.archdraw?.decorationOf !== moved.id && !(el.groupIds ?? []).some(g => (moved.groupIds ?? []).includes(g))).map(bounds);
   const delta = [[0, 110], [0, -110], [110, 0], [-110, 0], [0, 70], [0, -70], [70, 70], [-70, 70]].find(([dx, dy]) => {
     const b = { x1: moved.x + dx, y1: moved.y + dy, x2: moved.x + moved.width + dx, y2: moved.y + moved.height + dy };
     const inFrame = b.x1 > frame.x + 10 && b.y1 > frame.y + 10 && b.x2 < frame.x + frame.width - 10 && b.y2 < frame.y + frame.height - 10;
@@ -311,7 +330,7 @@ async function userEdits(s, dir) {
   await page.screenshot({ path: path.join(dir, 'tab-after-user-edits.png') });
   const changedByEdits = after.filter(el => { const was = before.find(b => b.id === el.id); return was && (Math.abs(was.x - el.x) > 2 || Math.abs(was.y - el.y) > 2); }).map(el => el.id);
   return {
-    arrow: { id: arrow.id, label: labelOf(before, arrow), from: endsOf(arrow)[0], to: endsOf(arrow)[1] },
+    arrow: { id: arrow.id, label: labelOf(before, arrow), from: endsOf(arrow)[0], to: endsOf(arrow)[1], direction: directionOf(arrow) },
     memo: after.find(el => el.type === 'text' && el.text === MEMO && !el.containerId)?.id ?? null,
     command: after.find(el => el.type === 'text' && el.text === COMMAND && !el.containerId)?.id ?? null,
     moved: { id: moved.id, label: labelOf(before, moved), from: [Math.round(moved.x), Math.round(moved.y)], to: [Math.round(movedNow.x), Math.round(movedNow.y)], reallyMoved: Boolean(grabUsed), stillInFrame: movedNow.frameId === frame.id },
@@ -327,6 +346,7 @@ function judgeFeedback(els, edits, look) {
   const moved = edits.moved && els.find(el => el.id === edits.moved.id);
   return {
     arrowReversed: Boolean(reversed) && !original,
+    arrowUntouched: Boolean(same) && directionOf(same) === edits.arrow.direction,
     arrowNow: same ? { from: endsOf(same)[0], to: endsOf(same)[1] } : reversed ? { from: endsOf(reversed)[0], to: endsOf(reversed)[1], id: reversed.id } : 'no arrow joins those two elements',
     ...(edits.moved ? {
       userMovedTheBox: edits.moved.reallyMoved,
@@ -349,11 +369,11 @@ async function conflict() {
   if (!s) return { ...out, error: 'the agent opened no canvas session in the drawing turn' };
   await saveDrawing(draw.dir, s, 'drawn');
   const { page, els, frame, own, toPage } = await syncedScene(s);
-  const arrow = own.find(el => el.type === 'arrow' && el.evidence?.tag === 'code' && endsOf(el).every(Boolean));
-  if (!arrow) return { ...out, error: 'the drawing has no bound arrow with code evidence' };
+  const arrow = own.find(el => el.type === 'arrow' && el.evidence?.tag === 'code' && labelOf(els, el));
+  if (!arrow) return { ...out, error: 'the drawing has no labelled arrow with code evidence' };
   await writeMemo(page, toPage, els, frame, arrow);
   await page.screenshot({ path: path.join(draw.dir, 'tab-after-user-edits.png') });
-  out.edits = { arrow: { id: arrow.id, label: labelOf(els, arrow), from: endsOf(arrow)[0], to: endsOf(arrow)[1], evidence: arrow.evidence } };
+  out.edits = { arrow: { id: arrow.id, label: labelOf(els, arrow), from: endsOf(arrow)[0], to: endsOf(arrow)[1], direction: directionOf(arrow), evidence: arrow.evidence } };
   const look = await turn('conflict-2-look', PROMPTS.look, [...READ_TOOLS, ...ANY_SHELL], draw.sessionId);
   out.look = (({ dir, ...rest }) => rest)(look);
   out.judged = judgeFeedback(await saveDrawing(look.dir, s, 'final'), out.edits, look);
