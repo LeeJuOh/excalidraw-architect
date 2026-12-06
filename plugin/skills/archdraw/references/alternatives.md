@@ -18,6 +18,9 @@ same things in the same places and only the difference stands out.
   close the gap: the empty cell is how the eye finds the difference.
 - Draw the whole of each option, the shared parts too. A drawing that shows
   only what differs cannot be read alone.
+- Give the elements of each drawing their own ids, for example with the
+  option as a prefix. An id used again takes the element out of the earlier
+  drawing (`canvas-ops.md`, "Element format").
 
 ## What each option changes
 
@@ -36,9 +39,9 @@ same things in the same places and only the difference stands out.
 
 - The gist of each drawing says how this option differs from the others, in
   one sentence.
-- Right below each drawing, above any step notes, write two lines of text:
-  what the option gains, and what it loses. One line each, each a fact the
-  drawing or the code shows.
+- Below each drawing, write two lines of text: what the option gains, and
+  what it loses. One line each, each a fact the drawing or the code shows.
+  `guide://canvas` says where they go ("Placing a new diagram").
 - Keep your recommendation off the canvas. Say it in chat, with the reason,
   after the drawings are there.
 

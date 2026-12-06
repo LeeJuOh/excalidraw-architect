@@ -229,10 +229,14 @@ for (const [name, text] of Object.entries(FILES)) {
 // Implementation Decisions: one document each for comparing alternatives and
 // for the feedback round trip, read when that comes up).
 const SITUATION_DOCS = ['references/alternatives.md', 'references/feedback.md'];
+const readingOrder = skill.match(/^## 3\. Read in this order\n([\s\S]*?)(?=^## )/m)?.[1];
+assert.ok(readingOrder, 'SKILL.md has no "## 3. Read in this order" section');
+// Line breaks in the list are free; only the words count.
+const readingOrderWords = readingOrder.replace(/\s+/g, ' ');
 for (const doc of SITUATION_DOCS) {
   assert.ok(FILES[doc], `${doc} is missing`);
   assert.ok(
-    skill.includes(`[${doc}](${doc}) when `),
+    readingOrderWords.includes(`[${doc}](${doc}) when `),
     `SKILL.md's reading order does not link ${doc} and say when to read it`
   );
 }

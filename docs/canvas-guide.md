@@ -59,7 +59,8 @@ A diagram reads from top to bottom:
    `proposed` when either applies, joined by ` · `.
 3. The diagram itself.
 4. To its right, the list of badge reasons.
-5. Below it, the step notes first, then the contract cards.
+5. Below it, the gain and loss lines of an alternative first, then the step
+   notes, then the contract cards.
 6. At the bottom, under a thin line, the legend.
 
 A box keeps its size whatever the label says. Do not size a box to its name —
