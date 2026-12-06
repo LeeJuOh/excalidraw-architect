@@ -141,7 +141,10 @@ the skill was installed with `npx skills add`; follow the **CLI fallback** in
   never draw a legend.
 - **Fix what the write reports.** A write's response lists the layout
   problems it left — overlaps, clipped labels, arrows through boxes or text.
-  Fix each, and read the response to the fix as well.
+  Fix each, and read the response to the fix as well. A write reports only
+  what involves the elements it wrote, so an empty report on a later write
+  does not clear an earlier list: work through that list until the write that
+  touches each item reports it gone.
 - **Then look at the picture yourself** with `get_canvas_screenshot` before
   you show it. The layout report misses most of what a person sees: an
   arrowhead running into its label on a short arrow, a lifeline or a group
