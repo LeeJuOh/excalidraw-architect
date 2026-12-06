@@ -81,8 +81,8 @@ under the limit.
 Everything that has to stay with a box or an arrow goes in that element's
 label. A label is one text element, so its lines share one font and one color.
 Free text is for what belongs to no single element: the title, the gist, the
-info line, the badge list, the step notes, the legend, and the inside of a
-card.
+info line, the badge list, the gain and loss lines, the step notes, the
+legend, and the inside of a card.
 
 - **Box.** Line 1 is a display name that says what the thing does. Line 2 is
   `kind · technology or code name`: `DB · PostgreSQL`, `queue · Kafka`,
@@ -356,5 +356,5 @@ the same place.
 ## Drawing order
 
 Groups go before the shapes they hold. The standalone annotations are the
-title, the gist, the info line, the badge list, the step notes, the cards and
-the legend.
+title, the gist, the info line, the badge list, the gain and loss lines, the
+step notes, the cards and the legend.

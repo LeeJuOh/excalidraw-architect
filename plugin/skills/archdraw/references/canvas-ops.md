@@ -63,8 +63,9 @@ Both interfaces take the same agent-friendly shape and normalise it:
   `guide://canvas` requires.
 - **Custom ids** — give shapes your own `"id"` (`"auth-svc"`) so you can bind
   arrows to them in the same call and update them later. An id names one
-  element on the whole canvas: a write that uses it again replaces that
-  element, in whatever drawing it was, and reports no problem.
+  element on the whole canvas. Never give a new element an id that is
+  already there: the write takes the old element out of its drawing and
+  warns of nothing.
 - **Frame (one diagram)** — `{"id": "order-flow", "type": "frame", "x": 0,
   "y": 0, "name": "<the question this diagram answers>"}` with its own top-left
   corner as `x`, `y`, and every element of the diagram
@@ -136,9 +137,11 @@ call them only when the user asked.
 2. `update_element` (`update`) to change one, or bundle the whole change into
    one `apply` patch. **Bound arrows re-route themselves** when their endpoints
    move or resize; do not delete and recreate them. The one exception: an
-   update does not change which elements an arrow joins, though it answers
-   as if it had. To turn an arrow round or bind it elsewhere, delete it and
-   create it again.
+   update cannot turn an arrow round or bind it elsewhere. It answers with
+   success and the line stays as it was. Delete the arrow, then create it
+   again in a second call: one `apply` patch that does both ends with no
+   arrow. A deleted arrow can leave its label behind as a loose text; when
+   the screenshot shows one, delete that text too.
 3. Fix the layout problems the write reports, then `get_canvas_screenshot`
    (`screenshot`) and look at the image.
 

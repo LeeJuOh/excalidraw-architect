@@ -229,17 +229,25 @@ for (const [name, text] of Object.entries(FILES)) {
 // Implementation Decisions: one document each for comparing alternatives and
 // for the feedback round trip, read when that comes up).
 const SITUATION_DOCS = ['references/alternatives.md', 'references/feedback.md'];
-const readingOrder = skill.match(/^## 3\. Read in this order\n([\s\S]*?)(?=^## )/m)?.[1];
+const readingOrder = skill.match(/^## 3\. Read in this order\n([\s\S]*?)(?=^## |(?![\s\S]))/m)?.[1];
 assert.ok(readingOrder, 'SKILL.md has no "## 3. Read in this order" section');
 // One entry per numbered item, up to the first blank line. Line breaks inside
 // an item are free; only the words count.
 const readingOrderItems = readingOrder
   .split(/\n(?=\d+\. )/)
   .map((item) => item.split(/\n\s*\n/)[0].replace(/\s+/g, ' ').trim());
+// What a numbered item says after its link to the given document.
+const afterLink = (doc) =>
+  readingOrderItems
+    .filter((item) => /^\d+\. /.test(item))
+    .map((item) => item.replace(/^\d+\. /, ''))
+    .find((item) => item.startsWith(`[${doc}](${doc})`))
+    ?.slice(`[${doc}](${doc})`.length);
 for (const doc of SITUATION_DOCS) {
   assert.match(FILES[doc] ?? '', /^# \S.*\n[\s\S]*\S/, `${doc} is missing or has nothing under its title`);
-  assert.ok(
-    readingOrderItems.some((item) => /^\d+\. /.test(item) && item.replace(/^\d+\. /, '').startsWith(`[${doc}](${doc}) when `) && item.length > `0. [${doc}](${doc}) when `.length),
+  assert.match(
+    afterLink(doc) ?? '',
+    /^ when \p{L}/u,
     `SKILL.md's reading order does not link ${doc} and say when to read it`
   );
 }
