@@ -1,0 +1,50 @@
+
+Running 5 tests using 1 worker
+
+arrow label after the first sync: x 427.2 y 231.1 width 105.6 height 37.8 textAlign center verticalAlign middle
+1 agent write(s) to the free text, then sync: arrow label moved by (0.0, 0.0); half its size is (52.8, 18.9); box label moved by (0.0, 0.0)
+2 agent write(s) to the free text, then sync: arrow label moved by (0.0, 0.0); half its size is (52.8, 18.9); box label moved by (0.0, 0.0)
+3 agent write(s) to the free text, then sync: arrow label moved by (0.0, 0.0); half its size is (52.8, 18.9); box label moved by (0.0, 0.0)
+  ✓  1 .scratch/review-repro/browser/drift.spec.mjs:23:1 › agent writes to another element do not move an arrow label in what the tab syncs (5.3s)
+  user: select all, Delete
+  tab -> server: sync 3 elements [orders, billing, paid]
+  server -> tab: elements_synced 
+  server -> tab: sync answered 200
+  server holds 3 elements [orders(rectangle, frameId null), billing(rectangle, frameId null), paid(arrow, frameId null)]
+  Sync button enabled: true
+  agent: PUT orders backgroundColor -> 200
+  server -> tab: element_updated orders
+  Sync button enabled after the agent's write: true
+  ✓  2 .scratch/review-repro/browser/select-all.spec.mjs:29:3 › a drawing with marks, select all and Delete: the tab keeps working (6.9s)
+  user: select all, Delete
+  tab -> server: sync 3 elements [orders, billing, paid]
+  server -> tab: elements_synced 
+  server -> tab: sync answered 200
+  server holds 3 elements [orders(rectangle, frameId null), billing(rectangle, frameId null), paid(arrow, frameId null)]
+  Sync button enabled: true
+  agent: PUT orders backgroundColor -> 200
+  server -> tab: element_updated orders
+  Sync button enabled after the agent's write: true
+  ✓  3 .scratch/review-repro/browser/select-all.spec.mjs:29:3 › the same drawing without marks, select all and Delete: the tab keeps working (7.0s)
+  user: click the frame border, Delete
+  tab -> server: sync 6 elements [orders, C5tm2f, billing, XdWjV-, paid, AQ05r0]
+  server -> tab: elements_synced 
+  server -> tab: sync answered 200
+  server holds 6 elements [orders(rectangle, frameId null), C5tm2f(text, frameId null), billing(rectangle, frameId null), XdWjV-(text, frameId null), paid(arrow, frameId null), AQ05r0(text, frameId null)]
+  Sync button enabled: true
+  agent: PUT orders backgroundColor -> 200
+  server -> tab: element_updated orders
+  Sync button enabled after the agent's write: true
+  ✓  4 .scratch/review-repro/browser/select-all.spec.mjs:29:3 › a drawing with marks, select the frame and Delete: the tab keeps working (7.0s)
+  user: click the frame border, Delete
+  tab -> server: sync 6 elements [orders, uAt7L7, billing, D9Sn-X, paid, Yzjw0X]
+  server -> tab: elements_synced 
+  server -> tab: sync answered 200
+  server holds 6 elements [orders(rectangle, frameId null), uAt7L7(text, frameId null), billing(rectangle, frameId null), D9Sn-X(text, frameId null), paid(arrow, frameId null), Yzjw0X(text, frameId null)]
+  Sync button enabled: true
+  agent: PUT orders backgroundColor -> 200
+  server -> tab: element_updated orders
+  Sync button enabled after the agent's write: true
+  ✓  5 .scratch/review-repro/browser/select-all.spec.mjs:29:3 › the same drawing without marks, select the frame and Delete: the tab keeps working (7.0s)
+
+  5 passed (33.5s)
