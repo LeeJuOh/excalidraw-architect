@@ -79,6 +79,89 @@ test('agent writes to another element and a reload do not move the labels and te
   expect(svg).toContain('Order flow');
 });
 
+// The agent gives a text with no size its alignment point: the middle of a
+// centred line, the end of a right-aligned one.
+test('the agent recolours texts and moves their frame before the tab syncs: each stays at the point the agent gave', async ({ page, request }) => {
+  const aligned = [
+    { id: 'f', type: 'frame', name: 'Orders', x: 100, y: 100, width: 800, height: 400 },
+    { id: 'title', type: 'text', x: 500, y: 130, text: 'Order flow', fontSize: 20, textAlign: 'center', frameId: 'f' },
+    { id: 'right', type: 'text', x: 800, y: 180, text: 'Right side', fontSize: 20, textAlign: 'right', frameId: 'f' },
+    { id: 'middle', type: 'text', x: 500, y: 240, text: 'Mid text', fontSize: 20, textAlign: 'center', verticalAlign: 'middle', frameId: 'f' }
+  ];
+  const points = elements => {
+    const at = id => elements.find(el => el.id === id);
+    const { title, right, middle } = { title: at('title'), right: at('right'), middle: at('middle') };
+    return {
+      'title centre x': title.x + title.width / 2,
+      'right end x': right.x + right.width,
+      'middle centre x': middle.x + middle.width / 2,
+      'middle centre y': middle.y + middle.height / 2
+    };
+  };
+  // The frame moves 20 px right and carries its texts.
+  const want = { 'title centre x': 520, 'right end x': 820, 'middle centre x': 520, 'middle centre y': 240 };
+  const expectAt = (step, got) => {
+    for (const [name, value] of Object.entries(want)) {
+      console.log(`${step}: ${name} ${got[name].toFixed(1)}, want ${value}`);
+      expect.soft(Math.abs(got[name] - value), `${step}: ${name} is ${got[name].toFixed(1)}`).toBeLessThan(1);
+    }
+  };
+
+  expect((await request.post('/api/elements/sync', { data: { elements: [] } })).ok()).toBeTruthy();
+  expect((await request.post('/api/elements/batch', { data: { elements: aligned.map(prepareElement) } })).status()).toBe(200);
+  const updates = [];
+  page.on('websocket', ws => ws.on('framereceived', frame => {
+    if (JSON.parse(String(frame.payload)).type === 'element_updated') updates.push(frame);
+  }));
+  await page.goto('/');
+  await expect(syncButton(page)).toBeEnabled();
+  await page.waitForTimeout(300);
+
+  for (const id of ['title', 'right', 'middle']) {
+    expect((await request.fetch(`/api/elements/${id}`, { method: 'PUT', data: { strokeColor: '#1971c2' } })).status()).toBe(200);
+  }
+  await expect.poll(() => updates.length).toBe(3);
+  expect((await request.fetch('/api/elements/f', { method: 'PUT', data: { x: 120 } })).status()).toBe(200);
+  await expect.poll(() => updates.length).toBeGreaterThan(3);
+  await page.waitForTimeout(500);
+  expectAt('three recolours and a frame move, then sync', points(await sync(page, request)));
+
+  await page.reload();
+  expectAt('reload, then sync', points(await sync(page, request)));
+});
+
+// The server drops a rewritten text's size, so the tab measures it again.
+test('the agent rewrites a centred text and recolours it before the tab syncs: it keeps its centre, and through a reload', async ({ page, request }) => {
+  expect((await request.post('/api/elements/sync', { data: { elements: [] } })).ok()).toBeTruthy();
+  expect((await request.post('/api/elements/batch', { data: { elements: scene.map(prepareElement) } })).status()).toBe(200);
+  const updates = [];
+  page.on('websocket', ws => ws.on('framereceived', frame => {
+    if (JSON.parse(String(frame.payload)).type === 'element_updated') updates.push(frame);
+  }));
+  await page.goto('/');
+  const start = texts(await sync(page, request)).centredText;
+  const centre = el => el.x + el.width / 2;
+  const expectCentred = (step, now) => {
+    const moved = centre(now) - centre(start);
+    console.log(`${step}: width ${start.width.toFixed(1)} -> ${now.width.toFixed(1)}; centre moved by ${moved.toFixed(1)}`);
+    expect.soft(Math.abs(moved), `${step}: the centre moved by ${moved.toFixed(1)}`).toBeLessThan(1);
+  };
+
+  expect((await request.fetch('/api/elements/title', { method: 'PUT', data: { text: 'Order flow, with a longer title' } })).status()).toBe(200);
+  await expect.poll(() => updates.length).toBe(1);
+  expect((await request.fetch('/api/elements/title', { method: 'PUT', data: { strokeColor: '#1971c2' } })).status()).toBe(200);
+  await expect.poll(() => updates.length).toBe(2);
+  await page.waitForTimeout(500);
+  const rewritten = texts(await sync(page, request)).centredText;
+  expect(rewritten.width, 'the title is measured again').toBeGreaterThan(start.width + 1);
+  expectCentred('rewrite, recolour, then sync', rewritten);
+
+  expect((await request.fetch('/api/elements/title', { method: 'PUT', data: { text: 'Order flow' } })).status()).toBe(200);
+  await expect.poll(() => updates.length).toBe(3);
+  await page.reload();
+  expectCentred('rewrite back, reload, then sync', texts(await sync(page, request)).centredText);
+});
+
 test('the agent rewrites the arrow label and the centred text: the tab measures each again around the same centre', async ({ page, request }) => {
   expect((await request.post('/api/elements/sync', { data: { elements: [] } })).ok()).toBeTruthy();
   expect((await request.post('/api/elements/batch', { data: { elements: scene.map(prepareElement) } })).status()).toBe(200);
