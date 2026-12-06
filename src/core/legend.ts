@@ -267,8 +267,9 @@ function readDrawings(elements: Iterable<ServerElement>, get: Lookup, scope?: Re
             if (bottom > own.bottom) own.bottom = bottom;
           }
         }
-        continue;
       }
+      // A label whose box or arrow is gone labels nothing: the tab detaches it.
+      continue;
     }
     if (!read(el.frameId)) continue;
     const own = drawing(el.frameId);

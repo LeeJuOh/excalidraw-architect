@@ -1,0 +1,13 @@
+not ok - a label left without its box is not read
+  AssertionError [ERR_ASSERTION]: the arrow's mark goes with it
+  + actual - expected
+  
+    [
+      'new',
+  +   'unknown'
+    ]
+  
+      at aLabelLeftWithoutItsBoxIsNotRead (file:///Users/leejuo/.t3/worktrees/excalidraw-architect/t3-a4e8ba6c-50168e36dde546bc/scripts/check-legend.mjs:696:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async file:///Users/leejuo/.t3/worktrees/excalidraw-architect/t3-a4e8ba6c-50168e36dde546bc/scripts/check-legend.mjs:741:7
+1 legend check(s) failed

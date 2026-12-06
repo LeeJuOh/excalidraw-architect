@@ -675,6 +675,35 @@ async function theLegendGoesUnderAnArrowLabel() {
   ruleBelow(await all(), 'f', labelBottom, 'the arrow label as the tab sends it');
 }
 
+// The agent deletes a box or an arrow the tab has synced. Its label, a bound
+// text, stays in the store with nothing to label: it is no mark and does not
+// hold the legend down.
+async function aLabelLeftWithoutItsBoxIsNotRead() {
+  await mcp.callOk('batch_create_elements', {
+    elements: [
+      { id: 'f', type: 'frame', name: 'F', x: 0, y: 0, width: 800, height: 550 },
+      box('a', 'f', 40, 'orders'),
+      box('b', 'f', 520, 'billing NEW', { strokeColor: '#2f9e44' }),
+      arrow('ar', 'f', 'a', 'b', 'call\nunknown: retry'),
+      { ...box('low', 'f', 40, 'example: demo'), y: 380 },
+      { ...box('low2', 'f', 300, 'proposed'), y: 380 }
+    ]
+  });
+  // A real tab gives a label its box's frameId.
+  await sync(inTabForm(await all()).map(el => (el.containerId ? { ...el, frameId: 'f' } : el)), []);
+  assert.deepEqual(entries(await all(), 'f'), ['new', 'unknown']);
+  await mcp.callOk('delete_element', { id: 'ar' });
+  assert.deepEqual(entries(await all(), 'f'), ['new'], 'the arrow\'s mark goes with it');
+  await mcp.callOk('delete_element', { id: 'low' });
+  await mcp.callOk('delete_element', { id: 'low2' });
+  const elements = await all();
+  assert.deepEqual(entries(elements, 'f'), ['new'], 'the labels left behind are no marks');
+  ruleBelow(elements, 'f', 195, 'billing');
+  assert.ok(elements.find(el => el.id === 'f~legend').y < 380, 'the labels left behind do not hold the legend down');
+  await mcp.callOk('delete_element', { id: 'b' });
+  assert.deepEqual(legend(await all(), 'f'), [], 'with the NEW box gone, no legend');
+}
+
 const cases = [
   ['a drawing\'s legend lists only the marks it uses', aDrawingsLegendListsOnlyTheMarksItUses],
   ['a sync that deletes the async arrow drops its entry', aSyncThatDeletesTheAsyncArrowDropsItsEntry],
@@ -697,7 +726,8 @@ const cases = [
   ['a frame the legend grows in a sync is not the user\'s change', aFrameTheLegendGrowsInASyncIsNotTheUsersChange],
   ['the legend goes under a turned box', theLegendGoesUnderATurnedBox],
   ['the legend goes under a diamond the tab grows', theLegendGoesUnderADiamondTheTabGrows],
-  ['the legend goes under an arrow label', theLegendGoesUnderAnArrowLabel]
+  ['the legend goes under an arrow label', theLegendGoesUnderAnArrowLabel],
+  ['a label left without its box is not read', aLabelLeftWithoutItsBoxIsNotRead]
 ];
 // LEGEND_CASES=<substring> runs only the cases whose name contains it.
 const only = process.env.LEGEND_CASES;
