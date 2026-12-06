@@ -134,11 +134,13 @@ const atAlignmentPoint = (element: Partial<ExcalidrawElement>): Partial<Excalidr
 
 // The server's version of an element over the tab's. A text the server holds
 // with no size has its x, y at its alignment point, so the tab's size, which
-// goes with the tab's x, y, is left out.
+// goes with the tab's x, y, is left out. A frame the tab deleted comes back
+// as the server holds it.
 export const mergeServerElement = (
   element: Partial<ExcalidrawElement>,
   incoming: Partial<ExcalidrawElement>
 ): Partial<ExcalidrawElement> => {
+  if (element.isDeleted) return incoming
   if (incoming.type !== 'text' || incoming.width) return { ...element, ...incoming }
   const { width: _width, height: _height, ...unsized } = element
   return { ...unsized, ...incoming }
@@ -286,6 +288,8 @@ export const assertScenePreserved = (
   const active = actual.filter(el => !el.isDeleted)
   const actualById = new Map(active.map(el => [el.id, el]))
   if (actualById.size !== active.length) throw new Error('Scene restore produced duplicate element IDs')
+  // An element may still name a frame the user deleted (withDeletedFrames).
+  const frames = new Set(actual.filter(isFrame).map(el => el.id))
   for (const element of expected) {
     if (element.isDeleted) continue
     const restored = actualById.get(element.id)
@@ -295,7 +299,7 @@ export const assertScenePreserved = (
     if ((element.frameId ?? null) !== (restored.frameId ?? null)) {
       throw new Error(`Scene restore changed frame membership for ${element.id}`)
     }
-    if (element.frameId && !isFrame(actualById.get(element.frameId) || {})) {
+    if (element.frameId && !frames.has(element.frameId)) {
       throw new Error(`Missing frame ${element.frameId} for ${element.id}`)
     }
     if (isFrame(element) && isFrame(restored)) {
@@ -312,10 +316,18 @@ export const assertScenePreserved = (
 export const withoutBodyHitFill = <T extends Partial<ExcalidrawElement>>(elements: readonly T[]): T[] =>
   elements.map(el => (el.backgroundColor === BODY_HIT_FILL ? { ...el, backgroundColor: 'transparent' } : el))
 
+// The tab's elements without the deleted ones, but with its deleted frames.
+// Deleting a selected frame leaves its selected children for a second Delete,
+// still naming the frame. The scene the tab rebuilds for a server message
+// keeps them so, because Undo brings the frame back but not a frameId changed
+// outside its history.
+export const withDeletedFrames = <T extends Partial<ExcalidrawElement>>(scene: readonly T[]): T[] =>
+  scene.filter(el => !el.isDeleted || isFrame(el))
+
 // The tab's elements without the deleted ones, each in a frame that is among
-// them. Excalidraw keeps a deleted frame in its scene, and deleting a selected
-// frame leaves its selected children for a second Delete, still naming the
-// frame. Once the deleted frame is left out, they belong to no frame.
+// them: what the tab syncs. Excalidraw keeps a deleted frame in its scene, and
+// children may still name it (withDeletedFrames). Once the deleted frame is
+// left out, they belong to no frame.
 export const withoutDeletedFrames = <T extends Partial<ExcalidrawElement>>(scene: readonly T[]): T[] => {
   const active = scene.filter(el => !el.isDeleted)
   const frames = new Set(active.filter(isFrame).map(el => el.id))
