@@ -1,3 +1,7 @@
 npm run type-check -> exit 0
 npm run type-check:frontend -> exit 0
 npm run build -> exit 0
+npm test -> exit 0
+npx playwright test -> exit 0
+npm run test:manifests -> exit 0
+node scripts/check-pack-contents.mjs -> exit 0
