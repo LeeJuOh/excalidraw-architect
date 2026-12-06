@@ -4,7 +4,6 @@ import {
   saveSnapshot,
   listSnapshots,
   getSnapshot,
-  clearCanvas,
   batchCreateElementsStrict
 } from '../../core/canvas-client.js';
 
@@ -27,8 +26,7 @@ export async function snapshot(argv: string[]): Promise<void> {
     case 'restore': {
       if (!name) throw new CliUsageError('Usage: snapshot restore <name>');
       const snap = await getSnapshot(name);
-      await clearCanvas();
-      const { staleEvidence } = await batchCreateElementsStrict(snap.elements, { copy: true });
+      const { staleEvidence } = await batchCreateElementsStrict(snap.elements, { copy: true, replace: true });
       printJson({ success: true, staleEvidence, name, restored: snap.elements.length });
       return;
     }

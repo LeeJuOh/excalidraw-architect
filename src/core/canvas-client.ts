@@ -172,6 +172,9 @@ export async function syncToCanvas(operation: string, data: any): Promise<SyncRe
     case 'batch_copy':
       request = ['/api/elements/batch', 'POST', { elements: data, copy: operation === 'batch_copy' }];
       break;
+    case 'batch_replace':
+      request = ['/api/elements/batch', 'POST', { elements: data, copy: true, replace: true }];
+      break;
     case 'apply':
       request = ['/api/elements/apply', 'POST', data];
       break;
@@ -219,10 +222,10 @@ export async function deleteElementOnCanvas(elementId: string): Promise<any> {
 // createElementOnCanvas: disabled = echo, failed = null)
 export async function batchCreateElementsOnCanvas(
   elementsData: ServerElement[],
-  options: { copy?: boolean } = {}
+  options: { copy?: boolean; replace?: boolean } = {}
 ): Promise<CreatedBatch | null> {
   if (!ENABLE_CANVAS_SYNC) return { elements: elementsData, staleEvidence: [], layoutProblems: [] };
-  const result = await syncToCanvas(options.copy ? 'batch_copy' : 'batch_create', elementsData);
+  const result = await syncToCanvas(options.replace ? 'batch_replace' : options.copy ? 'batch_copy' : 'batch_create', elementsData);
   if (!result?.elements) return null;
   return { elements: result.elements, staleEvidence: result.staleEvidence ?? [], layoutProblems: result.layoutProblems ?? [] };
 }
@@ -414,9 +417,9 @@ export async function applyChangesStrict(changes: ElementChanges): Promise<Writt
 
 export async function batchCreateElementsStrict(
   elements: ServerElement[],
-  options: { copy?: boolean } = {}
+  options: { copy?: boolean; replace?: boolean } = {}
 ): Promise<CreatedBatch> {
-  const data = await writeJson('/api/elements/batch', 'POST', { elements, copy: options.copy === true });
+  const data = await writeJson('/api/elements/batch', 'POST', { elements, copy: options.copy === true, replace: options.replace === true });
   return { elements: data.elements || [], staleEvidence: data.staleEvidence ?? [], layoutProblems: data.layoutProblems ?? [] };
 }
 

@@ -420,15 +420,15 @@ function legendWriteProblem({ created = [], updates = [], deleteIds = [] }: Elem
   return undefined;
 }
 
-// Restore and import put back whole drawings, legends included. The server
-// draws each drawing's legend again, so a legend element that comes with its
-// frame is left out, as is one that lost its legend mark but kept a legend
-// id. One copied without its frame, as a duplicate, is kept for
+// Restore and import put back whole drawings, legends included: a copy that
+// brings a frame. The server draws each drawing's legend again, so every
+// legend element in it is left out, also one that lost its frame or its
+// legend mark (it keeps a legend id). A frame is never a legend element. One
+// copied in a copy without a frame, as a duplicate, is kept for
 // refuseLegendWrite to refuse.
 function withoutCopiedLegends(created: ServerElement[]): ServerElement[] {
-  const frames = new Set(created.filter(el => el.type === 'frame').map(el => el.id));
-  const comesWithItsFrame = (el: ServerElement): boolean => !!el.frameId && frames.has(el.frameId);
-  return created.filter(el => !((legendOf(el) !== undefined || isLegendId(el.id)) && comesWithItsFrame(el)));
+  if (!created.some(el => el.type === 'frame')) return created;
+  return created.filter(el => el.type === 'frame' || (legendOf(el) === undefined && !isLegendId(el.id)));
 }
 
 // Call after the write changed the store. Returns the revisions of the
@@ -694,16 +694,19 @@ function writeUpdate(existingElement: ServerElement, { id, body, updates }: Elem
 }
 
 // Clear all elements (must be before /:id route)
+function clearElements(): void {
+  elements.clear();
+  drawingRevisions.afterAgentWrite(elements, new Set());
+  broadcast({
+    type: 'canvas_cleared',
+    timestamp: new Date().toISOString()
+  });
+}
+
 app.delete('/api/elements/clear', (req: Request, res: Response) => {
   try {
     const count = elements.size;
-    elements.clear();
-    drawingRevisions.afterAgentWrite(elements, new Set());
-
-    broadcast({
-      type: 'canvas_cleared',
-      timestamp: new Date().toISOString()
-    });
+    clearElements();
 
     logger.info(`Canvas cleared: ${count} elements removed`);
 
@@ -1249,7 +1252,8 @@ function broadcastWrite(createdIds: string[], derived: DerivedChange): void {
 app.post('/api/elements/batch', (req: Request, res: Response) => {
   try {
     const base = takeBaseRevisions(req);
-    const { elements: elementsToCreate, copy } = req.body;
+    // replace: a restore, which takes the place of everything on the canvas.
+    const { elements: elementsToCreate, copy, replace } = req.body;
 
     if (!Array.isArray(elementsToCreate)) {
       return res.status(400).json({
@@ -1265,6 +1269,8 @@ app.post('/api/elements/batch', (req: Request, res: Response) => {
     const touched = framesOfCreated(createdElements);
     if (refuseStaleWrite(res, base, touched)) return;
     const staleEvidence = copy === true ? findEvidenceProblems(createdElements, PROJECT_ROOT!) : [];
+    // Only now, so a restore refused above leaves the canvas as it was.
+    if (replace === true) clearElements();
     const stored = writeCreated(createdElements, { copy: copy === true });
     const revisions = revisionsAfterWrite(touched);
 

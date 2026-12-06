@@ -624,11 +624,10 @@ export async function callExcalidrawTool(
 
         const snapshot = await getSnapshot(params.name);
 
-        // Clear current canvas, then restore elements
-        await clearCanvas();
-        const restored = await batchCreateElementsOnCanvas(snapshot.elements, { copy: true });
+        // The canvas server clears the canvas only once it accepts the snapshot.
+        const restored = await batchCreateElementsOnCanvas(snapshot.elements, { copy: true, replace: true });
         if (!restored) {
-          throw new Error(`Failed to restore snapshot "${params.name}": HTTP server unavailable (canvas was cleared)`);
+          throw new Error(`Failed to restore snapshot "${params.name}": HTTP server unavailable`);
         }
 
         return {
