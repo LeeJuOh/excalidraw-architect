@@ -191,6 +191,46 @@ async function labelGrowthAndFrameClipAreReported() {
   assert.deepEqual(recoloured.json.layoutProblems, [{ kind: 'outside_frame', id: 'b', frameId: 'f' }]);
 }
 
+// The badge as docs/canvas-guide.md gives it, read from the guide's own
+// sentence, so this check follows whatever size the guide sets.
+const BADGE = (() => {
+  const guide = fs.readFileSync(join(repoRoot, 'docs', 'canvas-guide.md'), 'utf8');
+  const m = guide.match(/A\s+badge\s+is\s+a\s+(\d+)x(\d+)\s+box\s+with\s+the\s+badge\s+as\s+its\s+(\d+)px\s+label/);
+  assert.ok(m, 'docs/canvas-guide.md states the badge size as "A badge is a <w>x<h> box with the badge as its <n>px label"');
+  return { width: Number(m[1]), height: Number(m[2]), fontSize: Number(m[3]) };
+})();
+
+// On the top-right corner of the box it marks, its bottom edge on the box's
+// top edge, as the guide places it.
+const badgeOn = (target, id, text, extra = {}) => ({
+  id, type: 'rectangle', x: target.x + target.width - BADGE.width, y: target.y - BADGE.height,
+  width: BADGE.width, height: BADGE.height, text, fontSize: BADGE.fontSize,
+  strokeWidth: 1, fillStyle: 'solid', roughness: 1, ...extra
+});
+
+async function aBadgeAsTheGuideSaysReportsNothing() {
+  const words = ['AGENT · A', 'RISK · B', 'DEFECT · C'];
+  const grouped = words.map((_, i) => box(`g${i}`, 40 + i * 320, 100, { text: 'Order API', groupIds: [`gg${i}`] }));
+  const res = await create([
+    ...grouped,
+    ...grouped.map((b, i) => badgeOn(b, `${b.id}-badge`, words[i], { groupIds: [`gg${i}`] }))
+  ]);
+  assert.equal(res.status, 200, JSON.stringify(res.json));
+  // The trial's agents drew the badge flush on the box without a group.
+  const loose = words.map((_, i) => box(`u${i}`, 40 + i * 320, 400, { text: 'Order API' }));
+  const res2 = await create([...loose, ...loose.map((b, i) => badgeOn(b, `${b.id}-badge`, words[i]))]);
+  assert.equal(res2.status, 200, JSON.stringify(res2.json));
+  const got = { grouped: res.json.layoutProblems, loose: res2.json.layoutProblems };
+  assert.deepEqual(got, { grouped: [], loose: [] }, `${BADGE.width}x${BADGE.height} badges, ${BADGE.fontSize}px label: ${JSON.stringify(got)}`);
+}
+
+async function aBadgeWithTooLongALabelStillOverflows() {
+  const target = box('t', 40, 100, { text: 'Order API', groupIds: ['tg'] });
+  const res = await create([target, badgeOn(target, 't-badge', 'RISK · payment adapter', { groupIds: ['tg'] })]);
+  assert.equal(res.status, 200, JSON.stringify(res.json));
+  assert.deepEqual(res.json.layoutProblems, [{ kind: 'label_overflow', id: 't-badge' }]);
+}
+
 // The form a browser sync stores: the box has no `label`, its label is a bound
 // text with a measured size, and the box already has the height the tab gave it.
 async function syncedFormIsReadOnce() {
@@ -475,6 +515,8 @@ const cases = [
   ['problems among untouched elements are not repeated', untouchedProblemsAreNotRepeated],
   ['a copy (restore, import) reports nothing', copiesReportNothing],
   ['label growth and a member past the frame border are reported', labelGrowthAndFrameClipAreReported],
+  ['a badge drawn as the guide says, on a 200x60 box, reports nothing', aBadgeAsTheGuideSaysReportsNothing],
+  ['a badge-sized box whose label is too long still reports label_overflow', aBadgeWithTooLongALabelStillOverflows],
   ['the synced form is read once, with the grown box', syncedFormIsReadOnce],
   ['one write reports the full check filtered to what it touched', oneWriteMatchesTheFullCheck],
   ['a write reaches an arrow label that wraps onto it', writeReachesAWrappedArrowLabel],
