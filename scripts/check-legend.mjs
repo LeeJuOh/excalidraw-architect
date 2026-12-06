@@ -294,6 +294,13 @@ async function theLegendIsNotTheUsersChange() {
   assert.equal((await all()).find(el => el.id === 'f~legend').y > ruleY, true);
   await mcp.callOk('update_element', { id: 'f-billing', backgroundColor: '#e9ecef' });
 
+  // An older tab, which names no user change, sends both boxes back shorter.
+  // A box's height is the tab's to decide, so only the legend moves.
+  const shorter = (await all()).find(el => el.id === 'f~legend').y;
+  await sync((await all()).map(el => (el.id === 'f-orders' || el.id === 'f-billing' ? { ...el, height: el.height - 10 } : el)));
+  assert.equal((await all()).find(el => el.id === 'f~legend').y, shorter - 10, 'the server moved the legend up');
+  await mcp.callOk('update_element', { id: 'f-billing', backgroundColor: '#ffffff' });
+
   // The user deletes a legend element; the server draws it again.
   await sync((await all()).filter(el => el.id !== 'f~legend~new'), ['f~legend~new']);
   assert.deepEqual(entries(await all(), 'f'), ['new', 'async']);
