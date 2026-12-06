@@ -204,7 +204,7 @@ const S = { strokeWidth: 1, fillStyle: 'solid', roughness: 1, backgroundColor: '
 const frame = (id, x, name = id) => ({ id, type: 'frame', name, x, y: 0, width: 800, height: 300 });
 const box = (id, f, x, text, extra = {}) => ({ id, type: 'rectangle', x, y: 120, width: 200, height: 60, frameId: f, strokeColor: '#1e1e1e', text, ...S, ...extra });
 const arrow = (id, f, from, to, text, extra = {}) => ({ id, type: 'arrow', x: 0, y: 0, frameId: f, startElementId: from, endElementId: to, strokeColor: '#1e1e1e', endArrowhead: 'arrow', text, ...S, ...extra });
-const badge = (id, f, x, text, strokeColor, backgroundColor) => ({ id, type: 'rectangle', x, y: 92, width: 96, height: 28, frameId: f, text, fontSize: 14, strokeColor, backgroundColor, strokeWidth: 1, fillStyle: 'solid', roughness: 1 });
+const badge = (id, f, x, text, strokeColor, backgroundColor) => ({ id, type: 'rectangle', x, y: 90, width: 96, height: 30, frameId: f, text, fontSize: 14, strokeColor, backgroundColor, strokeWidth: 1, fillStyle: 'solid', roughness: 1 });
 
 // A NEW box sends a message async to a plain box.
 function newAndAsync(f = 'f', x = 0) {
