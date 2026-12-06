@@ -1,0 +1,3 @@
+# 브랜치의 check-skill-docs.mjs(806a2a8)를 손대지 않은 origin/main 17ce7aa 트리에 넣고 돌렸다
+AssertionError [ERR_ASSERTION]: SKILL.md turns model invocation off — the entry point must let the host pick it by itself
+exit 1

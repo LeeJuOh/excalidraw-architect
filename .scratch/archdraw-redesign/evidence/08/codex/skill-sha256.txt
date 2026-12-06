@@ -1,0 +1,2 @@
+27c975fcc693846ed33440eaf2809b292743679754bb0b217caad9cc69da2656  /private/tmp/claude-501/-Users-leejuo--t3-worktrees-excalidraw-architect-t3-1cbcf1f5-eed15692b39458d5/1c0ab8bd-9ab2-4c2c-ba05-0ce8e6088da0/scratchpad/codex-home/plugins/cache/excalidraw-architect/excalidraw-architect/0.2.0/skills/archdraw/SKILL.md
+27c975fcc693846ed33440eaf2809b292743679754bb0b217caad9cc69da2656  /Users/leejuo/.t3/worktrees/excalidraw-architect/t3-1cbcf1f5-eed15692b39458d5/plugin/skills/archdraw/SKILL.md

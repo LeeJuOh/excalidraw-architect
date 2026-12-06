@@ -1,0 +1,27 @@
+# 바꾼 check-skill-docs.mjs의 새 단언이 실패하는지. 브랜치 806a2a8의 사본에서 한 곳씩 되돌려 돌렸다.
+
+## 0. 바꾸지 않은 브랜치
+skill-docs: all assertions passed (SKILL.md 171 lines, 12 templates)
+
+## 1. SKILL.md와 openai.yaml을 main의 것으로 (템플릿은 둔다)
+AssertionError [ERR_ASSERTION]: SKILL.md turns model invocation off — the entry point must let the host pick it by itself
+## 2. SKILL.md에 disable-model-invocation: true만 다시 넣음
+AssertionError [ERR_ASSERTION]: SKILL.md turns model invocation off — the entry point must let the host pick it by itself
+## 3. openai.yaml만 false로
+AssertionError [ERR_ASSERTION]: agents/openai.yaml does not allow implicit invocation — Codex would only run the skill when the user names it
+## 4. 템플릿 하나(timeline.md)를 지움
+AssertionError [ERR_ASSERTION]: references/templates/ holds exactly one template per diagram kind in SKILL.md
+## 5. state.md의 Must draw 칸을 지움
+AssertionError [ERR_ASSERTION]: templates/state.md does not have the five sections in order
+## 6. state.md의 Must draw 칸을 비움
+AssertionError [ERR_ASSERTION]: templates/state.md has nothing under "## Must draw"
+## 7. sequence.md의 칸 제목 하나를 바꿈
+AssertionError [ERR_ASSERTION]: templates/sequence.md does not have the five sections in order
+## 8. 템플릿에 색 값을 넣음 (바뀌지 않은 규칙이 템플릿에도 걸리는지)
+AssertionError [ERR_ASSERTION]: references/templates/data-flow.md carries a hex color (#e9ecef) — that belongs in guide://canvas
+## 9. 템플릿에 고정 글자를 넣음 (같은 규칙)
+AssertionError [ERR_ASSERTION]: references/templates/data-flow.md quotes the fixed label "unknown:" — point at guide://canvas instead
+## 10. SKILL.md 표의 질문을 템플릿과 다르게
+AssertionError [ERR_ASSERTION]: the question for "Sequence" in SKILL.md differs from templates/sequence.md
+## 11. SKILL.md에서 twelve를 지움
+AssertionError [ERR_ASSERTION]: SKILL.md no longer says how many diagram kinds there are (twelve)

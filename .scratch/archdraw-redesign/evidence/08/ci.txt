@@ -1,0 +1,13 @@
+# head 806a2a8
+## npm run type-check
+exit 0
+## npm run type-check:frontend
+exit 0
+## npm run build
+exit 0
+## npm test
+exit 0
+## npx playwright test
+exit 0
+## npm run test:manifests
+exit 0

@@ -1,0 +1,1 @@
+npm tarball carries all 22 required paths (433 files total).
