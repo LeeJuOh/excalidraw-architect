@@ -140,3 +140,13 @@
 
 - 이 폴더의 `.md`가 적은 커밋 id를 이번 리베이스 뒤의 id로 바꿨다. 같은 제목의 커밋으로 맞췄다. 2차 검토는 넷(`e7b0937`, `720d6d5`, `e7b238e`, `09590f4`)을 적었지만, 실제로는 이 폴더가 적은 18개 모두가 그 전 리베이스 앞의 id였다(`origin/main` `5ffc899`는 그대로).
 - 1차 검토, 1차 수정, 성능, 실제 확인의 실행은 같은 변경을 담은 리베이스 전 커밋에서 돌렸다. 출력 파일(`*.txt`, `*.jsonl`)은 돌릴 때의 id를 그대로 둔다.
+
+### 맡긴 대화가 다시 돌린 것 (12-06, `924329d`의 빌드)
+
+수정을 맡긴 대화가 이 worktree를 다시 빌드하고 두 검토자의 원래 파일을 고치지 않은 채 돌렸다(`diff -rq`로 원본과 같은 것을 확인).
+
+- Gemini `server-probes.mjs`: `P1a`~`P1c`, `P4c`가 `[HELD]`다. `P4a`, `P4b`는 위에 적은 대로 탐침이 죽는다.
+- Gemini 브라우저 탐침 32개: `B1a`, `B1b`, `B2`, `B3`, `E5`, `E7`이 이동 0.0이고 `B5a`, `B5b`, `B9`, `B16`, `E4`가 `errors=[]`다. `B6`의 Undo 뒤 박스는 `f:f`이고 범례 조각 셋이 돌아온다.
+- Fable `r2b`(8개 통과), `reach.mjs`(`moved by 0.0 px`), `probes-server.mjs put-legend-mark apply-legend-mark`(`status 400`, `f-billing in store: true`).
+- 달라진 것 하나. Gemini `P18`이 `[HELD]`에서 `[BROKEN] allowed=duplicate_elements`로 바뀌었다. frame과 그 범례 조각을 함께 복제하면(`duplicate_elements ['f', 'f~legend~new']`) 전에는 거절됐고 이제 frame만 복제된다. 범례 조각은 빠지고, 그림이 없는 범례 조각은 저장소에 남지 않는다(실행 확인). D의 "바꾼 규칙"이 낸 결과다. 범례 조각만 복제하면 전처럼 거절된다.
+- 고치지 않은 것은 그대로 `[BROKEN]`이다: `P2a`~`P2c`, `P3`, `P5`, `P6`, `P7`~`P10`, `P14`, `P17`, `P20`, `P21`. PR 본문에 한계로 적는다.
