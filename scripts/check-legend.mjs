@@ -770,6 +770,11 @@ async function aLabelGoesWithItsBoxIntoAnotherDrawing() {
   assert.deepEqual(entries(await all(), 'B'), ['new'], 'a write to B keeps it');
   const written = await mcp.call('update_element', { id: 'B~legend~new', x: 600 });
   assert.doesNotMatch(written.text, /TypeError|Cannot destructure/);
+  // Deleting A takes the label that still names A (as on main); B's legend follows.
+  await mcp.callOk('delete_element', { id: 'A' });
+  const elements = await all();
+  assert.equal(elements.some(el => el.containerId === 'b'), false, 'the label went with frame A');
+  assert.deepEqual(legend(elements, 'B'), [], 'B lists no mark its boxes lost');
 }
 
 const cases = [

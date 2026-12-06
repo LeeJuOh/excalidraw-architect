@@ -1,0 +1,14 @@
+not ok - a label goes with its box into another drawing
+  AssertionError [ERR_ASSERTION]: B lists no mark its boxes lost
+  + actual - expected
+  
+  + [
+  +   {
+  +     angle: 0,
+  +     backgroundColor: 'transparent',
+  +     createdAt: '2026-12-06T04:29:10.496Z',
+  +     customData: {
+  +       archdraw: {
+  +         legendOf: 'B'
+  +       }
+1 legend check(s) failed

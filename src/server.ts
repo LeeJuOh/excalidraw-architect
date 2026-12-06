@@ -771,7 +771,8 @@ function writeDelete(target: ServerElement): string[] {
   // go before their containers for the same reason.
   const members = target.type === 'frame' ? frameMembers(target.id, elements).reverse() : [];
   const deletedIds = [...members.map(el => el.id), target.id];
-  const touched = framesOf([target]);
+  // A label a frame takes along may belong to a box in another drawing.
+  const touched = framesOf([target, ...members]);
   for (const elementId of deletedIds) {
     elements.delete(elementId);
     const message: ElementDeletedMessage = {
