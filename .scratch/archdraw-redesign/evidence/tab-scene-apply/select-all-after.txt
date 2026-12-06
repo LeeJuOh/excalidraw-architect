@@ -1,0 +1,11 @@
+
+Running 2 tests using 1 worker
+
+the tab syncs after Delete: orders(rectangle, frameId null), billing(rectangle, frameId null), paid(arrow, frameId null)
+the server holds after Delete: orders(rectangle, frameId null), billing(rectangle, frameId null), paid(arrow, frameId null)
+the server holds after the agent's box and a sync: orders(rectangle, frameId null), billing(rectangle, frameId null), paid(arrow, frameId null), later(rectangle, frameId null), 0kl6vKwL7BF9sS4RN7r93(text, frameId null)
+  ✓  1 tests/browser/select-all-delete.spec.mjs:34:1 › the user selects all and presses Delete, then the agent draws a new box: the tab keeps syncing (3.0s)
+the server holds after Undo: f(frame, frameId null), orders(rectangle, frameId f), Jb6PHHTeqxhsSbU1LrnU1(text, frameId f), billing(rectangle, frameId f), 6AOwCTOjtPL-mzumB2elr(text, frameId f), paid(arrow, frameId f), iQdnnSyFtyuknKex0VAqK(text, frameId f)
+  ✓  2 tests/browser/select-all-delete.spec.mjs:74:1 › the user selects all, presses Delete, then Undo: the frame comes back holding its boxes and arrow (2.9s)
+
+  2 passed (6.2s)

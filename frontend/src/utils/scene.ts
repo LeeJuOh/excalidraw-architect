@@ -300,6 +300,16 @@ export const assertScenePreserved = (
 export const withoutBodyHitFill = <T extends Partial<ExcalidrawElement>>(elements: readonly T[]): T[] =>
   elements.map(el => (el.backgroundColor === BODY_HIT_FILL ? { ...el, backgroundColor: 'transparent' } : el))
 
+// The tab's elements without the deleted ones, each in a frame that is among
+// them. Excalidraw keeps a deleted frame in its scene, and deleting a selected
+// frame leaves its selected children for a second Delete, still naming the
+// frame. Once the deleted frame is left out, they belong to no frame.
+export const withoutDeletedFrames = <T extends Partial<ExcalidrawElement>>(scene: readonly T[]): T[] => {
+  const active = scene.filter(el => !el.isDeleted)
+  const frames = new Set(active.filter(isFrame).map(el => el.id))
+  return active.map(el => (el.frameId && !frames.has(el.frameId) ? { ...el, frameId: null } : el))
+}
+
 // Excalidraw 0.18.1's bindTextToContainer leaves a label's frameId null. A
 // label belongs to its container's drawing, so the server gets it that way.
 export const withLabelFrameIds = <T extends Partial<ExcalidrawElement>>(elements: readonly T[]): T[] => {

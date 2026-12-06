@@ -1,0 +1,72 @@
+
+Running 1 test using 1 worker
+
+the tab syncs after Delete: orders(rectangle, frameId f), billing(rectangle, frameId f), paid(arrow, frameId f)
+the server holds after Delete: orders(rectangle, frameId f), billing(rectangle, frameId f), paid(arrow, frameId f)
+tab console error: Error processing WebSocket message: Error: Scene restore changed frame membership for orders
+    at RF (http://127.0.0.1:65370/assets/index-DRHRvgAZ.js:349:24900)
+    at xxe (http://127.0.0.1:65370/as
+tab console error: Scene load failed; backend sync is paused: Error: Scene restore changed frame membership for orders
+    at RF (http://127.0.0.1:65370/assets/index-DRHRvgAZ.js:349:24900)
+    at xxe (http://127.0.0.1:6
+  ✘  1 tests/browser/select-all-delete.spec.mjs:34:1 › the user selects all and presses Delete, then the agent draws a new box: the tab keeps syncing (12.9s)
+
+
+  1) tests/browser/select-all-delete.spec.mjs:34:1 › the user selects all and presses Delete, then the agent draws a new box: the tab keeps syncing 
+
+    Error: after Delete: elements that name a frame the server does not hold
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: ""
+    Received: "orders(rectangle, frameId f), billing(rectangle, frameId f), paid(arrow, frameId f)"
+
+      29 |   const frames = new Set(elements.filter(el => el.type === 'frame').map(el => el.id));
+      30 |   const orphans = elements.filter(el => el.frameId && !frames.has(el.frameId));
+    > 31 |   expect.soft(describe(orphans), `${step}: elements that name a frame the server does not hold`).toBe('');
+         |                                                                                                  ^
+      32 | }
+      33 |
+      34 | test('the user selects all and presses Delete, then the agent draws a new box: the tab keeps syncing', async ({ page, request }) => {
+        at expectNoMissingFrame (/Users/leejuo/.t3/worktrees/excalidraw-architect/t3-99bb2fde-96901d4736fb88f0/tests/browser/select-all-delete.spec.mjs:31:98)
+        at /Users/leejuo/.t3/worktrees/excalidraw-architect/t3-99bb2fde-96901d4736fb88f0/tests/browser/select-all-delete.spec.mjs:55:3
+
+    Error: expect(locator).toHaveCount(expected) failed
+
+    Locator:  getByRole('alert').filter({ hasText: 'Sync is paused' })
+    Expected: 0
+    Received: 1
+    Timeout:  10000ms
+
+    Call log:
+      - Expect "toHaveCount" getByRole('alert').filter({ hasText: 'Sync is paused' }) with timeout 10000ms
+      - waiting for getByRole('alert').filter({ hasText: 'Sync is paused' })
+        24 × locator resolved to 1 element
+           - unexpected value "1"
+
+
+      61 |   for (const error of errors) console.log(`tab console error: ${error.slice(0, 200)}`);
+      62 |
+    > 63 |   await expect(warning(page)).toHaveCount(0);
+         |                               ^
+      64 |   await expect(syncButton(page)).toBeEnabled();
+      65 |   const completed = page.waitForResponse(r => r.url().endsWith('/api/elements/sync') && r.request().method() === 'POST');
+      66 |   await syncButton(page).click();
+        at /Users/leejuo/.t3/worktrees/excalidraw-architect/t3-99bb2fde-96901d4736fb88f0/tests/browser/select-all-delete.spec.mjs:63:31
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/select-all-delete-the-user-2f17a-w-box-the-tab-keeps-syncing/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/select-all-delete-the-user-2f17a-w-box-the-tab-keeps-syncing/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/select-all-delete-the-user-2f17a-w-box-the-tab-keeps-syncing/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/select-all-delete-the-user-2f17a-w-box-the-tab-keeps-syncing/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    tests/browser/select-all-delete.spec.mjs:34:1 › the user selects all and presses Delete, then the agent draws a new box: the tab keeps syncing 
