@@ -1,0 +1,64 @@
+
+> excalidraw-architect@0.2.0 test
+> npm run test:manifests && npm run test:skill-docs && npm run test:mcp && npm run test:bind && npm run test:data-dir && npm run test:sessions && npm run test:frames && npm run test:fonts && npm run test:snapshots && npm run test:export && npm run test:origin && npm run test:evidence && npm run test:layout && npm run test:stale-write && npm run test:parts && npm run test:legend
+
+
+> excalidraw-architect@0.2.0 test:manifests
+> node scripts/generate-manifests.mjs --check
+
+Generated files match package.json (7 files).
+
+> excalidraw-architect@0.2.0 test:skill-docs
+> node scripts/check-skill-docs.mjs
+
+skill-docs: all assertions passed (SKILL.md 184 lines, 12 templates)
+
+> excalidraw-architect@0.2.0 test:mcp
+> npm run build:server && node scripts/check-mcp-stdio.mjs
+
+
+> excalidraw-architect@0.2.0 build:server
+> npx tsc
+
+ok - server/discover advertises the modern era
+ok - direct tool calls work without initialization
+ok - unsupported protocol revisions are refused
+ok - malformed _meta envelopes are refused
+ok - legacy 2025-06-18 initialize still works
+ok - initialize carries the canvas guide summary
+ok - guide://canvas serves the guide verbatim
+ok - the CLI guide command prints the guide verbatim
+ok - prompt archdraw serves the skill body
+ok - the skill references are resources named guide:// plus their path
+ok - a resource name outside the list is refused
+ok - a missing canvas guide fails startup with a reason
+ok - a missing skill folder fails startup with a reason
+All 13 stdio wire checks passed using node.
+
+> excalidraw-architect@0.2.0 test:bind
+> npm run build:server && node scripts/check-local-bind.mjs
+
+
+> excalidraw-architect@0.2.0 build:server
+> npx tsc
+
+Local bind check passed on port 33084 using node: default bind is IPv4 loopback only, duplicate startup fails, and HOST=:: is guarded.
+
+> excalidraw-architect@0.2.0 test:data-dir
+> npm run build:server && node scripts/check-data-dir.mjs
+
+
+> excalidraw-architect@0.2.0 build:server
+> npx tsc
+
+data-dir: all assertions passed
+
+> excalidraw-architect@0.2.0 test:sessions
+> npm run build:server && node scripts/check-sessions.mjs
+
+
+> excalidraw-architect@0.2.0 build:server
+> npx tsc
+
+ok - session start needs --project
+ok - two session starts give two separate canvases; list and end work per key
