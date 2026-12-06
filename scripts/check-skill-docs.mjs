@@ -234,9 +234,9 @@ assert.ok(readingOrder, 'SKILL.md has no "## 3. Read in this order" section');
 // Line breaks in the list are free; only the words count.
 const readingOrderWords = readingOrder.replace(/\s+/g, ' ');
 for (const doc of SITUATION_DOCS) {
-  assert.ok(FILES[doc], `${doc} is missing`);
+  assert.match(FILES[doc] ?? '', /^# \S.*\n[\s\S]*\S/, `${doc} is missing or has nothing under its title`);
   assert.ok(
-    readingOrderWords.includes(`[${doc}](${doc}) when `),
+    new RegExp(`\\[${doc}\\]\\(${doc}\\) when \\S`).test(readingOrderWords),
     `SKILL.md's reading order does not link ${doc} and say when to read it`
   );
 }
