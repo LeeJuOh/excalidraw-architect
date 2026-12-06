@@ -44,7 +44,11 @@ const lastWord = (line: string | undefined): string => {
 const parts = (line: string): string[] => line.split('·').map(part => part.trim());
 const ends = (word: string) => (lines: readonly string[]): boolean => lastWord(lines[0]) === word;
 const removed = ends('REMOVED');
-const saysAsync = (lines: readonly string[]): boolean => lines.some(line => parts(line)[0] === 'async');
+// A contract number (`①` to `⑳`) starts the contract line: `① async · payment.paid`.
+const contract = (part: string | undefined): string | undefined => part?.replace(/^[①-⑳]\s*/, '');
+const saysAsync = (lines: readonly string[]): boolean => lines.some(line => contract(parts(line)[0]) === 'async');
+// Spaces only are no label.
+const hasWords = (lines: readonly string[]): boolean => lines.some(line => line !== '');
 const lineStarts = (prefix: string) => (lines: readonly string[]): boolean => lines.some(line => line.startsWith(prefix));
 const hasPart = (test: (part: string) => boolean) => (lines: readonly string[]): boolean => lines.some(line => parts(line).some(test));
 const badge = (word: string) => (lines: readonly string[]): boolean =>
@@ -67,7 +71,7 @@ const MARKS: readonly Mark[] = [
     finds: lines => saysAsync(lines) && !removed(lines), sample: { shape: 'line', strokeStyle: 'dashed' } },
   // "| A line the diagram kind's standard draws dashed | dashed | the label says what it is (`implements`, `batch`, `no FK`) |"
   { kind: 'dashed', words: 'see label', on: ['line'], dashed: true,
-    finds: lines => lines.length > 0 && !saysAsync(lines) && !removed(lines), sample: { shape: 'line', strokeStyle: 'dashed' } },
+    finds: lines => hasWords(lines) && !saysAsync(lines) && !removed(lines), sample: { shape: 'line', strokeStyle: 'dashed' } },
   // "| `unknown: <what>` | A relationship you could not confirm in code | last line of that arrow's label |"
   { kind: 'unknown', words: 'not confirmed', on: ANY, hint: 'unknown:', finds: lineStarts('unknown:'),
     sample: { shape: 'text', text: 'unknown:' } },

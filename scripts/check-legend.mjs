@@ -473,6 +473,31 @@ async function copiesRestoresAndImportsKeepOneLegendPerDrawing() {
   assert.deepEqual(own(imported), [['new', 'async'], ['new', 'async']], 'after import');
 }
 
+// A contract number starts line 2 (`① async · payment.paid`) and is not part
+// of the contract.
+async function aContractNumberBeforeAsyncStillSaysAsync() {
+  await mcp.callOk('batch_create_elements', {
+    elements: [
+      frame('f', 0),
+      box('a', 'f', 40, 'orders\nservice · order-api'),
+      box('b', 'f', 520, 'billing\nservice · billing'),
+      arrow('ab', 'f', 'a', 'b', '1. 결제 알림\n① async · payment.paid', { strokeStyle: 'dashed' })
+    ]
+  });
+  assert.deepEqual(entries(await all(), 'f'), ['async']);
+}
+
+// A label of spaces only is no label.
+async function aDashedArrowLabelledWithSpacesHasNoEntry() {
+  await mcp.callOk('batch_create_elements', {
+    elements: [
+      frame('f', 0),
+      { id: 'blank', type: 'arrow', x: 40, y: 120, points: [[0, 0], [200, 0]], frameId: 'f', strokeColor: '#1e1e1e', strokeStyle: 'dashed', text: '   ' }
+    ]
+  });
+  assert.deepEqual(legend(await all(), 'f'), [], 'a dashed arrow labelled with spaces only has no entry');
+}
+
 const cases = [
   ['a drawing\'s legend lists only the marks it uses', aDrawingsLegendListsOnlyTheMarksItUses],
   ['a sync that deletes the async arrow drops its entry', aSyncThatDeletesTheAsyncArrowDropsItsEntry],
@@ -485,19 +510,24 @@ const cases = [
   ['the agent works around the legend', theAgentWorksAroundTheLegend],
   ['a copied drawing gets its own legend', aCopiedDrawingGetsItsOwnLegend],
   ['the agent\'s writes refit the legend', theAgentsWritesRefitTheLegend],
-  ['duplicate, restore and import keep one legend per drawing', copiesRestoresAndImportsKeepOneLegendPerDrawing]
+  ['duplicate, restore and import keep one legend per drawing', copiesRestoresAndImportsKeepOneLegendPerDrawing],
+  ['a contract number before async still says async', aContractNumberBeforeAsyncStillSaysAsync],
+  ['a dashed arrow labelled with spaces has no entry', aDashedArrowLabelledWithSpacesHasNoEntry]
 ];
+// LEGEND_CASES=<substring> runs only the cases whose name contains it.
+const only = process.env.LEGEND_CASES;
 
 let failed = 0;
 try {
   for (const [name, fn] of cases) {
+    if (only && !name.includes(only)) continue;
     await clear();
     try {
       await fn();
       console.log(`ok - ${name}`);
     } catch (error) {
       failed++;
-      console.log(`not ok - ${name}\n  ${error.stack.split('\n').slice(0, 4).join('\n  ')}`);
+      console.log(`not ok - ${name}\n  ${error.stack.split('\n').slice(0, 12).join('\n  ')}`);
     }
   }
 } finally {
