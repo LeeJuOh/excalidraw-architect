@@ -11,7 +11,7 @@ Generated files match package.json (7 files).
 > excalidraw-architect@0.2.0 test:skill-docs
 > node scripts/check-skill-docs.mjs
 
-skill-docs: all assertions passed (SKILL.md 171 lines, 12 templates)
+skill-docs: all assertions passed (SKILL.md 181 lines, 12 templates)
 
 > excalidraw-architect@0.2.0 test:mcp
 > npm run build:server && node scripts/check-mcp-stdio.mjs
@@ -42,7 +42,7 @@ All 13 stdio wire checks passed using node.
 > excalidraw-architect@0.2.0 build:server
 > npx tsc
 
-Local bind check passed on port 32033 using node: default bind is IPv4 loopback only, duplicate startup fails, and HOST=:: is guarded.
+Local bind check passed on port 33369 using node: default bind is IPv4 loopback only, duplicate startup fails, and HOST=:: is guarded.
 
 > excalidraw-architect@0.2.0 test:data-dir
 > npm run build:server && node scripts/check-data-dir.mjs

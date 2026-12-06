@@ -193,7 +193,7 @@ computing gzip size...
 - Using dynamic import() to code-split the application
 - Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
 - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
-✓ built in 7.87s
+✓ built in 7.60s
 
 > excalidraw-architect@0.2.0 build:server
 > npx tsc

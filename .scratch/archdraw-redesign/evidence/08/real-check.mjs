@@ -91,7 +91,13 @@ function readTranscript(file) {
     let msg;
     try { msg = JSON.parse(line); } catch { continue; }
     if (msg.type === 'system' && msg.subtype === 'init') {
-      init = { plugins: msg.plugins, skills: msg.skills, mcp_servers: msg.mcp_servers, model: msg.model };
+      // Only the archdraw entries: the rest is the user's plugin inventory.
+      init = {
+        plugins: (msg.plugins ?? []).filter(p => p.name.includes('excalidraw')),
+        skills: (msg.skills ?? []).filter(k => k.includes('archdraw')),
+        mcp_servers: (msg.mcp_servers ?? []).filter(m => m.name.includes('archdraw')),
+        model: msg.model
+      };
       sessionId = msg.session_id;
     }
     for (const part of msg.message?.content ?? []) {

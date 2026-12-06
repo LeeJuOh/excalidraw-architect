@@ -1,18 +1,18 @@
 # 작업 08 증거 (스킬 교체)
 
-브랜치 `feat/skill-templates`(`origin/main` `17ce7aa`에서 땄다)의 기록이다. 스킬과 문서의 마지막 커밋은 `806a2a8`이고, 그 뒤 커밋은 이 폴더만 더한다. 이미지(`*.png`), 호스트 대화 기록(`real/*/transcript.jsonl`, `codex/transcript.jsonl`), 실행 로그 일부(`real/*/stderr.txt`, `real/*/scene.json`)는 커밋하지 않고 디스크에 둔다.
+브랜치 `feat/skill-templates`(`origin/main` `17ce7aa`에서 땄다)의 기록이다. 스킬과 문서의 마지막 커밋은 `7d34498`이고, 그 뒤 커밋은 이 폴더만 고친다. 실제 호스트 확인은 그 한 커밋 앞인 `806a2a8`에서 돌렸다(아래 "실제 확인 뒤에 고친 것"). 이미지(`*.png`), 호스트 대화 기록(`real/*/transcript.jsonl`, `codex/transcript.jsonl`), 실행 로그 일부(`real/*/stderr.txt`, `real/*/scene.json`)는 커밋하지 않고 디스크에 둔다.
 
 ## 끝난 기준
 
 | 기준 | 결과 | 파일 |
 |---|---|---|
-| 1. CI 다섯 명령과 `test:manifests` | 통과. `806a2a8`에서 여섯 모두 종료 코드 0(Playwright 89개 통과). `check-pack-contents.mjs`(CI에서만 도는 묶음 검사)도 손으로 돌려 통과(22개 경로) | `ci.txt`, `ci-*.txt`, `pack-contents.txt` |
+| 1. CI 다섯 명령과 `test:manifests` | 통과. `806a2a8`과 `7d34498`에서 여섯 모두 종료 코드 0(Playwright 89개 통과). `check-pack-contents.mjs`(CI에서만 도는 묶음 검사)도 손으로 돌려 통과(22개 경로). 파일은 `7d34498`의 것이다 | `ci.txt`, `ci-*.txt`, `pack-contents.txt` |
 | 2. 새 `check-skill-docs` 단언이 고치기 전에 실패 | 통과. 손대지 않은 스킬에서 첫 새 단언이 실패했다. 브랜치 사본을 한 곳씩 되돌린 11가지 경우가 모두 맞는 메시지로 실패하고, 되돌리지 않은 사본은 통과한다 | `check-before-untouched.txt`, `check-mutations.txt` |
 | 3. 실제 호스트 1: 설명해 줘 (Claude Code) | 통과. 스킬이 스스로 나섰고(`Skill excalidraw-architect:archdraw`), 글로 답한 뒤 마지막 한 줄로 "이 구조를 시스템 구조 그림으로 그려 드릴까요?"라고 물었다. 캔버스 세션을 열지 않았다 | `real/answers.md` |
-| 4. 실제 호스트 2: 그려 줘 (같은 대화) | 통과. 아래 "시나리오 2" | `real/answers.md`, `real/s2-draw/layout.json`, `real/summary.json` |
+| 4. 실제 호스트 2: 그려 줘 (같은 대화) | 한 조건만 판단이 필요하다. 도메인 묶음 대신 프로세스 묶음 둘이 있고 상류·하류 표시는 없다. 나머지 조건(흐름을 시작하는 쪽, 외부 시스템, 저장소, 제목과 요점, 07의 범례, 겹침 알림 0건)은 통과. 아래 "시나리오 2" | `real/answers.md`, `real/s2-draw/layout.json`, `real/summary.json` |
 | 5. 실제 호스트 3: 기본 포트 | 통과. 스킬을 부르지 않았고(`Grep` 한 번), 그릴지 묻지 않았다 | `real/answers.md` |
 | 6. 실제 호스트 4: 설명해 줘 (Codex) | 통과. 브랜치의 `SKILL.md`를 읽고, 글로 답한 뒤 마지막 한 줄로 "두 프로세스와 브라우저 탭의 연결을 시스템 구조 그림으로 그려 드릴까요?"라고 물었다. MCP 도구 호출은 0건이다 | `codex/answer.md`, `codex/skill-sha256.txt` |
-| 7. 크기 탐침 | 통과. main 48633바이트, 브랜치 31784바이트(시스템 구조 템플릿, 가장 큰 템플릿과 같다) | `size-probe.txt` |
+| 7. 크기 탐침 | 통과. main 48633바이트, 브랜치 32419바이트(`7d34498`, 시스템 구조 템플릿, 가장 큰 템플릿과 같다) | `size-probe.txt` |
 | 8. 바꾼 검사 단언 목록 | 이 폴더 | `check-changes.md` |
 | 9. ADR | 쓰지 않았다. 아래 "ADR" | |
 
@@ -24,6 +24,7 @@
 - `6d19846`: `canvas-ops.md`와 `saving.md`를 03~07의 도구 동작에 맞췄다(쓰기 응답의 겹침과 잘림, 사용자가 고친 그림에 쓰기 거절, 그림 한 장 이미지 내보내기, 원통과 큐 부품, 캔버스가 그리는 범례).
 - `380b857`: `README.md`, `README.ko.md`, `package.json`의 설명과 생성된 매니페스트 셋.
 - `806a2a8`: `GLOSSARY.md`에 그림 종류 열둘과 확대 그림.
+- `7d34498`: 실제 확인 뒤의 검토가 찾은 빈 곳. 아래 "실제 확인 뒤에 고친 것".
 
 ## 실제 확인
 
@@ -54,7 +55,7 @@
 | 흐름을 시작하는 쪽 | 사용자(타원)와 에이전트 호스트 |
 | 외부 시스템 | 에이전트 호스트(`external · Claude Code`, 회색 채움) |
 | 저장소 | 그림 요소(`memory · elements Map`)와 세션 기록(`file · sessions/<key>.json`), 둘 다 원통 부품 |
-| 묶음 | 시스템 경계(`archdraw · 이 레포의 코드`) 안에 "MCP 프로세스"와 "캔버스 서버 프로세스" 두 묶음. 도메인이 아니라 프로세스(배포 단위)로 묶었다. 질문이 프로세스의 나뉨이고 도메인이 하나라서 템플릿의 예외("도메인이 하나면 묶음을 생략, 사용자가 배포 단위로 물으면 그렇게")에 맞는다. 상류·하류 표시는 없다(도메인 하나) |
+| 묶음 | **판단 필요.** 시스템 경계(`archdraw · 이 레포의 코드`) 안에 "MCP 프로세스"와 "캔버스 서버 프로세스" 두 묶음이 있다. 도메인 묶음이 아니라 프로세스(배포 단위) 묶음이다. 상류·하류 표시는 없다. 내 해석으로는 질문이 프로세스의 나뉨을 묻고 이 레포의 도메인이 하나라서 템플릿의 예외("도메인이 하나거나 가를 수 없으면 묶음을 생략, 사용자가 배포 단위로 물으면 그렇게")에 든다. 다만 사용자는 "배포 단위로 묶어"라고 말하지 않았다. 통과 조건의 "도메인 묶음"을 그대로 읽으면 이 조건은 맞지 않는다 |
 | 제목과 요점 한 문장 | 있다. 그 아래 정보 줄 `2026-12-06 · 806a2a8` |
 | 07의 범례 | 있다. `async`, `check the code`(그림의 `RISK` 배지) |
 | 겹침 알림이 남지 않음 | 예. 첫 쓰기의 응답이 20건을 알렸고, 에이전트가 그림을 지우고 칸을 넓혀 다시 그렸다. 두 번째 쓰기의 응답에는 알림이 없다. 마지막 장면 전체를 병합 빌드의 `layoutProblemsFor`로 다시 재도 0건이다(`real/s2-draw/layout.json`) |
@@ -63,9 +64,21 @@
 - 그림: `real/s2-draw/frame-f1.png`(그림 한 장 내보내기), `real/s2-draw/tab.png`(탭 화면, 다시 읽은 뒤).
 - 눈으로 본 작은 흠. 오른쪽 끝의 짧은 화살표(사용자 → 브라우저 탭)의 라벨 "보고 고침 / browser"가 화살대 위에 얹혀 있다. 알림은 이것을 잡지 않는다(12-06 실험과 같은 종류).
 
+- 시나리오 2의 첫 셸 명령은 템플릿을 읽은 뒤 `ARCHDRAW_BIN= plugin/skills/archdraw/scripts/archdraw guide`를 돌렸다. `ARCHDRAW_BIN`을 비웠으므로 npm 게시본의 옛 규격(파선 = 미확인, 범례를 그린다)이 나왔다. 그다음 MCP resource `guide://canvas`(이 브랜치의 규격)를 읽었고, 그림은 새 규격을 따랐다(비동기만 파선, 범례를 그리지 않음). 이때는 archdraw MCP 도구가 아직 실리지 않은 상태였다(Claude Code는 MCP 도구를 도구 검색 뒤에 싣는다). 그래서 `7d34498`에 "도구가 없다고 정하기 전에 `archdraw`를 검색하라"를 더했다.
+
+## 실제 확인 뒤에 고친 것 (`7d34498`)
+
+실제 확인을 돌린 뒤 검토에서 스토리 셋이 스킬에 없다는 것이 나와 `SKILL.md`에 더했다. 호스트 확인은 다시 돌리지 않았다. CI 여섯 명령, `check-skill-docs`의 실패 확인(`check-mutations.txt`), 크기 탐침은 `7d34498`에서 다시 돌렸다.
+
+- 스토리 27, 28. 그림 안의 이름도 용어집 용어로 쓴다. 사용자가 그림에서 이름을 바꾸면 용어집에 넣을지 한 줄로 묻는다. 용어집이 없으면 그 이름은 이 대화에서만 쓴다고 한 번 알린다.
+- 스토리 45. 사용자가 시킬 때만 옛 그림을 지금 코드와 대조해 달라진 곳을 변경 표시로 그린다.
+- 스토리 44. 그림마다 날짜와 커밋의 정보 줄을 단다(규격에는 있었고 `SKILL.md`가 가리키지 않았다).
+- 위의 도구 검색 한 줄.
+- `canvas-ops.md`의 "부품의 선에 쓰면 거절된다"는 코드에서 확인되지 않아 뺐다. 서버는 그 선을 다시 그릴 뿐 거절하지 않는다.
+
 ## 크기 탐침
 
-`size-probe.txt`. main은 `SKILL.md` 16417 + `routing-table.md` 6075 + `situations/system-overview.md` 728 + `zoom-levels.md` 7591 + `docs/canvas-guide.md` 17822 = 48633바이트다. 브랜치는 `SKILL.md` 10562 + `templates/system-structure.md` 3400 + `docs/canvas-guide.md` 17822 = 31784바이트다. 가장 큰 템플릿도 시스템 구조라 같은 값이다. 브랜치의 `SKILL.md`는 `canvas-ops.md`를 그림마다 읽으라고 하지 않는다. 읽어도 46144바이트로 main보다 작다.
+`size-probe.txt`(`7d34498`). main은 `SKILL.md` 16417 + `routing-table.md` 6075 + `situations/system-overview.md` 728 + `zoom-levels.md` 7591 + `docs/canvas-guide.md` 17822 = 48633바이트다. 브랜치는 `SKILL.md` 11197 + `templates/system-structure.md` 3400 + `docs/canvas-guide.md` 17822 = 32419바이트다. 가장 큰 템플릿도 시스템 구조라 같은 값이다. 브랜치의 `SKILL.md`는 `canvas-ops.md`를 그림마다 읽으라고 하지 않는다. 읽어도 46743바이트로 main보다 작다.
 
 ## 고른 것과 이유
 
@@ -87,9 +100,9 @@
 - `docs/canvas-guide.md`가 아직 에이전트가 범례를 그리는 것처럼 쓴다. 63행("6. At the bottom, under a thin line, the legend."), 83행(자유 글 목록에 the legend), 203행("The legend says it in one line."), 277~283행(`## Legend`: 가는 선, 견본, "never an arrow"), 359행(그리기 순서의 annotations에 the legend). Essentials의 "never draw one"과 어긋난다.
 - `docs/canvas-guide.md`에 스펙 notation.md 5.1의 도메인 관계 표시(`상류`, `하류`, 패턴 약자)와 확대 그림을 잇는 선의 규칙이 없다. 그래서 템플릿은 개념만 말하고 글자는 정하지 않았다.
 - 계획 08의 "`scripts/check-mcp-stdio.mjs`는 이 이름을 검사하지 않는다"는 틀렸다(370행). `scripts/check-pack-contents.mjs`도 지운 파일을 직접 읽었다. 둘 다 대상을 `templates/`로 옮겼다(`check-changes.md`).
-- 시나리오 2에서 에이전트가 탭 결함 하나를 보고했다. 에이전트가 frame을 지우면 서버는 박스 id마다 `element_deleted`를 보내고, 탭은 그 id만 지워서 박스의 라벨 글 요소가 탭에 남는다(`frontend/src/App.tsx:442` 근처, 탭을 다시 읽으면 사라진다). 나는 재현하지 않았다(미확인).
+- 시나리오 2에서 에이전트가 탭 결함 하나를 보고했다. 에이전트가 frame을 지우면 서버는 박스 id마다 `element_deleted`를 보내고, 탭은 그 id만 지워서 박스의 라벨 글 요소가 탭에 남는다(`frontend/src/App.tsx:442` 근처, 탭을 다시 읽으면 사라진다). 병합 빌드(`fix/label-reflow` 포함)에서 본 것이라 main에도 있는지는 모른다. 나는 재현하지 않았다(미확인). `real/s2-draw/tab.png`는 탭을 다시 읽은 뒤 찍어서 이 결함을 보여 주지 않는다.
 - 이 세션에 연결된 설치본(0.2.0) MCP 서버의 지침은 "Every diagram gets a small legend"라고 한다. 게시본이 낡은 것이고 이 브랜치와는 관계없다.
 
 ## 호스트 설정의 상태
 
-바꾸지 않았다. Claude Code는 실행마다 `--plugin-dir`과 `--settings`만 썼고, `~/.claude/settings.json`의 `enabledPlugins`에서 `excalidraw-architect@excalidraw-architect`는 그대로 `true`다(파일의 수정 시각 17:42는 이 확인이 시작된 17:51보다 앞이다). Codex는 임시 `CODEX_HOME`만 썼고 `~/.codex/config.toml`의 수정 시각은 12-02 그대로다. 확인이 연 캔버스 세션(`457f58`)은 끝냈다.
+바꾸지 않았다. Claude Code는 실행마다 `--plugin-dir`과 `--settings`만 썼고, `~/.claude/settings.json`의 `enabledPlugins`에서 `excalidraw-architect@excalidraw-architect`는 그대로 `true`다(파일의 수정 시각 17:42는 이 확인이 시작된 17:51보다 앞이다). Codex는 임시 `CODEX_HOME`만 썼고 `~/.codex/config.toml`의 수정 시각은 12-02 그대로다. 확인이 연 캔버스 세션(`457f58`)은 끝냈다. 스크래치 폴더의 병합 워크트리와 임시 `CODEX_HOME`(`auth.json` 심볼릭 링크 포함)은 확인 뒤 지웠다.

@@ -1,7 +1,7 @@
-# 바꾼 check-skill-docs.mjs의 새 단언이 실패하는지. 브랜치 806a2a8의 사본에서 한 곳씩 되돌려 돌렸다.
+# 바꾼 check-skill-docs.mjs의 새 단언이 실패하는지. 브랜치 7d34498의 사본에서 한 곳씩 되돌려 돌렸다.
 
 ## 0. 바꾸지 않은 브랜치
-skill-docs: all assertions passed (SKILL.md 171 lines, 12 templates)
+skill-docs: all assertions passed (SKILL.md 181 lines, 12 templates)
 
 ## 1. SKILL.md와 openai.yaml을 main의 것으로 (템플릿은 둔다)
 AssertionError [ERR_ASSERTION]: SKILL.md turns model invocation off — the entry point must let the host pick it by itself

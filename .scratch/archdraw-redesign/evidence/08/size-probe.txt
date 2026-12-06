@@ -1,4 +1,4 @@
-# 크기 탐침 (wc -c). main = origin/main 17ce7aa, 브랜치 = 806a2a8
+# 크기 탐침 (바이트, wc -c와 같다). main = origin/main 17ce7aa, 브랜치 = 7d34498
 
 ## main이 그림 하나에 읽는 글 (시스템 개요 상황 문서)
    16417 plugin/skills/archdraw/SKILL.md
@@ -9,16 +9,16 @@
    48633 합계
 
 ## 브랜치가 그림 하나에 읽는 글 (시스템 구조 템플릿)
-   10562 plugin/skills/archdraw/SKILL.md
+   11197 plugin/skills/archdraw/SKILL.md
     3400 plugin/skills/archdraw/references/templates/system-structure.md
    17822 docs/canvas-guide.md
-   31784 합계
+   32419 합계
 
 ## 가장 큰 템플릿으로
-   10562 plugin/skills/archdraw/SKILL.md
+   11197 plugin/skills/archdraw/SKILL.md
     3400 plugin/skills/archdraw/references/templates/system-structure.md
    17822 docs/canvas-guide.md
-   31784 합계
+   32419 합계
 
 ## 템플릿 열두 개
     1029 plugin/skills/archdraw/references/templates/concept.md
@@ -33,15 +33,15 @@
     1945 plugin/skills/archdraw/references/templates/code-structure.md
     2330 plugin/skills/archdraw/references/templates/sequence.md
     3400 plugin/skills/archdraw/references/templates/system-structure.md
-   19816 total
+   19816 합계
 
 ## 필요할 때만 읽는 참고 문서 (탐침에 넣지 않음)
     9139 main references/canvas-ops.md
-   14360 브랜치 references/canvas-ops.md
+   14324 브랜치 references/canvas-ops.md
     1780 main references/saving.md
     3932 브랜치 references/saving.md
 
 ## 판정
 
-- main 48633, 브랜치(시스템 구조) 31784, 브랜치(가장 큰 템플릿, 시스템 구조와 같음) 31784. 브랜치가 작다. 통과.
-- 브랜치의 SKILL.md는 canvas-ops.md를 그림마다 꼭 읽으라고 하지 않는다(호출, 요소 필드, 근거, 실패가 필요할 때만). 읽어도 31784 + 14360 = 46144로 main보다 작다.
+- main 48633, 브랜치(시스템 구조) 32419, 브랜치(가장 큰 템플릿) 32419. 브랜치가 작다. 통과.
+- 브랜치의 SKILL.md는 canvas-ops.md를 그림마다 꼭 읽으라고 하지 않는다(호출, 요소 필드, 근거, 실패가 필요할 때만). 읽어도 32419 + 14324 = 46743로 main보다 작다.

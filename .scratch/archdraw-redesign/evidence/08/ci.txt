@@ -1,4 +1,4 @@
-# head 806a2a8
+# head 7d34498
 ## npm run type-check
 exit 0
 ## npm run type-check:frontend
@@ -10,4 +10,6 @@ exit 0
 ## npx playwright test
 exit 0
 ## npm run test:manifests
+exit 0
+## check-pack-contents
 exit 0
