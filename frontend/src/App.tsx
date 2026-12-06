@@ -10,7 +10,7 @@ import {
 import type { ExcalidrawElement } from '@excalidraw/excalidraw/element/types'
 import type { ExcalidrawImperativeAPI } from '@excalidraw/excalidraw/types'
 import { convertMermaidToExcalidraw, DEFAULT_MERMAID_CONFIG } from './utils/mermaidConverter'
-import { cleanElementForExcalidraw, prepareServerScene, assertScenePreserved, withLabelFrameIds, withoutBodyHitFill, withoutDeletedFrames, mergeServerElement, fitParts } from './utils/scene'
+import { cleanElementForExcalidraw, prepareServerScene, assertScenePreserved, withLabelFrameIds, withoutBodyHitFill, withDeletedFrames, withoutDeletedFrames, mergeServerElement, fitParts } from './utils/scene'
 import type { ServerElement } from './utils/scene'
 import { loadSceneFonts } from './utils/fonts'
 import type { MermaidConfig } from '@excalidraw/mermaid-to-excalidraw'
@@ -228,7 +228,7 @@ function App(): JSX.Element {
     try {
       if (files) api.addFiles(Object.values(files) as Parameters<typeof api.addFiles>[0])
       applySceneUpdateWithoutAutoSync(api, { elements: prepared, captureUpdate: CaptureUpdateAction.NEVER })
-      assertScenePreserved(prepared, api.getSceneElements())
+      assertScenePreserved(prepared, api.getSceneElementsIncludingDeleted())
     } catch (error) {
       applySceneUpdateWithoutAutoSync(api, { elements: previous, captureUpdate: CaptureUpdateAction.NEVER })
       throw error
@@ -383,7 +383,7 @@ function App(): JSX.Element {
     }
 
     try {
-      const currentElements = withoutDeletedFrames(excalidrawAPI.getSceneElementsIncludingDeleted())
+      const currentElements = withDeletedFrames(excalidrawAPI.getSceneElementsIncludingDeleted())
       const mergeAndApplySceneElements = (incomingElements: Partial<ExcalidrawElement>[]): void => {
         if (incomingElements.length === 0) return
 
