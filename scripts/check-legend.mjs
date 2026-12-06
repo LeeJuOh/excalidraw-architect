@@ -704,6 +704,29 @@ async function aLabelLeftWithoutItsBoxIsNotRead() {
   assert.deepEqual(legend(await all(), 'f'), [], 'with the NEW box gone, no legend');
 }
 
+// A real tab gives a label its box's frameId, and keeps it when the agent
+// moves the box into another drawing. The label goes with its box: a later
+// write to that drawing keeps the mark.
+async function aLabelGoesWithItsBoxIntoAnotherDrawing() {
+  await mcp.callOk('batch_create_elements', {
+    elements: [
+      { id: 'A', type: 'frame', name: 'A', x: 0, y: 0, width: 400, height: 300 },
+      box('b', 'A', 40, 'orders NEW\nservice · orders', { strokeColor: '#2f9e44' }),
+      { id: 'B', type: 'frame', name: 'B', x: 500, y: 0, width: 400, height: 300 },
+      box('c', 'B', 540, 'billing\nservice · billing')
+    ]
+  });
+  const tabForm = inTabForm(await all());
+  const frameOf = new Map(tabForm.map(el => [el.id, el.frameId]));
+  await sync(tabForm.map(el => (el.containerId ? { ...el, frameId: frameOf.get(el.containerId) } : el)), []);
+  await mcp.callOk('update_element', { id: 'b', frameId: 'B', x: 540, y: 200 });
+  assert.deepEqual([entries(await all(), 'A'), entries(await all(), 'B')], [[], ['new']], 'the mark moved with the box');
+  await mcp.callOk('update_element', { id: 'c', backgroundColor: '#e9ecef' });
+  assert.deepEqual(entries(await all(), 'B'), ['new'], 'a write to B keeps it');
+  const written = await mcp.call('update_element', { id: 'B~legend~new', x: 600 });
+  assert.doesNotMatch(written.text, /TypeError|Cannot destructure/);
+}
+
 const cases = [
   ['a drawing\'s legend lists only the marks it uses', aDrawingsLegendListsOnlyTheMarksItUses],
   ['a sync that deletes the async arrow drops its entry', aSyncThatDeletesTheAsyncArrowDropsItsEntry],
@@ -727,7 +750,8 @@ const cases = [
   ['the legend goes under a turned box', theLegendGoesUnderATurnedBox],
   ['the legend goes under a diamond the tab grows', theLegendGoesUnderADiamondTheTabGrows],
   ['the legend goes under an arrow label', theLegendGoesUnderAnArrowLabel],
-  ['a label left without its box is not read', aLabelLeftWithoutItsBoxIsNotRead]
+  ['a label left without its box is not read', aLabelLeftWithoutItsBoxIsNotRead],
+  ['a label goes with its box into another drawing', aLabelGoesWithItsBoxIntoAnotherDrawing]
 ];
 // LEGEND_CASES=<substring> runs only the cases whose name contains it.
 const only = process.env.LEGEND_CASES;

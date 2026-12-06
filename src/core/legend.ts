@@ -239,11 +239,12 @@ function readDrawings(elements: Iterable<ServerElement>, get: Lookup, scope?: Re
   };
   const read = (id: string | null | undefined): id is string => !!id && (!scope || scope.has(id));
   for (const el of elements) {
-    // Out of scope, cheaply: in another frame, or in none and no label, and
-    // not a legend element (legend elements are locked) or a frame.
-    if (scope) {
+    // Out of scope, cheaply: in another frame or in none, and not a label
+    // (it goes with its box, whatever its own frameId says), a legend element
+    // (legend elements are locked) or a frame.
+    if (scope && !el.containerId && !el.locked) {
       const frameId = el.frameId;
-      if (frameId ? !scope.has(frameId) && !el.locked : !el.containerId && !el.locked && el.type !== 'frame') continue;
+      if (frameId ? !scope.has(frameId) : el.type !== 'frame') continue;
     }
     if (el.isDeleted) continue;
     const owner = legendOf(el);

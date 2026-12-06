@@ -1,0 +1,13 @@
+not ok - a label goes with its box into another drawing
+  AssertionError [ERR_ASSERTION]: a write to B keeps it
+  + actual - expected
+  
+  + []
+  - [
+  -   'new'
+  - ]
+  
+      at aLabelGoesWithItsBoxIntoAnotherDrawing (file:///Users/leejuo/.t3/worktrees/excalidraw-architect/t3-a4e8ba6c-50168e36dde546bc/scripts/check-legend.mjs:725:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async file:///Users/leejuo/.t3/worktrees/excalidraw-architect/t3-a4e8ba6c-50168e36dde546bc/scripts/check-legend.mjs:765:7
+1 legend check(s) failed

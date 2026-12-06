@@ -488,8 +488,9 @@ app.put('/api/elements/:id', (req: Request, res: Response) => {
 });
 
 // Stores an update and announces it, with the frame members and arrows it
-// moved. Returns the stored element and the ids of the elements it moved.
-function writeUpdate(existingElement: ServerElement, { id, body, updates }: ElementUpdate): { element: ServerElement; movedIds: string[] } {
+// moved. Returns the stored element, if fitting kept it, and the ids of the
+// elements it moved.
+function writeUpdate(existingElement: ServerElement, { id, body, updates }: ElementUpdate): { element: ServerElement | undefined; movedIds: string[] } {
   const part = partOf(existingElement);
   if (part && updates.type !== undefined && updates.type !== existingElement.type) {
     throw new Error(`${id} is a ${part}, drawn on a rectangle; delete the element and create it again to change its type`);
@@ -608,14 +609,18 @@ function writeUpdate(existingElement: ServerElement, { id, body, updates }: Elem
   // After everything the update moved, so a legend sits under the drawing as
   // it now is. Fitting may also move a cylinder body's colours onto its line.
   const derived = fitDerived(framesOf([existingElement, updatedElement, ...moved.values(), ...grown]));
-  const stored = elements.get(id)!;
+  // Fitting may have removed it, as a legend element its drawing no longer
+  // has; the removal goes out with what fitting changed.
+  const stored = elements.get(id);
 
   // Broadcast to all connected clients
-  const message: ElementUpdatedMessage = {
-    type: 'element_updated',
-    element: labelChanged ? stored : withoutLabel(stored)
-  };
-  broadcast(message);
+  if (stored) {
+    const message: ElementUpdatedMessage = {
+      type: 'element_updated',
+      element: labelChanged ? stored : withoutLabel(stored)
+    };
+    broadcast(message);
+  }
   broadcastWrite([], { ...derived, changed: derived.changed.filter(el => el.id !== id) });
   // As stored now: fitting may have replaced an element the update moved.
   const sent = new Set([id, ...derived.added, ...derived.changed.map(el => el.id)]);
@@ -1254,7 +1259,7 @@ app.post('/api/elements/apply', (req: Request, res: Response) => {
         const existing = elements.get(u.id);
         if (!existing) throw new Error(`Element with ID ${u.id} not found`);
         const { element, movedIds } = writeUpdate(existing, u);
-        updated.push(element);
+        if (element) updated.push(element);
         writtenIds.push(u.id, ...movedIds);
       }
       for (const id of deleteIds) {
