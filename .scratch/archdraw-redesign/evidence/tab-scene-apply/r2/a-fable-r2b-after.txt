@@ -1,0 +1,11 @@
+
+Running 1 test using 1 worker
+
+A. drawn, then synced untouched: title left 450.9, centre 500.0
+B. the agent recolours it before any sync; the server holds x 500, width undefined
+C. a tab that loads that scene fresh: title left 450.9, centre 500.0
+D. the tab that was open during the recolour: title left 450.9, centre 500.0
+the recolour moved the title by 0.0 px in the open tab; half its width is 49.1
+  ✓  1 .scratch/review-07-r2/browser/r2b.spec.mjs:113:1 › the agent recolours a centred free text the tab has not synced: where the tab shows it, before and after a reload (5.4s)
+
+  1 passed (5.7s)

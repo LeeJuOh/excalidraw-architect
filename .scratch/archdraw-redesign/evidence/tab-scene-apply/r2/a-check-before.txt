@@ -1,0 +1,233 @@
+
+Running 4 tests using 1 worker
+
+three agent writes to the note, then sync: arrowLabel moved by (0.0, 0.0); half its size is (52.8, 18.9)
+three agent writes to the note, then sync: boxLabel moved by (0.0, 0.0); half its size is (64.6, 21.6)
+three agent writes to the note, then sync: centredText moved by (0.0, 0.0); half its size is (49.1, 13.5)
+reload, then sync: arrowLabel moved by (0.0, 0.0); half its size is (52.8, 18.9)
+reload, then sync: boxLabel moved by (0.0, 0.0); half its size is (64.6, 21.6)
+reload, then sync: centredText moved by (0.0, 0.0); half its size is (49.1, 13.5)
+  ✓  1 tests/browser/label-position.spec.mjs:52:1 › agent writes to another element and a reload do not move the labels and texts the tab laid out (5.2s)
+three recolours and a frame move, then sync: title centre x 569.1, want 520
+three recolours and a frame move, then sync: right end x 910.6, want 820
+three recolours and a frame move, then sync: middle centre x 557.1, want 520
+three recolours and a frame move, then sync: middle centre y 253.5, want 240
+reload, then sync: title centre x 569.1, want 520
+reload, then sync: right end x 910.6, want 820
+reload, then sync: middle centre x 557.1, want 520
+reload, then sync: middle centre y 253.5, want 240
+  ✘  2 tests/browser/label-position.spec.mjs:84:1 › the agent recolours texts and moves their frame before the tab syncs: each stays at the point the agent gave (1.6s)
+rewrite, recolour, then sync: width 98.2 -> 268.1; centre moved by 85.0
+rewrite back, reload, then sync: width 98.2 -> 98.2; centre moved by -49.1
+  ✘  3 tests/browser/label-position.spec.mjs:134:1 › the agent rewrites a centred text and recolours it before the tab syncs: it keeps its centre, and through a reload (1.5s)
+arrowLabel: width 105.6 -> 181.1; centre moved by (0.0, 0.0)
+centredText: width 98.2 -> 268.1; centre moved by (0.0, 0.0)
+  ✓  4 tests/browser/label-position.spec.mjs:165:1 › the agent rewrites the arrow label and the centred text: the tab measures each again around the same centre (1.1s)
+
+
+  1) tests/browser/label-position.spec.mjs:84:1 › the agent recolours texts and moves their frame before the tab syncs: each stays at the point the agent gave 
+
+    Error: three recolours and a frame move, then sync: title centre x is 569.1
+
+    expect(received).toBeLessThan(expected)
+
+    Expected: < 1
+    Received:   49.0799560546875
+
+      104 |     for (const [name, value] of Object.entries(want)) {
+      105 |       console.log(`${step}: ${name} ${got[name].toFixed(1)}, want ${value}`);
+    > 106 |       expect.soft(Math.abs(got[name] - value), `${step}: ${name} is ${got[name].toFixed(1)}`).toBeLessThan(1);
+          |                                                                                               ^
+      107 |     }
+      108 |   };
+      109 |
+        at expectAt (/Users/leejuo/.t3/worktrees/excalidraw-architect/t3-99bb2fde-96901d4736fb88f0/tests/browser/label-position.spec.mjs:106:95)
+        at /Users/leejuo/.t3/worktrees/excalidraw-architect/t3-99bb2fde-96901d4736fb88f0/tests/browser/label-position.spec.mjs:127:3
+
+    Error: three recolours and a frame move, then sync: right end x is 910.6
+
+    expect(received).toBeLessThan(expected)
+
+    Expected: < 1
+    Received:   90.639892578125
+
+      104 |     for (const [name, value] of Object.entries(want)) {
+      105 |       console.log(`${step}: ${name} ${got[name].toFixed(1)}, want ${value}`);
+    > 106 |       expect.soft(Math.abs(got[name] - value), `${step}: ${name} is ${got[name].toFixed(1)}`).toBeLessThan(1);
+          |                                                                                               ^
+      107 |     }
+      108 |   };
+      109 |
+        at expectAt (/Users/leejuo/.t3/worktrees/excalidraw-architect/t3-99bb2fde-96901d4736fb88f0/tests/browser/label-position.spec.mjs:106:95)
+        at /Users/leejuo/.t3/worktrees/excalidraw-architect/t3-99bb2fde-96901d4736fb88f0/tests/browser/label-position.spec.mjs:127:3
+
+    Error: three recolours and a frame move, then sync: middle centre x is 557.1
+
+    expect(received).toBeLessThan(expected)
+
+    Expected: < 1
+    Received:   37.13995361328125
+
+      104 |     for (const [name, value] of Object.entries(want)) {
+      105 |       console.log(`${step}: ${name} ${got[name].toFixed(1)}, want ${value}`);
+    > 106 |       expect.soft(Math.abs(got[name] - value), `${step}: ${name} is ${got[name].toFixed(1)}`).toBeLessThan(1);
+          |                                                                                               ^
+      107 |     }
+      108 |   };
+      109 |
+        at expectAt (/Users/leejuo/.t3/worktrees/excalidraw-architect/t3-99bb2fde-96901d4736fb88f0/tests/browser/label-position.spec.mjs:106:95)
+        at /Users/leejuo/.t3/worktrees/excalidraw-architect/t3-99bb2fde-96901d4736fb88f0/tests/browser/label-position.spec.mjs:127:3
+
+    Error: three recolours and a frame move, then sync: middle centre y is 253.5
+
+    expect(received).toBeLessThan(expected)
+
+    Expected: < 1
+    Received:   13.5
+
+      104 |     for (const [name, value] of Object.entries(want)) {
+      105 |       console.log(`${step}: ${name} ${got[name].toFixed(1)}, want ${value}`);
+    > 106 |       expect.soft(Math.abs(got[name] - value), `${step}: ${name} is ${got[name].toFixed(1)}`).toBeLessThan(1);
+          |                                                                                               ^
+      107 |     }
+      108 |   };
+      109 |
+        at expectAt (/Users/leejuo/.t3/worktrees/excalidraw-architect/t3-99bb2fde-96901d4736fb88f0/tests/browser/label-position.spec.mjs:106:95)
+        at /Users/leejuo/.t3/worktrees/excalidraw-architect/t3-99bb2fde-96901d4736fb88f0/tests/browser/label-position.spec.mjs:127:3
+
+    Error: reload, then sync: title centre x is 569.1
+
+    expect(received).toBeLessThan(expected)
+
+    Expected: < 1
+    Received:   49.0799560546875
+
+      104 |     for (const [name, value] of Object.entries(want)) {
+      105 |       console.log(`${step}: ${name} ${got[name].toFixed(1)}, want ${value}`);
+    > 106 |       expect.soft(Math.abs(got[name] - value), `${step}: ${name} is ${got[name].toFixed(1)}`).toBeLessThan(1);
+          |                                                                                               ^
+      107 |     }
+      108 |   };
+      109 |
+        at expectAt (/Users/leejuo/.t3/worktrees/excalidraw-architect/t3-99bb2fde-96901d4736fb88f0/tests/browser/label-position.spec.mjs:106:95)
+        at /Users/leejuo/.t3/worktrees/excalidraw-architect/t3-99bb2fde-96901d4736fb88f0/tests/browser/label-position.spec.mjs:130:3
+
+    Error: reload, then sync: right end x is 910.6
+
+    expect(received).toBeLessThan(expected)
+
+    Expected: < 1
+    Received:   90.639892578125
+
+      104 |     for (const [name, value] of Object.entries(want)) {
+      105 |       console.log(`${step}: ${name} ${got[name].toFixed(1)}, want ${value}`);
+    > 106 |       expect.soft(Math.abs(got[name] - value), `${step}: ${name} is ${got[name].toFixed(1)}`).toBeLessThan(1);
+          |                                                                                               ^
+      107 |     }
+      108 |   };
+      109 |
+        at expectAt (/Users/leejuo/.t3/worktrees/excalidraw-architect/t3-99bb2fde-96901d4736fb88f0/tests/browser/label-position.spec.mjs:106:95)
+        at /Users/leejuo/.t3/worktrees/excalidraw-architect/t3-99bb2fde-96901d4736fb88f0/tests/browser/label-position.spec.mjs:130:3
+
+    Error: reload, then sync: middle centre x is 557.1
+
+    expect(received).toBeLessThan(expected)
+
+    Expected: < 1
+    Received:   37.13995361328125
+
+      104 |     for (const [name, value] of Object.entries(want)) {
+      105 |       console.log(`${step}: ${name} ${got[name].toFixed(1)}, want ${value}`);
+    > 106 |       expect.soft(Math.abs(got[name] - value), `${step}: ${name} is ${got[name].toFixed(1)}`).toBeLessThan(1);
+          |                                                                                               ^
+      107 |     }
+      108 |   };
+      109 |
+        at expectAt (/Users/leejuo/.t3/worktrees/excalidraw-architect/t3-99bb2fde-96901d4736fb88f0/tests/browser/label-position.spec.mjs:106:95)
+        at /Users/leejuo/.t3/worktrees/excalidraw-architect/t3-99bb2fde-96901d4736fb88f0/tests/browser/label-position.spec.mjs:130:3
+
+    Error: reload, then sync: middle centre y is 253.5
+
+    expect(received).toBeLessThan(expected)
+
+    Expected: < 1
+    Received:   13.5
+
+      104 |     for (const [name, value] of Object.entries(want)) {
+      105 |       console.log(`${step}: ${name} ${got[name].toFixed(1)}, want ${value}`);
+    > 106 |       expect.soft(Math.abs(got[name] - value), `${step}: ${name} is ${got[name].toFixed(1)}`).toBeLessThan(1);
+          |                                                                                               ^
+      107 |     }
+      108 |   };
+      109 |
+        at expectAt (/Users/leejuo/.t3/worktrees/excalidraw-architect/t3-99bb2fde-96901d4736fb88f0/tests/browser/label-position.spec.mjs:106:95)
+        at /Users/leejuo/.t3/worktrees/excalidraw-architect/t3-99bb2fde-96901d4736fb88f0/tests/browser/label-position.spec.mjs:130:3
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/label-position-the-agent-r-c5898-at-the-point-the-agent-gave/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/label-position-the-agent-r-c5898-at-the-point-the-agent-gave/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/label-position-the-agent-r-c5898-at-the-point-the-agent-gave/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/label-position-the-agent-r-c5898-at-the-point-the-agent-gave/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) tests/browser/label-position.spec.mjs:134:1 › the agent rewrites a centred text and recolours it before the tab syncs: it keeps its centre, and through a reload 
+
+    Error: rewrite, recolour, then sync: the centre moved by 85.0
+
+    expect(received).toBeLessThan(expected)
+
+    Expected: < 1
+    Received:   84.95988464355469
+
+      145 |     const moved = centre(now) - centre(start);
+      146 |     console.log(`${step}: width ${start.width.toFixed(1)} -> ${now.width.toFixed(1)}; centre moved by ${moved.toFixed(1)}`);
+    > 147 |     expect.soft(Math.abs(moved), `${step}: the centre moved by ${moved.toFixed(1)}`).toBeLessThan(1);
+          |                                                                                      ^
+      148 |   };
+      149 |
+      150 |   expect((await request.fetch('/api/elements/title', { method: 'PUT', data: { text: 'Order flow, with a longer title' } })).status()).toBe(200);
+        at expectCentred (/Users/leejuo/.t3/worktrees/excalidraw-architect/t3-99bb2fde-96901d4736fb88f0/tests/browser/label-position.spec.mjs:147:86)
+        at /Users/leejuo/.t3/worktrees/excalidraw-architect/t3-99bb2fde-96901d4736fb88f0/tests/browser/label-position.spec.mjs:157:3
+
+    Error: rewrite back, reload, then sync: the centre moved by -49.1
+
+    expect(received).toBeLessThan(expected)
+
+    Expected: < 1
+    Received:   49.0799560546875
+
+      145 |     const moved = centre(now) - centre(start);
+      146 |     console.log(`${step}: width ${start.width.toFixed(1)} -> ${now.width.toFixed(1)}; centre moved by ${moved.toFixed(1)}`);
+    > 147 |     expect.soft(Math.abs(moved), `${step}: the centre moved by ${moved.toFixed(1)}`).toBeLessThan(1);
+          |                                                                                      ^
+      148 |   };
+      149 |
+      150 |   expect((await request.fetch('/api/elements/title', { method: 'PUT', data: { text: 'Order flow, with a longer title' } })).status()).toBe(200);
+        at expectCentred (/Users/leejuo/.t3/worktrees/excalidraw-architect/t3-99bb2fde-96901d4736fb88f0/tests/browser/label-position.spec.mjs:147:86)
+        at /Users/leejuo/.t3/worktrees/excalidraw-architect/t3-99bb2fde-96901d4736fb88f0/tests/browser/label-position.spec.mjs:162:3
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/label-position-the-agent-r-f4e64-centre-and-through-a-reload/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/label-position-the-agent-r-f4e64-centre-and-through-a-reload/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/label-position-the-agent-r-f4e64-centre-and-through-a-reload/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/label-position-the-agent-r-f4e64-centre-and-through-a-reload/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2 failed
+    tests/browser/label-position.spec.mjs:84:1 › the agent recolours texts and moves their frame before the tab syncs: each stays at the point the agent gave 
+    tests/browser/label-position.spec.mjs:134:1 › the agent rewrites a centred text and recolours it before the tab syncs: it keeps its centre, and through a reload 
+  2 passed (10.3s)

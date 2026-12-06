@@ -1,0 +1,35 @@
+
+Running 7 tests using 1 worker
+
+three agent writes to the note, then sync: arrowLabel moved by (0.0, 0.0); half its size is (52.8, 18.9)
+three agent writes to the note, then sync: boxLabel moved by (0.0, 0.0); half its size is (64.6, 21.6)
+three agent writes to the note, then sync: centredText moved by (0.0, 0.0); half its size is (49.1, 13.5)
+reload, then sync: arrowLabel moved by (0.0, 0.0); half its size is (52.8, 18.9)
+reload, then sync: boxLabel moved by (0.0, 0.0); half its size is (64.6, 21.6)
+reload, then sync: centredText moved by (0.0, 0.0); half its size is (49.1, 13.5)
+  ✓  1 tests/browser/label-position.spec.mjs:52:1 › agent writes to another element and a reload do not move the labels and texts the tab laid out (5.2s)
+three recolours and a frame move, then sync: title centre x 520.0, want 520
+three recolours and a frame move, then sync: right end x 820.0, want 820
+three recolours and a frame move, then sync: middle centre x 520.0, want 520
+three recolours and a frame move, then sync: middle centre y 240.0, want 240
+reload, then sync: title centre x 520.0, want 520
+reload, then sync: right end x 820.0, want 820
+reload, then sync: middle centre x 520.0, want 520
+reload, then sync: middle centre y 240.0, want 240
+  ✓  2 tests/browser/label-position.spec.mjs:84:1 › the agent recolours texts and moves their frame before the tab syncs: each stays at the point the agent gave (1.6s)
+rewrite, recolour, then sync: width 98.2 -> 268.1; centre moved by 0.0
+rewrite back, reload, then sync: width 98.2 -> 98.2; centre moved by 0.0
+  ✓  3 tests/browser/label-position.spec.mjs:134:1 › the agent rewrites a centred text and recolours it before the tab syncs: it keeps its centre, and through a reload (1.4s)
+arrowLabel: width 105.6 -> 181.1; centre moved by (0.0, 0.0)
+centredText: width 98.2 -> 268.1; centre moved by (0.0, 0.0)
+  ✓  4 tests/browser/label-position.spec.mjs:165:1 › the agent rewrites the arrow label and the centred text: the tab measures each again around the same centre (1.1s)
+the tab syncs after Delete: orders(rectangle, frameId null), billing(rectangle, frameId null), paid(arrow, frameId null)
+the server holds after Delete: orders(rectangle, frameId null), billing(rectangle, frameId null), paid(arrow, frameId null)
+the server holds after the agent's box and a sync: orders(rectangle, frameId null), billing(rectangle, frameId null), paid(arrow, frameId null), later(rectangle, frameId null), 5iwWYemj3wY2SYeakxw52(text, frameId null)
+  ✓  5 tests/browser/select-all-delete.spec.mjs:34:1 › the user selects all and presses Delete, then the agent draws a new box: the tab keeps syncing (2.3s)
+the server holds after Undo: f(frame, frameId null), orders(rectangle, frameId f), KVt1S60rFUEahI82Zrn8G(text, frameId f), billing(rectangle, frameId f), vVkG-dcN2vI9wq2ToStmM(text, frameId f), paid(arrow, frameId f), b-Irr9mz2rSat4A562NXY(text, frameId f)
+  ✓  6 tests/browser/select-all-delete.spec.mjs:74:1 › the user selects all, presses Delete, then Undo: the frame comes back holding its boxes and arrow (2.9s)
+the server holds after Undo: f(frame, frameId null), orders(rectangle, frameId f), _vkUvzviqoXOYu35P6Laz(text, frameId f), billing(rectangle, frameId f), Wz2poi4t-hfu5l7TeoM5m(text, frameId f), paid(arrow, frameId f), PZBLmebceGtQDDJNLOvPr(text, frameId f), later(rectangle, frameId null), 4zERoOE6EI092UdBQkK5I(text, frameId null)
+  ✓  7 tests/browser/select-all-delete.spec.mjs:99:1 › the user selects all, presses Delete, the agent draws a new box, then Undo: the frame comes back holding its boxes and arrow (3.4s)
+
+  7 passed (18.3s)

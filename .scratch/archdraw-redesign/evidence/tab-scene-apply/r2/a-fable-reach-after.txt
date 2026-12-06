@@ -1,0 +1,12 @@
+
+=== mcp-rewrite-then-recolour ===
+imported title: id mxbhlov2e3a16ohrdrj, textAlign center/middle, x 400, width 99
+1. the tab opened and synced:              title left 400.4, width 98.2, centre 449.5
+2. MCP update_element {text} (ok); the server holds x 449.5, width undefined
+3. MCP update_element {strokeColor} (ok), then the tab syncs: title left 315.5, width 268.1, centre 449.5
+the centre moved by 0.0 px over the rewrite and the recolour; half the width change is 85.0
+
+=== mcp-rewrite-only ===
+1. the tab opened and synced:        title left 400.4, width 98.2, centre 449.5
+2. MCP update_element {text}, then the tab syncs: title left 315.5, width 268.1, centre 449.5
+the centre moved by 0.0 px over the rewrite alone
