@@ -12,7 +12,7 @@ Status: ready-for-agent
 
 머지 순서는 01, 02, 03, 04, 05, 06, 07, 08, 09, 10이고 그 뒤에 11을 한다.
 
-머지된 PR(12-04). 01은 #5, 02는 #7, 05는 #8, 03은 #9다. 12-05의 interrogate에서 03, 04, 05에 결함이 나왔고 그 수정도 12-05에 머지됐다. 04는 #11, 05의 수정은 #12, 03의 수정은 #13이다(`origin/main` `325f0a8`). 06은 #10이고 12-06에 머지됐다(`origin/main` `5ffc899`). main 위로 다시 올렸고, 리뷰 두 번과 그 수정을 거쳤다. 열린 PR은 없다. 남은 한계와 재개 순서는 [research.md](research.md)의 "다음 행동"에 있다.
+머지된 PR(12-04). 01은 #5, 02는 #7, 05는 #8, 03은 #9다. 12-05의 interrogate에서 03, 04, 05에 결함이 나왔고 그 수정도 12-05에 머지됐다. 04는 #11, 05의 수정은 #12, 03의 수정은 #13이다(`origin/main` `325f0a8`). 06은 #10이고 12-06에 머지됐다(`origin/main` `5ffc899`). main 위로 다시 올렸고, 리뷰 두 번과 그 수정을 거쳤다. 07은 #15이고 12-06에 머지됐다(`origin/main` `17ce7aa`, fast-forward). 07의 리뷰가 찾은 탭 결함의 수정은 #14이고 그 앞에 머지됐다(`c806d8d`). 남은 한계와 재개 순서는 [research.md](research.md)의 "다음 행동"에 있다.
 
 | PR | 바꾸는 것 | 먼저 머지될 PR | 사용자 리뷰 뒤 머지 |
 |---|---|---|---|
@@ -213,14 +213,15 @@ declare function decorationFor(body: PartBody): Pick<LineElement, 'x' | 'y' | 'w
 
 - 데이터 모양. 새 `src/core/legend.ts`에 순수 함수 `legendFor(frameElements) → LegendEntry[]`를 둔다. 표시는 글자와 선 모양으로 찾는다(notation.md 4절의 변경 표시, `async` 파선, 표준 파선의 라벨, `unknown:`, `example:`, `no test:`, 배지 셋, `proposed`). 범례 요소는 그림마다 하나이고 `customData`로 범례임을 표시한다. 자리는 그림과 목록 아래의 가로 한 줄이다(4.10).
 - 계산하는 곳은 캔버스 서버다. 사용자의 수정은 동기화로 서버에만 들어오기 때문이다. 서버는 그림에 쓰기가 있을 때와 동기화가 그 그림을 바꿀 때 범례를 다시 계산하고 탭에 보낸다.
-- [ ] 먼저 머지될 PR. 02, 03, 04.
-- [ ] 고칠 파일. 새 `src/core/legend.ts`, `src/server.ts`, `src/core/frames.ts`(범례 줄만큼 그림을 늘린다), `docs/canvas-guide.md`(범례는 도구가 붙인다), 새 `scripts/check-legend.mjs`, `package.json`.
-- [ ] 만드는 변경. 그림에 쓴 표시만 실린 범례를 도구가 붙이고 맞춘다.
-- [ ] 보이는 결과. 에이전트는 범례를 그리지 않는다. 사용자가 표시를 지우면 범례에서도 빠진다.
-- [ ] 단위. 새 `check-legend`가 통과한다. `NEW` 박스와 `async` 화살표가 있는 그림의 범례에 그 둘만 있다. 동기화로 `async` 화살표를 지우면 그 칸이 빠진다. 표시가 없는 그림에는 범례가 없다. 서버가 쓴 범례는 04의 `userChangedAt`을 올리지 않는다. 범례가 03의 겹침 알림을 내지 않는다.
-- [ ] 실제. 에이전트가 `RISK` 배지가 있는 변경 그림을 그린다. 범례 줄이 그림 아래에 붙는다. 사용자가 탭에서 배지를 지운다. 통과 조건은 동기화 뒤 범례에서 `RISK`가 빠지는 것이다.
-- [ ] 성능. 탐침은 탐침 장면에서 `update_element` 한 번의 응답 시간과 동기화 한 번의 처리 시간이다. 브랜치의 중앙값이 main의 최댓값을 넘으면 실패다.
-- [ ] 리뷰. 세 모델 검토를 받고 결과를 `evidence/07/review.md`에 남긴다.
+- 머지됨(12-06, #15, fast-forward, `origin/main` `17ce7aa`). 이 절과 달라진 것은 다섯이다. `src/core/frames.ts`는 고치지 않았다(`fitFrame`을 frame의 사본에 써서 새 크기를 얻는다). 에이전트의 쓰기는 그 쓰기가 건드린 그림의 범례만 맞추고 동기화는 모든 그림을 맞춘다. 범례 요소는 그림마다 하나가 아니고 줄 하나와 표시마다 견본과 글자다(id는 `<frame id>~legend…`). 에이전트는 범례 요소에 쓸 수 없다(400). 범례 글자는 영어다(사용자 결정). 리뷰가 찾은 탭 결함은 따로 #14로 고쳤다. 남는 한계는 `evidence/07/README.md`의 "찾은 한계", `evidence/07/review.md`, PR 본문에 있다.
+- [x] 먼저 머지될 PR. 02, 03, 04.
+- [x] 고칠 파일. 새 `src/core/legend.ts`, `src/server.ts`, `docs/canvas-guide.md`(범례는 도구가 붙인다), 새 `scripts/check-legend.mjs`, `package.json`. `src/core/frames.ts`는 고치지 않았다. 계획에 없던 파일은 새 `src/core/arrow-path.ts`, `src/core/layout-check.ts`, `src/core/describe.ts`, `src/core/drawing-revisions.ts`, `src/core/expand-elements.ts`, `src/core/canvas-client.ts`, `src/core/mcp-dispatch.ts`, `src/cli/commands/elements.ts`, `src/cli/commands/snapshot.ts`, `plugin/skills/archdraw/SKILL.md`(한 줄), 새 `tests/browser/legend.spec.mjs`다.
+- [x] 만드는 변경. 그림에 쓴 표시만 실린 범례를 도구가 붙이고 맞춘다.
+- [x] 보이는 결과. 에이전트는 범례를 그리지 않는다. 사용자가 표시를 지우면 범례에서도 빠진다.
+- [x] 단위. CI 다섯 명령이 `ba641e8`(처음 구현), `e5a877d`(1차 수정), `92a5599`(2차 수정)에서 종료 코드 0이다. 2차 수정의 것은 수정 서브에이전트의 보고이고, PR head `17ce7aa`에서는 GitHub CI 셋이 통과했다. `check-legend`는 구현 전에 10개 중 9개가 실패했고 지금 통과한다. 실제 탭 검사 `tests/browser/legend.spec.mjs`도 통과한다. `evidence/07/unit.txt`, `fix1/`, `fix2/`.
+- [x] 실제. `ARCHDRAW_BIN`으로 띄운 Claude Code가 `RISK` 배지가 있는 변경 그림을 그렸고, 탭에서 배지를 지우자 범례에서 `check the code`만 빠졌다(`evidence/07/real/`). 처음 구현 커밋 `b351bfe`에서 돌렸다. 1차와 2차 수정 뒤에는 다시 돌리지 않았다.
+- [x] 성능. **기준 초과.** 처음 측정에서 `update` 1.41 ms(main 최댓값 1.33), `sync` 7.87 ms(main 최댓값 7.07)다. 2차 수정 뒤에는 `update` 1.44 ms(main 최댓값 1.38), `sync` 8.07 ms(main 최댓값 8.07)다. 늘어난 몫의 절반은 범례 요소 102개이고 절반은 범례 계산이다. 사용자가 12-06에 기준은 고치지 않고 "기준 초과"로 적기로 정했다. `evidence/07/perf-*.jsonl`.
+- [x] 리뷰. 세 모델 검토 한 번과 그 수정, 수정분의 재검토(Fable, Gemini) 한 번과 그 수정을 거쳤다. 2차 수정의 리뷰(세 번째)는 돌리지 않았다(사용자 결정). `evidence/07/review.md`.
 - 덮는 스토리: 26.
 
 ## 08. 스킬 교체
