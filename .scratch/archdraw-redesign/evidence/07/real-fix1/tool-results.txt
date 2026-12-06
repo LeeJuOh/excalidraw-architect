@@ -1,0 +1,582 @@
+### ToolSearch {"query":"select:mcp__plugin_excalidraw-architect_archdraw__session_attach,mcp__plugin_excalidraw-architect_archdraw__get_resource,mcp__plugin_excalidraw-architect_archdraw__batch_create_elements,mcp__plugin_excalidraw-architect_archdraw__get_canvas_screenshot,mcp__plugin_excalidraw-architect_archdraw__describe_scene,mcp__plugin_excalidraw-architect_archdraw__create_element"}
+[tool_reference]
+[tool_reference]
+[tool_reference]
+[tool_reference]
+[tool_reference]
+[tool_reference]
+
+### mcp__plugin_excalidraw-architect_archdraw__session_attach {"key":"260114"}
+Attached to canvas session 260114 at http://127.0.0.1:58715 (project root /Users/leejuo/.t3/worktrees/excalidraw-architect/t3-a4e8ba6c-50168e36dde546bc/.scratch/archdraw-redesign/evidence/07/real-fix1/proj). Further tool calls draw there.
+
+### ListMcpResourcesTool {}
+[{"name":"canvas-guide","title":"Canvas drawing guide","uri":"guide://canvas","description":"Palette, sizing, coordinate formula, arrow binding and line notation for drawing on this canvas.","mimeType":"text/markdown","server":"plugin:excalidraw-architect:archdraw"},{"name":"references/canvas-ops.md","title":"Canvas operations","uri":"guide://references/canvas-ops.md","mimeType":"text/markdown","server":"plugin:excalidraw-architect:archdraw"},{"name":"references/routing-table.md","title":"Routing table","uri":"guide://references/routing-table.md","mimeType":"text/markdown","server":"plugin:excalidraw-architect:archdraw"},{"name":"references/saving.md","title":"Saving","uri":"guide://references/saving.md","mimeType":"text/markdown","server":"plugin:excalidraw-architect:archdraw"},{"name":"references/situations/api-behavior.md","title":"API behavior","uri":"guide://references/situations/api-behavior.md","mimeType":"text/markdown","server":"plugin:excalidraw-architect:archdraw"},{"name":"references/situations/authentication-and-authorization.md","title":"Authentication and authorization","uri":"guide://references/situations/authentication-and-authorization.md","mimeType":"text/markdown","server":"plugin:excalidraw-architect:archdraw"},{"name":"references/situations/business-process.md","title":"Business process","uri":"guide://references/situations/business-process.md","mimeType":"text/markdown","server":"plugin:excalidraw-architect:archdraw"},{"name":"references/situations/concurrency-and-locks.md","title":"Concurrency and locks","uri":"guide://references/situations/concurrency-and-locks.md","mimeType":"text/markdown","server":"plugin:excalidraw-architect:archdraw"},{"name":"references/situations/contract.md","title":"Contract","uri":"guide://references/situations/contract.md","mimeType":"text/markdown","server":"plugin:excalidraw-architect:archdraw"},{"name":"references/situations/cqrs.md","title":"CQRS","uri":"guide://references/situations/cqrs.md","mimeType":"text/markdown","server":"plugin:excalidraw-architect:archdraw"},{"name":"references/situations/data-flow-and-derived-data.md","title":"Data flow and derived data","uri":"guide://references/situations/data-flow-and-derived-data.md","mimeType":"text/markdown","server":"plugin:excalidraw-architect:archdraw"},{"name":"references/situations/data-model.md","title":"Data model","uri":"guide://references/situations/data-model.md","mimeType":"text/markdown","server":"plugin:excalidraw-architect:archdraw"},{"name":"references/situations/dependency-reach.md","title":"Dependency reach","uri":"guide://references/situations/dependency-reach.md","mimeType":"text/markdown","server":"plugin:excalidraw-architect:archdraw"},{"name":"references/situations/deployment-map.md","title":"Deployment map","uri":"guide://references/situations/deployment-map.md","mimeType":"text/markdown","server":"plugin:excalidraw-architect:archdraw"},{"name":"references/situations/deployment-pipeline.md","title":"Deployment pipeline","uri":"guide://references/situations/deployment-pipeline.md","mimeType":"text/markdown","server":"plugin:excalidraw-architect:archdraw"},{"name":"references/situations/entity-lifecycle.md","title":"Entity lifecycle","uri":"guide://references/situations/entity-lifecycle.md","mimeType":"text/markdown","server":"plugin:excalidraw-architect:archdraw"},{"name":"references/situations/event-sourcing.md","title":"Event sourcing","uri":"guide://references/situations/event-sourcing.md","mimeType":"text/markdown","server":"plugin:excalidraw-architect:archdraw"},{"name":"references/situations/event-topology.md","title":"Event topology","uri":"guide://references/situations/event-topology.md","mimeType":"text/markdown","server":"plugin:excalidraw-architect:archdraw"},{"name":"references/situations/incident-analysis.md","title":"Incident analysis","uri":"guide://references/situations/incident-analysis.md","mimeType":"text/markdown","server":"plugin:excalidraw-architect:archdraw"},{"name":"references/situations/incident-response-flow.md","title":"Incident response flow","uri":"guide://references/situations/incident-response-flow.md","mimeType":"text/markdown","server":"plugin:excalidraw-architect:archdraw"},{"name":"references/situations/migration.md","title":"Migration","uri":"guide://references/situations/migration.md","mimeType":"text/markdown","server":"plugin:excalidraw-architect:archdraw"},{"name":"references/situations/performance-bottleneck.md","title":"Performance bottleneck","uri":"guide://references/situations/performance-bottleneck.md","mimeType":"text/markdown","server":"plugin:excalidraw-architect:archdraw"},{"name":"references/situations/queue-and-batch-pipeline.md","title":"Queue and batch pipeline","uri":"guide://references/situations/queue-and-batch-pipeline.md","mimeType":"text/markdown","server":"plugin:excalidraw-architect:archdraw"},{"name":"references/situations/retry-and-branching.md","title":"Retry and branching","uri":"guide://references/situations/retry-and-branching.md","mimeType":"text/markdown","server":"plugin:excalidraw-architect:archdraw"},{"name":"references/situations/saga.md","title":"Saga","uri":"guide://references/situations/saga.md","mimeType":"text/markdown","server":"plugin:excalidraw-architect:archdraw"},{"name":"references/situations/storage-topology.md","title":"Storage topology","uri":"guide://references/situations/storage-topology.md","mimeType":"text/markdown","server":"plugin:excalidraw-architect:archdraw"},{"name":"references/situations/system-overview.md","title":"System overview","uri":"guide://references/situations/system-overview.md","mimeType":"text/markdown","server":"plugin:excalidraw-architect:archdraw"},{"name":"references/zoom-levels.md","title":"Zoom levels and evidence","uri":"guide://references/zoom-levels.md","mimeType":"text/markdown","server":"plugin:excalidraw-architect:archdraw"}]
+
+### ToolSearch {"query":"select:ReadMcpResourceTool"}
+[tool_reference]
+
+### ReadMcpResourceTool {"server":"plugin:excalidraw-architect:archdraw","uri":"guide://canvas"}
+{"contents":[{"uri":"guide://canvas","mimeType":"text/markdown","text":"# Canvas guide\n\nHow to place and style elements on the archdraw canvas. This file is the only\nsource for these values: the server reads it at startup, sends the section\nbelow as its MCP `instructions`, and serves the whole file as the resource\n`guide://canvas`. Essentials holds the rules every drawing needs; the sections\nafter it add detail and state each rule and value once, so nothing in\nEssentials is repeated below.\n\n<!-- instructions:start -->\n## Essentials\n\nBind every arrow between two shapes — pass `startElementId` / `endElementId`\nand let the server route it. Never compute arrow coordinates by hand. Boxes are 200x60. When you\ndraw a new diagram on empty canvas, give each node a (column, row) cell and\nplace it with `x = column * 320 + 40`, `y = row * 180 + 160`, measured from that\ndiagram's own top-left origin — one node per cell, one flow direction per\ndiagram. The rows above the first cell hold a title (`x = 40`, `y = 40`) and,\nunder it, a one-sentence gist that states the point of the diagram. Set\n`fillStyle: \"solid\"` on every filled shape and keep body text at 16px or larger.\nA store is a rectangle with `part: \"cylinder\"`, 200x80 with its `y` 10 less\nthan the boxes in its row so arrows stay level; a queue is a box with\n`part: \"queue\"`.\n\nPlace elements once. Do not do arithmetic in prose, do not re-inspect and nudge\ncoordinates after placing, and do not align or distribute a fresh diagram to\ntidy it up. When you add to a diagram that already exists, drop the formula and\nput the new element beside its neighbour at the same gaps; the user may have\nmoved things, and their placement wins.\n\nA box or an arrow carries its words in its own label, in two lines: what it is\nor does, then its kind and technology or its contract —\n`\"주문 알림\\nservice · order-api\"`, `\"결제 요청\\nPOST /payments\"`. A separate\ntext element stays behind when the user moves the box.\n\nColor marks change status and badges, nothing else. Dashed means asynchronous:\nthe sender does not wait for a reply, and the label says `async`. A\nrelationship you could not confirm in code stays solid, and its label gets the\nline `unknown: <what>`. The canvas adds each diagram's legend itself; never\ndraw one.\n\nDraw in this order: shapes with their labels, then arrows bound to them, then\nstandalone annotations.\n\nThe full guide — palette, sizing, marks, notation per diagram kind — is the\nresource `guide://canvas`.\n<!-- instructions:end -->\n\n## Placing a new diagram\n\nA canvas holds several diagrams side by side. Pick the origin of a new diagram\nclear of what is already on the canvas.\n\nA diagram reads from top to bottom:\n\n1. The title and the gist.\n2. One info line under the gist, 14px: the date and commit the diagram was\n   drawn from (`2026-12-04 · 3f1f574`), then `example: <situation>` or\n   `proposed` when either applies, joined by ` · `.\n3. The diagram itself.\n4. To its right, the list of badge reasons.\n5. Below it, the step notes first, then the contract cards.\n6. At the bottom, under a thin line, the legend.\n\nA box keeps its size whatever the label says. Do not size a box to its name —\nvariable widths force a per-column width pass and that is exactly the\narithmetic the cell formula exists to avoid. A name that does not fit wraps on\nthe first pass; widen that one box only after a screenshot shows it is\nunreadable. If the user asks for a wider box, resize that element and move only\nthe neighbours it now overlaps, by the gap.\n\nFormalising a user's sketch counts as adding to an existing diagram: follow the\nplacement that is already there.\n\nPast roughly twelve boxes, fold or split the diagram. Leave nothing out to stay\nunder the limit.\n\n## Labels\n\nEverything that has to stay with a box or an arrow goes in that element's\nlabel. A label is one text element, so its lines share one font and one color.\nFree text is for what belongs to no single element: the title, the gist, the\ninfo line, the badge list, the step notes, the legend, and the inside of a\ncard.\n\n- **Box.** Line 1 is a display name that says what the thing does. Line 2 is\n  `kind · technology or code name`: `DB · PostgreSQL`, `queue · Kafka`,\n  `service · order-api`, or just `external`. Outside a box, a code name goes\n  in parentheses after the display name: `주문 알림 (OrderEventPublisher)`.\n- **Arrow.** Line 1 says what the call does (`결제 요청`). Line 2 is the\n  contract name (`POST /payments`, `async · payment.paid`).\n- A change mark is the last word of line 1: `결제 승인 NEW`.\n- A step number starts line 1 (`1. 결제 요청`) and a contract number starts\n  line 2 (`① POST /payments`).\n- `unknown: <what>` and `no test: <what>` are the label's last line.\n- Only when the work spans repositories does a box get a third line,\n  `repo · <name>`. Then every box in that diagram is 200x80.\n\n## Sizes and text\n\n- Shapes other than nodes: at least 120x60.\n- Every shape has a label.\n- Font size: the title 22, the gist 16, small text 14 or more.\n- Font: Nunito (`fontFamily: \"nunito\"`) for names and prose, labels included;\n  the server fills it in when you leave `fontFamily` out. Code names, types\n  and contract fields in free text and in cards use the monospace font Comic\n  Shanns (`fontFamily: \"comic shanns\"`). Never use the fonts Excalidraw marks\n  old: Virgil, Helvetica, Cascadia.\n- Leave 20px of padding inside a shape around its text.\n- Same-role shapes keep identical dimensions.\n\n## Shapes\n\nA box's kind shows in its shape and its second line, never in its color.\n\n| Kind | Shape |\n|---|---|\n| Person | ellipse |\n| Our service, scheduler, job | box (`scheduler · cron` for something that starts a flow on a timer) |\n| External system | box filled `#e9ecef` |\n| Store | cylinder part |\n| Queue, topic | queue part: a box with three bars at its right end |\n\nAn ellipse means a person in every kind of diagram.\n\nA part is one element. Its id takes the label, the arrows, every update and\nthe delete, and its stroke and fill are given on it as on a box. The server\ndraws the cap or the bars as a locked line and redraws that line whenever the\npart changes, so the cap keeps its height when the user resizes the part.\nNever draw or address that line.\n\n## Colors\n\nEverything that is not changing is a white box (`#ffffff`) with a black 1px\nborder and black text (`#1e1e1e`) — whatever kind of thing it is, and whether\nit is a success or a failure path. To make one thing stand out, use a thicker\nline (`strokeWidth: 2`), not a color.\n\n| Use | Value |\n|---|---|\n| Ink: borders, labels, arrows | `#1e1e1e` |\n| Box fill | `#ffffff` |\n| External system fill | `#e9ecef` |\n| Group fill / border | `#f1f3f5` / `#ced4da` |\n| Group name | `#868e96` |\n| Info line, notes, badge list, legend text | `#495057` |\n| Response line (sequence), lifeline, thin rules | `#868e96`, `#adb5bd`, `#dee2e6` |\n\nThe changes and the badges below are the only other colors. When the user asks\nfor a color, choose one that is none of them. If the request clashes with their\nmeaning, say why in one line and offer another.\n\n### Change marks\n\nMark each element or field that changes; an unchanged one stays black. Do not\npick one status for a whole diagram.\n\n| Change | Stroke | Mark | Field row |\n|---|---|---|---|\n| Added | `#2f9e44` | `NEW` | `+` |\n| Changed | `#1971c2` | `CHANGED` | `~` |\n| Removed | `#e03131`, `strokeStyle: \"dashed\"`, `opacity: 60` | `REMOVED` | `−` |\n\nThese marks are fixed strings: write them exactly as shown, in English,\nwhatever language the conversation is in.\n\n- A box or an arrow takes the stroke of its change, and the mark ends the\n  first line of its label.\n- A removed element stays on the canvas, so the reader sees what goes away.\n  Excalidraw has no strikethrough; the color, the dash and `REMOVED` say it.\n- A changed type is written `old → new` (`amount: int → long`).\n- A design that is not in the code yet uses the same marks, and the info line\n  says `proposed` once for the whole diagram.\n\n### Badges\n\nA badge points the reader at something they must judge.\n\n| Badge | Meaning | Stroke | Fill |\n|---|---|---|---|\n| `AGENT` | You decided it; the user did not say | `#7048e8` | `#e5dbff` |\n| `RISK` | Costly if wrong or hard to undo; the user should check the code | `#e67700` | `#fff3bf` |\n| `DEFECT` | A defect you found while reading the code | `#c2255c` | `#ffdeeb` |\n\n- A badge is a 96x28 box with the badge as its 14px label, `AGENT · A`. The\n  letters run across the diagram (A, B, C), whatever the kind.\n- It sits on the top-right corner of the element it marks, with its bottom\n  edge on the element's top edge, and shares a `groupIds` entry with that\n  element so a drag moves both.\n- At most three badges on the diagram. The list to the right gives each badge\n  one line of reason, a fact the code shows. Badges past three go under a\n  heading \"others\" in the list, with their kind and where they are. A decision\n  of yours with no element in the diagram goes last, under \"not in the\n  diagram\", with `AGENT`.\n- `RISK` always applies to schemas and migrations, external interfaces,\n  authentication, stored state, actions that cannot be undone, and payment\n  and release paths; add others when you judge them risky.\n- One `AGENT` badge on the diagram covers domain groups you inferred.\n\n## Arrows\n\n- Each kind of diagram gives its arrows one meaning (the table under Notation\n  per diagram kind). The legend says it in one line.\n- An arrow between two boxes needs at least 80px of run, 120px when it carries\n  a label. The cell formula already allows for this.\n\n### Line notation\n\n| Relationship | Line | Label |\n|---|---|---|\n| The sender waits for the reply | solid | what it does, then the contract |\n| The sender does not wait (asynchronous) — to and from a queue too | dashed | what it does, then `async · <contract>` |\n| A line the diagram kind's standard draws dashed | dashed | the label says what it is (`implements`, `batch`, `no FK`) |\n| Not confirmed in code | solid | its usual label, then `unknown: <what>` |\n\n- Pick the line for each arrow by one question: does the sender wait for the\n  reply?\n- Every dashed arrow carries a label.\n- Never use a dashed line for a guess. A plan's line that is not in the code\n  yet stays solid and takes its change mark.\n- A removed element is dashed as well; its red stroke and `REMOVED` tell it\n  apart.\n- Arrowheads: `endArrowhead: \"arrow\"` unless the diagram kind says otherwise.\n\n## Marks\n\nThese are fixed strings too. Put one only where the user has to judge\nsomething; what you ran or read in the code carries no mark.\n\n| Mark | When | Where |\n|---|---|---|\n| `unknown: <what>` | A relationship you could not confirm in code | last line of that arrow's label; the line stays solid |\n| `example: <situation>` | A diagram with made-up values | the info line. A structure diagram never holds made-up values: draw the example as its own diagram |\n| `no test: <what>` | The user asked whether tests cover it, and the diagram shows implemented behavior | last line of the label of the transition or branch with no test |\n| `proposed` | A design not in the code yet | the info line |\n\n## Contracts\n\nA contract is the shape of something that crosses a boundary: an API, a message\ntopic, a table, a setting.\n\n- An unchanged contract shows only its name, on the arrow's second line.\n- A changed or added contract, or one the user asked about, shows its fields.\n  Its arrow says only the number and the name (`① POST /payments`), and its\n  card goes below the diagram.\n- A field shows its type. Add a value only where the type alone cannot decide\n  it — a unit, the allowed values — and only a value found in code, tests or\n  logs.\n\nA card is a white box with a black 1px border. A `#f1f3f5` band across its top\nholds the number, the name and a short type summary on the left\n(`① POST /payments`) and the kind (`API`, `topic`, `table`, `config`) on the\nright. Below come the sections `REQUEST` and `RESPONSE 200`, one field per row,\nin Comic Shanns. A field row starts with its change sign and takes its color.\nGive all of a card's elements one `groupIds` entry.\n\nA table or a setting is a table card. A row reads change sign, key chip (`PK`,\n`FK`, `UQ`), name, type; `type?` allows NULL. Fold the unchanged columns into\none row, `+ N unchanged columns`. A `CONSTRAINTS` section lists only the\nconstraints that change or that the reader needs to judge. The card is the same\nwhatever the store. Never put the DDL or the entity code on the canvas.\n\n## Groups\n\nA group is a `#f1f3f5` rounded box (`roundness: { \"type\": 3 }`) with a\n`#ced4da` border, drawn behind its members; its name is 14px `#868e96` text\ninside its top-left corner. What a group means depends on the kind of diagram:\na domain, a layer, a zone, a system boundary, a lane.\n\n## Step numbers\n\nWhen the user asks how something behaves, number the arrows (`1. 결제 요청`)\nand write one line per step, in order, under the diagram. A diagram that only\nanswers what the structure is has no step numbers. A step number is `1.`; a\ncontract number is `①`.\n\n## Legend\n\nUnder everything, a thin `#dee2e6` line, and under it one row: a short sample of\neach mark the diagram uses, followed by one or two words in free text, left to\nright. A line sample is a short `line` element in that line's style, never an\narrow. Only the marks this diagram uses. When the row is full, continue on a second row in\nthe same place.\n\n## Notation per diagram kind\n\n| Kind | Arrow means |\n|---|---|\n| Use case | who starts the job → the job |\n| System structure | where a request or a message goes |\n| Code structure | dependency: user → used |\n| Data model | no arrows; relationship lines |\n| Deployment | network path |\n| Sequence | where a request or a message goes |\n| Flow and branch | the next step |\n| State | a transition |\n| Timeline | none; the horizontal axis is time |\n| Data flow | where the data moves |\n| Concept | depends on the concept |\n| Work order | the earlier job must finish before the later one starts |\n\n- **Sequence.** Requests are black solid, responses `#868e96` solid,\n  asynchronous messages black dashed with `async`. Draw only three responses:\n  the last one back to the starter, one that causes a failure or a branch, and\n  one that returns a value a later step uses. Lifelines are thin `#adb5bd`\n  solid lines; nothing binds to a line, so messages are unbound horizontal\n  arrows between lifelines. A branch or a loop is a frame with its condition in words\n  (`condition: the payment provider approves`) — never `alt`, `opt` or `loop`.\n  No activation bars. The notes under the diagram hold only what the labels\n  could not say, such as transaction boundaries.\n- **State.** A state is a rounded box whose second line is the stored value\n  (`status = 'PAID'`). The start is a filled dot; a state with no way out has a\n  double border. A transition that can happen from any state is one line under\n  the diagram.\n- **Flow and branch.** A step is a box, a branch a diamond with a condition on\n  each outgoing arrow, at most three. The start is a filled dot, an end a\n  ringed dot. Two or more actors get lanes.\n- **Use case.** A job the system does for someone is a rounded box named with\n  a verb. No `include` or `extend`.\n- **Code structure.** The outer layer sits on top, so normal dependencies point\n  down. The label word and the arrowhead tell the relationships apart: calls\n  (solid, `arrow`), implements (dashed, `triangle_outline`), extends (solid,\n  `triangle_outline`), owns (solid, `startArrowhead: \"diamond\"` at the owner).\n  Only implements is dashed. List at most five public methods. A dependency\n  that breaks the layer rule gets a `DEFECT` badge.\n- **Data model.** Tables are table cards. A relationship line carries the\n  counts at both ends as crow's feet (`crowfoot_one`, `crowfoot_many`,\n  `crowfoot_one_or_many`) and its label is the delete rule. A reference the\n  database does not enforce is dashed and labelled `no FK`. A NOT NULL column\n  being added says in `CONSTRAINTS` how existing rows get a value.\n- **Deployment.** A zone is a group named `kind · name` (`subnet · private`).\n  A box's second line is `kind ×replicas · technology` (`pod ×3 · EKS`). An\n  arrow's second line is `protocol:port`. One diagram per environment. A\n  single point of failure gets a `RISK` badge.\n- **Timeline.** Time runs left to right. One lane per actor; a span is a bar,\n  an instant a dot. Working spans are white bars, waiting spans hatched\n  (`fillStyle: \"hachure\"`). Every bar states its length; made-up lengths mean\n  `example:` on the info line, measured ones get a source line. A changed bar\n  is drawn at its new place with the changed mark, and its old place stays on\n  the row below as removed.\n- **Data flow.** An arrow's first line is the data's name, its second line the\n  shape and sensitivity (`orders row · PII`). A batch move is dashed with\n  `batch`. No branches or loops.\n- **Concept.** No fixed shape: draw a shape that moves the way the concept\n  does, with the real names and values from the system.\n- **Work order.** A job is a box whose second line says where it changes code\n  (`order-service · OrderService`). Draw left to right: a job with nothing\n  before it goes in the leftmost column, and every other job goes one column\n  right of the rightmost job it waits for, so jobs in one column can run in\n  parallel. No arrow labels, no dates or durations. When the jobs form a\n  single chain, do not draw it; answer with a numbered list. Mark only what\n  changed since the plan the user last saw (`NEW`, `REMOVED`); no `proposed`.\n  How each job is checked stays in the plan's text.\n\n## Drawing order\n\nGroups go before the shapes they hold. The standalone annotations are the\ntitle, the gist, the info line, the badge list, the step notes, the cards and\nthe legend.\n"}]}
+
+### ReadMcpResourceTool {"server":"plugin:excalidraw-architect:archdraw","uri":"guide://references/situations/migration.md"}
+{"contents":[{"uri":"guide://references/situations/migration.md","mimeType":"text/markdown","text":"# Migration\n\n**Question:** Through which steps do we move from what we have to what we want,\nwhat reads and writes where at each step, and how far back can we roll?\n\n**Diagram:** **As many diagrams of the same type as there are steps, side by\nside.** Each one shows only that step's read and write paths, and the step name\nis the frame title. Most of these lines are not in code yet, so their evidence\ntag is `design`.\n\n**Required elements:** ① the list of steps and which one we are on ② read and\nwrite path per step — switching reads and switching writes are different steps\n③ the dual-write window ④ when the source of truth moves ⑤ how consistency is\nverified (*none confirmed* means a cutover with no verification) ⑥ the\nrollback window and its expiry condition ⑦ the cleanup step.\n\n**Routing exceptions:** the structure after it is all done → the matching\nstructure situation. Swapping a deployment unit → Deployment map; a deployment\nrollback is not a data rollback. A code interface change only → Contract. The\nstate today, with its sources and lineage → Data flow and derived data.\n"}]}
+
+### mcp__plugin_excalidraw-architect_archdraw__describe_scene {}
+The canvas is empty. No elements to describe.
+
+### Bash {"command":"git log --oneline -1 2>/dev/null; find . -type f -not -path './.git/*' | head -50; grep -rniE 'billing|payment' --exclude-dir=.git . | head -30","description":"List project files and search for billing/payment code"}
+1a3a280 Record the five CI commands and the reviewers' repros at e7b0937, the delete-scope fix found in review, and which records predate the first fix.
+
+### mcp__plugin_excalidraw-architect_archdraw__batch_create_elements {"elements":[{"type":"frame","id":"f_pay","name":"결제 경로 변경: payment-gateway 거치기","x":0,"y":0},{"type":"text","id":"t_title","frameId":"f_pay","x":40,"y":40,"fontSize":22,"strokeColor":"#1e1e1e","text":"결제 경로 변경: payment-gateway 거치기"},{"type":"text","id":"t_gist","frameId":"f_pay","x":40,"y":76,"fontSize":16,"strokeColor":"#1e1e1e","text":"order-api는 결제를 billing에 직접 보내지 않고, 새 payment-gateway를 거쳐 보낸다."},{"type":"text","id":"t_info","frameId":"f_pay","x":40,"y":104,"fontSize":14,"strokeColor":"#495057","text":"2026-12-06 · 1a3a280 · proposed"},{"type":"rectangle","id":"n_order","frameId":"f_pay","x":40,"y":160,"width":200,"height":60,"backgroundColor":"#ffffff","strokeColor":"#1e1e1e","strokeWidth":1,"text":"주문 API\nservice · order-api","evidence":{"tag":"design"}},{"type":"rectangle","id":"n_gw","frameId":"f_pay","x":360,"y":340,"width":200,"height":60,"backgroundColor":"#ffffff","strokeColor":"#2f9e44","strokeWidth":1,"text":"결제 게이트웨이 NEW\nservice · payment-gateway","evidence":{"tag":"design"}},{"type":"rectangle","id":"n_billing","frameId":"f_pay","x":680,"y":160,"width":200,"height":60,"backgroundColor":"#ffffff","strokeColor":"#1e1e1e","strokeWidth":1,"text":"청구\nservice · billing","evidence":{"tag":"design"}},{"type":"arrow","id":"a_old","frameId":"f_pay","x":240,"y":190,"startElementId":"n_order","endElementId":"n_billing","endArrowhead":"arrow","strokeColor":"#e03131","strokeStyle":"dashed","opacity":60,"text":"결제 직접 요청 REMOVED\nunknown: 계약 이름","evidence":{"tag":"design"}},{"type":"arrow","id":"a_new1","frameId":"f_pay","x":240,"y":220,"startElementId":"n_order","endElementId":"n_gw","endArrowhead":"arrow","strokeColor":"#2f9e44","text":"결제 요청 NEW\n계약: 미정","evidence":{"tag":"design"}},{"type":"arrow","id":"a_new2","frameId":"f_pay","x":560,"y":340,"startElementId":"n_gw","endElementId":"n_billing","endArrowhead":"arrow","strokeColor":"#2f9e44","text":"결제 전달 NEW\n계약: 미정","evidence":{"tag":"design"}},{"type":"rectangle","id":"b_risk","frameId":"f_pay","x":464,"y":312,"width":96,"height":28,"backgroundColor":"#fff3bf","strokeColor":"#e67700","fontSize":14,"text":"RISK · A"},{"type":"text","id":"t_badges","frameId":"f_pay","x":940,"y":160,"fontSize":14,"strokeColor":"#495057","text":"A · RISK: 결제 경로가 바뀐다.\n모든 결제 요청이 새 서비스를 한 번 더 거친다.\n이 프로젝트에 코드가 없어 확인하지 못했다."}]}
+Layout problems (4). Fix them, then check the canvas, before you show the drawing:
+- b_risk and n_gw overlap
+- the label of b_risk does not fit its box: the canvas grows the box or breaks a word mid-word
+- the label of n_gw does not fit its box: the canvas grows the box or breaks a word mid-word
+- arrow a_new2 passes through b_risk
+
+12 elements created successfully!
+
+{
+  "success": true,
+  "elements": [
+    {
+      "id": "f_pay",
+      "name": "결제 경로 변경: payment-gateway 거치기",
+      "type": "frame",
+      "x": 0,
+      "y": 0,
+      "createdAt": "2026-12-06T05:10:35.531Z",
+      "updatedAt": "2026-12-06T05:10:35.534Z",
+      "version": 2,
+      "width": 1231,
+      "height": 530
+    },
+    {
+      "id": "t_title",
+      "type": "text",
+      "x": 40,
+      "y": 40,
+      "strokeColor": "#1e1e1e",
+      "text": "결제 경로 변경: payment-gateway 거치기",
+      "fontSize": 22,
+      "fontFamily": 6,
+      "frameId": "f_pay",
+      "createdAt": "2026-12-06T05:10:35.531Z",
+      "updatedAt": "2026-12-06T05:10:35.531Z",
+      "version": 1
+    },
+    {
+      "id": "t_gist",
+      "type": "text",
+      "x": 40,
+      "y": 76,
+      "strokeColor": "#1e1e1e",
+      "text": "order-api는 결제를 billing에 직접 보내지 않고, 새 payment-gateway를 거쳐 보낸다.",
+      "fontSize": 16,
+      "fontFamily": 6,
+      "frameId": "f_pay",
+      "createdAt": "2026-12-06T05:10:35.531Z",
+      "updatedAt": "2026-12-06T05:10:35.531Z",
+      "version": 1
+    },
+    {
+      "id": "t_info",
+      "type": "text",
+      "x": 40,
+      "y": 104,
+      "strokeColor": "#495057",
+      "text": "2026-12-06 · 1a3a280 · proposed",
+      "fontSize": 14,
+      "fontFamily": 6,
+      "frameId": "f_pay",
+      "createdAt": "2026-12-06T05:10:35.531Z",
+      "updatedAt": "2026-12-06T05:10:35.531Z",
+      "version": 1
+    },
+    {
+      "id": "n_order",
+      "type": "rectangle",
+      "x": 40,
+      "y": 160,
+      "width": 200,
+      "height": 60,
+      "backgroundColor": "#ffffff",
+      "strokeColor": "#1e1e1e",
+      "strokeWidth": 1,
+      "label": {
+        "text": "주문 API\nservice · order-api",
+        "fontFamily": 6,
+        "fontSize": 16
+      },
+      "frameId": "f_pay",
+      "evidence": {
+        "tag": "design"
+      },
+      "createdAt": "2026-12-06T05:10:35.531Z",
+      "updatedAt": "2026-12-06T05:10:35.531Z",
+      "version": 1
+    },
+    {
+      "id": "n_gw",
+      "type": "rectangle",
+      "x": 360,
+      "y": 340,
+      "width": 200,
+      "height": 60,
+      "backgroundColor": "#ffffff",
+      "strokeColor": "#2f9e44",
+      "strokeWidth": 1,
+      "label": {
+        "text": "결제 게이트웨이 NEW\nservice · payment-gateway",
+        "fontFamily": 6,
+        "fontSize": 16
+      },
+      "frameId": "f_pay",
+      "evidence": {
+        "tag": "design"
+      },
+      "createdAt": "2026-12-06T05:10:35.531Z",
+      "updatedAt": "2026-12-06T05:10:35.531Z",
+      "version": 1
+    },
+    {
+      "id": "n_billing",
+      "type": "rectangle",
+      "x": 680,
+      "y": 160,
+      "width": 200,
+      "height": 60,
+      "backgroundColor": "#ffffff",
+      "strokeColor": "#1e1e1e",
+      "strokeWidth": 1,
+      "label": {
+        "text": "청구\nservice · billing",
+        "fontFamily": 6,
+        "fontSize": 16
+      },
+      "frameId": "f_pay",
+      "evidence": {
+        "tag": "design"
+      },
+      "createdAt": "2026-12-06T05:10:35.531Z",
+      "updatedAt": "2026-12-06T05:10:35.531Z",
+      "version": 1
+    },
+    {
+      "id": "a_old",
+      "type": "arrow",
+      "x": 248,
+      "y": 190,
+      "strokeColor": "#e03131",
+      "strokeStyle": "dashed",
+      "opacity": 60,
+      "label": {
+        "text": "결제 직접 요청 REMOVED\nunknown: 계약 이름",
+        "fontFamily": 6,
+        "fontSize": 14
+      },
+      "frameId": "f_pay",
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          424,
+          0
+        ]
+      ],
+      "start": {
+        "id": "n_order"
+      },
+      "end": {
+        "id": "n_billing"
+      },
+      "endArrowhead": "arrow",
+      "evidence": {
+        "tag": "design"
+      },
+      "createdAt": "2026-12-06T05:10:35.532Z",
+      "updatedAt": "2026-12-06T05:10:35.532Z",
+      "version": 1
+    },
+    {
+      "id": "a_new1",
+      "type": "arrow",
+      "x": 200.30593763032974,
+      "y": 223.92208991706048,
+      "strokeColor": "#2f9e44",
+      "label": {
+        "text": "결제 요청 NEW\n계약: 미정",
+        "fontFamily": 6,
+        "fontSize": 14
+      },
+      "frameId": "f_pay",
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          199.38812473934055,
+          112.15582016587905
+        ]
+      ],
+      "start": {
+        "id": "n_order"
+      },
+      "end": {
+        "id": "n_gw"
+      },
+      "endArrowhead": "arrow",
+      "evidence": {
+        "tag": "design"
+      },
+      "createdAt": "2026-12-06T05:10:35.532Z",
+      "updatedAt": "2026-12-06T05:10:35.532Z",
+      "version": 1
+    },
+    {
+      "id": "a_new2",
+      "type": "arrow",
+      "x": 520.3059376303298,
+      "y": 336.0779100829395,
+      "strokeColor": "#2f9e44",
+      "label": {
+        "text": "결제 전달 NEW\n계약: 미정",
+        "fontFamily": 6,
+        "fontSize": 14
+      },
+      "frameId": "f_pay",
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          199.38812473934047,
+          -112.15582016587905
+        ]
+      ],
+      "start": {
+        "id": "n_gw"
+      },
+      "end": {
+        "id": "n_billing"
+      },
+      "endArrowhead": "arrow",
+      "evidence": {
+        "tag": "design"
+      },
+      "createdAt": "2026-12-06T05:10:35.532Z",
+      "updatedAt": "2026-12-06T05:10:35.532Z",
+      "version": 1
+    },
+    {
+      "id": "b_risk",
+      "type": "rectangle",
+      "x": 464,
+      "y": 312,
+      "width": 96,
+      "height": 28,
+      "backgroundColor": "#fff3bf",
+      "strokeColor": "#e67700",
+      "label": {
+        "text": "RISK · A",
+        "fontFamily": 6,
+        "fontSize": 14
+      },
+      "fontSize": 14,
+      "frameId": "f_pay",
+      "createdAt": "2026-12-06T05:10:35.532Z",
+      "updatedAt": "2026-12-06T05:10:35.532Z",
+      "version": 1
+    },
+    {
+      "id": "t_badges",
+      "type": "text",
+      "x": 940,
+      "y": 160,
+      "strokeColor": "#495057",
+      "text": "A · RISK: 결제 경로가 바뀐다.\n모든 결제 요청이 새 서비스를 한 번 더 거친다.\n이 프로젝트에 코드가 없어 확인하지 못했다.",
+      "fontSize": 14,
+      "fontFamily": 6,
+      "frameId": "f_pay",
+      "createdAt": "2026-12-06T05:10:35.532Z",
+      "updatedAt": "2026-12-06T05:10:35.532Z",
+      "version": 1
+    }
+  ],
+  "count": 12,
+  "syncedToCanvas": true,
+  "layoutProblems": [
+    {
+      "kind": "overlap",
+      "ids": [
+        "b_risk",
+        "n_gw"
+      ]
+    },
+    {
+      "kind": "label_overflow",
+      "id": "b_risk"
+    },
+    {
+      "kind": "label_overflow",
+      "id": "n_gw"
+    },
+    {
+      "kind": "arrow_through_shape",
+      "arrowId": "a_new2",
+      "shapeId": "b_risk"
+    }
+  ]
+}
+
+✅ All elements synced to canvas
+
+### ToolSearch {"query":"select:mcp__plugin_excalidraw-architect_archdraw__update_element,mcp__plugin_excalidraw-architect_archdraw__group_elements"}
+[tool_reference]
+[tool_reference]
+
+### mcp__plugin_excalidraw-architect_archdraw__update_element {"id":"n_gw","x":360,"y":160,"width":240}
+Layout problems (6). Fix them, then check the canvas, before you show the drawing:
+- the label of arrow a_new2 overlaps n_billing
+- the label of arrow a_new2 overlaps n_gw
+- the label of arrow a_old overlaps n_gw
+- arrow a_old passes through n_gw
+- arrow a_old crosses the text of a_new1
+- arrow a_old crosses the text of a_new2
+
+Element updated successfully!
+
+{
+  "id": "n_gw",
+  "type": "rectangle",
+  "x": 360,
+  "y": 160,
+  "width": 240,
+  "height": 60,
+  "backgroundColor": "#ffffff",
+  "strokeColor": "#2f9e44",
+  "strokeWidth": 1,
+  "label": {
+    "text": "결제 게이트웨이 NEW\nservice · payment-gateway",
+    "fontFamily": 6,
+    "fontSize": 16
+  },
+  "frameId": "f_pay",
+  "evidence": {
+    "tag": "design"
+  },
+  "createdAt": "2026-12-06T05:10:35.531Z",
+  "updatedAt": "2026-12-06T05:10:55.850Z",
+  "version": 2
+}
+
+✅ Synced to canvas
+
+### mcp__plugin_excalidraw-architect_archdraw__update_element {"id":"n_order","y":340}
+Element updated successfully!
+
+{
+  "id": "n_order",
+  "type": "rectangle",
+  "x": 40,
+  "y": 340,
+  "width": 200,
+  "height": 60,
+  "backgroundColor": "#ffffff",
+  "strokeColor": "#1e1e1e",
+  "strokeWidth": 1,
+  "label": {
+    "text": "주문 API\nservice · order-api",
+    "fontFamily": 6,
+    "fontSize": 16
+  },
+  "frameId": "f_pay",
+  "evidence": {
+    "tag": "design"
+  },
+  "createdAt": "2026-12-06T05:10:35.531Z",
+  "updatedAt": "2026-12-06T05:10:56.399Z",
+  "version": 2
+}
+
+✅ Synced to canvas
+
+### mcp__plugin_excalidraw-architect_archdraw__update_element {"id":"n_billing","y":340}
+Element updated successfully!
+
+{
+  "id": "n_billing",
+  "type": "rectangle",
+  "x": 680,
+  "y": 340,
+  "width": 200,
+  "height": 60,
+  "backgroundColor": "#ffffff",
+  "strokeColor": "#1e1e1e",
+  "strokeWidth": 1,
+  "label": {
+    "text": "청구\nservice · billing",
+    "fontFamily": 6,
+    "fontSize": 16
+  },
+  "frameId": "f_pay",
+  "evidence": {
+    "tag": "design"
+  },
+  "createdAt": "2026-12-06T05:10:35.531Z",
+  "updatedAt": "2026-12-06T05:10:56.998Z",
+  "version": 2
+}
+
+✅ Synced to canvas
+
+### mcp__plugin_excalidraw-architect_archdraw__update_element {"id":"b_risk","x":480,"y":124,"width":120,"height":36}
+Element updated successfully!
+
+{
+  "id": "b_risk",
+  "type": "rectangle",
+  "x": 480,
+  "y": 124,
+  "width": 120,
+  "height": 36,
+  "backgroundColor": "#fff3bf",
+  "strokeColor": "#e67700",
+  "label": {
+    "text": "RISK · A",
+    "fontFamily": 6,
+    "fontSize": 14
+  },
+  "fontSize": 14,
+  "frameId": "f_pay",
+  "createdAt": "2026-12-06T05:10:35.532Z",
+  "updatedAt": "2026-12-06T05:10:57.705Z",
+  "version": 2
+}
+
+✅ Synced to canvas
+
+### mcp__plugin_excalidraw-architect_archdraw__group_elements {"elementIds":["b_risk","n_gw"]}
+{
+  "groupId": "mxbdviy7ddr47k1n9iu",
+  "elementIds": [
+    "b_risk",
+    "n_gw"
+  ],
+  "successCount": 2
+}
+
+### mcp__plugin_excalidraw-architect_archdraw__get_canvas_screenshot {}
+[image]
+[Image: source: /Users/leejuo/.claude/projects/-Users-leejuo--t3-worktrees-excalidraw-architect-t3-a4e8ba6c-50168e36dde546bc--scratch-archdraw-redesign-evidence-07-real-fix1-proj/ed3bd584-493e-4ff7-ba04-380747ed00b4/tool-results/mcp-plugin_excalidraw-architect_archdraw-blob-1796533866066-2c3w3y.png]
+Canvas screenshot captured. This is what the diagram currently looks like.
+{"drawings":[{"id":"f_pay","name":"결제 경로 변경: payment-gateway 거치기","state":"unsaved"}],"snapshot":null}
+
+### mcp__plugin_excalidraw-architect_archdraw__update_element {"id":"n_gw","width":280}
+Element updated successfully!
+
+{
+  "id": "n_gw",
+  "type": "rectangle",
+  "x": 360,
+  "y": 160,
+  "width": 280,
+  "height": 60,
+  "backgroundColor": "#ffffff",
+  "strokeColor": "#2f9e44",
+  "strokeWidth": 1,
+  "label": {
+    "text": "결제 게이트웨이 NEW\nservice · payment-gateway",
+    "fontFamily": 6,
+    "fontSize": 16
+  },
+  "frameId": "f_pay",
+  "evidence": {
+    "tag": "design"
+  },
+  "createdAt": "2026-12-06T05:10:35.531Z",
+  "updatedAt": "2026-12-06T05:11:11.635Z",
+  "version": 4,
+  "groupIds": [
+    "mxbdviy7ddr47k1n9iu"
+  ]
+}
+
+✅ Synced to canvas
+
+### mcp__plugin_excalidraw-architect_archdraw__update_element {"id":"b_risk","x":520}
+Element updated successfully!
+
+{
+  "id": "b_risk",
+  "type": "rectangle",
+  "x": 520,
+  "y": 124,
+  "width": 120,
+  "height": 36,
+  "backgroundColor": "#fff3bf",
+  "strokeColor": "#e67700",
+  "label": {
+    "text": "RISK · A",
+    "fontFamily": 6,
+    "fontSize": 14
+  },
+  "fontSize": 14,
+  "frameId": "f_pay",
+  "createdAt": "2026-12-06T05:10:35.532Z",
+  "updatedAt": "2026-12-06T05:11:11.910Z",
+  "version": 4,
+  "groupIds": [
+    "mxbdviy7ddr47k1n9iu"
+  ]
+}
+
+✅ Synced to canvas
+
+### mcp__plugin_excalidraw-architect_archdraw__get_canvas_screenshot {}
+[image]
+[Image: source: /Users/leejuo/.claude/projects/-Users-leejuo--t3-worktrees-excalidraw-architect-t3-a4e8ba6c-50168e36dde546bc--scratch-archdraw-redesign-evidence-07-real-fix1-proj/ed3bd584-493e-4ff7-ba04-380747ed00b4/tool-results/mcp-plugin_excalidraw-architect_archdraw-blob-1796533878443-43mfrd.png]
+Canvas screenshot captured. This is what the diagram currently looks like.
+{"drawings":[{"id":"f_pay","name":"결제 경로 변경: payment-gateway 거치기","state":"unsaved"}],"snapshot":null}
+
+### mcp__plugin_excalidraw-architect_archdraw__update_element {"id":"n_gw","text":"결제 게이트웨이 NEW\nservice · payment-gateway"}
+Element updated successfully!
+
+{
+  "id": "n_gw",
+  "type": "rectangle",
+  "x": 360,
+  "y": 160,
+  "width": 280,
+  "height": 60,
+  "backgroundColor": "#ffffff",
+  "strokeColor": "#2f9e44",
+  "strokeWidth": 1,
+  "label": {
+    "text": "결제 게이트웨이 NEW\nservice · payment-gateway",
+    "fontFamily": 6,
+    "fontSize": 16
+  },
+  "frameId": "f_pay",
+  "evidence": {
+    "tag": "design"
+  },
+  "createdAt": "2026-12-06T05:10:35.531Z",
+  "updatedAt": "2026-12-06T05:11:22.542Z",
+  "version": 5,
+  "groupIds": [
+    "mxbdviy7ddr47k1n9iu"
+  ]
+}
+
+✅ Synced to canvas
+
+### mcp__plugin_excalidraw-architect_archdraw__get_canvas_screenshot {}
+[image]
+[Image: source: /Users/leejuo/.claude/projects/-Users-leejuo--t3-worktrees-excalidraw-architect-t3-a4e8ba6c-50168e36dde546bc--scratch-archdraw-redesign-evidence-07-real-fix1-proj/ed3bd584-493e-4ff7-ba04-380747ed00b4/tool-results/mcp-plugin_excalidraw-architect_archdraw-blob-1796533887839-wjv5x3.png]
+Canvas screenshot captured. This is what the diagram currently looks like.
+{"drawings":[{"id":"f_pay","name":"결제 경로 변경: payment-gateway 거치기","state":"unsaved"}],"snapshot":null}

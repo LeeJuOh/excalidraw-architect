@@ -1,0 +1,1 @@
+archdraw 캔버스 세션 260114에 session_attach로 붙어. 새 세션은 만들지 마. 브라우저 탭은 이미 열려 있어. "order-api가 결제를 직접 billing에 보내던 것을, 새 payment-gateway 서비스를 거쳐 보내도록 바꾼다"를 변경 그림으로 그려 줘. 그림은 frame 하나 안에 그리고, 결제 경로에 RISK 배지를 하나 붙여. 다 그리면 get_canvas_screenshot으로 캔버스를 보고 끝내.
