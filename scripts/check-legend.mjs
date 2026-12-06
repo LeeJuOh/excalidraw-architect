@@ -498,6 +498,22 @@ async function aDashedArrowLabelledWithSpacesHasNoEntry() {
   assert.deepEqual(legend(await all(), 'f'), [], 'a dashed arrow labelled with spaces only has no entry');
 }
 
+// The tab wraps a long first line in `text` and keeps the line in
+// `originalText`. A copy through a file keeps the mark that ends the line.
+async function aCopyThroughAFileKeepsAWrappedMark() {
+  await mcp.callOk('batch_create_elements', { elements: newAndAsync() });
+  await sync(inTabForm(await all()), []);
+  const label = (await all()).find(el => el.containerId === 'f-orders');
+  assert.equal(label.text.split('\n')[0], '주문', 'the tab wrapped the first line');
+  await mcp.callOk('export_scene', { filePath: 'wrapped.excalidraw' });
+  const saved = JSON.parse(fs.readFileSync(join(project, 'wrapped.excalidraw'), 'utf-8')).elements;
+  assert.equal(saved.find(el => el.id === label.id).originalText, label.originalText, 'the file keeps the line as written');
+  await mcp.callOk('import_scene', { filePath: 'wrapped.excalidraw' });
+  const elements = await all();
+  const copy = elements.find(el => el.type === 'frame' && el.id !== 'f');
+  assert.deepEqual(entries(elements, copy.id), ['new', 'async']);
+}
+
 const cases = [
   ['a drawing\'s legend lists only the marks it uses', aDrawingsLegendListsOnlyTheMarksItUses],
   ['a sync that deletes the async arrow drops its entry', aSyncThatDeletesTheAsyncArrowDropsItsEntry],
@@ -512,7 +528,8 @@ const cases = [
   ['the agent\'s writes refit the legend', theAgentsWritesRefitTheLegend],
   ['duplicate, restore and import keep one legend per drawing', copiesRestoresAndImportsKeepOneLegendPerDrawing],
   ['a contract number before async still says async', aContractNumberBeforeAsyncStillSaysAsync],
-  ['a dashed arrow labelled with spaces has no entry', aDashedArrowLabelledWithSpacesHasNoEntry]
+  ['a dashed arrow labelled with spaces has no entry', aDashedArrowLabelledWithSpacesHasNoEntry],
+  ['a copy through a file keeps a wrapped mark', aCopyThroughAFileKeepsAWrappedMark]
 ];
 // LEGEND_CASES=<substring> runs only the cases whose name contains it.
 const only = process.env.LEGEND_CASES;

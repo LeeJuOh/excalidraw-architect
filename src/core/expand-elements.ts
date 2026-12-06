@@ -113,7 +113,8 @@ export function expandElementsForExport(
     // Standalone text elements: keep text directly
     if (el.type === 'text') {
       base.text = text ?? '';
-      base.originalText = text ?? '';
+      // A label the tab wrapped keeps its lines as written in originalText.
+      base.originalText = rest.originalText ?? text ?? '';
       base.fontSize = rest.fontSize ?? DEFAULT_FONT_SIZE;
       // Agent-created text often has no dimensions (server stores null);
       // third-party consumers clip width-less text, so estimate it the same

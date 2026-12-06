@@ -1,0 +1,12 @@
+not ok - a copy through a file keeps a wrapped mark
+  AssertionError [ERR_ASSERTION]: the file keeps the line as written
+  + actual - expected
+  
+  + '주문\n알림 NEW\nservice · order-api'
+  - '주문 알림 NEW\nservice · order-api'
+       ^
+  
+      at aCopyThroughAFileKeepsAWrappedMark (file:///Users/leejuo/.t3/worktrees/excalidraw-architect/t3-a4e8ba6c-50168e36dde546bc/scripts/check-legend.mjs:510:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async file:///Users/leejuo/.t3/worktrees/excalidraw-architect/t3-a4e8ba6c-50168e36dde546bc/scripts/check-legend.mjs:543:7
+1 legend check(s) failed
