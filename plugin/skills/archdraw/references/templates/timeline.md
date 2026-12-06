@@ -16,12 +16,12 @@ Who holds what for how long, and who waits for whom?
 - Draw it as the **Timeline** entry under "Notation per diagram kind" in
   `guide://canvas` says: one lane per actor, working and waiting bars, and
   how a changed bar keeps its old place.
-- Time runs left to right; there are no arrows except to show who waits for
-  whom.
+- Time runs left to right and there are no arrows: who waits for whom shows
+  as a waiting bar beside the bar it waits for.
 - Lengths come from logs, traces or measurements, with a source line. Made-up
   lengths take the made-up-values mark on the info line (guide, "Marks").
 - For an incident, every event carries its time and the `log` evidence tag
-  (`references/canvas-ops.md`, "Evidence").
+  (`../canvas-ops.md`, "Evidence").
 
 ## Limits
 

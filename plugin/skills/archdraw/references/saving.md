@@ -59,7 +59,7 @@ state other than saved: unsaved, modified since save, or file missing.
 - The user asks to delete a drawing: if it is not saved, ask once whether to
   save it first. If it is saved, delete it without asking.
 - The user says they are done: if some drawing is not saved, ask once whether
-  to save, then call `session_end` (`session end`).
+  to save, then call `session_end` (`session end <key>`).
 - The user asks to end a canvas session you are not attached to: you cannot
   see its screenshot, so read `unsaved` and `modified` for that key in
   `session_list` (`session list`). If either is above 0, or is `null` (the

@@ -46,7 +46,8 @@ Customer      Order API       Payment API        PG          paid queue
    │             │───────────────▶│ 3. approve    │               │
    │             │                │──────────────▶│               │
    │             │                │◀── approved ──│               │
-   │             │                │ 4. publish (async)            │
+   │             │                │ 4. publish                    │
+   │             │                │ async · payment.paid          │
    │             │                │- - - - - - - - - - - - - - - ▶│
    │◀─ 201 ──────│                │               │               │
 notes: 2 and the order write share one transaction.

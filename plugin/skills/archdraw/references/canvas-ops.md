@@ -48,7 +48,7 @@ because the MCP process stays attached to one canvas session.
 | List snapshots | — | `snapshot list` |
 | Clear the canvas (user's word only) | `clear_canvas` | `clear --yes` |
 | Mermaid onto the canvas | `create_from_mermaid` | `mermaid` |
-| Open a canvas session (first turn) | `session_start` with `projectPath` | `session start --project <path>` |
+| Open a canvas session (when you first draw) | `session_start` with `projectPath` | `session start --project <path>` |
 | List canvas sessions | `session_list` | `session list` |
 | Switch to another live canvas session | `session_attach` | — (pass its key as `--session`) |
 | End a canvas session | `session_end` (no key: yours) | `session end <key>` |
@@ -63,8 +63,9 @@ Both interfaces take the same agent-friendly shape and normalise it:
   `guide://canvas` requires.
 - **Custom ids** — give shapes your own `"id"` (`"auth-svc"`) so you can bind
   arrows to them in the same call and update them later.
-- **Frame (one diagram)** — `{"id": "order-flow", "type": "frame", "name":
-  "<the question this diagram answers>"}`, and every element of the diagram
+- **Frame (one diagram)** — `{"id": "order-flow", "type": "frame", "x": 0,
+  "y": 0, "name": "<the question this diagram answers>"}` with its own top-left
+  corner as `x`, `y`, and every element of the diagram
   carries `"frameId": "order-flow"`. Send the frame with its children in one
   batch; without `width`/`height` it takes their range plus 40. The server
   grows the frame when a child lands outside it, moves the children when the
@@ -120,7 +121,9 @@ answered with the scene rather than a file, or the `elements` resource.
 `get_element` and `query_elements` do not count, because the user may have
 moved another element of that drawing. Your own writes count for what they
 wrote. After a refusal, read the drawing again, then redo your change on top
-of the user's.
+of the user's. `clear_canvas` is never refused, and `restore_snapshot` looks only
+at the drawings its snapshot holds: both can remove what the user changed, so
+call them only when the user asked.
 
 ## Refining what is already there
 
@@ -137,8 +140,9 @@ of the user's.
 ## Diagram references
 
 A box that zooms into another diagram carries the target in its `link` field
-as `?element=<target frame id>`. To navigate, read that value and move the
-viewport to the frame it names. The reference is by id, not by frame name, so
+as `?element=<target frame id>`. To navigate, read that value (the `elements`
+resource shows it; `describe_scene` does not) and move the viewport to the
+frame it names. The reference is by id, not by frame name, so
 it survives renaming and copying.
 
 When the user asks to see the inside of something, look for that diagram on
@@ -192,7 +196,7 @@ Call the shim as `scripts/archdraw <command>`; it finds its own folder, so any
 working directory works. The shim fetches the server by itself on first use —
 there is no separate install step.
 
-On the first turn, run `session start --project <path>` with the absolute path
+When you first draw, run `session start --project <path>` with the absolute path
 of the project you are working in. The path is required: guessing the project
 from a working directory can be wrong without any error. The result gives the
 session key, the URL and the project root (the git root at or above the path).
@@ -248,4 +252,3 @@ required.
   an optional zoom factor).
 - **An arrow did not connect.** Verify the ids: `startElementId` and
   `endElementId` must match elements that exist.
-- **An element will not update.** It may be locked — unlock it first.
