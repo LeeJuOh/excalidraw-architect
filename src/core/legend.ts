@@ -142,6 +142,10 @@ export function legendOf(el: Pick<ServerElement, 'customData'>): string | undefi
   return typeof of === 'string' ? of : undefined;
 }
 
+// The ids the legend gives its elements (legendId, wordsId, sampleId),
+// whether or not the legend has one now.
+export const isLegendId = (id: string): boolean => /~legend(?:~[a-z-]+(?:~sample)?)?$/.test(id);
+
 const isLine = (type: string): boolean => type === 'arrow' || type === 'line';
 
 const lineCount = (text: string | undefined): number => {
@@ -259,7 +263,7 @@ function readDrawings(elements: Iterable<ServerElement>, get: Lookup, scope?: Re
     }
     if (el.type === 'text' && el.containerId) {
       const box = get(el.containerId);
-      if (box && !box.isDeleted) {
+      if (box && !box.isDeleted && legendOf(box) === undefined) {
         if (read(box.frameId)) {
           const own = drawing(box.frameId);
           own.marks |= marksOf(carrierOf(box.type), box.strokeStyle === 'dashed', el.originalText ?? el.text);
@@ -269,7 +273,8 @@ function readDrawings(elements: Iterable<ServerElement>, get: Lookup, scope?: Re
           }
         }
       }
-      // A label whose box or arrow is gone labels nothing: the tab detaches it.
+      // A label whose box or arrow is gone labels nothing: the tab detaches
+      // it. One on a legend element is not the drawing's.
       continue;
     }
     if (!read(el.frameId)) continue;

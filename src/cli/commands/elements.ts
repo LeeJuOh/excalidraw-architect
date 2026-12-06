@@ -169,9 +169,8 @@ export async function query(argv: string[]): Promise<void> {
     queryParams.set('y_max', String(yMax));
   }
 
-  let results = queryParams.size > 0
-    ? await searchElements(queryParams)
-    : await getElements();
+  // The search endpoint, with or without filters, leaves out the legend.
+  let results = await searchElements(queryParams);
 
   // key=value / nested / typed predicates filter client-side. Each k=v pair
   // matches on the coerced value (`locked=true` → boolean) OR the raw string

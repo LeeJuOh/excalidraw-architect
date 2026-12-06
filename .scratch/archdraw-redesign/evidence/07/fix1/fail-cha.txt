@@ -1,0 +1,42 @@
+not ok - the agent works around the legend
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      'f-orders',
+      'f-billing',
+  +   'f~legend~new~sample'
+    ]
+  
+      at theAgentWorksAroundTheLegend (file:///Users/leejuo/.t3/worktrees/excalidraw-architect/t3-a4e8ba6c-50168e36dde546bc/scripts/check-legend.mjs:403:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async file:///Users/leejuo/.t3/worktrees/excalidraw-architect/t3-a4e8ba6c-50168e36dde546bc/scripts/check-legend.mjs:812:7
+1 legend check(s) failed
+not ok - the agent cannot write to the legend
+  AssertionError [ERR_ASSERTION]: change a sample is refused: Element updated successfully!
+  
+  {
+    "createdAt": "2026-12-06T04:01:35.466Z",
+    "id": "f~legend~new~sample",
+    "x": 40,
+    "y": 239,
+    "angle": 0,
+    "frameId": "f"
+  
+  false !== true
+  
+1 legend check(s) failed
+not ok - a text bound to a legend element is no mark
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      'new',
+      'async',
+  +   'risk'
+    ]
+  
+      at aTextBoundToALegendElementIsNoMark (file:///Users/leejuo/.t3/worktrees/excalidraw-architect/t3-a4e8ba6c-50168e36dde546bc/scripts/check-legend.mjs:453:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async file:///Users/leejuo/.t3/worktrees/excalidraw-architect/t3-a4e8ba6c-50168e36dde546bc/scripts/check-legend.mjs:812:7
+1 legend check(s) failed

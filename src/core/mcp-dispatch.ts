@@ -39,6 +39,7 @@ import {
 import { buildSceneFile, importScene, writeOutputFile } from './scene-io.js';
 import { wrapSceneAsObsidianMd } from './obsidian-md.js';
 import { describeScene } from './describe.js';
+import { legendOf } from './legend.js';
 import { PART_KINDS } from './parts.js';
 import { describeStaleEvidence } from './evidence.js';
 import { describeLayoutProblems } from './layout-check.js';
@@ -275,7 +276,8 @@ export async function callExcalidrawTool(
               // Get elements from HTTP server
               const { elements, revisions } = await getElementsWithRevisions();
               rememberRevisions(revisions);
-              result = { elements };
+              // The canvas draws the legend; the agent never writes it.
+              result = { elements: elements.filter(el => legendOf(el) === undefined) };
             } catch (error) {
               throw new Error(`Failed to get elements: ${(error as Error).message}`);
             }

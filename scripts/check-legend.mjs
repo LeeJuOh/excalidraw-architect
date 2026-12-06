@@ -392,19 +392,65 @@ async function theSameSceneSyncedTwiceChangesNothingTheSecondTime() {
   assert.deepEqual(rewritten.map(el => el.id), [], 'the server rewrote no legend element');
 }
 
-// The agent sees the drawing without the legend, and the legend comes back
-// after the agent changes or deletes a piece of it, like a part's line.
+// The agent sees the drawing without the legend: describe, query, the
+// elements resource and the CLI's query leave it out.
 async function theAgentWorksAroundTheLegend() {
   await mcp.callOk('batch_create_elements', { elements: newAndAsync() });
   const scene = await mcp.callOk('describe_scene');
   assert.doesNotMatch(scene, /~legend/, 'describe does not show the legend');
   assert.match(scene, /Total elements: 4\b/, 'nor count it');
-  const want = legend(await all(), 'f');
-  await mcp.callOk('update_element', { id: 'f~legend~new', x: 900 });
-  await mcp.callOk('delete_element', { id: 'f~legend~async~sample' });
-  const after = legend(await all(), 'f');
-  const geometry = els => els.map(el => [el.id, el.type, el.x, el.y]).sort();
-  assert.deepEqual(geometry(after), geometry(want), 'the legend is as the server draws it');
+  const ids = text => JSON.parse(text).map(el => el.id);
+  assert.deepEqual(ids(await mcp.callOk('query_elements', { type: 'rectangle' })), ['f-orders', 'f-billing']);
+  assert.deepEqual(ids(await mcp.callOk('query_elements', { filter: { strokeColor: '#2f9e44' } })), ['f-orders']);
+  assert.deepEqual(ids(await mcp.callOk('query_elements', { type: 'text' })), []);
+  assert.deepEqual(ids(await mcp.callOk('query_elements', { type: 'line' })), []);
+  assert.deepEqual(ids(await mcp.callOk('query_elements', {})), ['f', 'f-orders', 'f-billing', 'f-paid']);
+  assert.deepEqual(JSON.parse(await mcp.callOk('get_resource', { resource: 'elements' })).elements.map(el => el.id), ['f', 'f-orders', 'f-billing', 'f-paid']);
+  assert.deepEqual(cliOk(['query', '--session', session, '--type', 'rectangle']).map(el => el.id), ['f-orders', 'f-billing']);
+  assert.deepEqual(cliOk(['query', '--session', session]).map(el => el.id), ['f', 'f-orders', 'f-billing', 'f-paid']);
+}
+
+// The canvas draws the legend from the marks, so every write the agent aims
+// at a legend element is refused, and nothing of it is stored: change,
+// delete, create with its id, group, duplicate, bind an arrow to it, label it.
+async function theAgentCannotWriteToTheLegend() {
+  await mcp.callOk('batch_create_elements', { elements: newAndAsync() });
+  const before = await all();
+  const tries = {
+    'change a sample': await mcp.call('update_element', { id: 'f~legend~new~sample', text: 'ghost REMOVED' }),
+    'change the line': await mcp.call('update_element', { id: 'f~legend', endArrowhead: 'arrow' }),
+    'move a text': await mcp.call('update_element', { id: 'f~legend~new', x: 900 }),
+    'unlock it': await mcp.call('unlock_elements', { elementIds: ['f~legend'] }),
+    'delete a sample': await mcp.call('delete_element', { id: 'f~legend~async~sample' }),
+    'create with its id': await mcp.call('create_element', { id: 'f~legend~new', type: 'rectangle', part: 'cylinder', x: 100, y: 120, frameId: 'f', text: 'my db' }),
+    'group it with a box': await mcp.call('group_elements', { elementIds: ['f-orders', 'f~legend~new'] }),
+    'duplicate it with a box': await mcp.call('duplicate_elements', { elementIds: ['f-orders', 'f~legend~new'], offsetX: 0, offsetY: 400 }),
+    'bind an arrow to it': await mcp.call('create_element', { type: 'arrow', x: 0, y: 0, frameId: 'f', startElementId: 'f-billing', endElementId: 'f~legend~new~sample' })
+  };
+  for (const [what, result] of Object.entries(tries)) {
+    assert.equal(result.isError, true, `${what} is refused: ${result.text.slice(0, 160)}`);
+    assert.match(result.text, /legend/, what);
+    assert.match(result.text, /change the marks in the drawing/i, `${what} says what to do instead`);
+  }
+  // MCP drops containerId and bindings; the canvas server refuses them too.
+  const label = await api('POST', '/api/elements', { id: 'ghost', type: 'text', x: 40, y: 400, text: 'RISK · A', containerId: 'f~legend~new~sample', frameId: 'f' });
+  assert.equal(label.status, 400, JSON.stringify(label.json));
+  assert.match(label.json.error, /legend/);
+  const rebind = await api('PUT', '/api/elements/f-paid', { endBinding: { elementId: 'f~legend~new~sample', focus: 0, gap: 1 } });
+  assert.equal(rebind.status, 400, JSON.stringify(rebind.json));
+  const apply = await api('POST', '/api/elements/apply', { update: [{ id: 'f-orders', groupIds: ['g'] }, { id: 'f~legend', groupIds: ['g'] }] });
+  assert.equal(apply.status, 400, JSON.stringify(apply.json));
+  assert.deepEqual(await all(), before, 'nothing was stored');
+}
+
+// A text bound to a legend element, as a tab may send it, is no mark.
+async function aTextBoundToALegendElementIsNoMark() {
+  await mcp.callOk('batch_create_elements', { elements: newAndAsync() });
+  await sync([
+    ...(await all()),
+    { id: 'ghost', type: 'text', containerId: 'f~legend~new~sample', frameId: 'f', x: 40, y: 400, width: 60, height: 20, text: 'RISK · A', originalText: 'RISK · A', fontSize: 14 }
+  ], ['ghost']);
+  assert.deepEqual(entries(await all(), 'f'), ['new', 'async']);
 }
 
 // A copied drawing gets a legend for its own frame, and pieces copied from the
@@ -457,9 +503,8 @@ async function copiesRestoresAndImportsKeepOneLegendPerDrawing() {
     assert.equal(elements.filter(legendOf).length, frames.reduce((n, frame) => n + legend(elements, frame.id).length, 0), 'no legend piece is in another frame');
     return frames.map(frame => entries(elements, frame.id));
   };
-  // The agent duplicates the drawing's legend pieces along with a box.
-  const pieces = legend(await all(), 'f').map(el => el.id);
-  await mcp.callOk('duplicate_elements', { elementIds: ['f-orders', ...pieces], offsetX: 0, offsetY: 400 });
+  // The agent duplicates a box with a mark.
+  await mcp.callOk('duplicate_elements', { elementIds: ['f-orders'], offsetX: 0, offsetY: 400 });
   assert.deepEqual(own(await all()), [['new', 'async']], 'after duplicate');
 
   await mcp.callOk('snapshot_scene', { name: 'legend' });
@@ -751,7 +796,9 @@ const cases = [
   ['the legend goes under a diamond the tab grows', theLegendGoesUnderADiamondTheTabGrows],
   ['the legend goes under an arrow label', theLegendGoesUnderAnArrowLabel],
   ['a label left without its box is not read', aLabelLeftWithoutItsBoxIsNotRead],
-  ['a label goes with its box into another drawing', aLabelGoesWithItsBoxIntoAnotherDrawing]
+  ['a label goes with its box into another drawing', aLabelGoesWithItsBoxIntoAnotherDrawing],
+  ['the agent cannot write to the legend', theAgentCannotWriteToTheLegend],
+  ['a text bound to a legend element is no mark', aTextBoundToALegendElementIsNoMark]
 ];
 // LEGEND_CASES=<substring> runs only the cases whose name contains it.
 const only = process.env.LEGEND_CASES;

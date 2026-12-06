@@ -58,7 +58,7 @@ import { assertEvidence, findEvidenceProblems } from './core/evidence.js';
 import { layoutProblemsFor } from './core/layout-check.js';
 import { DrawingRevisions, Revisions, changedDrawings, frameOf, ownersOf, recordsOf } from './core/drawing-revisions.js';
 import { BODY_HIT_FILL, partOf, planIsEmpty, planParts, withNamedColors } from './core/parts.js';
-import { legendOf, legendPlanIsEmpty, planLegends } from './core/legend.js';
+import { isLegendId, legendOf, legendPlanIsEmpty, planLegends } from './core/legend.js';
 
 // Load environment variables
 dotenv.config();
@@ -370,6 +370,64 @@ function refuseStaleWrite(res: Response, base: Revisions | undefined, touched: S
   return true;
 }
 
+// The elements a written element names: the box it labels and the
+// elements its ends are bound to, in any of the forms a write carries.
+function namedIds(el: { [key: string]: any }): string[] {
+  return [el.containerId, el.startElementId, el.endElementId, el.start?.id, el.end?.id, el.startBinding?.elementId, el.endBinding?.elementId]
+    .filter((id): id is string => typeof id === 'string');
+}
+
+interface ElementWrite {
+  created?: ServerElement[];
+  updates?: ElementUpdate[];
+  deleteIds?: string[];
+}
+
+// The server draws each drawing's legend from its marks (core/legend.ts) and
+// draws it again over any change. A write aimed at a legend element would be
+// undone, or would put a mark in the legend that the drawing does not have.
+// Every write route refuses it here, before anything is stored. Answers 400.
+function refuseLegendWrite(res: Response, write: ElementWrite): boolean {
+  const problem = legendWriteProblem(write);
+  if (!problem) return false;
+  res.status(400).json({
+    success: false,
+    error: `${problem}, so nothing was written. The canvas draws each drawing's legend from the marks the drawing uses: ` +
+      'change the marks in the drawing instead (a box\'s NEW, a dashed arrow\'s async, a badge).'
+  });
+  return true;
+}
+
+function legendWriteProblem({ created = [], updates = [], deleteIds = [] }: ElementWrite): string | undefined {
+  const isLegend = (id: string): boolean => {
+    const el = elements.get(id);
+    return el !== undefined && legendOf(el) !== undefined;
+  };
+  const named = (el: object): string | undefined => namedIds(el).find(isLegend);
+  for (const id of deleteIds) if (isLegend(id)) return `${id} is part of a legend`;
+  for (const { id, body } of updates) {
+    if (isLegend(id)) return `${id} is part of a legend`;
+    const target = named(body);
+    if (target) return `${id} would be bound to ${target}, which is part of a legend`;
+  }
+  for (const el of created) {
+    if (isLegend(el.id) || isLegendId(el.id)) return `${el.id} is the id of a legend element`;
+    if (legendOf(el) !== undefined) return `${el.id} copies a legend element`;
+    const target = named(el);
+    if (target) return `${el.id} would be bound to ${target}, which is part of a legend`;
+  }
+  return undefined;
+}
+
+// Restore and import put back whole drawings, legends included. The server
+// draws each drawing's legend again, so a legend element that comes with its
+// frame is left out. One copied without its frame, as a duplicate, is kept
+// for refuseLegendWrite to refuse.
+function withoutCopiedLegends(created: ServerElement[]): ServerElement[] {
+  const frames = new Set(created.filter(el => el.type === 'frame').map(el => el.id));
+  return created.filter(el => legendOf(el) === undefined || !el.frameId || !frames.has(el.frameId));
+}
+
 // Call after the write changed the store. Returns the revisions of the
 // drawings it touched, which the caller has now seen.
 function revisionsAfterWrite(touched: Set<string>): Revisions {
@@ -406,6 +464,7 @@ app.post('/api/elements', (req: Request, res: Response) => {
     logger.info('Creating element via API', { type: params.type });
 
     const element = buildCreatedElement(params);
+    if (refuseLegendWrite(res, { created: [element] })) return;
     const touched = framesOfCreated([element]);
     if (refuseStaleWrite(res, base, touched)) return;
     const { grownFrames, derived } = storeCreatedElements([element]);
@@ -466,6 +525,7 @@ app.put('/api/elements/:id', (req: Request, res: Response) => {
         error: `Element with ID ${id} not found`
       });
     }
+    if (refuseLegendWrite(res, { updates: [update] })) return;
     const touched = framesOfUpdate(existingElement, update);
     if (refuseStaleWrite(res, base, touched)) return;
 
@@ -678,6 +738,7 @@ app.delete('/api/elements/:id', (req: Request, res: Response) => {
         error: `Element with ID ${id} not found`
       });
     }
+    if (refuseLegendWrite(res, { deleteIds: [id] })) return;
     const touched = framesOf([target]);
     if (refuseStaleWrite(res, base, touched)) return;
 
@@ -727,7 +788,8 @@ function writeDelete(target: ServerElement): string[] {
 app.get('/api/elements/search', (req: Request, res: Response) => {
   try {
     const { type, x_min, x_max, y_min, y_max, ...filters } = req.query;
-    let results = Array.from(elements.values());
+    // The agent's query never finds the legend the server draws.
+    let results = Array.from(elements.values()).filter(el => legendOf(el) === undefined);
 
     // Filter by type if specified
     if (type && typeof type === 'string') {
@@ -1183,8 +1245,10 @@ app.post('/api/elements/batch', (req: Request, res: Response) => {
       });
     }
 
-    const createdElements: ServerElement[] = elementsToCreate
+    const parsed: ServerElement[] = elementsToCreate
       .map(elementData => buildCreatedElement(CreateElementSchema.parse(elementData)));
+    const createdElements = copy === true ? withoutCopiedLegends(parsed) : parsed;
+    if (refuseLegendWrite(res, { created: createdElements })) return;
     const touched = framesOfCreated(createdElements);
     if (refuseStaleWrite(res, base, touched)) return;
     const staleEvidence = copy === true ? findEvidenceProblems(createdElements, PROJECT_ROOT!) : [];
@@ -1230,6 +1294,7 @@ app.post('/api/elements/apply', (req: Request, res: Response) => {
       return { id: parsed.id, body, updates: parsed };
     });
     const deleteIds = z.array(z.string()).parse(remove);
+    if (refuseLegendWrite(res, { created, updates, deleteIds })) return;
 
     const createdById = new Map(created.map(el => [el.id, el]));
     const target = (id: string): ServerElement | undefined => createdById.get(id) ?? elements.get(id);
