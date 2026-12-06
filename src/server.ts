@@ -407,6 +407,7 @@ function legendWriteProblem({ created = [], updates = [], deleteIds = [] }: Elem
   for (const id of deleteIds) if (isLegend(id)) return `${id} is part of a legend`;
   for (const { id, body } of updates) {
     if (isLegend(id)) return `${id} is part of a legend`;
+    if (legendOf(body as Pick<ServerElement, 'customData'>) !== undefined) return `${id} would get a legend mark`;
     const target = named(body);
     if (target) return `${id} would be bound to ${target}, which is part of a legend`;
   }
