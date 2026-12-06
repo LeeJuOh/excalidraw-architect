@@ -1,0 +1,1217 @@
+[
+  {
+    "id": "f-seq",
+    "name": "에이전트가 그린 요소는 어떻게 브라우저 탭에 보이는가?",
+    "type": "frame",
+    "x": 0,
+    "y": 0,
+    "createdAt": "2026-12-06T13:39:57.813Z",
+    "updatedAt": "2026-12-06T13:39:57.823Z",
+    "version": 2,
+    "width": 1893,
+    "height": 1429
+  },
+  {
+    "id": "g-stale",
+    "type": "rectangle",
+    "x": 400,
+    "y": 420,
+    "width": 460,
+    "height": 130,
+    "backgroundColor": "#f1f3f5",
+    "strokeColor": "#ced4da",
+    "strokeWidth": 1,
+    "frameId": "f-seq",
+    "fillStyle": "solid",
+    "createdAt": "2026-12-06T13:39:57.813Z",
+    "updatedAt": "2026-12-06T13:40:19.506Z",
+    "version": 2,
+    "groupIds": [
+      "mxbw2i0blbo37g42we8"
+    ]
+  },
+  {
+    "id": "g-notab",
+    "type": "rectangle",
+    "x": 720,
+    "y": 930,
+    "width": 440,
+    "height": 190,
+    "backgroundColor": "#f1f3f5",
+    "strokeColor": "#ced4da",
+    "strokeWidth": 1,
+    "frameId": "f-seq",
+    "fillStyle": "solid",
+    "createdAt": "2026-12-06T13:39:57.813Z",
+    "updatedAt": "2026-12-06T13:40:20.143Z",
+    "version": 2,
+    "groupIds": [
+      "mxbw2ii4n27jshlrna"
+    ]
+  },
+  {
+    "id": "p-agent",
+    "type": "rectangle",
+    "x": 40,
+    "y": 160,
+    "width": 200,
+    "height": 60,
+    "backgroundColor": "#ffffff",
+    "strokeColor": "#1e1e1e",
+    "strokeWidth": 1,
+    "label": {
+      "text": "에이전트\nClaude Code · MCP client",
+      "fontFamily": 6,
+      "fontSize": 16
+    },
+    "frameId": "f-seq",
+    "fillStyle": "solid",
+    "createdAt": "2026-12-06T13:39:57.814Z",
+    "updatedAt": "2026-12-06T13:39:57.814Z",
+    "version": 1
+  },
+  {
+    "id": "p-mcp",
+    "type": "rectangle",
+    "x": 360,
+    "y": 160,
+    "width": 200,
+    "height": 60,
+    "backgroundColor": "#ffffff",
+    "strokeColor": "#1e1e1e",
+    "strokeWidth": 1,
+    "label": {
+      "text": "MCP 서버\nservice · mcp-dispatch",
+      "fontFamily": 6,
+      "fontSize": 16
+    },
+    "frameId": "f-seq",
+    "fillStyle": "solid",
+    "createdAt": "2026-12-06T13:39:57.814Z",
+    "updatedAt": "2026-12-06T13:39:57.814Z",
+    "version": 1
+  },
+  {
+    "id": "p-canvas",
+    "type": "rectangle",
+    "x": 680,
+    "y": 160,
+    "width": 200,
+    "height": 60,
+    "backgroundColor": "#ffffff",
+    "strokeColor": "#1e1e1e",
+    "strokeWidth": 1,
+    "label": {
+      "text": "캔버스 서버\nservice · Express server.ts",
+      "fontFamily": 6,
+      "fontSize": 16
+    },
+    "frameId": "f-seq",
+    "fillStyle": "solid",
+    "createdAt": "2026-12-06T13:39:57.814Z",
+    "updatedAt": "2026-12-06T13:39:57.814Z",
+    "version": 1
+  },
+  {
+    "id": "p-tab",
+    "type": "rectangle",
+    "x": 1000,
+    "y": 160,
+    "width": 200,
+    "height": 60,
+    "backgroundColor": "#ffffff",
+    "strokeColor": "#1e1e1e",
+    "strokeWidth": 1,
+    "label": {
+      "text": "브라우저 탭\nExcalidraw · App.tsx",
+      "fontFamily": 6,
+      "fontSize": 16
+    },
+    "frameId": "f-seq",
+    "fillStyle": "solid",
+    "createdAt": "2026-12-06T13:39:57.814Z",
+    "updatedAt": "2026-12-06T13:39:57.814Z",
+    "version": 1
+  },
+  {
+    "id": "p-store~deco",
+    "type": "line",
+    "x": 1520,
+    "y": 158,
+    "width": 200,
+    "height": 80,
+    "points": [
+      [
+        0,
+        0
+      ],
+      [
+        -1.9214719596769498,
+        1.5607225761290255
+      ],
+      [
+        -7.6120467488713075,
+        3.0614674589207187
+      ],
+      [
+        -16.853038769745467,
+        4.444561864156817
+      ],
+      [
+        -29.289321881345245,
+        5.65685424949238
+      ],
+      [
+        -44.442976698039786,
+        6.651756898420363
+      ],
+      [
+        -61.731656763491,
+        7.391036260090294
+      ],
+      [
+        -80.49096779838717,
+        7.8462822432258434
+      ],
+      [
+        -100,
+        8
+      ],
+      [
+        -119.50903220161283,
+        7.8462822432258434
+      ],
+      [
+        -138.26834323650897,
+        7.391036260090294
+      ],
+      [
+        -155.5570233019602,
+        6.651756898420363
+      ],
+      [
+        -170.71067811865476,
+        5.65685424949238
+      ],
+      [
+        -183.14696123025453,
+        4.444561864156817
+      ],
+      [
+        -192.3879532511287,
+        3.0614674589207187
+      ],
+      [
+        -198.07852804032305,
+        1.560722576129029
+      ],
+      [
+        -200,
+        1.7763568394002505e-15
+      ],
+      [
+        -198.07852804032305,
+        -1.5607225761290273
+      ],
+      [
+        -192.3879532511287,
+        -3.061467458920717
+      ],
+      [
+        -183.14696123025453,
+        -4.444561864156816
+      ],
+      [
+        -170.71067811865476,
+        -5.65685424949238
+      ],
+      [
+        -155.55702330196021,
+        -6.651756898420362
+      ],
+      [
+        -138.26834323650903,
+        -7.391036260090292
+      ],
+      [
+        -119.50903220161287,
+        -7.846282243225843
+      ],
+      [
+        -100.00000000000001,
+        -8
+      ],
+      [
+        -80.49096779838717,
+        -7.8462822432258434
+      ],
+      [
+        -61.731656763491,
+        -7.391036260090293
+      ],
+      [
+        -44.442976698039814,
+        -6.651756898420364
+      ],
+      [
+        -29.289321881345245,
+        -5.6568542494923815
+      ],
+      [
+        -16.853038769745467,
+        -4.444561864156817
+      ],
+      [
+        -7.612046748871364,
+        -3.061467458920723
+      ],
+      [
+        -1.9214719596769783,
+        -1.56072257612903
+      ],
+      [
+        0,
+        -1.7763568394002505e-15
+      ],
+      [
+        0,
+        64
+      ],
+      [
+        0,
+        64
+      ],
+      [
+        -1.9214719596769498,
+        65.56072257612902
+      ],
+      [
+        -7.6120467488713075,
+        67.06146745892072
+      ],
+      [
+        -16.853038769745467,
+        68.44456186415681
+      ],
+      [
+        -29.289321881345245,
+        69.65685424949238
+      ],
+      [
+        -44.442976698039786,
+        70.65175689842036
+      ],
+      [
+        -61.731656763491,
+        71.39103626009029
+      ],
+      [
+        -80.49096779838717,
+        71.84628224322584
+      ],
+      [
+        -100,
+        72
+      ],
+      [
+        -119.50903220161283,
+        71.84628224322584
+      ],
+      [
+        -138.26834323650897,
+        71.39103626009029
+      ],
+      [
+        -155.5570233019602,
+        70.65175689842036
+      ],
+      [
+        -170.71067811865476,
+        69.65685424949238
+      ],
+      [
+        -183.14696123025453,
+        68.44456186415681
+      ],
+      [
+        -192.3879532511287,
+        67.06146745892072
+      ],
+      [
+        -198.07852804032305,
+        65.56072257612902
+      ],
+      [
+        -200,
+        64
+      ],
+      [
+        -200,
+        0
+      ],
+      [
+        -198.07852804032305,
+        1.560722576129029
+      ],
+      [
+        -192.3879532511287,
+        3.0614674589207187
+      ],
+      [
+        -183.14696123025453,
+        4.444561864156817
+      ],
+      [
+        -170.71067811865476,
+        5.65685424949238
+      ],
+      [
+        -155.5570233019602,
+        6.651756898420363
+      ],
+      [
+        -138.26834323650897,
+        7.391036260090294
+      ],
+      [
+        -119.50903220161283,
+        7.8462822432258434
+      ],
+      [
+        -100,
+        8
+      ],
+      [
+        -80.49096779838717,
+        7.8462822432258434
+      ],
+      [
+        -61.731656763491,
+        7.391036260090294
+      ],
+      [
+        -44.442976698039786,
+        6.651756898420363
+      ],
+      [
+        -29.289321881345245,
+        5.65685424949238
+      ],
+      [
+        -16.853038769745467,
+        4.444561864156817
+      ],
+      [
+        -7.6120467488713075,
+        3.0614674589207187
+      ],
+      [
+        -1.9214719596769498,
+        1.5607225761290273
+      ],
+      [
+        0,
+        0
+      ]
+    ],
+    "angle": 0,
+    "frameId": "f-seq",
+    "groupIds": [
+      "mxbw2ip7riu3xdsyr8d"
+    ],
+    "strokeColor": "#1e1e1e",
+    "backgroundColor": "#ffffff",
+    "fillStyle": "solid",
+    "strokeWidth": 1,
+    "strokeStyle": "solid",
+    "roughness": 1,
+    "opacity": 100,
+    "roundness": null,
+    "locked": true,
+    "customData": {
+      "archdraw": {
+        "decorationOf": "p-store"
+      }
+    },
+    "updatedAt": "2026-12-06T13:40:20.398Z",
+    "version": 2
+  },
+  {
+    "id": "p-store",
+    "type": "rectangle",
+    "x": 1320,
+    "y": 150,
+    "width": 200,
+    "height": 80,
+    "backgroundColor": "transparent",
+    "strokeColor": "transparent",
+    "strokeWidth": 1,
+    "label": {
+      "text": "요소 저장소\nstore · 메모리 Map",
+      "fontFamily": 6,
+      "fontSize": 16,
+      "strokeColor": "#1e1e1e"
+    },
+    "frameId": "f-seq",
+    "fillStyle": "solid",
+    "customData": {
+      "archdraw": {
+        "part": "cylinder",
+        "strokeColor": "#1e1e1e",
+        "backgroundColor": "#ffffff"
+      }
+    },
+    "createdAt": "2026-12-06T13:39:57.814Z",
+    "updatedAt": "2026-12-06T13:40:20.398Z",
+    "version": 3,
+    "groupIds": [
+      "mxbw2ip7riu3xdsyr8d"
+    ]
+  },
+  {
+    "id": "b-risk-a",
+    "type": "rectangle",
+    "x": 1424,
+    "y": 120,
+    "width": 96,
+    "height": 30,
+    "backgroundColor": "#fff3bf",
+    "strokeColor": "#e67700",
+    "strokeWidth": 1,
+    "label": {
+      "text": "RISK · A",
+      "fontFamily": 6,
+      "fontSize": 14
+    },
+    "fontSize": 14,
+    "frameId": "f-seq",
+    "fillStyle": "solid",
+    "createdAt": "2026-12-06T13:39:57.814Z",
+    "updatedAt": "2026-12-06T13:40:20.398Z",
+    "version": 2,
+    "groupIds": [
+      "mxbw2ip7riu3xdsyr8d"
+    ]
+  },
+  {
+    "id": "l-agent",
+    "type": "line",
+    "x": 140,
+    "y": 220,
+    "strokeColor": "#adb5bd",
+    "strokeWidth": 1,
+    "frameId": "f-seq",
+    "points": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        940
+      ]
+    ],
+    "createdAt": "2026-12-06T13:39:57.814Z",
+    "updatedAt": "2026-12-06T13:39:57.814Z",
+    "version": 1
+  },
+  {
+    "id": "l-mcp",
+    "type": "line",
+    "x": 460,
+    "y": 220,
+    "strokeColor": "#adb5bd",
+    "strokeWidth": 1,
+    "frameId": "f-seq",
+    "points": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        940
+      ]
+    ],
+    "createdAt": "2026-12-06T13:39:57.814Z",
+    "updatedAt": "2026-12-06T13:39:57.814Z",
+    "version": 1
+  },
+  {
+    "id": "l-canvas",
+    "type": "line",
+    "x": 780,
+    "y": 220,
+    "strokeColor": "#adb5bd",
+    "strokeWidth": 1,
+    "frameId": "f-seq",
+    "points": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        940
+      ]
+    ],
+    "createdAt": "2026-12-06T13:39:57.814Z",
+    "updatedAt": "2026-12-06T13:39:57.814Z",
+    "version": 1
+  },
+  {
+    "id": "l-store",
+    "type": "line",
+    "x": 1420,
+    "y": 230,
+    "strokeColor": "#adb5bd",
+    "strokeWidth": 1,
+    "frameId": "f-seq",
+    "points": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        930
+      ]
+    ],
+    "createdAt": "2026-12-06T13:39:57.814Z",
+    "updatedAt": "2026-12-06T13:39:57.814Z",
+    "version": 1
+  },
+  {
+    "id": "m1",
+    "type": "arrow",
+    "x": 140,
+    "y": 290,
+    "strokeColor": "#1e1e1e",
+    "label": {
+      "text": "1. 요소 그리기\nbatch_create_elements",
+      "fontFamily": 6,
+      "fontSize": 14
+    },
+    "frameId": "f-seq",
+    "points": [
+      [
+        0,
+        0
+      ],
+      [
+        320,
+        0
+      ]
+    ],
+    "endArrowhead": "arrow",
+    "evidence": {
+      "tag": "code",
+      "path": "src/core/mcp-dispatch.ts",
+      "quote": "case 'batch_create_elements': {"
+    },
+    "createdAt": "2026-12-06T13:39:57.814Z",
+    "updatedAt": "2026-12-06T13:39:57.814Z",
+    "version": 1
+  },
+  {
+    "id": "m2",
+    "type": "arrow",
+    "x": 460,
+    "y": 370,
+    "strokeColor": "#1e1e1e",
+    "label": {
+      "text": "2. 요소 일괄 생성\nPOST /api/elements/batch",
+      "fontFamily": 6,
+      "fontSize": 14
+    },
+    "frameId": "f-seq",
+    "points": [
+      [
+        0,
+        0
+      ],
+      [
+        320,
+        0
+      ]
+    ],
+    "endArrowhead": "arrow",
+    "evidence": {
+      "tag": "code",
+      "path": "src/core/canvas-client.ts",
+      "quote": "request = ['/api/elements/batch', 'POST', { elements: data, copy: operation === 'batch_copy' }];"
+    },
+    "createdAt": "2026-12-06T13:39:57.814Z",
+    "updatedAt": "2026-12-06T13:39:57.814Z",
+    "version": 1
+  },
+  {
+    "id": "r-stale",
+    "type": "arrow",
+    "x": 780,
+    "y": 510,
+    "strokeColor": "#868e96",
+    "label": {
+      "text": "쓰기 거절\n409 stale_drawing",
+      "fontFamily": 6,
+      "fontSize": 14
+    },
+    "frameId": "f-seq",
+    "points": [
+      [
+        0,
+        0
+      ],
+      [
+        -320,
+        0
+      ]
+    ],
+    "endArrowhead": "arrow",
+    "evidence": {
+      "tag": "code",
+      "path": "src/server.ts",
+      "quote": "error: 'stale_drawing',"
+    },
+    "createdAt": "2026-12-06T13:39:57.814Z",
+    "updatedAt": "2026-12-06T13:40:23.995Z",
+    "version": 3,
+    "groupIds": [
+      "mxbw2i0blbo37g42we8"
+    ],
+    "strokeWidth": 1
+  },
+  {
+    "id": "m3",
+    "type": "arrow",
+    "x": 780,
+    "y": 610,
+    "strokeColor": "#1e1e1e",
+    "label": {
+      "text": "3. 요소 저장\nelements.set",
+      "fontFamily": 6,
+      "fontSize": 14
+    },
+    "frameId": "f-seq",
+    "points": [
+      [
+        0,
+        0
+      ],
+      [
+        640,
+        0
+      ]
+    ],
+    "endArrowhead": "arrow",
+    "evidence": {
+      "tag": "code",
+      "path": "src/server.ts",
+      "quote": "created.forEach(el => elements.set(el.id, el));"
+    },
+    "createdAt": "2026-12-06T13:39:57.814Z",
+    "updatedAt": "2026-12-06T13:39:57.814Z",
+    "version": 1
+  },
+  {
+    "id": "m4",
+    "type": "arrow",
+    "x": 780,
+    "y": 700,
+    "strokeColor": "#1e1e1e",
+    "strokeStyle": "dashed",
+    "label": {
+      "text": "4. 새 요소 알림\nasync · elements_batch_created",
+      "fontFamily": 6,
+      "fontSize": 14
+    },
+    "frameId": "f-seq",
+    "points": [
+      [
+        0,
+        0
+      ],
+      [
+        320,
+        0
+      ]
+    ],
+    "endArrowhead": "arrow",
+    "evidence": {
+      "tag": "code",
+      "path": "src/server.ts",
+      "quote": "else if (out.length > 1) broadcast({ type: 'elements_batch_created', elements: out } as BatchCreatedMessage);"
+    },
+    "createdAt": "2026-12-06T13:39:57.814Z",
+    "updatedAt": "2026-12-06T13:39:57.814Z",
+    "version": 1
+  },
+  {
+    "id": "r-200",
+    "type": "arrow",
+    "x": 780,
+    "y": 790,
+    "strokeColor": "#868e96",
+    "label": {
+      "text": "저장된 요소 + 배치 문제\n200 layoutProblems",
+      "fontFamily": 6,
+      "fontSize": 14
+    },
+    "frameId": "f-seq",
+    "points": [
+      [
+        0,
+        0
+      ],
+      [
+        -320,
+        0
+      ]
+    ],
+    "endArrowhead": "arrow",
+    "evidence": {
+      "tag": "code",
+      "path": "src/server.ts",
+      "quote": "layoutProblems: copy === true ? [] : layoutProblemsFor(createdElements.map(el => el.id), elements),"
+    },
+    "createdAt": "2026-12-06T13:39:57.814Z",
+    "updatedAt": "2026-12-06T13:39:57.814Z",
+    "version": 1
+  },
+  {
+    "id": "r-done",
+    "type": "arrow",
+    "x": 460,
+    "y": 870,
+    "strokeColor": "#868e96",
+    "label": {
+      "text": "결과 + 고칠 배치 문제\ntool result",
+      "fontFamily": 6,
+      "fontSize": 14
+    },
+    "frameId": "f-seq",
+    "points": [
+      [
+        0,
+        0
+      ],
+      [
+        -320,
+        0
+      ]
+    ],
+    "endArrowhead": "arrow",
+    "evidence": {
+      "tag": "code",
+      "path": "src/core/mcp-dispatch.ts",
+      "quote": "layoutProblems: created.layoutProblems"
+    },
+    "createdAt": "2026-12-06T13:39:57.814Z",
+    "updatedAt": "2026-12-06T13:39:57.814Z",
+    "version": 1
+  },
+  {
+    "id": "m5",
+    "type": "arrow",
+    "x": 1100,
+    "y": 1000,
+    "strokeColor": "#1e1e1e",
+    "label": {
+      "text": "5. 탭 열고 연결\nWebSocket",
+      "fontFamily": 6,
+      "fontSize": 14
+    },
+    "frameId": "f-seq",
+    "points": [
+      [
+        0,
+        0
+      ],
+      [
+        -320,
+        0
+      ]
+    ],
+    "endArrowhead": "arrow",
+    "evidence": {
+      "tag": "code",
+      "path": "frontend/src/App.tsx",
+      "quote": "const socket = new WebSocket(wsUrl)"
+    },
+    "createdAt": "2026-12-06T13:39:57.814Z",
+    "updatedAt": "2026-12-06T13:40:24.545Z",
+    "version": 3,
+    "groupIds": [
+      "mxbw2ii4n27jshlrna"
+    ],
+    "strokeWidth": 1
+  },
+  {
+    "id": "m6",
+    "type": "arrow",
+    "x": 780,
+    "y": 1080,
+    "strokeColor": "#1e1e1e",
+    "strokeStyle": "dashed",
+    "label": {
+      "text": "6. 현재 요소 전부\nasync · initial_elements",
+      "fontFamily": 6,
+      "fontSize": 14
+    },
+    "frameId": "f-seq",
+    "points": [
+      [
+        0,
+        0
+      ],
+      [
+        320,
+        0
+      ]
+    ],
+    "endArrowhead": "arrow",
+    "evidence": {
+      "tag": "code",
+      "path": "src/server.ts",
+      "quote": "type: 'initial_elements',"
+    },
+    "createdAt": "2026-12-06T13:39:57.814Z",
+    "updatedAt": "2026-12-06T13:40:24.959Z",
+    "version": 3,
+    "groupIds": [
+      "mxbw2ii4n27jshlrna"
+    ],
+    "strokeWidth": 1
+  },
+  {
+    "id": "t-title",
+    "type": "text",
+    "x": 40,
+    "y": 40,
+    "strokeColor": "#1e1e1e",
+    "text": "에이전트가 그린 요소는 어떻게 브라우저 탭에 보이는가?",
+    "fontSize": 22,
+    "fontFamily": 6,
+    "frameId": "f-seq",
+    "createdAt": "2026-12-06T13:39:57.814Z",
+    "updatedAt": "2026-12-06T13:39:57.814Z",
+    "version": 1
+  },
+  {
+    "id": "t-gist",
+    "type": "text",
+    "x": 40,
+    "y": 74,
+    "strokeColor": "#1e1e1e",
+    "text": "MCP 서버가 캔버스 서버에 HTTP로 쓰면, 캔버스 서버가 메모리에 저장한 뒤 WebSocket으로 열린 탭에 밀어 넣는다.",
+    "fontSize": 16,
+    "fontFamily": 6,
+    "frameId": "f-seq",
+    "createdAt": "2026-12-06T13:39:57.814Z",
+    "updatedAt": "2026-12-06T13:39:57.814Z",
+    "version": 1
+  },
+  {
+    "id": "t-info",
+    "type": "text",
+    "x": 40,
+    "y": 102,
+    "strokeColor": "#495057",
+    "text": "2026-12-06 · 333fd5e",
+    "fontSize": 14,
+    "fontFamily": 6,
+    "frameId": "f-seq",
+    "createdAt": "2026-12-06T13:39:57.814Z",
+    "updatedAt": "2026-12-06T13:39:57.814Z",
+    "version": 1
+  },
+  {
+    "id": "t-cond-stale",
+    "type": "text",
+    "x": 412,
+    "y": 428,
+    "strokeColor": "#868e96",
+    "text": "condition: 마지막 읽기 뒤 사용자가 그 그림을 고침",
+    "fontSize": 14,
+    "fontFamily": 6,
+    "frameId": "f-seq",
+    "createdAt": "2026-12-06T13:39:57.814Z",
+    "updatedAt": "2026-12-06T13:40:19.507Z",
+    "version": 2,
+    "groupIds": [
+      "mxbw2i0blbo37g42we8"
+    ]
+  },
+  {
+    "id": "t-cond-notab",
+    "type": "text",
+    "x": 732,
+    "y": 938,
+    "strokeColor": "#868e96",
+    "text": "condition: 4를 보낼 때 열린 탭이 없음",
+    "fontSize": 14,
+    "fontFamily": 6,
+    "frameId": "f-seq",
+    "createdAt": "2026-12-06T13:39:57.815Z",
+    "updatedAt": "2026-12-06T13:40:20.143Z",
+    "version": 2,
+    "groupIds": [
+      "mxbw2ii4n27jshlrna"
+    ]
+  },
+  {
+    "id": "t-tabnote",
+    "type": "text",
+    "x": 1116,
+    "y": 740,
+    "strokeColor": "#495057",
+    "text": "받은 뒤:\n글꼴 로드 대기\n→ mergeAndApplySceneElements\n→ api.updateScene",
+    "fontSize": 14,
+    "fontFamily": 8,
+    "frameId": "f-seq",
+    "createdAt": "2026-12-06T13:39:57.815Z",
+    "updatedAt": "2026-12-06T13:39:57.815Z",
+    "version": 1
+  },
+  {
+    "id": "t-badges",
+    "type": "text",
+    "x": 1580,
+    "y": 160,
+    "strokeColor": "#495057",
+    "text": "A · RISK — 요소는 캔버스 서버 메모리에만 있다.\n저장하지 않은 그림은 세션이 끝나면 사라진다.",
+    "fontSize": 14,
+    "fontFamily": 6,
+    "frameId": "f-seq",
+    "createdAt": "2026-12-06T13:39:57.815Z",
+    "updatedAt": "2026-12-06T13:39:57.815Z",
+    "version": 1
+  },
+  {
+    "id": "t-steps",
+    "type": "text",
+    "x": 40,
+    "y": 1200,
+    "strokeColor": "#495057",
+    "text": "1. 에이전트가 MCP 도구를 부른다.\n2. MCP 서버가 마지막으로 본 그림 수정 번호(baseRevisions)를 함께 보낸다. 그 사이 사용자가 탭에서 그 그림을 고쳤으면 409로 거절하고 아무것도 쓰지 않는다.\n3. 캔버스 서버가 화살표 연결을 계산해 메모리에 저장한다.\n4. 연결된 탭 모두에 보낸다. 200 응답보다 먼저 보내지만 탭이 그리기를 기다리지 않는다. 탭이 없으면 0곳에 보내고 실패로 치지 않는다.\n5–6. 나중에 탭을 열면 연결하자마자 서버 메모리의 요소 전부를 받는다.\n200 응답의 layoutProblems는 에이전트가 고쳐야 할 배치 문제 목록이다.",
+    "fontSize": 14,
+    "fontFamily": 6,
+    "frameId": "f-seq",
+    "createdAt": "2026-12-06T13:39:57.815Z",
+    "updatedAt": "2026-12-06T13:39:57.815Z",
+    "version": 1
+  },
+  {
+    "createdAt": "2026-12-06T13:39:57.823Z",
+    "id": "f-seq~legend",
+    "x": 40,
+    "y": 1354,
+    "angle": 0,
+    "frameId": "f-seq",
+    "locked": true,
+    "isDeleted": false,
+    "groupIds": [],
+    "opacity": 100,
+    "customData": {
+      "archdraw": {
+        "legendOf": "f-seq"
+      }
+    },
+    "type": "line",
+    "width": 1813,
+    "height": 0,
+    "points": [
+      [
+        0,
+        0
+      ],
+      [
+        1813,
+        0
+      ]
+    ],
+    "backgroundColor": "transparent",
+    "fillStyle": "solid",
+    "roughness": 0,
+    "roundness": null,
+    "strokeColor": "#dee2e6",
+    "strokeWidth": 1,
+    "strokeStyle": "solid",
+    "updatedAt": "2026-12-06T13:39:57.823Z",
+    "version": 1
+  },
+  {
+    "createdAt": "2026-12-06T13:39:57.823Z",
+    "id": "f-seq~legend~async~sample",
+    "x": 40,
+    "y": 1380,
+    "angle": 0,
+    "frameId": "f-seq",
+    "locked": true,
+    "isDeleted": false,
+    "groupIds": [],
+    "opacity": 100,
+    "customData": {
+      "archdraw": {
+        "legendOf": "f-seq"
+      }
+    },
+    "type": "line",
+    "width": 28,
+    "height": 0,
+    "points": [
+      [
+        0,
+        0
+      ],
+      [
+        28,
+        0
+      ]
+    ],
+    "backgroundColor": "transparent",
+    "fillStyle": "solid",
+    "roughness": 0,
+    "roundness": null,
+    "strokeColor": "#1e1e1e",
+    "strokeWidth": 2,
+    "strokeStyle": "dashed",
+    "updatedAt": "2026-12-06T13:39:57.823Z",
+    "version": 1
+  },
+  {
+    "createdAt": "2026-12-06T13:39:57.823Z",
+    "id": "f-seq~legend~async",
+    "x": 74,
+    "y": 1370,
+    "angle": 0,
+    "frameId": "f-seq",
+    "locked": true,
+    "isDeleted": false,
+    "groupIds": [],
+    "opacity": 100,
+    "customData": {
+      "archdraw": {
+        "legendOf": "f-seq"
+      }
+    },
+    "type": "text",
+    "width": 36,
+    "height": 19,
+    "text": "async",
+    "originalText": "async",
+    "fontSize": 14,
+    "fontFamily": 6,
+    "textAlign": "left",
+    "verticalAlign": "top",
+    "containerId": null,
+    "strokeColor": "#495057",
+    "backgroundColor": "transparent",
+    "updatedAt": "2026-12-06T13:39:57.823Z",
+    "version": 1
+  },
+  {
+    "createdAt": "2026-12-06T13:39:57.823Z",
+    "id": "f-seq~legend~risk~sample",
+    "x": 134,
+    "y": 1373,
+    "angle": 0,
+    "frameId": "f-seq",
+    "locked": true,
+    "isDeleted": false,
+    "groupIds": [],
+    "opacity": 100,
+    "customData": {
+      "archdraw": {
+        "legendOf": "f-seq"
+      }
+    },
+    "type": "rectangle",
+    "width": 28,
+    "height": 14,
+    "strokeColor": "#e67700",
+    "backgroundColor": "#fff3bf",
+    "fillStyle": "solid",
+    "strokeWidth": 2,
+    "strokeStyle": "solid",
+    "roughness": 0,
+    "roundness": null,
+    "updatedAt": "2026-12-06T13:39:57.823Z",
+    "version": 1
+  },
+  {
+    "createdAt": "2026-12-06T13:39:57.823Z",
+    "id": "f-seq~legend~risk",
+    "x": 168,
+    "y": 1370,
+    "angle": 0,
+    "frameId": "f-seq",
+    "locked": true,
+    "isDeleted": false,
+    "groupIds": [],
+    "opacity": 100,
+    "customData": {
+      "archdraw": {
+        "legendOf": "f-seq"
+      }
+    },
+    "type": "text",
+    "width": 94,
+    "height": 19,
+    "text": "check the code",
+    "originalText": "check the code",
+    "fontSize": 14,
+    "fontFamily": 6,
+    "textAlign": "left",
+    "verticalAlign": "top",
+    "containerId": null,
+    "strokeColor": "#495057",
+    "backgroundColor": "transparent",
+    "updatedAt": "2026-12-06T13:39:57.823Z",
+    "version": 1
+  },
+  {
+    "id": "l-tab-1",
+    "type": "line",
+    "x": 1100,
+    "y": 220,
+    "strokeColor": "#adb5bd",
+    "strokeWidth": 1,
+    "frameId": "f-seq",
+    "points": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        365
+      ]
+    ],
+    "createdAt": "2026-12-06T13:40:55.852Z",
+    "updatedAt": "2026-12-06T13:40:55.852Z",
+    "version": 1
+  },
+  {
+    "id": "l-tab-2",
+    "type": "line",
+    "x": 1100,
+    "y": 635,
+    "strokeColor": "#adb5bd",
+    "strokeWidth": 1,
+    "frameId": "f-seq",
+    "points": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        525
+      ]
+    ],
+    "createdAt": "2026-12-06T13:40:55.852Z",
+    "updatedAt": "2026-12-06T13:40:55.852Z",
+    "version": 1
+  }
+]

@@ -1,18 +1,33 @@
-# check-skill-docs mutations at 7d4b29b
+# check-skill-docs mutations at f643991
+Each mutation edits the working tree, runs the check, and is undone with git checkout.
 
-## 1. remove the alternatives line from SKILL.md's reading order
+## 1. remove the alternatives line from the reading order
 AssertionError [ERR_ASSERTION]: SKILL.md's reading order does not link references/alternatives.md and say when to read it
 
-## 2. keep the link, drop the 'when' clause for feedback.md
+## 2. keep the feedback link, drop its 'when' clause
 AssertionError [ERR_ASSERTION]: SKILL.md's reading order does not link references/feedback.md and say when to read it
 
-## 3. rename references/feedback.md
+## 3. move both reading-order lines to the end of the file, outside section 3
+AssertionError [ERR_ASSERTION]: SKILL.md's reading order does not link references/alternatives.md and say when to read it
+
+## 4. keep 'when', delete the condition after it
+AssertionError [ERR_ASSERTION]: SKILL.md's reading order does not link references/feedback.md and say when to read it
+
+## 5. empty references/feedback.md down to its title
+AssertionError [ERR_ASSERTION]: references/feedback.md is missing or has nothing under its title
+
+## 6. rename references/feedback.md
 AssertionError [ERR_ASSERTION]: SKILL.md points at references/feedback.md, which does not open from there
 
-## 3b. the package contents check on the same rename
+## 6b. the package contents check on the same rename
 Files missing from the npm tarball:
   - plugin/skills/archdraw/references/feedback.md
-Check "files" in package.json, and that `npm run build` ran first.
 
-## 4. unchanged
+## 7. break a link to canvas-ops.md inside feedback.md
+AssertionError [ERR_ASSERTION]: references/feedback.md points at canvas-op.md, which does not open from there
+
+## 8. re-wrap the feedback line so 'when' starts the next line (must still pass)
+skill-docs: all assertions passed (SKILL.md 192 lines, 12 templates)
+
+## 9. unchanged
 skill-docs: all assertions passed (SKILL.md 191 lines, 12 templates)

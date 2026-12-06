@@ -1,0 +1,2463 @@
+[
+  {
+    "id": "a-frame",
+    "name": "캔버스 동기화는 어떻게 하나? A: 장면 전체 덮어쓰기",
+    "type": "frame",
+    "x": 0,
+    "y": 0,
+    "createdAt": "2026-12-06T13:28:19.414Z",
+    "updatedAt": "2026-12-06T13:28:19.423Z",
+    "version": 2,
+    "width": 2099,
+    "height": 1084
+  },
+  {
+    "id": "a-user",
+    "type": "ellipse",
+    "x": 40,
+    "y": 160,
+    "width": 200,
+    "height": 60,
+    "backgroundColor": "#ffffff",
+    "label": {
+      "text": "사용자",
+      "fontFamily": 6,
+      "fontSize": 16
+    },
+    "frameId": "a-frame",
+    "fillStyle": "solid",
+    "createdAt": "2026-12-06T13:28:19.414Z",
+    "updatedAt": "2026-12-06T13:28:23.645Z",
+    "version": 2
+  },
+  {
+    "id": "a-tab",
+    "type": "rectangle",
+    "x": 360,
+    "y": 160,
+    "width": 200,
+    "height": 60,
+    "backgroundColor": "#ffffff",
+    "label": {
+      "text": "캔버스 탭\nbrowser · App.tsx",
+      "fontFamily": 6,
+      "fontSize": 16
+    },
+    "frameId": "a-frame",
+    "fillStyle": "solid",
+    "evidence": {
+      "tag": "code",
+      "path": "frontend/src/App.tsx",
+      "quote": "const collectUserChanges = "
+    },
+    "createdAt": "2026-12-06T13:28:19.414Z",
+    "updatedAt": "2026-12-06T13:28:19.414Z",
+    "version": 1
+  },
+  {
+    "id": "a-srv",
+    "type": "rectangle",
+    "x": 680,
+    "y": 160,
+    "width": 200,
+    "height": 60,
+    "backgroundColor": "#ffffff",
+    "label": {
+      "text": "캔버스 서버\nservice · server.ts",
+      "fontFamily": 6,
+      "fontSize": 16
+    },
+    "frameId": "a-frame",
+    "fillStyle": "solid",
+    "evidence": {
+      "tag": "code",
+      "path": "src/server.ts",
+      "quote": "app.post('/api/elements/sync'"
+    },
+    "createdAt": "2026-12-06T13:28:19.414Z",
+    "updatedAt": "2026-12-06T13:28:19.414Z",
+    "version": 1
+  },
+  {
+    "id": "a-store~deco",
+    "type": "line",
+    "x": 1200,
+    "y": 158,
+    "width": 200,
+    "height": 80,
+    "points": [
+      [
+        0,
+        0
+      ],
+      [
+        -1.9214719596769498,
+        1.5607225761290255
+      ],
+      [
+        -7.6120467488713075,
+        3.0614674589207187
+      ],
+      [
+        -16.853038769745467,
+        4.444561864156817
+      ],
+      [
+        -29.289321881345245,
+        5.65685424949238
+      ],
+      [
+        -44.442976698039786,
+        6.651756898420363
+      ],
+      [
+        -61.731656763491,
+        7.391036260090294
+      ],
+      [
+        -80.49096779838717,
+        7.8462822432258434
+      ],
+      [
+        -100,
+        8
+      ],
+      [
+        -119.50903220161283,
+        7.8462822432258434
+      ],
+      [
+        -138.26834323650897,
+        7.391036260090294
+      ],
+      [
+        -155.5570233019602,
+        6.651756898420363
+      ],
+      [
+        -170.71067811865476,
+        5.65685424949238
+      ],
+      [
+        -183.14696123025453,
+        4.444561864156817
+      ],
+      [
+        -192.3879532511287,
+        3.0614674589207187
+      ],
+      [
+        -198.07852804032305,
+        1.560722576129029
+      ],
+      [
+        -200,
+        1.7763568394002505e-15
+      ],
+      [
+        -198.07852804032305,
+        -1.5607225761290273
+      ],
+      [
+        -192.3879532511287,
+        -3.061467458920717
+      ],
+      [
+        -183.14696123025453,
+        -4.444561864156816
+      ],
+      [
+        -170.71067811865476,
+        -5.65685424949238
+      ],
+      [
+        -155.55702330196021,
+        -6.651756898420362
+      ],
+      [
+        -138.26834323650903,
+        -7.391036260090292
+      ],
+      [
+        -119.50903220161287,
+        -7.846282243225843
+      ],
+      [
+        -100.00000000000001,
+        -8
+      ],
+      [
+        -80.49096779838717,
+        -7.8462822432258434
+      ],
+      [
+        -61.731656763491,
+        -7.391036260090293
+      ],
+      [
+        -44.442976698039814,
+        -6.651756898420364
+      ],
+      [
+        -29.289321881345245,
+        -5.6568542494923815
+      ],
+      [
+        -16.853038769745467,
+        -4.444561864156817
+      ],
+      [
+        -7.612046748871364,
+        -3.061467458920723
+      ],
+      [
+        -1.9214719596769783,
+        -1.56072257612903
+      ],
+      [
+        0,
+        -1.7763568394002505e-15
+      ],
+      [
+        0,
+        64
+      ],
+      [
+        0,
+        64
+      ],
+      [
+        -1.9214719596769498,
+        65.56072257612902
+      ],
+      [
+        -7.6120467488713075,
+        67.06146745892072
+      ],
+      [
+        -16.853038769745467,
+        68.44456186415681
+      ],
+      [
+        -29.289321881345245,
+        69.65685424949238
+      ],
+      [
+        -44.442976698039786,
+        70.65175689842036
+      ],
+      [
+        -61.731656763491,
+        71.39103626009029
+      ],
+      [
+        -80.49096779838717,
+        71.84628224322584
+      ],
+      [
+        -100,
+        72
+      ],
+      [
+        -119.50903220161283,
+        71.84628224322584
+      ],
+      [
+        -138.26834323650897,
+        71.39103626009029
+      ],
+      [
+        -155.5570233019602,
+        70.65175689842036
+      ],
+      [
+        -170.71067811865476,
+        69.65685424949238
+      ],
+      [
+        -183.14696123025453,
+        68.44456186415681
+      ],
+      [
+        -192.3879532511287,
+        67.06146745892072
+      ],
+      [
+        -198.07852804032305,
+        65.56072257612902
+      ],
+      [
+        -200,
+        64
+      ],
+      [
+        -200,
+        0
+      ],
+      [
+        -198.07852804032305,
+        1.560722576129029
+      ],
+      [
+        -192.3879532511287,
+        3.0614674589207187
+      ],
+      [
+        -183.14696123025453,
+        4.444561864156817
+      ],
+      [
+        -170.71067811865476,
+        5.65685424949238
+      ],
+      [
+        -155.5570233019602,
+        6.651756898420363
+      ],
+      [
+        -138.26834323650897,
+        7.391036260090294
+      ],
+      [
+        -119.50903220161283,
+        7.8462822432258434
+      ],
+      [
+        -100,
+        8
+      ],
+      [
+        -80.49096779838717,
+        7.8462822432258434
+      ],
+      [
+        -61.731656763491,
+        7.391036260090294
+      ],
+      [
+        -44.442976698039786,
+        6.651756898420363
+      ],
+      [
+        -29.289321881345245,
+        5.65685424949238
+      ],
+      [
+        -16.853038769745467,
+        4.444561864156817
+      ],
+      [
+        -7.6120467488713075,
+        3.0614674589207187
+      ],
+      [
+        -1.9214719596769498,
+        1.5607225761290273
+      ],
+      [
+        0,
+        0
+      ]
+    ],
+    "angle": 0,
+    "frameId": "a-frame",
+    "groupIds": [],
+    "strokeColor": "#1e1e1e",
+    "backgroundColor": "#ffffff",
+    "fillStyle": "solid",
+    "strokeWidth": 2,
+    "strokeStyle": "solid",
+    "roughness": 1,
+    "opacity": 100,
+    "roundness": null,
+    "locked": true,
+    "customData": {
+      "archdraw": {
+        "decorationOf": "a-store"
+      }
+    },
+    "updatedAt": "2026-12-06T13:28:19.422Z",
+    "version": 1
+  },
+  {
+    "id": "a-store",
+    "type": "rectangle",
+    "x": 1000,
+    "y": 150,
+    "width": 200,
+    "height": 80,
+    "backgroundColor": "transparent",
+    "label": {
+      "text": "캔버스 상태\nstore · elements + 리비전",
+      "fontFamily": 6,
+      "fontSize": 16,
+      "strokeColor": "#1e1e1e"
+    },
+    "frameId": "a-frame",
+    "fillStyle": "solid",
+    "evidence": {
+      "tag": "code",
+      "path": "src/types.ts",
+      "quote": "export const elements = new Map<string, ServerElement>();"
+    },
+    "customData": {
+      "archdraw": {
+        "part": "cylinder",
+        "backgroundColor": "#ffffff"
+      }
+    },
+    "createdAt": "2026-12-06T13:28:19.414Z",
+    "updatedAt": "2026-12-06T13:28:19.422Z",
+    "version": 2,
+    "strokeColor": "transparent"
+  },
+  {
+    "id": "a-other",
+    "type": "rectangle",
+    "x": 1320,
+    "y": 160,
+    "width": 200,
+    "height": 60,
+    "backgroundColor": "#ffffff",
+    "label": {
+      "text": "다른 탭\nbrowser · App.tsx",
+      "fontFamily": 6,
+      "fontSize": 16
+    },
+    "frameId": "a-frame",
+    "fillStyle": "solid",
+    "evidence": {
+      "tag": "code",
+      "path": "frontend/src/App.tsx",
+      "quote": "case 'elements_synced':"
+    },
+    "createdAt": "2026-12-06T13:28:19.414Z",
+    "updatedAt": "2026-12-06T13:28:19.414Z",
+    "version": 1
+  },
+  {
+    "id": "a-risk",
+    "type": "rectangle",
+    "x": 1104,
+    "y": 120,
+    "width": 96,
+    "height": 30,
+    "backgroundColor": "#fff3bf",
+    "strokeColor": "#e67700",
+    "label": {
+      "text": "RISK · A",
+      "fontFamily": 6,
+      "fontSize": 14
+    },
+    "fontSize": 14,
+    "frameId": "a-frame",
+    "fillStyle": "solid",
+    "createdAt": "2026-12-06T13:28:19.414Z",
+    "updatedAt": "2026-12-06T13:28:19.414Z",
+    "version": 1
+  },
+  {
+    "id": "a-life-user",
+    "type": "line",
+    "x": 140,
+    "y": 220,
+    "width": 0,
+    "height": 570,
+    "strokeColor": "#adb5bd",
+    "strokeWidth": 1,
+    "frameId": "a-frame",
+    "points": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        570
+      ]
+    ],
+    "createdAt": "2026-12-06T13:28:19.414Z",
+    "updatedAt": "2026-12-06T13:28:19.414Z",
+    "version": 1
+  },
+  {
+    "id": "a-life-tab",
+    "type": "line",
+    "x": 460,
+    "y": 220,
+    "width": 0,
+    "height": 570,
+    "strokeColor": "#adb5bd",
+    "strokeWidth": 1,
+    "frameId": "a-frame",
+    "points": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        570
+      ]
+    ],
+    "createdAt": "2026-12-06T13:28:19.414Z",
+    "updatedAt": "2026-12-06T13:28:19.414Z",
+    "version": 1
+  },
+  {
+    "id": "a-life-srv",
+    "type": "line",
+    "x": 780,
+    "y": 220,
+    "width": 0,
+    "height": 570,
+    "strokeColor": "#adb5bd",
+    "strokeWidth": 1,
+    "frameId": "a-frame",
+    "points": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        570
+      ]
+    ],
+    "createdAt": "2026-12-06T13:28:19.414Z",
+    "updatedAt": "2026-12-06T13:28:19.414Z",
+    "version": 1
+  },
+  {
+    "id": "a-life-store",
+    "type": "line",
+    "x": 1100,
+    "y": 230,
+    "width": 0,
+    "height": 370,
+    "strokeColor": "#adb5bd",
+    "strokeWidth": 1,
+    "frameId": "a-frame",
+    "points": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        370
+      ]
+    ],
+    "createdAt": "2026-12-06T13:28:19.414Z",
+    "updatedAt": "2026-12-06T13:28:19.414Z",
+    "version": 1
+  },
+  {
+    "id": "a-life-other",
+    "type": "line",
+    "x": 1420,
+    "y": 220,
+    "width": 0,
+    "height": 570,
+    "strokeColor": "#adb5bd",
+    "strokeWidth": 1,
+    "frameId": "a-frame",
+    "points": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        570
+      ]
+    ],
+    "createdAt": "2026-12-06T13:28:19.414Z",
+    "updatedAt": "2026-12-06T13:28:19.414Z",
+    "version": 1
+  },
+  {
+    "id": "a-m1",
+    "type": "arrow",
+    "x": 140,
+    "y": 300,
+    "width": 320,
+    "height": 0,
+    "strokeColor": "#1e1e1e",
+    "label": {
+      "text": "1. 요소 편집\nonChange",
+      "fontFamily": 6,
+      "fontSize": 16
+    },
+    "fontSize": 16,
+    "frameId": "a-frame",
+    "points": [
+      [
+        0,
+        0
+      ],
+      [
+        320,
+        0
+      ]
+    ],
+    "endArrowhead": "arrow",
+    "evidence": {
+      "tag": "code",
+      "path": "frontend/src/App.tsx",
+      "quote": "onChange={"
+    },
+    "createdAt": "2026-12-06T13:28:19.415Z",
+    "updatedAt": "2026-12-06T13:28:19.415Z",
+    "version": 1
+  },
+  {
+    "id": "a-m4",
+    "type": "arrow",
+    "x": 780,
+    "y": 570,
+    "width": 320,
+    "height": 0,
+    "strokeColor": "#1e1e1e",
+    "label": {
+      "text": "4. 사용자가 고친 그림 표시\ndrawingRevisions.afterSync",
+      "fontFamily": 6,
+      "fontSize": 16
+    },
+    "fontSize": 16,
+    "frameId": "a-frame",
+    "points": [
+      [
+        0,
+        0
+      ],
+      [
+        320,
+        0
+      ]
+    ],
+    "endArrowhead": "arrow",
+    "evidence": {
+      "tag": "code",
+      "path": "src/server.ts",
+      "quote": "drawingRevisions.afterSync(elements, userFrames)"
+    },
+    "createdAt": "2026-12-06T13:28:19.415Z",
+    "updatedAt": "2026-12-06T13:28:19.415Z",
+    "version": 1
+  },
+  {
+    "id": "a-m2",
+    "type": "arrow",
+    "x": 460,
+    "y": 390,
+    "width": 320,
+    "height": 0,
+    "strokeColor": "#1e1e1e",
+    "label": {
+      "text": "2. 장면 전체 보내기\nPOST /api/elements/sync",
+      "fontFamily": 6,
+      "fontSize": 16
+    },
+    "fontSize": 16,
+    "frameId": "a-frame",
+    "points": [
+      [
+        0,
+        0
+      ],
+      [
+        320,
+        0
+      ]
+    ],
+    "endArrowhead": "arrow",
+    "evidence": {
+      "tag": "code",
+      "path": "frontend/src/App.tsx",
+      "quote": "fetch('/api/elements/sync'"
+    },
+    "createdAt": "2026-12-06T13:28:19.415Z",
+    "updatedAt": "2026-12-06T13:28:19.415Z",
+    "version": 1
+  },
+  {
+    "id": "a-m3",
+    "type": "arrow",
+    "x": 780,
+    "y": 480,
+    "width": 320,
+    "height": 0,
+    "strokeColor": "#1e1e1e",
+    "label": {
+      "text": "3. 모두 지우고 새로 쓰기\nelements.clear() · set ×N",
+      "fontFamily": 6,
+      "fontSize": 16
+    },
+    "fontSize": 16,
+    "frameId": "a-frame",
+    "points": [
+      [
+        0,
+        0
+      ],
+      [
+        320,
+        0
+      ]
+    ],
+    "endArrowhead": "arrow",
+    "evidence": {
+      "tag": "code",
+      "path": "src/server.ts",
+      "quote": "Cleared existing elements"
+    },
+    "createdAt": "2026-12-06T13:28:19.415Z",
+    "updatedAt": "2026-12-06T13:28:19.415Z",
+    "version": 1
+  },
+  {
+    "id": "a-m5",
+    "type": "arrow",
+    "x": 780,
+    "y": 660,
+    "width": 640,
+    "height": 0,
+    "strokeColor": "#1e1e1e",
+    "strokeStyle": "dashed",
+    "label": {
+      "text": "5. 동기화 알림\nasync · elements_synced",
+      "fontFamily": 6,
+      "fontSize": 16
+    },
+    "fontSize": 16,
+    "frameId": "a-frame",
+    "points": [
+      [
+        0,
+        0
+      ],
+      [
+        640,
+        0
+      ]
+    ],
+    "endArrowhead": "arrow",
+    "evidence": {
+      "tag": "code",
+      "path": "src/server.ts",
+      "quote": "type: 'elements_synced'"
+    },
+    "createdAt": "2026-12-06T13:28:19.415Z",
+    "updatedAt": "2026-12-06T13:28:19.415Z",
+    "version": 1
+  },
+  {
+    "id": "a-m6",
+    "type": "arrow",
+    "x": 780,
+    "y": 750,
+    "width": 320,
+    "height": 0,
+    "strokeColor": "#868e96",
+    "label": {
+      "text": "6. 동기화 결과\n200 · count",
+      "fontFamily": 6,
+      "fontSize": 16
+    },
+    "fontSize": 16,
+    "frameId": "a-frame",
+    "points": [
+      [
+        0,
+        0
+      ],
+      [
+        -320,
+        0
+      ]
+    ],
+    "endArrowhead": "arrow",
+    "evidence": {
+      "tag": "code",
+      "path": "src/server.ts",
+      "quote": "Successfully synced ${successCount} elements"
+    },
+    "createdAt": "2026-12-06T13:28:19.415Z",
+    "updatedAt": "2026-12-06T13:28:19.415Z",
+    "version": 1
+  },
+  {
+    "id": "a-title",
+    "type": "text",
+    "x": 40,
+    "y": 40,
+    "strokeColor": "#1e1e1e",
+    "text": "캔버스 동기화는 어떻게 하나? A: 장면 전체 덮어쓰기",
+    "fontSize": 22,
+    "fontFamily": 6,
+    "frameId": "a-frame",
+    "createdAt": "2026-12-06T13:28:19.415Z",
+    "updatedAt": "2026-12-06T13:28:19.415Z",
+    "version": 1
+  },
+  {
+    "id": "a-gist",
+    "type": "text",
+    "x": 40,
+    "y": 78,
+    "strokeColor": "#1e1e1e",
+    "text": "지금 코드: 탭이 장면 전체를 보내면, 서버는 저장소를 비우고 받은 장면으로 다시 쓴다.",
+    "fontSize": 16,
+    "fontFamily": 6,
+    "frameId": "a-frame",
+    "createdAt": "2026-12-06T13:28:19.415Z",
+    "updatedAt": "2026-12-06T13:28:19.415Z",
+    "version": 1
+  },
+  {
+    "id": "a-info",
+    "type": "text",
+    "x": 40,
+    "y": 106,
+    "strokeColor": "#495057",
+    "text": "2026-12-06 · 333fd5e",
+    "fontSize": 14,
+    "fontFamily": 6,
+    "frameId": "a-frame",
+    "createdAt": "2026-12-06T13:28:19.415Z",
+    "updatedAt": "2026-12-06T13:28:19.415Z",
+    "version": 1
+  },
+  {
+    "id": "a-badges",
+    "type": "text",
+    "x": 1580,
+    "y": 160,
+    "strokeColor": "#495057",
+    "text": "RISK · A  한 번의 동기화가 elements.clear() 뒤 탭 장면으로 저장소 전체를 다시 쓴다.",
+    "fontSize": 14,
+    "fontFamily": 6,
+    "frameId": "a-frame",
+    "createdAt": "2026-12-06T13:28:19.415Z",
+    "updatedAt": "2026-12-06T13:28:19.415Z",
+    "version": 1
+  },
+  {
+    "id": "a-gain",
+    "type": "text",
+    "x": 40,
+    "y": 840,
+    "strokeColor": "#1e1e1e",
+    "text": "얻는 것: 서버 장면이 보낸 탭의 장면과 늘 똑같아지고, 병합 규칙이 필요 없다.",
+    "fontSize": 16,
+    "fontFamily": 6,
+    "frameId": "a-frame",
+    "createdAt": "2026-12-06T13:28:19.415Z",
+    "updatedAt": "2026-12-06T13:28:19.415Z",
+    "version": 1
+  },
+  {
+    "id": "a-loss",
+    "type": "text",
+    "x": 40,
+    "y": 868,
+    "strokeColor": "#1e1e1e",
+    "text": "잃는 것: 탭이 아직 받지 못한 서버 변경(에이전트 쓰기, 다른 탭 편집)은 3에서 지워진다.",
+    "fontSize": 16,
+    "fontFamily": 6,
+    "frameId": "a-frame",
+    "createdAt": "2026-12-06T13:28:19.415Z",
+    "updatedAt": "2026-12-06T13:28:19.415Z",
+    "version": 1
+  },
+  {
+    "id": "a-notes",
+    "type": "text",
+    "x": 40,
+    "y": 912,
+    "strokeColor": "#495057",
+    "text": "2는 마지막 편집 뒤 1.2초에 자동으로 나간다 (AUTO_SYNC_DEBOUNCE_MS).\n5를 받은 다른 탭은 바뀐 요소를 받지 못하고, 다음 동기화 때 자기 장면 전체를 보낸다.\n3은 받은 요소의 version을 모두 1로 다시 매긴다.",
+    "fontSize": 14,
+    "fontFamily": 6,
+    "frameId": "a-frame",
+    "createdAt": "2026-12-06T13:28:19.415Z",
+    "updatedAt": "2026-12-06T13:28:19.415Z",
+    "version": 1
+  },
+  {
+    "createdAt": "2026-12-06T13:28:19.423Z",
+    "id": "a-frame~legend",
+    "x": 40,
+    "y": 1009,
+    "angle": 0,
+    "frameId": "a-frame",
+    "locked": true,
+    "isDeleted": false,
+    "groupIds": [],
+    "opacity": 100,
+    "customData": {
+      "archdraw": {
+        "legendOf": "a-frame"
+      }
+    },
+    "type": "line",
+    "width": 2019,
+    "height": 0,
+    "points": [
+      [
+        0,
+        0
+      ],
+      [
+        2019,
+        0
+      ]
+    ],
+    "backgroundColor": "transparent",
+    "fillStyle": "solid",
+    "roughness": 0,
+    "roundness": null,
+    "strokeColor": "#dee2e6",
+    "strokeWidth": 1,
+    "strokeStyle": "solid",
+    "updatedAt": "2026-12-06T13:28:19.423Z",
+    "version": 1
+  },
+  {
+    "createdAt": "2026-12-06T13:28:19.423Z",
+    "id": "a-frame~legend~async~sample",
+    "x": 40,
+    "y": 1035,
+    "angle": 0,
+    "frameId": "a-frame",
+    "locked": true,
+    "isDeleted": false,
+    "groupIds": [],
+    "opacity": 100,
+    "customData": {
+      "archdraw": {
+        "legendOf": "a-frame"
+      }
+    },
+    "type": "line",
+    "width": 28,
+    "height": 0,
+    "points": [
+      [
+        0,
+        0
+      ],
+      [
+        28,
+        0
+      ]
+    ],
+    "backgroundColor": "transparent",
+    "fillStyle": "solid",
+    "roughness": 0,
+    "roundness": null,
+    "strokeColor": "#1e1e1e",
+    "strokeWidth": 2,
+    "strokeStyle": "dashed",
+    "updatedAt": "2026-12-06T13:28:19.423Z",
+    "version": 1
+  },
+  {
+    "createdAt": "2026-12-06T13:28:19.423Z",
+    "id": "a-frame~legend~async",
+    "x": 74,
+    "y": 1025,
+    "angle": 0,
+    "frameId": "a-frame",
+    "locked": true,
+    "isDeleted": false,
+    "groupIds": [],
+    "opacity": 100,
+    "customData": {
+      "archdraw": {
+        "legendOf": "a-frame"
+      }
+    },
+    "type": "text",
+    "width": 36,
+    "height": 19,
+    "text": "async",
+    "originalText": "async",
+    "fontSize": 14,
+    "fontFamily": 6,
+    "textAlign": "left",
+    "verticalAlign": "top",
+    "containerId": null,
+    "strokeColor": "#495057",
+    "backgroundColor": "transparent",
+    "updatedAt": "2026-12-06T13:28:19.423Z",
+    "version": 1
+  },
+  {
+    "createdAt": "2026-12-06T13:28:19.423Z",
+    "id": "a-frame~legend~risk~sample",
+    "x": 134,
+    "y": 1028,
+    "angle": 0,
+    "frameId": "a-frame",
+    "locked": true,
+    "isDeleted": false,
+    "groupIds": [],
+    "opacity": 100,
+    "customData": {
+      "archdraw": {
+        "legendOf": "a-frame"
+      }
+    },
+    "type": "rectangle",
+    "width": 28,
+    "height": 14,
+    "strokeColor": "#e67700",
+    "backgroundColor": "#fff3bf",
+    "fillStyle": "solid",
+    "strokeWidth": 2,
+    "strokeStyle": "solid",
+    "roughness": 0,
+    "roundness": null,
+    "updatedAt": "2026-12-06T13:28:19.423Z",
+    "version": 1
+  },
+  {
+    "createdAt": "2026-12-06T13:28:19.423Z",
+    "id": "a-frame~legend~risk",
+    "x": 168,
+    "y": 1025,
+    "angle": 0,
+    "frameId": "a-frame",
+    "locked": true,
+    "isDeleted": false,
+    "groupIds": [],
+    "opacity": 100,
+    "customData": {
+      "archdraw": {
+        "legendOf": "a-frame"
+      }
+    },
+    "type": "text",
+    "width": 94,
+    "height": 19,
+    "text": "check the code",
+    "originalText": "check the code",
+    "fontSize": 14,
+    "fontFamily": 6,
+    "textAlign": "left",
+    "verticalAlign": "top",
+    "containerId": null,
+    "strokeColor": "#495057",
+    "backgroundColor": "transparent",
+    "updatedAt": "2026-12-06T13:28:19.423Z",
+    "version": 1
+  },
+  {
+    "id": "b-frame",
+    "name": "캔버스 동기화는 어떻게 하나? B: 요소 단위 병합",
+    "type": "frame",
+    "x": 2240,
+    "y": 0,
+    "createdAt": "2026-12-06T13:29:03.234Z",
+    "updatedAt": "2026-12-06T13:29:03.239Z",
+    "version": 2,
+    "width": 2105,
+    "height": 1335
+  },
+  {
+    "id": "b-user",
+    "type": "ellipse",
+    "x": 2280,
+    "y": 160,
+    "width": 200,
+    "height": 60,
+    "backgroundColor": "#ffffff",
+    "label": {
+      "text": "사용자",
+      "fontFamily": 6,
+      "fontSize": 16
+    },
+    "frameId": "b-frame",
+    "fillStyle": "solid",
+    "createdAt": "2026-12-06T13:29:03.234Z",
+    "updatedAt": "2026-12-06T13:29:03.234Z",
+    "version": 1
+  },
+  {
+    "id": "b-tab",
+    "type": "rectangle",
+    "x": 2600,
+    "y": 160,
+    "width": 200,
+    "height": 60,
+    "backgroundColor": "#ffffff",
+    "label": {
+      "text": "캔버스 탭\nbrowser · App.tsx",
+      "fontFamily": 6,
+      "fontSize": 16
+    },
+    "frameId": "b-frame",
+    "fillStyle": "solid",
+    "evidence": {
+      "tag": "code",
+      "path": "frontend/src/App.tsx",
+      "quote": "const collectUserChanges = "
+    },
+    "createdAt": "2026-12-06T13:29:03.234Z",
+    "updatedAt": "2026-12-06T13:29:03.234Z",
+    "version": 1
+  },
+  {
+    "id": "b-srv",
+    "type": "rectangle",
+    "x": 2920,
+    "y": 160,
+    "width": 200,
+    "height": 60,
+    "backgroundColor": "#ffffff",
+    "label": {
+      "text": "캔버스 서버\nservice · server.ts",
+      "fontFamily": 6,
+      "fontSize": 16
+    },
+    "frameId": "b-frame",
+    "fillStyle": "solid",
+    "evidence": {
+      "tag": "code",
+      "path": "src/server.ts",
+      "quote": "app.post('/api/elements/sync'"
+    },
+    "createdAt": "2026-12-06T13:29:03.234Z",
+    "updatedAt": "2026-12-06T13:29:03.234Z",
+    "version": 1
+  },
+  {
+    "id": "b-store~deco",
+    "type": "line",
+    "x": 3440,
+    "y": 158,
+    "width": 200,
+    "height": 80,
+    "points": [
+      [
+        0,
+        0
+      ],
+      [
+        -1.9214719596769498,
+        1.5607225761290255
+      ],
+      [
+        -7.6120467488713075,
+        3.0614674589207187
+      ],
+      [
+        -16.853038769745467,
+        4.444561864156817
+      ],
+      [
+        -29.289321881345245,
+        5.65685424949238
+      ],
+      [
+        -44.442976698039786,
+        6.651756898420363
+      ],
+      [
+        -61.731656763491,
+        7.391036260090294
+      ],
+      [
+        -80.49096779838717,
+        7.8462822432258434
+      ],
+      [
+        -100,
+        8
+      ],
+      [
+        -119.50903220161283,
+        7.8462822432258434
+      ],
+      [
+        -138.26834323650897,
+        7.391036260090294
+      ],
+      [
+        -155.5570233019602,
+        6.651756898420363
+      ],
+      [
+        -170.71067811865476,
+        5.65685424949238
+      ],
+      [
+        -183.14696123025453,
+        4.444561864156817
+      ],
+      [
+        -192.3879532511287,
+        3.0614674589207187
+      ],
+      [
+        -198.07852804032305,
+        1.560722576129029
+      ],
+      [
+        -200,
+        1.7763568394002505e-15
+      ],
+      [
+        -198.07852804032305,
+        -1.5607225761290273
+      ],
+      [
+        -192.3879532511287,
+        -3.061467458920717
+      ],
+      [
+        -183.14696123025453,
+        -4.444561864156816
+      ],
+      [
+        -170.71067811865476,
+        -5.65685424949238
+      ],
+      [
+        -155.55702330196021,
+        -6.651756898420362
+      ],
+      [
+        -138.26834323650903,
+        -7.391036260090292
+      ],
+      [
+        -119.50903220161287,
+        -7.846282243225843
+      ],
+      [
+        -100.00000000000001,
+        -8
+      ],
+      [
+        -80.49096779838717,
+        -7.8462822432258434
+      ],
+      [
+        -61.731656763491,
+        -7.391036260090293
+      ],
+      [
+        -44.442976698039814,
+        -6.651756898420364
+      ],
+      [
+        -29.289321881345245,
+        -5.6568542494923815
+      ],
+      [
+        -16.853038769745467,
+        -4.444561864156817
+      ],
+      [
+        -7.612046748871364,
+        -3.061467458920723
+      ],
+      [
+        -1.9214719596769783,
+        -1.56072257612903
+      ],
+      [
+        0,
+        -1.7763568394002505e-15
+      ],
+      [
+        0,
+        64
+      ],
+      [
+        0,
+        64
+      ],
+      [
+        -1.9214719596769498,
+        65.56072257612902
+      ],
+      [
+        -7.6120467488713075,
+        67.06146745892072
+      ],
+      [
+        -16.853038769745467,
+        68.44456186415681
+      ],
+      [
+        -29.289321881345245,
+        69.65685424949238
+      ],
+      [
+        -44.442976698039786,
+        70.65175689842036
+      ],
+      [
+        -61.731656763491,
+        71.39103626009029
+      ],
+      [
+        -80.49096779838717,
+        71.84628224322584
+      ],
+      [
+        -100,
+        72
+      ],
+      [
+        -119.50903220161283,
+        71.84628224322584
+      ],
+      [
+        -138.26834323650897,
+        71.39103626009029
+      ],
+      [
+        -155.5570233019602,
+        70.65175689842036
+      ],
+      [
+        -170.71067811865476,
+        69.65685424949238
+      ],
+      [
+        -183.14696123025453,
+        68.44456186415681
+      ],
+      [
+        -192.3879532511287,
+        67.06146745892072
+      ],
+      [
+        -198.07852804032305,
+        65.56072257612902
+      ],
+      [
+        -200,
+        64
+      ],
+      [
+        -200,
+        0
+      ],
+      [
+        -198.07852804032305,
+        1.560722576129029
+      ],
+      [
+        -192.3879532511287,
+        3.0614674589207187
+      ],
+      [
+        -183.14696123025453,
+        4.444561864156817
+      ],
+      [
+        -170.71067811865476,
+        5.65685424949238
+      ],
+      [
+        -155.5570233019602,
+        6.651756898420363
+      ],
+      [
+        -138.26834323650897,
+        7.391036260090294
+      ],
+      [
+        -119.50903220161283,
+        7.8462822432258434
+      ],
+      [
+        -100,
+        8
+      ],
+      [
+        -80.49096779838717,
+        7.8462822432258434
+      ],
+      [
+        -61.731656763491,
+        7.391036260090294
+      ],
+      [
+        -44.442976698039786,
+        6.651756898420363
+      ],
+      [
+        -29.289321881345245,
+        5.65685424949238
+      ],
+      [
+        -16.853038769745467,
+        4.444561864156817
+      ],
+      [
+        -7.6120467488713075,
+        3.0614674589207187
+      ],
+      [
+        -1.9214719596769498,
+        1.5607225761290273
+      ],
+      [
+        0,
+        0
+      ]
+    ],
+    "angle": 0,
+    "frameId": "b-frame",
+    "groupIds": [],
+    "strokeColor": "#1e1e1e",
+    "backgroundColor": "#ffffff",
+    "fillStyle": "solid",
+    "strokeWidth": 2,
+    "strokeStyle": "solid",
+    "roughness": 1,
+    "opacity": 100,
+    "roundness": null,
+    "locked": true,
+    "customData": {
+      "archdraw": {
+        "decorationOf": "b-store"
+      }
+    },
+    "updatedAt": "2026-12-06T13:29:03.239Z",
+    "version": 1
+  },
+  {
+    "id": "b-store",
+    "type": "rectangle",
+    "x": 3240,
+    "y": 150,
+    "width": 200,
+    "height": 80,
+    "backgroundColor": "transparent",
+    "label": {
+      "text": "캔버스 상태\nstore · elements + 리비전",
+      "fontFamily": 6,
+      "fontSize": 16,
+      "strokeColor": "#1e1e1e"
+    },
+    "frameId": "b-frame",
+    "fillStyle": "solid",
+    "evidence": {
+      "tag": "code",
+      "path": "src/types.ts",
+      "quote": "export const elements = new Map<string, ServerElement>();"
+    },
+    "customData": {
+      "archdraw": {
+        "part": "cylinder",
+        "backgroundColor": "#ffffff"
+      }
+    },
+    "createdAt": "2026-12-06T13:29:03.234Z",
+    "updatedAt": "2026-12-06T13:29:03.239Z",
+    "version": 2,
+    "strokeColor": "transparent"
+  },
+  {
+    "id": "b-other",
+    "type": "rectangle",
+    "x": 3560,
+    "y": 160,
+    "width": 200,
+    "height": 60,
+    "backgroundColor": "#ffffff",
+    "label": {
+      "text": "다른 탭\nbrowser · App.tsx",
+      "fontFamily": 6,
+      "fontSize": 16
+    },
+    "frameId": "b-frame",
+    "fillStyle": "solid",
+    "evidence": {
+      "tag": "code",
+      "path": "frontend/src/App.tsx",
+      "quote": "case 'elements_synced':"
+    },
+    "createdAt": "2026-12-06T13:29:03.234Z",
+    "updatedAt": "2026-12-06T13:29:03.234Z",
+    "version": 1
+  },
+  {
+    "id": "b-risk",
+    "type": "rectangle",
+    "x": 3344,
+    "y": 120,
+    "width": 96,
+    "height": 30,
+    "backgroundColor": "#fff3bf",
+    "strokeColor": "#e67700",
+    "label": {
+      "text": "RISK · A",
+      "fontFamily": 6,
+      "fontSize": 14
+    },
+    "fontSize": 14,
+    "frameId": "b-frame",
+    "fillStyle": "solid",
+    "createdAt": "2026-12-06T13:29:03.234Z",
+    "updatedAt": "2026-12-06T13:29:03.234Z",
+    "version": 1
+  },
+  {
+    "id": "b-agent",
+    "type": "rectangle",
+    "x": 3244,
+    "y": 420,
+    "width": 96,
+    "height": 30,
+    "backgroundColor": "#e5dbff",
+    "strokeColor": "#7048e8",
+    "label": {
+      "text": "AGENT · B",
+      "fontFamily": 6,
+      "fontSize": 14
+    },
+    "fontSize": 14,
+    "frameId": "b-frame",
+    "fillStyle": "solid",
+    "createdAt": "2026-12-06T13:29:03.234Z",
+    "updatedAt": "2026-12-06T13:29:03.234Z",
+    "version": 1
+  },
+  {
+    "id": "b-card",
+    "type": "rectangle",
+    "x": 2280,
+    "y": 990,
+    "width": 560,
+    "height": 230,
+    "backgroundColor": "#ffffff",
+    "strokeColor": "#1e1e1e",
+    "frameId": "b-frame",
+    "fillStyle": "solid",
+    "createdAt": "2026-12-06T13:29:03.234Z",
+    "updatedAt": "2026-12-06T13:29:03.234Z",
+    "version": 1
+  },
+  {
+    "id": "b-card-band",
+    "type": "rectangle",
+    "x": 2280,
+    "y": 990,
+    "width": 560,
+    "height": 36,
+    "backgroundColor": "#f1f3f5",
+    "strokeColor": "#1e1e1e",
+    "frameId": "b-frame",
+    "fillStyle": "solid",
+    "createdAt": "2026-12-06T13:29:03.234Z",
+    "updatedAt": "2026-12-06T13:29:03.234Z",
+    "version": 1
+  },
+  {
+    "id": "b-life-user",
+    "type": "line",
+    "x": 2380,
+    "y": 220,
+    "width": 0,
+    "height": 570,
+    "strokeColor": "#adb5bd",
+    "strokeWidth": 1,
+    "frameId": "b-frame",
+    "points": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        570
+      ]
+    ],
+    "createdAt": "2026-12-06T13:29:03.234Z",
+    "updatedAt": "2026-12-06T13:29:03.234Z",
+    "version": 1
+  },
+  {
+    "id": "b-life-tab",
+    "type": "line",
+    "x": 2700,
+    "y": 220,
+    "width": 0,
+    "height": 570,
+    "strokeColor": "#adb5bd",
+    "strokeWidth": 1,
+    "frameId": "b-frame",
+    "points": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        570
+      ]
+    ],
+    "createdAt": "2026-12-06T13:29:03.234Z",
+    "updatedAt": "2026-12-06T13:29:03.234Z",
+    "version": 1
+  },
+  {
+    "id": "b-life-srv",
+    "type": "line",
+    "x": 3020,
+    "y": 220,
+    "width": 0,
+    "height": 570,
+    "strokeColor": "#adb5bd",
+    "strokeWidth": 1,
+    "frameId": "b-frame",
+    "points": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        570
+      ]
+    ],
+    "createdAt": "2026-12-06T13:29:03.234Z",
+    "updatedAt": "2026-12-06T13:29:03.234Z",
+    "version": 1
+  },
+  {
+    "id": "b-life-store",
+    "type": "line",
+    "x": 3340,
+    "y": 230,
+    "width": 0,
+    "height": 370,
+    "strokeColor": "#adb5bd",
+    "strokeWidth": 1,
+    "frameId": "b-frame",
+    "points": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        370
+      ]
+    ],
+    "createdAt": "2026-12-06T13:29:03.234Z",
+    "updatedAt": "2026-12-06T13:29:03.234Z",
+    "version": 1
+  },
+  {
+    "id": "b-life-other",
+    "type": "line",
+    "x": 3660,
+    "y": 220,
+    "width": 0,
+    "height": 570,
+    "strokeColor": "#adb5bd",
+    "strokeWidth": 1,
+    "frameId": "b-frame",
+    "points": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        570
+      ]
+    ],
+    "createdAt": "2026-12-06T13:29:03.234Z",
+    "updatedAt": "2026-12-06T13:29:03.234Z",
+    "version": 1
+  },
+  {
+    "id": "b-m1",
+    "type": "arrow",
+    "x": 2380,
+    "y": 300,
+    "width": 320,
+    "height": 0,
+    "strokeColor": "#1e1e1e",
+    "label": {
+      "text": "1. 요소 편집\nonChange",
+      "fontFamily": 6,
+      "fontSize": 16
+    },
+    "fontSize": 16,
+    "frameId": "b-frame",
+    "points": [
+      [
+        0,
+        0
+      ],
+      [
+        320,
+        0
+      ]
+    ],
+    "endArrowhead": "arrow",
+    "evidence": {
+      "tag": "code",
+      "path": "frontend/src/App.tsx",
+      "quote": "onChange={"
+    },
+    "createdAt": "2026-12-06T13:29:03.234Z",
+    "updatedAt": "2026-12-06T13:29:03.234Z",
+    "version": 1
+  },
+  {
+    "id": "b-m4",
+    "type": "arrow",
+    "x": 3020,
+    "y": 570,
+    "width": 320,
+    "height": 0,
+    "strokeColor": "#1e1e1e",
+    "label": {
+      "text": "4. 사용자가 고친 그림 표시\ndrawingRevisions.afterSync",
+      "fontFamily": 6,
+      "fontSize": 16
+    },
+    "fontSize": 16,
+    "frameId": "b-frame",
+    "points": [
+      [
+        0,
+        0
+      ],
+      [
+        320,
+        0
+      ]
+    ],
+    "endArrowhead": "arrow",
+    "evidence": {
+      "tag": "code",
+      "path": "src/server.ts",
+      "quote": "drawingRevisions.afterSync(elements, userFrames)"
+    },
+    "createdAt": "2026-12-06T13:29:03.234Z",
+    "updatedAt": "2026-12-06T13:29:03.234Z",
+    "version": 1
+  },
+  {
+    "id": "b-m2",
+    "type": "arrow",
+    "x": 2700,
+    "y": 390,
+    "width": 320,
+    "height": 0,
+    "strokeColor": "#1971c2",
+    "label": {
+      "text": "2. 바뀐 요소만 보내기 CHANGED\n① POST /api/elements/sync",
+      "fontFamily": 6,
+      "fontSize": 16
+    },
+    "fontSize": 16,
+    "frameId": "b-frame",
+    "points": [
+      [
+        0,
+        0
+      ],
+      [
+        320,
+        0
+      ]
+    ],
+    "endArrowhead": "arrow",
+    "evidence": {
+      "tag": "design"
+    },
+    "createdAt": "2026-12-06T13:29:03.234Z",
+    "updatedAt": "2026-12-06T13:29:03.234Z",
+    "version": 1
+  },
+  {
+    "id": "b-m3",
+    "type": "arrow",
+    "x": 3020,
+    "y": 480,
+    "width": 320,
+    "height": 0,
+    "strokeColor": "#1971c2",
+    "label": {
+      "text": "3. 요소별 병합 CHANGED\nupsert · delete by id",
+      "fontFamily": 6,
+      "fontSize": 16
+    },
+    "fontSize": 16,
+    "frameId": "b-frame",
+    "points": [
+      [
+        0,
+        0
+      ],
+      [
+        320,
+        0
+      ]
+    ],
+    "endArrowhead": "arrow",
+    "evidence": {
+      "tag": "design"
+    },
+    "createdAt": "2026-12-06T13:29:03.234Z",
+    "updatedAt": "2026-12-06T13:29:03.234Z",
+    "version": 1
+  },
+  {
+    "id": "b-m5",
+    "type": "arrow",
+    "x": 3020,
+    "y": 660,
+    "width": 640,
+    "height": 0,
+    "strokeColor": "#1971c2",
+    "strokeStyle": "dashed",
+    "label": {
+      "text": "5. 바뀐 요소 보내기 CHANGED\nasync · elements_batch_created",
+      "fontFamily": 6,
+      "fontSize": 16
+    },
+    "fontSize": 16,
+    "frameId": "b-frame",
+    "points": [
+      [
+        0,
+        0
+      ],
+      [
+        640,
+        0
+      ]
+    ],
+    "endArrowhead": "arrow",
+    "evidence": {
+      "tag": "design"
+    },
+    "createdAt": "2026-12-06T13:29:03.234Z",
+    "updatedAt": "2026-12-06T13:29:03.234Z",
+    "version": 1
+  },
+  {
+    "id": "b-m6",
+    "type": "arrow",
+    "x": 3020,
+    "y": 750,
+    "width": 320,
+    "height": 0,
+    "strokeColor": "#1971c2",
+    "label": {
+      "text": "6. 병합 결과 CHANGED\n① 200 · conflicts",
+      "fontFamily": 6,
+      "fontSize": 16
+    },
+    "fontSize": 16,
+    "frameId": "b-frame",
+    "points": [
+      [
+        0,
+        0
+      ],
+      [
+        -320,
+        0
+      ]
+    ],
+    "endArrowhead": "arrow",
+    "evidence": {
+      "tag": "design"
+    },
+    "createdAt": "2026-12-06T13:29:03.234Z",
+    "updatedAt": "2026-12-06T13:29:03.234Z",
+    "version": 1
+  },
+  {
+    "id": "b-title",
+    "type": "text",
+    "x": 2280,
+    "y": 40,
+    "strokeColor": "#1e1e1e",
+    "text": "캔버스 동기화는 어떻게 하나? B: 요소 단위 병합",
+    "fontSize": 22,
+    "fontFamily": 6,
+    "frameId": "b-frame",
+    "createdAt": "2026-12-06T13:29:03.234Z",
+    "updatedAt": "2026-12-06T13:29:03.234Z",
+    "version": 1
+  },
+  {
+    "id": "b-gist",
+    "type": "text",
+    "x": 2280,
+    "y": 78,
+    "strokeColor": "#1e1e1e",
+    "text": "탭은 바뀐 요소만 보내고, 서버는 그 요소만 바꿔 탭이 모르는 요소를 남긴다.",
+    "fontSize": 16,
+    "fontFamily": 6,
+    "frameId": "b-frame",
+    "createdAt": "2026-12-06T13:29:03.234Z",
+    "updatedAt": "2026-12-06T13:29:03.234Z",
+    "version": 1
+  },
+  {
+    "id": "b-info",
+    "type": "text",
+    "x": 2280,
+    "y": 106,
+    "strokeColor": "#495057",
+    "text": "2026-12-06 · 333fd5e · proposed",
+    "fontSize": 14,
+    "fontFamily": 6,
+    "frameId": "b-frame",
+    "createdAt": "2026-12-06T13:29:03.234Z",
+    "updatedAt": "2026-12-06T13:29:03.234Z",
+    "version": 1
+  },
+  {
+    "id": "b-badges",
+    "type": "text",
+    "x": 3820,
+    "y": 160,
+    "strokeColor": "#495057",
+    "text": "RISK · A  저장소는 에이전트 쓰기와 탭 동기화가 함께 고치는 하나뿐인 장면이다.\nAGENT · B  충돌 규칙은 에이전트가 정했다: 서버 쪽이 더 새 요소는 쓰지 않고 돌려준다.",
+    "fontSize": 14,
+    "fontFamily": 6,
+    "frameId": "b-frame",
+    "createdAt": "2026-12-06T13:29:03.234Z",
+    "updatedAt": "2026-12-06T13:29:03.234Z",
+    "version": 1
+  },
+  {
+    "id": "b-gain",
+    "type": "text",
+    "x": 2280,
+    "y": 840,
+    "strokeColor": "#1e1e1e",
+    "text": "얻는 것: 보낸 요소만 바뀌므로, 탭이 모르는 에이전트 쓰기와 다른 탭 편집이 남는다.",
+    "fontSize": 16,
+    "fontFamily": 6,
+    "frameId": "b-frame",
+    "createdAt": "2026-12-06T13:29:03.234Z",
+    "updatedAt": "2026-12-06T13:29:03.234Z",
+    "version": 1
+  },
+  {
+    "id": "b-loss",
+    "type": "text",
+    "x": 2280,
+    "y": 868,
+    "strokeColor": "#1e1e1e",
+    "text": "잃는 것: 지운 요소를 따로 보내고 충돌 규칙을 지켜야 하며, version을 1로 되돌리는 지금 방식을 버려야 한다.",
+    "fontSize": 16,
+    "fontFamily": 6,
+    "frameId": "b-frame",
+    "createdAt": "2026-12-06T13:29:03.234Z",
+    "updatedAt": "2026-12-06T13:29:03.234Z",
+    "version": 1
+  },
+  {
+    "id": "b-notes",
+    "type": "text",
+    "x": 2280,
+    "y": 912,
+    "strokeColor": "#495057",
+    "text": "3은 baseVersions보다 서버 쪽 version이 높은 요소를 쓰지 않고 6의 conflicts로 돌려준다.\n5를 받은 다른 탭은 그 요소만 장면에 합친다 (지금 mergeAndApplySceneElements가 하는 일).",
+    "fontSize": 14,
+    "fontFamily": 6,
+    "frameId": "b-frame",
+    "createdAt": "2026-12-06T13:29:03.234Z",
+    "updatedAt": "2026-12-06T13:29:03.234Z",
+    "version": 1
+  },
+  {
+    "id": "b-card-name",
+    "type": "text",
+    "x": 2296,
+    "y": 999,
+    "strokeColor": "#1e1e1e",
+    "text": "① POST /api/elements/sync",
+    "fontSize": 14,
+    "fontFamily": 8,
+    "frameId": "b-frame",
+    "createdAt": "2026-12-06T13:29:03.234Z",
+    "updatedAt": "2026-12-06T13:29:03.234Z",
+    "version": 1
+  },
+  {
+    "id": "b-card-kind",
+    "type": "text",
+    "x": 2796,
+    "y": 999,
+    "strokeColor": "#1e1e1e",
+    "text": "API",
+    "fontSize": 14,
+    "fontFamily": 8,
+    "frameId": "b-frame",
+    "createdAt": "2026-12-06T13:29:03.235Z",
+    "updatedAt": "2026-12-06T13:29:03.235Z",
+    "version": 1
+  },
+  {
+    "id": "b-card-r0",
+    "type": "text",
+    "x": 2296,
+    "y": 1036,
+    "strokeColor": "#495057",
+    "text": "REQUEST",
+    "fontSize": 14,
+    "fontFamily": 8,
+    "frameId": "b-frame",
+    "createdAt": "2026-12-06T13:29:03.235Z",
+    "updatedAt": "2026-12-06T13:29:03.235Z",
+    "version": 1
+  },
+  {
+    "id": "b-card-r1",
+    "type": "text",
+    "x": 2296,
+    "y": 1061,
+    "strokeColor": "#1971c2",
+    "text": "~ elements → changed: ServerElement[]",
+    "fontSize": 14,
+    "fontFamily": 8,
+    "frameId": "b-frame",
+    "createdAt": "2026-12-06T13:29:03.235Z",
+    "updatedAt": "2026-12-06T13:29:03.235Z",
+    "version": 1
+  },
+  {
+    "id": "b-card-r2",
+    "type": "text",
+    "x": 2296,
+    "y": 1086,
+    "strokeColor": "#2f9e44",
+    "text": "+ deletedIds: string[]",
+    "fontSize": 14,
+    "fontFamily": 8,
+    "frameId": "b-frame",
+    "createdAt": "2026-12-06T13:29:03.235Z",
+    "updatedAt": "2026-12-06T13:29:03.235Z",
+    "version": 1
+  },
+  {
+    "id": "b-card-r3",
+    "type": "text",
+    "x": 2296,
+    "y": 1111,
+    "strokeColor": "#2f9e44",
+    "text": "+ baseVersions: Record<string, number>",
+    "fontSize": 14,
+    "fontFamily": 8,
+    "frameId": "b-frame",
+    "createdAt": "2026-12-06T13:29:03.235Z",
+    "updatedAt": "2026-12-06T13:29:03.235Z",
+    "version": 1
+  },
+  {
+    "id": "b-card-r4",
+    "type": "text",
+    "x": 2296,
+    "y": 1136,
+    "strokeColor": "#1e1e1e",
+    "text": "  2 unchanged fields (userChangedIds, syncId)",
+    "fontSize": 14,
+    "fontFamily": 8,
+    "frameId": "b-frame",
+    "createdAt": "2026-12-06T13:29:03.235Z",
+    "updatedAt": "2026-12-06T13:29:03.235Z",
+    "version": 1
+  },
+  {
+    "id": "b-card-r5",
+    "type": "text",
+    "x": 2296,
+    "y": 1161,
+    "strokeColor": "#495057",
+    "text": "RESPONSE 200",
+    "fontSize": 14,
+    "fontFamily": 8,
+    "frameId": "b-frame",
+    "createdAt": "2026-12-06T13:29:03.235Z",
+    "updatedAt": "2026-12-06T13:29:03.235Z",
+    "version": 1
+  },
+  {
+    "id": "b-card-r6",
+    "type": "text",
+    "x": 2296,
+    "y": 1186,
+    "strokeColor": "#2f9e44",
+    "text": "+ conflicts: string[]",
+    "fontSize": 14,
+    "fontFamily": 8,
+    "frameId": "b-frame",
+    "createdAt": "2026-12-06T13:29:03.235Z",
+    "updatedAt": "2026-12-06T13:29:03.235Z",
+    "version": 1
+  },
+  {
+    "createdAt": "2026-12-06T13:29:03.239Z",
+    "id": "b-frame~legend",
+    "x": 2280,
+    "y": 1260,
+    "angle": 0,
+    "frameId": "b-frame",
+    "locked": true,
+    "isDeleted": false,
+    "groupIds": [],
+    "opacity": 100,
+    "customData": {
+      "archdraw": {
+        "legendOf": "b-frame"
+      }
+    },
+    "type": "line",
+    "width": 2025,
+    "height": 0,
+    "points": [
+      [
+        0,
+        0
+      ],
+      [
+        2025,
+        0
+      ]
+    ],
+    "backgroundColor": "transparent",
+    "fillStyle": "solid",
+    "roughness": 0,
+    "roundness": null,
+    "strokeColor": "#dee2e6",
+    "strokeWidth": 1,
+    "strokeStyle": "solid",
+    "updatedAt": "2026-12-06T13:29:03.239Z",
+    "version": 1
+  },
+  {
+    "createdAt": "2026-12-06T13:29:03.239Z",
+    "id": "b-frame~legend~changed~sample",
+    "x": 2280,
+    "y": 1279,
+    "angle": 0,
+    "frameId": "b-frame",
+    "locked": true,
+    "isDeleted": false,
+    "groupIds": [],
+    "opacity": 100,
+    "customData": {
+      "archdraw": {
+        "legendOf": "b-frame"
+      }
+    },
+    "type": "rectangle",
+    "width": 28,
+    "height": 14,
+    "strokeColor": "#1971c2",
+    "backgroundColor": "#ffffff",
+    "fillStyle": "solid",
+    "strokeWidth": 2,
+    "strokeStyle": "solid",
+    "roughness": 0,
+    "roundness": null,
+    "updatedAt": "2026-12-06T13:29:03.239Z",
+    "version": 1
+  },
+  {
+    "createdAt": "2026-12-06T13:29:03.239Z",
+    "id": "b-frame~legend~changed",
+    "x": 2314,
+    "y": 1276,
+    "angle": 0,
+    "frameId": "b-frame",
+    "locked": true,
+    "isDeleted": false,
+    "groupIds": [],
+    "opacity": 100,
+    "customData": {
+      "archdraw": {
+        "legendOf": "b-frame"
+      }
+    },
+    "type": "text",
+    "width": 54,
+    "height": 19,
+    "text": "changed",
+    "originalText": "changed",
+    "fontSize": 14,
+    "fontFamily": 6,
+    "textAlign": "left",
+    "verticalAlign": "top",
+    "containerId": null,
+    "strokeColor": "#495057",
+    "backgroundColor": "transparent",
+    "updatedAt": "2026-12-06T13:29:03.239Z",
+    "version": 1
+  },
+  {
+    "createdAt": "2026-12-06T13:29:03.239Z",
+    "id": "b-frame~legend~async~sample",
+    "x": 2392,
+    "y": 1286,
+    "angle": 0,
+    "frameId": "b-frame",
+    "locked": true,
+    "isDeleted": false,
+    "groupIds": [],
+    "opacity": 100,
+    "customData": {
+      "archdraw": {
+        "legendOf": "b-frame"
+      }
+    },
+    "type": "line",
+    "width": 28,
+    "height": 0,
+    "points": [
+      [
+        0,
+        0
+      ],
+      [
+        28,
+        0
+      ]
+    ],
+    "backgroundColor": "transparent",
+    "fillStyle": "solid",
+    "roughness": 0,
+    "roundness": null,
+    "strokeColor": "#1e1e1e",
+    "strokeWidth": 2,
+    "strokeStyle": "dashed",
+    "updatedAt": "2026-12-06T13:29:03.239Z",
+    "version": 1
+  },
+  {
+    "createdAt": "2026-12-06T13:29:03.239Z",
+    "id": "b-frame~legend~async",
+    "x": 2426,
+    "y": 1276,
+    "angle": 0,
+    "frameId": "b-frame",
+    "locked": true,
+    "isDeleted": false,
+    "groupIds": [],
+    "opacity": 100,
+    "customData": {
+      "archdraw": {
+        "legendOf": "b-frame"
+      }
+    },
+    "type": "text",
+    "width": 36,
+    "height": 19,
+    "text": "async",
+    "originalText": "async",
+    "fontSize": 14,
+    "fontFamily": 6,
+    "textAlign": "left",
+    "verticalAlign": "top",
+    "containerId": null,
+    "strokeColor": "#495057",
+    "backgroundColor": "transparent",
+    "updatedAt": "2026-12-06T13:29:03.239Z",
+    "version": 1
+  },
+  {
+    "createdAt": "2026-12-06T13:29:03.239Z",
+    "id": "b-frame~legend~agent~sample",
+    "x": 2486,
+    "y": 1279,
+    "angle": 0,
+    "frameId": "b-frame",
+    "locked": true,
+    "isDeleted": false,
+    "groupIds": [],
+    "opacity": 100,
+    "customData": {
+      "archdraw": {
+        "legendOf": "b-frame"
+      }
+    },
+    "type": "rectangle",
+    "width": 28,
+    "height": 14,
+    "strokeColor": "#7048e8",
+    "backgroundColor": "#e5dbff",
+    "fillStyle": "solid",
+    "strokeWidth": 2,
+    "strokeStyle": "solid",
+    "roughness": 0,
+    "roundness": null,
+    "updatedAt": "2026-12-06T13:29:03.239Z",
+    "version": 1
+  },
+  {
+    "createdAt": "2026-12-06T13:29:03.239Z",
+    "id": "b-frame~legend~agent",
+    "x": 2520,
+    "y": 1276,
+    "angle": 0,
+    "frameId": "b-frame",
+    "locked": true,
+    "isDeleted": false,
+    "groupIds": [],
+    "opacity": 100,
+    "customData": {
+      "archdraw": {
+        "legendOf": "b-frame"
+      }
+    },
+    "type": "text",
+    "width": 90,
+    "height": 19,
+    "text": "agent decided",
+    "originalText": "agent decided",
+    "fontSize": 14,
+    "fontFamily": 6,
+    "textAlign": "left",
+    "verticalAlign": "top",
+    "containerId": null,
+    "strokeColor": "#495057",
+    "backgroundColor": "transparent",
+    "updatedAt": "2026-12-06T13:29:03.239Z",
+    "version": 1
+  },
+  {
+    "createdAt": "2026-12-06T13:29:03.239Z",
+    "id": "b-frame~legend~risk~sample",
+    "x": 2634,
+    "y": 1279,
+    "angle": 0,
+    "frameId": "b-frame",
+    "locked": true,
+    "isDeleted": false,
+    "groupIds": [],
+    "opacity": 100,
+    "customData": {
+      "archdraw": {
+        "legendOf": "b-frame"
+      }
+    },
+    "type": "rectangle",
+    "width": 28,
+    "height": 14,
+    "strokeColor": "#e67700",
+    "backgroundColor": "#fff3bf",
+    "fillStyle": "solid",
+    "strokeWidth": 2,
+    "strokeStyle": "solid",
+    "roughness": 0,
+    "roundness": null,
+    "updatedAt": "2026-12-06T13:29:03.239Z",
+    "version": 1
+  },
+  {
+    "createdAt": "2026-12-06T13:29:03.239Z",
+    "id": "b-frame~legend~risk",
+    "x": 2668,
+    "y": 1276,
+    "angle": 0,
+    "frameId": "b-frame",
+    "locked": true,
+    "isDeleted": false,
+    "groupIds": [],
+    "opacity": 100,
+    "customData": {
+      "archdraw": {
+        "legendOf": "b-frame"
+      }
+    },
+    "type": "text",
+    "width": 94,
+    "height": 19,
+    "text": "check the code",
+    "originalText": "check the code",
+    "fontSize": 14,
+    "fontFamily": 6,
+    "textAlign": "left",
+    "verticalAlign": "top",
+    "containerId": null,
+    "strokeColor": "#495057",
+    "backgroundColor": "transparent",
+    "updatedAt": "2026-12-06T13:29:03.239Z",
+    "version": 1
+  },
+  {
+    "createdAt": "2026-12-06T13:29:03.239Z",
+    "id": "b-frame~legend~proposed~sample",
+    "x": 2786,
+    "y": 1276,
+    "angle": 0,
+    "frameId": "b-frame",
+    "locked": true,
+    "isDeleted": false,
+    "groupIds": [],
+    "opacity": 100,
+    "customData": {
+      "archdraw": {
+        "legendOf": "b-frame"
+      }
+    },
+    "type": "text",
+    "width": 60,
+    "height": 19,
+    "text": "proposed",
+    "originalText": "proposed",
+    "fontSize": 14,
+    "fontFamily": 6,
+    "textAlign": "left",
+    "verticalAlign": "top",
+    "containerId": null,
+    "strokeColor": "#1e1e1e",
+    "backgroundColor": "transparent",
+    "updatedAt": "2026-12-06T13:29:03.239Z",
+    "version": 1
+  },
+  {
+    "createdAt": "2026-12-06T13:29:03.239Z",
+    "id": "b-frame~legend~proposed",
+    "x": 2852,
+    "y": 1276,
+    "angle": 0,
+    "frameId": "b-frame",
+    "locked": true,
+    "isDeleted": false,
+    "groupIds": [],
+    "opacity": 100,
+    "customData": {
+      "archdraw": {
+        "legendOf": "b-frame"
+      }
+    },
+    "type": "text",
+    "width": 70,
+    "height": 19,
+    "text": "not in code",
+    "originalText": "not in code",
+    "fontSize": 14,
+    "fontFamily": 6,
+    "textAlign": "left",
+    "verticalAlign": "top",
+    "containerId": null,
+    "strokeColor": "#495057",
+    "backgroundColor": "transparent",
+    "updatedAt": "2026-12-06T13:29:03.239Z",
+    "version": 1
+  }
+]

@@ -1,0 +1,161 @@
+
+> excalidraw-architect@0.2.0 test
+> npm run test:manifests && npm run test:skill-docs && npm run test:mcp && npm run test:bind && npm run test:data-dir && npm run test:sessions && npm run test:frames && npm run test:fonts && npm run test:snapshots && npm run test:export && npm run test:origin && npm run test:evidence && npm run test:layout && npm run test:stale-write && npm run test:parts && npm run test:legend
+
+
+> excalidraw-architect@0.2.0 test:manifests
+> node scripts/generate-manifests.mjs --check
+
+Generated files match package.json (7 files).
+
+> excalidraw-architect@0.2.0 test:skill-docs
+> node scripts/check-skill-docs.mjs
+
+skill-docs: all assertions passed (SKILL.md 191 lines, 12 templates)
+
+> excalidraw-architect@0.2.0 test:mcp
+> npm run build:server && node scripts/check-mcp-stdio.mjs
+
+
+> excalidraw-architect@0.2.0 build:server
+> npx tsc
+
+ok - server/discover advertises the modern era
+ok - direct tool calls work without initialization
+ok - unsupported protocol revisions are refused
+ok - malformed _meta envelopes are refused
+ok - legacy 2025-06-18 initialize still works
+ok - initialize carries the canvas guide summary
+ok - guide://canvas serves the guide verbatim
+ok - the CLI guide command prints the guide verbatim
+ok - prompt archdraw serves the skill body
+ok - the skill references are resources named guide:// plus their path
+ok - a resource name outside the list is refused
+ok - a missing canvas guide fails startup with a reason
+ok - a missing skill folder fails startup with a reason
+All 13 stdio wire checks passed using node.
+
+> excalidraw-architect@0.2.0 test:bind
+> npm run build:server && node scripts/check-local-bind.mjs
+
+
+> excalidraw-architect@0.2.0 build:server
+> npx tsc
+
+Local bind check passed on port 33288 using node: default bind is IPv4 loopback only, duplicate startup fails, and HOST=:: is guarded.
+
+> excalidraw-architect@0.2.0 test:data-dir
+> npm run build:server && node scripts/check-data-dir.mjs
+
+
+> excalidraw-architect@0.2.0 build:server
+> npx tsc
+
+data-dir: all assertions passed
+
+> excalidraw-architect@0.2.0 test:sessions
+> npm run build:server && node scripts/check-sessions.mjs
+
+
+> excalidraw-architect@0.2.0 build:server
+> npx tsc
+
+ok - session start needs --project
+ok - two session starts give two separate canvases; list and end work per key
+ok - project root: git root, plain folder, worktree; not the cwd
+ok - canvas commands without --session fail for 0, 1 and many live sessions
+ok - dead canvas sessions vanish from session list
+ok - a taken session key is never overwritten
+ok - upstream single-server commands and settings are gone
+ok - MCP: nothing starts a canvas before session_start
+ok - MCP: two processes, two canvases; attach and end
+ok - MCP: a killed canvas server is reported with its key
+ok - a canvas outlives its agent and ends after the idle timeout with no connections
+All 11 session checks passed.
+
+> excalidraw-architect@0.2.0 test:frames
+> npm run build:server && node scripts/check-frames.mjs
+
+
+> excalidraw-architect@0.2.0 build:server
+> npx tsc
+
+ok - batch creates a named frame with children, sized from them
+ok - bad frameId is rejected with the id, nothing created
+ok - frame without size or children is rejected
+ok - frame grows for outside children only, with margin 40
+ok - a child the user dragged out does not grow the frame on a sibling write
+ok - a text update grows the frame by the new text, not the old measurement
+ok - server updates keep one label; delete announces labels before boxes
+ok - unmeasured text and arrow bends are estimated
+ok - moving a frame carries children; resize stops at children range
+ok - deleting a frame deletes its children, frame announced last
+ok - describe groups by frame with counts, outside group last
+ok - export label text follows its container frame
+ok - MCP batch keeps name and frameId; a refused batch names the bad id
+frame checks passed
+
+> excalidraw-architect@0.2.0 test:fonts
+> npm run build:server && node scripts/check-fonts.mjs
+
+
+> excalidraw-architect@0.2.0 build:server
+> npx tsc
+
+ok - a box turned borderless, or given its first label, gets a dark label
+ok - a borderless box gets a dark label, on the canvas and in export
+ok - box and arrow labels carry their own font
+ok - missing font gets Nunito, 16 for boxes and text, 14 for arrow labels
+ok - a text-only label update keeps font and size, before and after sync
+ok - a font-only label change replaces the stored label text
+ok - a font-only box update reaches the label
+ok - a label added by an update gets the defaults
+ok - export reads the label font first, then the defaults
+font checks passed
+
+> excalidraw-architect@0.2.0 test:snapshots
+> npm run build:server && node scripts/check-snapshots.mjs
+
+
+> excalidraw-architect@0.2.0 build:server
+> npx tsc
+
+  ok  snapshotSurvivesServerRestart
+  ok  saveCreatesDataFolderAndReportsPath
+  ok  eachProjectSeesOnlyItsOwnSnapshots
+  ok  sessionsOfOneProjectShareSnapshots
+  ok  restoringAMissingNameFailsAndKeepsTheCanvas
+  ok  sameNameIsRejectedUntilForced
+  ok  snapshotNameCannotLeaveTheFolder
+  ok  brokenSnapshotFileDoesNotHideTheOthers
+  ok  syncedSceneSurvivesServerRestart
+  ok  mcpSavesWithPathAndForce
+snapshots: all 10 cases passed
+
+> excalidraw-architect@0.2.0 test:export
+> npm run build:server && node scripts/check-export.mjs
+
+
+> excalidraw-architect@0.2.0 build:server
+> npx tsc
+
+  ok  sessionListCountsDrawingsThatAreNotSaved
+  ok  anEditBetweenWritingAndRecordingLeavesTheDrawingModified
+  ok  aFailedSaveRecordOnlyWarnsAndLeavesTheDrawingUnsaved
+  ok  frameExportMarksOnlyThatDrawingSaved
+  ok  mcpScreenshotCarriesTheSameSaveState
+  ok  saveStateStaysOutOfSavedFiles
+  ok  anImportedCopyIsSavedAtTheFileItCameFrom
+  ok  theLastSnapshotAndWhetherTheCanvasChangedSince
+  ok  looseElementsAreOneUnnamedEntrySavedByAWholeExport
+  ok  changingAnElementOfASavedDrawingMarksItModified
+  ok  deletingTheSavedFileMarksTheDrawingMissing
+  ok  aBrowserResyncWithoutChangesKeepsTheDrawingSaved
+  ok  aRestoreThatChangesASavedDrawingMarksItModified
+  ok  cliExportsToAPathOutsideTheProjectAndMakesItsFolders
+  ok  cliRefusesAnExistingFileUntilForced
+  ok  cliResolvesARelativePathFromItsCwd
+  ok  mcpExportsAnywhereRelativeToTheProjectRoot
+  ok  mcpImportsFromAnywhereRelativeToTheProjectRoot
+  ok  cliScreenshotRefusesAnExistingFileUntilForced
+  ok  mcpImageRefusesAnExistingFileUntilForced

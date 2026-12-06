@@ -1,0 +1,5 @@
+
+> excalidraw-architect@0.2.0 test:manifests
+> node scripts/generate-manifests.mjs --check
+
+Generated files match package.json (7 files).

@@ -1,0 +1,1285 @@
+[
+  {
+    "id": "f-settle",
+    "name": "결제가 끝나면 정산과 알림은 어떻게 이어지나?",
+    "type": "frame",
+    "x": -120,
+    "y": 0,
+    "createdAt": "2026-12-06T13:34:50.022Z",
+    "updatedAt": "2026-12-06T13:35:10.996Z",
+    "version": 4,
+    "width": 2507,
+    "height": 605
+  },
+  {
+    "id": "g-sys",
+    "type": "rectangle",
+    "x": 330,
+    "y": 100,
+    "width": 1580,
+    "height": 390,
+    "backgroundColor": "#f1f3f5",
+    "strokeColor": "#ced4da",
+    "frameId": "f-settle",
+    "roundness": {
+      "type": 3
+    },
+    "fillStyle": "solid",
+    "evidence": {
+      "tag": "design"
+    },
+    "createdAt": "2026-12-06T13:34:50.022Z",
+    "updatedAt": "2026-12-06T13:35:10.996Z",
+    "version": 2
+  },
+  {
+    "id": "g-sys-name",
+    "type": "text",
+    "x": 345,
+    "y": 108,
+    "strokeColor": "#868e96",
+    "text": "주문·결제 시스템",
+    "fontSize": 14,
+    "fontFamily": 6,
+    "frameId": "f-settle",
+    "createdAt": "2026-12-06T13:34:50.022Z",
+    "updatedAt": "2026-12-06T13:34:50.022Z",
+    "version": 1
+  },
+  {
+    "id": "n-customer",
+    "type": "ellipse",
+    "x": -80,
+    "y": 150,
+    "width": 200,
+    "height": 80,
+    "backgroundColor": "#ffffff",
+    "strokeColor": "#1e1e1e",
+    "label": {
+      "text": "고객\nperson",
+      "fontFamily": 6,
+      "fontSize": 16
+    },
+    "frameId": "f-settle",
+    "fillStyle": "solid",
+    "evidence": {
+      "tag": "design"
+    },
+    "createdAt": "2026-12-06T13:34:50.022Z",
+    "updatedAt": "2026-12-06T13:34:56.497Z",
+    "version": 2
+  },
+  {
+    "id": "n-order",
+    "type": "rectangle",
+    "x": 360,
+    "y": 160,
+    "width": 200,
+    "height": 60,
+    "backgroundColor": "#ffffff",
+    "strokeColor": "#2f9e44",
+    "label": {
+      "text": "주문 API NEW\nservice",
+      "fontFamily": 6,
+      "fontSize": 16
+    },
+    "frameId": "f-settle",
+    "fillStyle": "solid",
+    "evidence": {
+      "tag": "design"
+    },
+    "createdAt": "2026-12-06T13:34:50.022Z",
+    "updatedAt": "2026-12-06T13:34:50.022Z",
+    "version": 1
+  },
+  {
+    "id": "n-pay",
+    "type": "rectangle",
+    "x": 680,
+    "y": 160,
+    "width": 200,
+    "height": 60,
+    "backgroundColor": "#ffffff",
+    "strokeColor": "#2f9e44",
+    "label": {
+      "text": "결제 서비스 NEW\nservice",
+      "fontFamily": 6,
+      "fontSize": 16
+    },
+    "frameId": "f-settle",
+    "fillStyle": "solid",
+    "evidence": {
+      "tag": "design"
+    },
+    "createdAt": "2026-12-06T13:34:50.022Z",
+    "updatedAt": "2026-12-06T13:34:57.513Z",
+    "version": 2,
+    "groupIds": [
+      "mxbvvlk4ygbhn6lxiag"
+    ]
+  },
+  {
+    "id": "n-queue",
+    "type": "rectangle",
+    "x": 1000,
+    "y": 160,
+    "width": 200,
+    "height": 60,
+    "backgroundColor": "#ffffff",
+    "strokeColor": "#2f9e44",
+    "label": {
+      "text": "주문 큐 NEW\nqueue",
+      "fontFamily": 6,
+      "fontSize": 16
+    },
+    "frameId": "f-settle",
+    "fillStyle": "solid",
+    "evidence": {
+      "tag": "design"
+    },
+    "customData": {
+      "archdraw": {
+        "part": "queue"
+      }
+    },
+    "createdAt": "2026-12-06T13:34:50.022Z",
+    "updatedAt": "2026-12-06T13:34:50.022Z",
+    "version": 1
+  },
+  {
+    "id": "n-queue~deco",
+    "type": "line",
+    "x": 1166,
+    "y": 160,
+    "width": 22,
+    "height": 60,
+    "points": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        60
+      ],
+      [
+        11,
+        60
+      ],
+      [
+        11,
+        0
+      ],
+      [
+        22,
+        0
+      ],
+      [
+        22,
+        60
+      ]
+    ],
+    "angle": 0,
+    "frameId": "f-settle",
+    "groupIds": [],
+    "strokeColor": "#2f9e44",
+    "backgroundColor": "transparent",
+    "fillStyle": "solid",
+    "strokeWidth": 2,
+    "strokeStyle": "solid",
+    "roughness": 1,
+    "opacity": 100,
+    "roundness": null,
+    "locked": true,
+    "customData": {
+      "archdraw": {
+        "decorationOf": "n-queue"
+      }
+    },
+    "updatedAt": "2026-12-06T13:34:50.025Z",
+    "version": 1
+  },
+  {
+    "id": "n-worker",
+    "type": "rectangle",
+    "x": 1320,
+    "y": 160,
+    "width": 200,
+    "height": 60,
+    "backgroundColor": "#ffffff",
+    "strokeColor": "#2f9e44",
+    "label": {
+      "text": "정산 워커 NEW\nworker",
+      "fontFamily": 6,
+      "fontSize": 16
+    },
+    "frameId": "f-settle",
+    "fillStyle": "solid",
+    "evidence": {
+      "tag": "design"
+    },
+    "createdAt": "2026-12-06T13:34:50.023Z",
+    "updatedAt": "2026-12-06T13:34:50.023Z",
+    "version": 1
+  },
+  {
+    "id": "n-ledger~deco",
+    "type": "line",
+    "x": 1840,
+    "y": 158,
+    "width": 200,
+    "height": 80,
+    "points": [
+      [
+        0,
+        0
+      ],
+      [
+        -1.9214719596769498,
+        1.5607225761290255
+      ],
+      [
+        -7.6120467488713075,
+        3.0614674589207187
+      ],
+      [
+        -16.853038769745467,
+        4.444561864156817
+      ],
+      [
+        -29.289321881345245,
+        5.65685424949238
+      ],
+      [
+        -44.442976698039786,
+        6.651756898420363
+      ],
+      [
+        -61.731656763491,
+        7.391036260090294
+      ],
+      [
+        -80.49096779838717,
+        7.8462822432258434
+      ],
+      [
+        -100,
+        8
+      ],
+      [
+        -119.50903220161283,
+        7.8462822432258434
+      ],
+      [
+        -138.26834323650897,
+        7.391036260090294
+      ],
+      [
+        -155.5570233019602,
+        6.651756898420363
+      ],
+      [
+        -170.71067811865476,
+        5.65685424949238
+      ],
+      [
+        -183.14696123025453,
+        4.444561864156817
+      ],
+      [
+        -192.3879532511287,
+        3.0614674589207187
+      ],
+      [
+        -198.07852804032305,
+        1.560722576129029
+      ],
+      [
+        -200,
+        1.7763568394002505e-15
+      ],
+      [
+        -198.07852804032305,
+        -1.5607225761290273
+      ],
+      [
+        -192.3879532511287,
+        -3.061467458920717
+      ],
+      [
+        -183.14696123025453,
+        -4.444561864156816
+      ],
+      [
+        -170.71067811865476,
+        -5.65685424949238
+      ],
+      [
+        -155.55702330196021,
+        -6.651756898420362
+      ],
+      [
+        -138.26834323650903,
+        -7.391036260090292
+      ],
+      [
+        -119.50903220161287,
+        -7.846282243225843
+      ],
+      [
+        -100.00000000000001,
+        -8
+      ],
+      [
+        -80.49096779838717,
+        -7.8462822432258434
+      ],
+      [
+        -61.731656763491,
+        -7.391036260090293
+      ],
+      [
+        -44.442976698039814,
+        -6.651756898420364
+      ],
+      [
+        -29.289321881345245,
+        -5.6568542494923815
+      ],
+      [
+        -16.853038769745467,
+        -4.444561864156817
+      ],
+      [
+        -7.612046748871364,
+        -3.061467458920723
+      ],
+      [
+        -1.9214719596769783,
+        -1.56072257612903
+      ],
+      [
+        0,
+        -1.7763568394002505e-15
+      ],
+      [
+        0,
+        64
+      ],
+      [
+        0,
+        64
+      ],
+      [
+        -1.9214719596769498,
+        65.56072257612902
+      ],
+      [
+        -7.6120467488713075,
+        67.06146745892072
+      ],
+      [
+        -16.853038769745467,
+        68.44456186415681
+      ],
+      [
+        -29.289321881345245,
+        69.65685424949238
+      ],
+      [
+        -44.442976698039786,
+        70.65175689842036
+      ],
+      [
+        -61.731656763491,
+        71.39103626009029
+      ],
+      [
+        -80.49096779838717,
+        71.84628224322584
+      ],
+      [
+        -100,
+        72
+      ],
+      [
+        -119.50903220161283,
+        71.84628224322584
+      ],
+      [
+        -138.26834323650897,
+        71.39103626009029
+      ],
+      [
+        -155.5570233019602,
+        70.65175689842036
+      ],
+      [
+        -170.71067811865476,
+        69.65685424949238
+      ],
+      [
+        -183.14696123025453,
+        68.44456186415681
+      ],
+      [
+        -192.3879532511287,
+        67.06146745892072
+      ],
+      [
+        -198.07852804032305,
+        65.56072257612902
+      ],
+      [
+        -200,
+        64
+      ],
+      [
+        -200,
+        0
+      ],
+      [
+        -198.07852804032305,
+        1.560722576129029
+      ],
+      [
+        -192.3879532511287,
+        3.0614674589207187
+      ],
+      [
+        -183.14696123025453,
+        4.444561864156817
+      ],
+      [
+        -170.71067811865476,
+        5.65685424949238
+      ],
+      [
+        -155.5570233019602,
+        6.651756898420363
+      ],
+      [
+        -138.26834323650897,
+        7.391036260090294
+      ],
+      [
+        -119.50903220161283,
+        7.8462822432258434
+      ],
+      [
+        -100,
+        8
+      ],
+      [
+        -80.49096779838717,
+        7.8462822432258434
+      ],
+      [
+        -61.731656763491,
+        7.391036260090294
+      ],
+      [
+        -44.442976698039786,
+        6.651756898420363
+      ],
+      [
+        -29.289321881345245,
+        5.65685424949238
+      ],
+      [
+        -16.853038769745467,
+        4.444561864156817
+      ],
+      [
+        -7.6120467488713075,
+        3.0614674589207187
+      ],
+      [
+        -1.9214719596769498,
+        1.5607225761290273
+      ],
+      [
+        0,
+        0
+      ]
+    ],
+    "angle": 0,
+    "frameId": "f-settle",
+    "groupIds": [
+      "mxbvvlseypdzl2rj297"
+    ],
+    "strokeColor": "#2f9e44",
+    "backgroundColor": "#ffffff",
+    "fillStyle": "solid",
+    "strokeWidth": 2,
+    "strokeStyle": "solid",
+    "roughness": 1,
+    "opacity": 100,
+    "roundness": null,
+    "locked": true,
+    "customData": {
+      "archdraw": {
+        "decorationOf": "n-ledger"
+      }
+    },
+    "updatedAt": "2026-12-06T13:34:57.810Z",
+    "version": 2
+  },
+  {
+    "id": "n-ledger",
+    "type": "rectangle",
+    "x": 1640,
+    "y": 150,
+    "width": 200,
+    "height": 80,
+    "backgroundColor": "transparent",
+    "strokeColor": "transparent",
+    "label": {
+      "text": "원장 DB NEW\nDB",
+      "fontFamily": 6,
+      "fontSize": 16,
+      "strokeColor": "#1e1e1e"
+    },
+    "frameId": "f-settle",
+    "fillStyle": "solid",
+    "evidence": {
+      "tag": "design"
+    },
+    "customData": {
+      "archdraw": {
+        "part": "cylinder",
+        "strokeColor": "#2f9e44",
+        "backgroundColor": "#ffffff"
+      }
+    },
+    "createdAt": "2026-12-06T13:34:50.023Z",
+    "updatedAt": "2026-12-06T13:34:57.810Z",
+    "version": 3,
+    "groupIds": [
+      "mxbvvlseypdzl2rj297"
+    ]
+  },
+  {
+    "id": "n-notify",
+    "type": "rectangle",
+    "x": 1320,
+    "y": 400,
+    "width": 200,
+    "height": 60,
+    "backgroundColor": "#ffffff",
+    "strokeColor": "#2f9e44",
+    "label": {
+      "text": "알림 서비스 NEW\nservice",
+      "fontFamily": 6,
+      "fontSize": 16
+    },
+    "frameId": "f-settle",
+    "fillStyle": "solid",
+    "evidence": {
+      "tag": "design"
+    },
+    "createdAt": "2026-12-06T13:34:50.023Z",
+    "updatedAt": "2026-12-06T13:35:11.592Z",
+    "version": 3,
+    "groupIds": [
+      "mxbvvl5vkui3defb89"
+    ]
+  },
+  {
+    "id": "b-a",
+    "type": "rectangle",
+    "x": 1424,
+    "y": 370,
+    "width": 96,
+    "height": 30,
+    "backgroundColor": "#e5dbff",
+    "strokeColor": "#7048e8",
+    "label": {
+      "text": "AGENT · A",
+      "fontFamily": 6,
+      "fontSize": 14
+    },
+    "fontSize": 14,
+    "frameId": "f-settle",
+    "fillStyle": "solid",
+    "createdAt": "2026-12-06T13:34:50.023Z",
+    "updatedAt": "2026-12-06T13:35:11.915Z",
+    "version": 3,
+    "groupIds": [
+      "mxbvvl5vkui3defb89"
+    ]
+  },
+  {
+    "id": "b-b",
+    "type": "rectangle",
+    "x": 784,
+    "y": 130,
+    "width": 96,
+    "height": 30,
+    "backgroundColor": "#fff3bf",
+    "strokeColor": "#e67700",
+    "label": {
+      "text": "RISK · B",
+      "fontFamily": 6,
+      "fontSize": 14
+    },
+    "fontSize": 14,
+    "frameId": "f-settle",
+    "fillStyle": "solid",
+    "createdAt": "2026-12-06T13:34:50.023Z",
+    "updatedAt": "2026-12-06T13:34:57.512Z",
+    "version": 2,
+    "groupIds": [
+      "mxbvvlk4ygbhn6lxiag"
+    ]
+  },
+  {
+    "id": "b-c",
+    "type": "rectangle",
+    "x": 1744,
+    "y": 120,
+    "width": 96,
+    "height": 30,
+    "backgroundColor": "#fff3bf",
+    "strokeColor": "#e67700",
+    "label": {
+      "text": "RISK · C",
+      "fontFamily": 6,
+      "fontSize": 14
+    },
+    "fontSize": 14,
+    "frameId": "f-settle",
+    "fillStyle": "solid",
+    "createdAt": "2026-12-06T13:34:50.023Z",
+    "updatedAt": "2026-12-06T13:34:57.809Z",
+    "version": 2,
+    "groupIds": [
+      "mxbvvlseypdzl2rj297"
+    ]
+  },
+  {
+    "id": "a-place",
+    "type": "arrow",
+    "x": 128,
+    "y": 190,
+    "strokeColor": "#2f9e44",
+    "label": {
+      "text": "주문 생성 NEW\n계약 미정",
+      "fontFamily": 6,
+      "fontSize": 14
+    },
+    "frameId": "f-settle",
+    "points": [
+      [
+        0,
+        0
+      ],
+      [
+        224,
+        0
+      ]
+    ],
+    "start": {
+      "id": "n-customer"
+    },
+    "end": {
+      "id": "n-order"
+    },
+    "endArrowhead": "arrow",
+    "evidence": {
+      "tag": "design"
+    },
+    "createdAt": "2026-12-06T13:34:50.023Z",
+    "updatedAt": "2026-12-06T13:34:56.497Z",
+    "version": 2
+  },
+  {
+    "id": "a-pay",
+    "type": "arrow",
+    "x": 568,
+    "y": 190,
+    "strokeColor": "#2f9e44",
+    "label": {
+      "text": "결제 요청 NEW\n계약 미정",
+      "fontFamily": 6,
+      "fontSize": 14
+    },
+    "frameId": "f-settle",
+    "points": [
+      [
+        0,
+        0
+      ],
+      [
+        104,
+        0
+      ]
+    ],
+    "start": {
+      "id": "n-order"
+    },
+    "end": {
+      "id": "n-pay"
+    },
+    "endArrowhead": "arrow",
+    "evidence": {
+      "tag": "design"
+    },
+    "createdAt": "2026-12-06T13:34:50.023Z",
+    "updatedAt": "2026-12-06T13:34:50.023Z",
+    "version": 1
+  },
+  {
+    "id": "a-publish",
+    "type": "arrow",
+    "x": 888,
+    "y": 190,
+    "strokeColor": "#2f9e44",
+    "strokeStyle": "dashed",
+    "label": {
+      "text": "완료 발행 NEW\nasync · 결제 완료",
+      "fontFamily": 6,
+      "fontSize": 14
+    },
+    "frameId": "f-settle",
+    "points": [
+      [
+        0,
+        0
+      ],
+      [
+        104,
+        0
+      ]
+    ],
+    "start": {
+      "id": "n-pay"
+    },
+    "end": {
+      "id": "n-queue"
+    },
+    "endArrowhead": "arrow",
+    "evidence": {
+      "tag": "design"
+    },
+    "createdAt": "2026-12-06T13:34:50.023Z",
+    "updatedAt": "2026-12-06T13:34:50.023Z",
+    "version": 1
+  },
+  {
+    "id": "a-deliver",
+    "type": "arrow",
+    "x": 1208,
+    "y": 190,
+    "strokeColor": "#2f9e44",
+    "strokeStyle": "dashed",
+    "label": {
+      "text": "전달 NEW\nasync · 결제 완료",
+      "fontFamily": 6,
+      "fontSize": 14
+    },
+    "frameId": "f-settle",
+    "points": [
+      [
+        0,
+        0
+      ],
+      [
+        104,
+        0
+      ]
+    ],
+    "start": {
+      "id": "n-queue"
+    },
+    "end": {
+      "id": "n-worker"
+    },
+    "endArrowhead": "arrow",
+    "evidence": {
+      "tag": "design"
+    },
+    "createdAt": "2026-12-06T13:34:50.023Z",
+    "updatedAt": "2026-12-06T13:34:50.023Z",
+    "version": 1
+  },
+  {
+    "id": "a-write",
+    "type": "arrow",
+    "x": 1528,
+    "y": 190,
+    "strokeColor": "#2f9e44",
+    "label": {
+      "text": "원장 기록 NEW\nwrite",
+      "fontFamily": 6,
+      "fontSize": 14
+    },
+    "frameId": "f-settle",
+    "points": [
+      [
+        0,
+        0
+      ],
+      [
+        104,
+        0
+      ]
+    ],
+    "start": {
+      "id": "n-worker"
+    },
+    "end": {
+      "id": "n-ledger"
+    },
+    "endArrowhead": "arrow",
+    "evidence": {
+      "tag": "design"
+    },
+    "createdAt": "2026-12-06T13:34:50.023Z",
+    "updatedAt": "2026-12-06T13:34:50.023Z",
+    "version": 1
+  },
+  {
+    "id": "a-notify",
+    "type": "arrow",
+    "x": 1420,
+    "y": 228,
+    "strokeColor": "#2f9e44",
+    "label": {
+      "text": "정산 알림 요청 NEW\n계약 미정",
+      "fontFamily": 6,
+      "fontSize": 14
+    },
+    "frameId": "f-settle",
+    "points": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        164
+      ]
+    ],
+    "start": {
+      "id": "n-worker"
+    },
+    "end": {
+      "id": "n-notify"
+    },
+    "endArrowhead": "arrow",
+    "evidence": {
+      "tag": "design"
+    },
+    "createdAt": "2026-12-06T13:34:50.023Z",
+    "updatedAt": "2026-12-06T13:35:11.592Z",
+    "version": 2
+  },
+  {
+    "id": "t-title",
+    "type": "text",
+    "x": 40,
+    "y": 40,
+    "strokeColor": "#1e1e1e",
+    "text": "결제가 끝나면 정산과 알림은 어떻게 이어지나?",
+    "fontSize": 22,
+    "fontFamily": 6,
+    "frameId": "f-settle",
+    "createdAt": "2026-12-06T13:34:50.023Z",
+    "updatedAt": "2026-12-06T13:34:50.023Z",
+    "version": 1
+  },
+  {
+    "id": "t-gist",
+    "type": "text",
+    "x": 40,
+    "y": 72,
+    "strokeColor": "#1e1e1e",
+    "text": "결제는 동기 호출, 정산은 큐로 떼어 내고, 정산 워커가 알림을 부른다.",
+    "fontSize": 16,
+    "fontFamily": 6,
+    "frameId": "f-settle",
+    "createdAt": "2026-12-06T13:34:50.023Z",
+    "updatedAt": "2026-12-06T13:34:50.023Z",
+    "version": 1
+  },
+  {
+    "id": "t-info",
+    "type": "text",
+    "x": 40,
+    "y": 100,
+    "strokeColor": "#495057",
+    "text": "2026-12-06 · 333fd5e · proposed",
+    "fontSize": 14,
+    "fontFamily": 6,
+    "frameId": "f-settle",
+    "createdAt": "2026-12-06T13:34:50.023Z",
+    "updatedAt": "2026-12-06T13:34:50.023Z",
+    "version": 1
+  },
+  {
+    "id": "t-badges",
+    "type": "text",
+    "x": 1950,
+    "y": 160,
+    "strokeColor": "#495057",
+    "text": "A · AGENT  정산 워커 → 알림 서비스 방향과 동기 호출은 내가 정했다.\nB · RISK  결제 경로. 완료 이벤트 발행이 빠지면 정산이 일어나지 않는다.\nC · RISK  저장 상태. 같은 이벤트가 두 번 오면 원장에 두 번 쓸 수 있다.\n\nothers\nAGENT  흐름의 시작점 '고객'은 내가 넣었다.",
+    "fontSize": 14,
+    "fontFamily": 6,
+    "frameId": "f-settle",
+    "createdAt": "2026-12-06T13:34:50.023Z",
+    "updatedAt": "2026-12-06T13:34:50.023Z",
+    "version": 1
+  },
+  {
+    "createdAt": "2026-12-06T13:34:50.027Z",
+    "id": "f-settle~legend",
+    "x": -80,
+    "y": 530,
+    "angle": 0,
+    "frameId": "f-settle",
+    "locked": true,
+    "isDeleted": false,
+    "groupIds": [],
+    "opacity": 100,
+    "customData": {
+      "archdraw": {
+        "legendOf": "f-settle"
+      }
+    },
+    "type": "line",
+    "width": 2427,
+    "height": 0,
+    "points": [
+      [
+        0,
+        0
+      ],
+      [
+        2427,
+        0
+      ]
+    ],
+    "backgroundColor": "transparent",
+    "fillStyle": "solid",
+    "roughness": 0,
+    "roundness": null,
+    "strokeColor": "#dee2e6",
+    "strokeWidth": 1,
+    "strokeStyle": "solid",
+    "updatedAt": "2026-12-06T13:35:10.996Z",
+    "version": 3
+  },
+  {
+    "createdAt": "2026-12-06T13:34:50.027Z",
+    "id": "f-settle~legend~new~sample",
+    "x": -80,
+    "y": 549,
+    "angle": 0,
+    "frameId": "f-settle",
+    "locked": true,
+    "isDeleted": false,
+    "groupIds": [],
+    "opacity": 100,
+    "customData": {
+      "archdraw": {
+        "legendOf": "f-settle"
+      }
+    },
+    "type": "rectangle",
+    "width": 28,
+    "height": 14,
+    "strokeColor": "#2f9e44",
+    "backgroundColor": "#ffffff",
+    "fillStyle": "solid",
+    "strokeWidth": 2,
+    "strokeStyle": "solid",
+    "roughness": 0,
+    "roundness": null,
+    "updatedAt": "2026-12-06T13:35:10.996Z",
+    "version": 3
+  },
+  {
+    "createdAt": "2026-12-06T13:34:50.027Z",
+    "id": "f-settle~legend~new",
+    "x": -46,
+    "y": 546,
+    "angle": 0,
+    "frameId": "f-settle",
+    "locked": true,
+    "isDeleted": false,
+    "groupIds": [],
+    "opacity": 100,
+    "customData": {
+      "archdraw": {
+        "legendOf": "f-settle"
+      }
+    },
+    "type": "text",
+    "width": 40,
+    "height": 19,
+    "text": "added",
+    "originalText": "added",
+    "fontSize": 14,
+    "fontFamily": 6,
+    "textAlign": "left",
+    "verticalAlign": "top",
+    "containerId": null,
+    "strokeColor": "#495057",
+    "backgroundColor": "transparent",
+    "updatedAt": "2026-12-06T13:35:10.996Z",
+    "version": 3
+  },
+  {
+    "createdAt": "2026-12-06T13:34:50.027Z",
+    "id": "f-settle~legend~async~sample",
+    "x": 18,
+    "y": 556,
+    "angle": 0,
+    "frameId": "f-settle",
+    "locked": true,
+    "isDeleted": false,
+    "groupIds": [],
+    "opacity": 100,
+    "customData": {
+      "archdraw": {
+        "legendOf": "f-settle"
+      }
+    },
+    "type": "line",
+    "width": 28,
+    "height": 0,
+    "points": [
+      [
+        0,
+        0
+      ],
+      [
+        28,
+        0
+      ]
+    ],
+    "backgroundColor": "transparent",
+    "fillStyle": "solid",
+    "roughness": 0,
+    "roundness": null,
+    "strokeColor": "#1e1e1e",
+    "strokeWidth": 2,
+    "strokeStyle": "dashed",
+    "updatedAt": "2026-12-06T13:35:10.996Z",
+    "version": 3
+  },
+  {
+    "createdAt": "2026-12-06T13:34:50.027Z",
+    "id": "f-settle~legend~async",
+    "x": 52,
+    "y": 546,
+    "angle": 0,
+    "frameId": "f-settle",
+    "locked": true,
+    "isDeleted": false,
+    "groupIds": [],
+    "opacity": 100,
+    "customData": {
+      "archdraw": {
+        "legendOf": "f-settle"
+      }
+    },
+    "type": "text",
+    "width": 36,
+    "height": 19,
+    "text": "async",
+    "originalText": "async",
+    "fontSize": 14,
+    "fontFamily": 6,
+    "textAlign": "left",
+    "verticalAlign": "top",
+    "containerId": null,
+    "strokeColor": "#495057",
+    "backgroundColor": "transparent",
+    "updatedAt": "2026-12-06T13:35:10.996Z",
+    "version": 3
+  },
+  {
+    "createdAt": "2026-12-06T13:34:50.027Z",
+    "id": "f-settle~legend~agent~sample",
+    "x": 112,
+    "y": 549,
+    "angle": 0,
+    "frameId": "f-settle",
+    "locked": true,
+    "isDeleted": false,
+    "groupIds": [],
+    "opacity": 100,
+    "customData": {
+      "archdraw": {
+        "legendOf": "f-settle"
+      }
+    },
+    "type": "rectangle",
+    "width": 28,
+    "height": 14,
+    "strokeColor": "#7048e8",
+    "backgroundColor": "#e5dbff",
+    "fillStyle": "solid",
+    "strokeWidth": 2,
+    "strokeStyle": "solid",
+    "roughness": 0,
+    "roundness": null,
+    "updatedAt": "2026-12-06T13:35:10.996Z",
+    "version": 3
+  },
+  {
+    "createdAt": "2026-12-06T13:34:50.027Z",
+    "id": "f-settle~legend~agent",
+    "x": 146,
+    "y": 546,
+    "angle": 0,
+    "frameId": "f-settle",
+    "locked": true,
+    "isDeleted": false,
+    "groupIds": [],
+    "opacity": 100,
+    "customData": {
+      "archdraw": {
+        "legendOf": "f-settle"
+      }
+    },
+    "type": "text",
+    "width": 90,
+    "height": 19,
+    "text": "agent decided",
+    "originalText": "agent decided",
+    "fontSize": 14,
+    "fontFamily": 6,
+    "textAlign": "left",
+    "verticalAlign": "top",
+    "containerId": null,
+    "strokeColor": "#495057",
+    "backgroundColor": "transparent",
+    "updatedAt": "2026-12-06T13:35:10.996Z",
+    "version": 3
+  },
+  {
+    "createdAt": "2026-12-06T13:34:50.027Z",
+    "id": "f-settle~legend~risk~sample",
+    "x": 260,
+    "y": 549,
+    "angle": 0,
+    "frameId": "f-settle",
+    "locked": true,
+    "isDeleted": false,
+    "groupIds": [],
+    "opacity": 100,
+    "customData": {
+      "archdraw": {
+        "legendOf": "f-settle"
+      }
+    },
+    "type": "rectangle",
+    "width": 28,
+    "height": 14,
+    "strokeColor": "#e67700",
+    "backgroundColor": "#fff3bf",
+    "fillStyle": "solid",
+    "strokeWidth": 2,
+    "strokeStyle": "solid",
+    "roughness": 0,
+    "roundness": null,
+    "updatedAt": "2026-12-06T13:35:10.996Z",
+    "version": 3
+  },
+  {
+    "createdAt": "2026-12-06T13:34:50.027Z",
+    "id": "f-settle~legend~risk",
+    "x": 294,
+    "y": 546,
+    "angle": 0,
+    "frameId": "f-settle",
+    "locked": true,
+    "isDeleted": false,
+    "groupIds": [],
+    "opacity": 100,
+    "customData": {
+      "archdraw": {
+        "legendOf": "f-settle"
+      }
+    },
+    "type": "text",
+    "width": 94,
+    "height": 19,
+    "text": "check the code",
+    "originalText": "check the code",
+    "fontSize": 14,
+    "fontFamily": 6,
+    "textAlign": "left",
+    "verticalAlign": "top",
+    "containerId": null,
+    "strokeColor": "#495057",
+    "backgroundColor": "transparent",
+    "updatedAt": "2026-12-06T13:35:10.996Z",
+    "version": 3
+  },
+  {
+    "createdAt": "2026-12-06T13:34:50.027Z",
+    "id": "f-settle~legend~proposed~sample",
+    "x": 412,
+    "y": 546,
+    "angle": 0,
+    "frameId": "f-settle",
+    "locked": true,
+    "isDeleted": false,
+    "groupIds": [],
+    "opacity": 100,
+    "customData": {
+      "archdraw": {
+        "legendOf": "f-settle"
+      }
+    },
+    "type": "text",
+    "width": 60,
+    "height": 19,
+    "text": "proposed",
+    "originalText": "proposed",
+    "fontSize": 14,
+    "fontFamily": 6,
+    "textAlign": "left",
+    "verticalAlign": "top",
+    "containerId": null,
+    "strokeColor": "#1e1e1e",
+    "backgroundColor": "transparent",
+    "updatedAt": "2026-12-06T13:35:10.996Z",
+    "version": 3
+  },
+  {
+    "createdAt": "2026-12-06T13:34:50.027Z",
+    "id": "f-settle~legend~proposed",
+    "x": 478,
+    "y": 546,
+    "angle": 0,
+    "frameId": "f-settle",
+    "locked": true,
+    "isDeleted": false,
+    "groupIds": [],
+    "opacity": 100,
+    "customData": {
+      "archdraw": {
+        "legendOf": "f-settle"
+      }
+    },
+    "type": "text",
+    "width": 70,
+    "height": 19,
+    "text": "not in code",
+    "originalText": "not in code",
+    "fontSize": 14,
+    "fontFamily": 6,
+    "textAlign": "left",
+    "verticalAlign": "top",
+    "containerId": null,
+    "strokeColor": "#495057",
+    "backgroundColor": "transparent",
+    "updatedAt": "2026-12-06T13:35:10.996Z",
+    "version": 3
+  }
+]
