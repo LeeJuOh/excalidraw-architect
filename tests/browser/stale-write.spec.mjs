@@ -636,6 +636,7 @@ test('the user sends a loose cylinder to the back while a sync is answered: a wr
   };
   await page.route('**/api/elements/sync', handler);
   await dragBox(page, { x: 300, y: 110, width: 120, height: 60 }, 40, 0);
+  await expect.poll(() => syncs.length, 'the drag syncs').toBe(1);
   await landed;
   const db = await onCanvas(page, 400, 380);
   await page.mouse.click(db.x, db.y, { button: 'right' });
