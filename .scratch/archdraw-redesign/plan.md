@@ -12,7 +12,7 @@ Status: ready-for-agent
 
 머지 순서는 01, 02, 03, 04, 05, 06, 07, 08, 09, 10이고 그 뒤에 11을 한다.
 
-머지된 PR(12-04). 01은 #5, 02는 #7, 05는 #8, 03은 #9다. 12-05의 interrogate에서 03, 04, 05에 결함이 나왔고 그 수정도 12-05에 머지됐다. 04는 #11, 05의 수정은 #12, 03의 수정은 #13이다(`origin/main` `325f0a8`). 06(`feat/parts`, #10)만 열려 있고 원격 브랜치는 main과 충돌한다. 12-06에 로컬 브랜치 `feat/parts-rebased`(`42b3f61`)로 다시 올렸고 세 모델 리뷰와 1차 수정, 수정분 재검토를 마쳤다. 2차 수정 적용과 push, 머지가 남았다. 남은 한계와 재개 순서는 [research.md](research.md)의 "다음 행동"에 있다.
+머지된 PR(12-04). 01은 #5, 02는 #7, 05는 #8, 03은 #9다. 12-05의 interrogate에서 03, 04, 05에 결함이 나왔고 그 수정도 12-05에 머지됐다. 04는 #11, 05의 수정은 #12, 03의 수정은 #13이다(`origin/main` `325f0a8`). 06은 #10이고 12-06에 머지됐다(`origin/main` `5ffc899`). main 위로 다시 올렸고, 리뷰 두 번과 그 수정을 거쳤다. 열린 PR은 없다. 남은 한계와 재개 순서는 [research.md](research.md)의 "다음 행동"에 있다.
 
 | PR | 바꾸는 것 | 먼저 머지될 PR | 사용자 리뷰 뒤 머지 |
 |---|---|---|---|
@@ -196,14 +196,15 @@ declare function decorationFor(body: PartBody): Pick<LineElement, 'x' | 'y' | 'w
 ```
 
 - 지킬 조건. 서버는 생성, batch, 수정, 정렬에서 장식을 다시 계산한다. 시제품에서 탭을 연 채 에이전트가 `PUT`으로 본체를 키웠을 때 서버의 장식이 옛 크기로 남았다. 탭의 `onChange` 훅은 사용자 편집에 쓴다. 투명한 본체의 라벨에는 `strokeColor`를 준다. 주지 않으면 라벨이 보이지 않았다. MCP 스키마는 지금 `customData`를 지우므로 부품 종류를 받는 입력을 더한다.
-- [ ] 먼저 머지될 PR. 03.
-- [ ] 고칠 파일. 새 `src/core/parts.ts`, `src/server.ts`(`rerouteBoundArrows`를 부르는 생성, batch, 수정, 정렬 경로), `src/core/mcp-dispatch.ts`의 `ElementSchema`, `src/core/mcp-tools.ts`, `src/core/normalize.ts`, `frontend/src/App.tsx`의 `onChange`, `frontend/tsconfig.json`(탭이 `src/core/parts.ts`를 가져오게 한다. 지금은 탭이 `src/`를 가져오는 곳이 없다), `src/core/describe.ts`(장식을 숨긴다), `docs/canvas-guide.md`, 새 `scripts/check-parts.mjs`, 새 `tests/browser/part-resize.spec.mjs`, `package.json`.
-- [ ] 만드는 변경. 원통과 큐를 부품 하나로 그린다.
-- [ ] 보이는 결과. 사용자가 크기를 바꿔도 뚜껑 높이와 라벨 크기가 그대로이고, 화살표가 본체에 붙는다.
-- [ ] 단위. 새 `check-parts`가 통과한다. MCP로 원통을 만들면 본체와 잠근 장식이 생기고 `describe_scene`에는 본체만 보인다. `PUT`으로 본체 크기를 바꾸면 서버의 장식이 새 크기로 계산된다. 동기화로 본체 크기가 바뀌어도 장식이 맞다. 이 경로는 시제품이 확인하지 않았다. 03의 겹침 검사는 장식과 본체를 겹침으로 알리지 않는다. 새 브라우저 검사에서 오른쪽 아래 핸들로 너비와 높이를 따로 바꿔도 뚜껑 높이와 라벨 글자 크기가 그대로이고, 복제와 삭제에서 장식이 따라간다.
-- [ ] 실제. 에이전트가 "order-api가 orders DB에 쓰고 billing이 읽는다"를 원통으로 그린다. 사용자가 탭에서 원통을 크게 늘리고 화살표 하나를 직접 원통에 잇고 새로 고침한다. 통과 조건은 셋이다. 뚜껑이 찌그러지지 않고 라벨 크기가 그대로다. 두 화살표가 원통에 붙어 있다. PNG에도 같게 나온다.
-- [ ] 성능. 해당 없음. 장식 계산은 부품마다 상수 시간이다.
-- [ ] 리뷰. 세 모델 검토를 받고 결과를 `evidence/06/review.md`에 남긴다.
+- 머지됨(12-06, #10, rebase 방식, `origin/main` `5ffc899`). 사용자가 원통과 큐의 모양을 승인했다. 이 절과 달라진 것은 넷이다. 뚜껑은 16 px다. 원통 본체가 투명해서 색은 본체의 `customData`에 둔다. 채운 원통의 본체는 탭 안에서만 보이지 않는 채우기를 갖는다. 서버는 쓰기마다 장면 전체를 훑으므로 부품마다 상수 시간이 아니다. 남는 한계는 `evidence/06/review.md`의 "2차 검토" 절과 PR 본문에 있다. 실제 확인은 2차 수정 전 커밋 `8429264`에서 돌렸고 그 뒤 다시 돌리지 않았다.
+- [x] 먼저 머지될 PR. 03.
+- [x] 고칠 파일. 새 `src/core/parts.ts`, `src/server.ts`(`rerouteBoundArrows`를 부르는 생성, batch, 수정, 정렬 경로), `src/core/mcp-dispatch.ts`의 `ElementSchema`, `src/core/mcp-tools.ts`, `src/core/normalize.ts`, `frontend/src/App.tsx`의 `onChange`, `frontend/tsconfig.json`(탭이 `src/core/parts.ts`를 가져오게 한다. 지금은 탭이 `src/`를 가져오는 곳이 없다), `src/core/describe.ts`(장식을 숨긴다), `docs/canvas-guide.md`, 새 `scripts/check-parts.mjs`, 새 `tests/browser/part-resize.spec.mjs`, `package.json`.
+- [x] 만드는 변경. 원통과 큐를 부품 하나로 그린다.
+- [x] 보이는 결과. 사용자가 크기를 바꿔도 뚜껑 높이와 라벨 크기가 그대로이고, 화살표가 본체에 붙는다.
+- [x] 단위. 새 `check-parts`가 통과한다. MCP로 원통을 만들면 본체와 잠근 장식이 생기고 `describe_scene`에는 본체만 보인다. `PUT`으로 본체 크기를 바꾸면 서버의 장식이 새 크기로 계산된다. 동기화로 본체 크기가 바뀌어도 장식이 맞다. 이 경로는 시제품이 확인하지 않았다. 03의 겹침 검사는 장식과 본체를 겹침으로 알리지 않는다. 새 브라우저 검사에서 오른쪽 아래 핸들로 너비와 높이를 따로 바꿔도 뚜껑 높이와 라벨 글자 크기가 그대로이고, 복제와 삭제에서 장식이 따라간다.
+- [x] 실제. 에이전트가 "order-api가 orders DB에 쓰고 billing이 읽는다"를 원통으로 그린다. 사용자가 탭에서 원통을 크게 늘리고 화살표 하나를 직접 원통에 잇고 새로 고침한다. 통과 조건은 셋이다. 뚜껑이 찌그러지지 않고 라벨 크기가 그대로다. 두 화살표가 원통에 붙어 있다. PNG에도 같게 나온다.
+- [x] 성능. 해당 없음. 장식 계산은 부품마다 상수 시간이다.
+- [x] 리뷰. 세 모델 검토를 받고 결과를 `evidence/06/review.md`에 남긴다.
 - 남는 비용. excalidraw.com 같은 다른 뷰어에서 크기를 바꾸면 장식이 따라가지 않는다. 잠금은 사용자가 풀 수 있다. 화살표 끝이 사각형 바깥선에 붙어서 원통 모서리 근처에서는 뚜껑과 조금 떨어진다.
 - 확인하지 않은 것. frame 안의 부품, 다크 모드, 탭 둘.
 - 덮는 스토리: 없음. 스펙 Implementation Decisions의 부품 줄이다.
