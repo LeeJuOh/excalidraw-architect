@@ -1,0 +1,7 @@
+
+Running 1 test using 1 worker
+
+B9 put=200 alert=1 syncDisabled=true errors=["Error processing WebSocket message: Error: Scene restore changed frame membership for b\n    at RF (http://127.0.0.1:52626/assets/index-Ci4ua","Scene load failed; backend sync is paused: Error: Scene restore changed frame membership for b\n    at RF (http://127.0.0.1:52626/assets/inde","Scene load failed; backend sync is paused: Error: Scene restore changed frame membership for b\n    at RF (http://127.0.0.1:52626/assets/inde"]
+  ✓  1 browser-probes.spec.mjs:369:1 › B9: PUT frame legendOf deletes frame and freezes tab sync (1.4s)
+
+  1 passed (1.8s)

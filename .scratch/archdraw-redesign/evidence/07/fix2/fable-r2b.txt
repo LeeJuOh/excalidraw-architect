@@ -1,0 +1,39 @@
+
+Running 8 tests using 1 worker
+
+[plain, nothing] after the first Delete the server holds: orders(rectangle, frame null), billing(rectangle, frame null), paid(arrow, frame null)
+[plain, nothing] syncs after the second Delete: 1; the server holds: (nothing)
+[plain, nothing] sync-paused warnings: 0, sync button enabled: true
+  ✓  1 .scratch/review-07-r2/browser/r2b.spec.mjs:53:5 › select-all, Delete, nothing, Delete again, plain drawing: the drawing is gone on the server (8.9s)
+[plain, an agent write] after the first Delete the server holds: orders(rectangle, frame null), billing(rectangle, frame null), paid(arrow, frame null)
+[plain, an agent write] syncs after the second Delete: 1; the server holds: later(rectangle, frame null), ZW4aFjDm5sks1SSNngcHw(text, frame null)
+[plain, an agent write] sync-paused warnings: 0, sync button enabled: true
+  ✓  2 .scratch/review-07-r2/browser/r2b.spec.mjs:53:5 › select-all, Delete, an agent write, Delete again, plain drawing: the drawing is gone on the server (9.3s)
+[marked, nothing] after the first Delete the server holds: orders(rectangle, frame null), billing(rectangle, frame null), paid(arrow, frame null)
+[marked, nothing] syncs after the second Delete: 1; the server holds: (nothing)
+[marked, nothing] sync-paused warnings: 0, sync button enabled: true
+  ✓  3 .scratch/review-07-r2/browser/r2b.spec.mjs:53:5 › select-all, Delete, nothing, Delete again, marked drawing: the drawing is gone on the server (8.2s)
+[marked, an agent write] after the first Delete the server holds: orders(rectangle, frame null), billing(rectangle, frame null), paid(arrow, frame null)
+[marked, an agent write] syncs after the second Delete: 1; the server holds: later(rectangle, frame null), ugFGmZWtQkF1SH-hI1RYC(text, frame null)
+[marked, an agent write] sync-paused warnings: 0, sync button enabled: true
+  ✓  4 .scratch/review-07-r2/browser/r2b.spec.mjs:53:5 › select-all, Delete, an agent write, Delete again, marked drawing: the drawing is gone on the server (9.3s)
+[plain] after Delete the server holds: orders(rectangle, frame null), billing(rectangle, frame null), paid(arrow, frame null)
+[plain] after Undo the server holds: f(frame, frame null), orders(rectangle, frame f), TTlbOnSq8IlgFS_TU293A(text, frame f), billing(rectangle, frame f), lFqRhnxFdmoJJdBt23vdP(text, frame f), paid(arrow, frame f), 4DfVb9cgql0D6CQoFrXMq(text, frame f)
+[plain] legend after Undo: []
+  ✓  5 .scratch/review-07-r2/browser/r2b.spec.mjs:85:3 › select-all Delete then Undo, plain drawing, without a manual sync first (7.6s)
+[marked] after Delete the server holds: orders(rectangle, frame null), billing(rectangle, frame null), paid(arrow, frame null)
+[marked] after Undo the server holds: f(frame, frame null), orders(rectangle, frame f), OIs6kdNChvpkhCNqhjh3V(text, frame f), billing(rectangle, frame f), H58Vx9W9TiUjJ_ej7TBMq(text, frame f), paid(arrow, frame f), ROaeupowy644mPieSbU5b(text, frame f), f~legend(line, frame f), f~legend~new~sample(rectangle, frame f), f~legend~new(text, frame f)
+[marked] legend after Undo: [new]
+  ✓  6 .scratch/review-07-r2/browser/r2b.spec.mjs:85:3 › select-all Delete then Undo, marked drawing, without a manual sync first (7.6s)
+A. drawn, then synced untouched: title left 450.9, centre 500.0
+B. the agent recolours it before any sync; the server holds x 500, width undefined
+C. a tab that loads that scene fresh: title left 450.9, centre 500.0
+D. the tab that was open during the recolour: title left 450.9, centre 500.0
+the recolour moved the title by 0.0 px in the open tab; half its width is 49.1
+  ✓  7 .scratch/review-07-r2/browser/r2b.spec.mjs:113:1 › the agent recolours a centred free text the tab has not synced: where the tab shows it, before and after a reload (4.7s)
+[quick] syncs sent before Undo: 0
+[quick] syncs sent in all: 1; after Undo the server holds: f(frame, frame null), orders(rectangle, frame f), oaarHeyvjIZaocueeD2VO(text, frame f), billing(rectangle, frame f), 4RBTgcFpo55llGqhcZhUW(text, frame f), paid(arrow, frame f), J1kprR7MiMyI6yyRVzSrB(text, frame f), f~legend(line, frame f), f~legend~new~sample(rectangle, frame f), f~legend~new(text, frame f)
+[quick] legend after Undo: [new]
+  ✓  8 .scratch/review-07-r2/browser/r2b.spec.mjs:156:1 › select-all Delete then Undo within 300 ms, marked drawing (5.2s)
+
+  8 passed (1.0m)

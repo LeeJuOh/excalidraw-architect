@@ -1,0 +1,116 @@
+
+--- scope-move ---
+after move A->B: { A: [], B: [ 'new' ], labelFrameId: 'A' }
+after edit c in B: {
+  B: [ 'new' ],
+  bFrameId: 'B',
+  labelText: 'orders NEW\nservice · orders'
+}
+
+--- scope-move-crash ---
+update(B~legend~new, x=600): {
+  isError: true,
+  text: "Error: B~legend~new is part of a legend, so nothing was written. The canvas draws each drawing's legend from the marks the drawing uses: change the marks in the drawing instead (a box's NEW, a dashed arrow's async, a badge)."
+} wsCount: 0 serverBLegend: 3
+update(B~legend~new~sample, text=x): {
+  isError: true,
+  text: "Error: B~legend~new~sample is part of a legend, so nothing was written. The canvas draws each drawing's legend from the marks the drawing uses: change the marks in the drawing instead (a box's NEW, a dashed arrow's async, a badge)."
+} wsIn: [] consoleErrors: []
+
+--- orphan-label ---
+before deletes: { entries: [ 'unknown', 'no-test' ], ruleY: 480 }
+after delete(ar): { entries: [], arrows: 0 }
+after delete(a,b,low): {
+  entries: [],
+  ruleY: undefined,
+  nonLegendNonFrame: [
+    'text(container=a,frame=f)',
+    'text(container=b,frame=f)',
+    'text(container=ar,frame=f)',
+    'text(container=low,frame=f)'
+  ]
+}
+
+--- mutate-legend ---
+after updates: {
+  sampleLabel: undefined,
+  ruleEndArrowhead: undefined,
+  sampleGroupIdsLen: 0
+}
+after Chromium sync: { entries: [ 'new' ] }
+after removing NEW from a: { entries: [], orphanTexts: [] }
+after create(id=f~legend~new, part=cylinder): { orphanDeco: false, elType: 'text', leakedLabel: undefined }
+
+--- narrow-sync ---
+after create: { frameW: 247, ruleW: 167, saveState: 'saved' }
+after identical sync: {
+  ruleW: 167,
+  ruleVersion: 1,
+  ws: [ 'elements_synced:' ],
+  saveState: 'saved'
+}
+
+--- narrow-frame-resize ---
+frame.width after update_element(width=500): 500
+
+--- legend-bloat-frame ---
+f: { w: 800, h: 300, ruleW: 720 }
+g: { x: 1200, w: 400, ruleW: 320 }
+h (part db~deco): { w: 2040, h: 612 }
+after duplicate legend offsetY=500: { isError: true, fHeight: 300 }
+
+--- overlap ---
+8a diamond on load: { y: 120, height: 150, bottom: 270, ruleY: 310, rowY: 326 }
+8b arrow label after sync: {
+  arrowY: 200,
+  labelTop: 135.2,
+  labelBottom: 264.8,
+  ruleY: 305,
+  rowY: 321
+}
+
+--- async-contract ---
+① async · payment.paid -> [ 'async' ]
+whitespace dashed arrow -> []
+
+--- false-stale-tab ---
+{
+  fBefore: { x: 100, y: 100, h: 305 },
+  fSent: { x: 100, y: 100, h: 305 },
+  fAfter: { x: 100, y: 100, h: 305 },
+  userChangedIdsIncludesF: true,
+  agentUpdateIsError: false,
+  agentUpdateMsg: 'OK'
+}
+
+--- query-leaks ---
+{
+  queryRect: [ 'a', 'db' ],
+  queryGreen: [ 'a' ],
+  queryText: [],
+  queryLine: [ 'db~deco' ],
+  resourceElements: [ 'f', 'a', 'db~deco', 'db' ],
+  cliQueryRect: [ 'a', 'db' ]
+}
+
+--- export-import-wrap ---
+{
+  beforeText: '주문 결제 승인 알림 전송\nNEW\nservice · order-api',
+  beforeOriginalText: '주문 결제 승인 알림 전송 NEW\nservice · order-api',
+  beforeEntries: [ 'new' ],
+  copyOriginalText: '주문 결제 승인 알림 전송 NEW\nservice · order-api',
+  copyEntries: [ 'new' ]
+}
+
+--- arrow-label-drift ---
+single Delete of NEW box: {
+  wsMutations: 3,
+  before: [ 363.73, 231.1 ],
+  size: [ 92.54, 37.8 ],
+  align: [ 'center', 'middle' ],
+  after: [ 363.73, 231.1 ],
+  actualDelta: [ 0, 0 ],
+  expectedDelta: [ -138.81, -56.7 ],
+  inSvg: true
+}
+1 PUT to unrelated text: { actualDelta: [ 0, 0 ], halfSize: [ -46.27, -18.9 ] }

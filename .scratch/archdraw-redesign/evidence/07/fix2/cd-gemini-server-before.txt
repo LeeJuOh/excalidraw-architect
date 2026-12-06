@@ -1,0 +1,14 @@
+[BROKEN] P1a-put-legendOf-loose: PUT status=200, cliUpdate.ok=true, stillInStoreAfterTouchF=true, inSearch=false, DELETE status=400 (loose is part of a legend, so nothing was written. The canvas draws each drawing's legend from the marks the drawing uses: change the marks in the drawing instead (a box's NEW, a dashed arrow's async, a badge).)
+[BROKEN] P1b-put-legendOf-frame: PUT status=200, elementInResp=false, hasFrame=false, orphanChildren=["b"]
+[BROKEN] P1c-put-legendOf-box-in-frame: PUT status=200, resp={"success":true,"layoutProblems":[],"revisions":{"f":5}}, hasBox=false
+[BROKEN] P4a-restore-snapshot-loose-legend-wipes-canvas: before=5, restore.ok=false, err=Error: f~legend~new is the id of a legend element, so nothing was written. The canvas draws each drawing's legend from the marks the drawing uses: change the marks in the drawing instead (a box's NEW, a dashed arrow's async, a badge)., after=0
+[BROKEN] P4b-import-scene-loose-legend-rejected: import.ok=false, err=Error: mxbi54vqwn6z92cgr9 copies a legend element, so nothing was written. The canvas draws each drawing's legend from the marks the drawing uses: change the marks in the drawing instead (a box's NEW, a dashed arrow's async, a badge).
+[BROKEN] P4c-restore-snapshot-frame-id-ending-legend: before=2, restore.ok=false, err=Error: doc~legend is the id of a legend element, so nothing was written. The canvas draws each drawing's legend from the marks the drawing uses: change the marks in the drawing instead (a box's NEW, a dashed arrow's async, a badge)., after=0
+
+--- SUMMARY ---
+BROKEN P1a-put-legendOf-loose
+BROKEN P1b-put-legendOf-frame
+BROKEN P1c-put-legendOf-box-in-frame
+BROKEN P4a-restore-snapshot-loose-legend-wipes-canvas
+BROKEN P4b-import-scene-loose-legend-rejected
+BROKEN P4c-restore-snapshot-frame-id-ending-legend

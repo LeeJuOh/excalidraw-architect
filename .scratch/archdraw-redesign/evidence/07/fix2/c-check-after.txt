@@ -1,0 +1,2 @@
+ok - an update cannot give an element a legend mark
+legend checks passed

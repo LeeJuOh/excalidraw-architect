@@ -1,0 +1,22 @@
+[HELD] P1a-put-legendOf-loose: PUT status=400, cliUpdate.ok=false, stillInStoreAfterTouchF=true, inSearch=true, DELETE status=200 (undefined)
+[HELD] P1b-put-legendOf-frame: PUT status=400, elementInResp=false, hasFrame=true, orphanChildren=["b","f~legend","f~legend~new~sample","f~legend~new"]
+[HELD] P1c-put-legendOf-box-in-frame: PUT status=400, resp={"success":false,"error":"b would get a legend mark, so nothing was written. The canvas draws each drawing's legend from the marks the drawing uses: change the marks in the drawing instead (a box's NEW, a dashed arrow's async, a badge)."}, hasBox=true
+[ERROR] P4a-restore-snapshot-loose-legend-wipes-canvas: TypeError: Cannot read properties of undefined (reading 'trim')
+    at file:///Users/leejuo/.t3/worktrees/excalidraw-architect/t3-a4e8ba6c-50168e36dde546bc/.scratch/review-round2/server-probes.mjs:303:86
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async probe (file:///Users/leejuo/.t3/worktrees/excalidraw-architect/t3-a4e8ba6c-50168e36dde546bc/.scratch/review-round2/server-probes.mjs:108:20)
+    at async file:///Users/leejuo/.t3/worktrees/excalidraw-architect/t3-a4e8ba6c-50168e36dde546bc/.scratch/review-round2/server-probes.mjs:283:3
+[ERROR] P4b-import-scene-loose-legend-rejected: TypeError: Cannot read properties of undefined (reading 'trim')
+    at file:///Users/leejuo/.t3/worktrees/excalidraw-architect/t3-a4e8ba6c-50168e36dde546bc/.scratch/review-round2/server-probes.mjs:323:52
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async probe (file:///Users/leejuo/.t3/worktrees/excalidraw-architect/t3-a4e8ba6c-50168e36dde546bc/.scratch/review-round2/server-probes.mjs:108:20)
+    at async file:///Users/leejuo/.t3/worktrees/excalidraw-architect/t3-a4e8ba6c-50168e36dde546bc/.scratch/review-round2/server-probes.mjs:308:3
+[HELD] P4c-restore-snapshot-frame-id-ending-legend: before=2, restore.ok=false, err=Error: doc~legend is the id of a legend element, so nothing was written. The canvas draws each drawing's legend from the marks the drawing uses: change the marks in the drawing instead (a box's NEW, a dashed arrow's async, a badge)., after=2
+
+--- SUMMARY ---
+HELD   P1a-put-legendOf-loose
+HELD   P1b-put-legendOf-frame
+HELD   P1c-put-legendOf-box-in-frame
+ERROR  P4a-restore-snapshot-loose-legend-wipes-canvas
+ERROR  P4b-import-scene-loose-legend-rejected
+HELD   P4c-restore-snapshot-frame-id-ending-legend

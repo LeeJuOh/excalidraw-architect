@@ -1,0 +1,28 @@
+
+Running 10 tests using 1 worker
+
+B1a title: x=450.9 w=98.2 center=500.0 (want center 500.0)
+B1a rtitle: x=709.4 w=90.6 right=800.0 (want right 800.0)
+B1a mtitle: x=462.9 y=226.5 w=74.3 h=27.0 center=(500.0, 240.0) (want 500.0, 240.0)
+  ✓   1 browser-probes.spec.mjs:28:1 › B1a: centered text updated before first sync jumps right by +width/2 (1.7s)
+B1b frame center=520.0, title x=470.9 w=98.2 center=520.0 (shift=0.0)
+  ✓   2 browser-probes.spec.mjs:65:1 › B1b: moving frame before first sync shifts centered title by +width/2 (1.1s)
+B2 start: x=450.9 w=98.2 center=500.0; after 2 PUTs: x=366.0 w=268.1 center=500.0 (shift=0.0)
+  ✓   3 browser-probes.spec.mjs:94:1 › B2: two consecutive PUTs on synced centered text jump center right (937ms)
+B3 start: x=450.9 w=98.2; after PUT(same text)+reload: x=450.9 (shift=0.0)
+  ✓   4 browser-probes.spec.mjs:124:1 › B3: synced centered text rewritten then reloaded before sync shifts left (597ms)
+B5a alertCount=0 syncDisabled=false errors=[]
+  ✓   5 browser-probes.spec.mjs:198:1 › B5a: select-all Delete then agent updates box in f before autosync (852ms)
+B5b alertCount=0 syncDisabled=false errors=[]
+  ✓   6 browser-probes.spec.mjs:231:1 › B5b: select-all Delete then agent creates box in f before autosync (867ms)
+B6 afterDelete: alert=0 syncDisabled=false els=orders(f:null), billing(f:null), paid(f:null)
+B6 afterUndo(no agent write): alert=0 els=f(frame,f:null), orders(rectangle,f:f), UNPlP8MDE53g1sdWQajx3(text,f:f), billing(rectangle,f:f), 9LZFADWd0s2pBXWCIi6kx(text,f:f), paid(arrow,f:f), 9ayXsFGFWxViywf7cUFHQ(text,f:f), f~legend(line,f:f), f~legend~new~sample(rectangle,f:f), f~legend~new(text,f:f), f~legend~async~sample(line,f:f), f~legend~async(text,f:f)
+  ✓   7 browser-probes.spec.mjs:260:1 › B6: select-all Delete on drawing with legend (sync + undo) (3.8s)
+B9 put=400 alert=0 syncDisabled=false errors=[]
+  ✓   8 browser-probes.spec.mjs:369:1 › B9: PUT frame legendOf deletes frame and freezes tab sync (732ms)
+B16 alert=0 syncDisabled=false errors=[]
+  ✓   9 browser-probes.spec.mjs:619:1 › B16: delete frame only then agent updates box before autosync (772ms)
+E7 start center=500.0 w=294.4; after 2 PUTs center=500.0 w=20.0 shift=0.0
+  ✓  10 extra-browser-probes.spec.mjs:255:1 › E7: two PUTs making centered text shorter jump center left (855ms)
+
+  10 passed (12.7s)

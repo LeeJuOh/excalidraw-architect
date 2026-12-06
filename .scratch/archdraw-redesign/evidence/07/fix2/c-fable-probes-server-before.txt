@@ -1,0 +1,9 @@
+
+=== put-legend-mark ===
+PUT customData.legendOf on f-billing: status 200, success true, element absent, error -
+f-billing in store: false; f-paid: f-paid(arrow x248 y150 wundefined hundefined frame f)
+entries: new,async
+
+=== apply-legend-mark ===
+apply update customData.legendOf on f-billing: status 200, success true, updated [], error -
+f-billing in store: false

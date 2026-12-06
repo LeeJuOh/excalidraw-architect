@@ -1,0 +1,4 @@
+ok - a legend piece that lost its frame is left out of a restore and an import
+legend checks passed
+ok - a refused restore keeps the canvas
+legend checks passed

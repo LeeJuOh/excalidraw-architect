@@ -1,0 +1,9 @@
+
+=== put-legend-mark ===
+PUT customData.legendOf on f-billing: status 400, success false, element absent, error f-billing would get a legend mark, so nothing was written. The canvas draws each drawing's legend from the marks the drawing uses: change the marks in the drawing instead (a box's NEW, a dashed arrow's async, a badge).
+f-billing in store: true; f-paid: f-paid(arrow x248 y150 wundefined hundefined frame f)
+entries: new,async
+
+=== apply-legend-mark ===
+apply update customData.legendOf on f-billing: status 400, success false, updated undefined, error f-billing would get a legend mark, so nothing was written. The canvas draws each drawing's legend from the marks the drawing uses: change the marks in the drawing instead (a box's NEW, a dashed arrow's async, a badge).
+f-billing in store: true

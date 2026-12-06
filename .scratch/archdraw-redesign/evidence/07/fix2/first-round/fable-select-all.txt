@@ -1,0 +1,55 @@
+
+Running 4 tests using 1 worker
+
+  user: select all, Delete
+  tab -> server: sync 8 elements [orders, billing, paid, f~legend, f~lege, f~legend~new, f~lege, f~lege]
+  server -> tab: elements_synced 
+  server -> tab: element_deleted f~legend
+  server -> tab: sync answered 200
+  server -> tab: element_deleted f~lege
+  server -> tab: element_deleted f~legend~new
+  server -> tab: element_deleted f~lege
+  server -> tab: element_deleted f~lege
+  server holds 3 elements [orders(rectangle, frameId null), billing(rectangle, frameId null), paid(arrow, frameId null)]
+  Sync button enabled: true
+  agent: PUT orders backgroundColor -> 200
+  server -> tab: element_updated orders
+  Sync button enabled after the agent's write: true
+  ✓  1 .scratch/review-07/browser/select-all.spec.mjs:29:3 › a drawing with marks, select all and Delete: the tab keeps working (7.6s)
+  user: select all, Delete
+  tab -> server: sync 3 elements [orders, billing, paid]
+  server -> tab: elements_synced 
+  server -> tab: sync answered 200
+  server holds 3 elements [orders(rectangle, frameId null), billing(rectangle, frameId null), paid(arrow, frameId null)]
+  Sync button enabled: true
+  agent: PUT orders backgroundColor -> 200
+  server -> tab: element_updated orders
+  Sync button enabled after the agent's write: true
+  ✓  2 .scratch/review-07/browser/select-all.spec.mjs:29:3 › the same drawing without marks, select all and Delete: the tab keeps working (6.9s)
+  user: click the frame border, Delete
+  tab -> server: sync 11 elements [orders, 9PP0Qx, billing, 0kHiib, paid, KWicfg, f~legend, f~lege, f~legend~new, f~lege, f~lege]
+  server -> tab: elements_synced 
+  server -> tab: element_deleted f~legend
+  server -> tab: element_deleted f~lege
+  server -> tab: element_deleted f~legend~new
+  server -> tab: sync answered 200
+  server -> tab: element_deleted f~lege
+  server -> tab: element_deleted f~lege
+  server holds 6 elements [orders(rectangle, frameId null), 9PP0Qx(text, frameId null), billing(rectangle, frameId null), 0kHiib(text, frameId null), paid(arrow, frameId null), KWicfg(text, frameId null)]
+  Sync button enabled: true
+  agent: PUT orders backgroundColor -> 200
+  server -> tab: element_updated orders
+  Sync button enabled after the agent's write: true
+  ✓  3 .scratch/review-07/browser/select-all.spec.mjs:29:3 › a drawing with marks, select the frame and Delete: the tab keeps working (6.9s)
+  user: click the frame border, Delete
+  tab -> server: sync 6 elements [orders, QYSJjP, billing, jWwomE, paid, NpzQOm]
+  server -> tab: elements_synced 
+  server -> tab: sync answered 200
+  server holds 6 elements [orders(rectangle, frameId null), QYSJjP(text, frameId null), billing(rectangle, frameId null), jWwomE(text, frameId null), paid(arrow, frameId null), NpzQOm(text, frameId null)]
+  Sync button enabled: true
+  agent: PUT orders backgroundColor -> 200
+  server -> tab: element_updated orders
+  Sync button enabled after the agent's write: true
+  ✓  4 .scratch/review-07/browser/select-all.spec.mjs:29:3 › the same drawing without marks, select the frame and Delete: the tab keeps working (6.9s)
+
+  4 passed (28.8s)

@@ -1,0 +1,247 @@
+
+Running 12 tests using 1 worker
+
+layoutProblems the agent got: [{"kind":"arrow_label_overlap","arrowId":"pay","otherId":"billing"},{"kind":"arrow_label_overlap","arrowId":"pay","otherId":"orders"}]
+entries: ["new","async","unknown"]
+arrow label as the tab measured it: x 225.3 y 193.3 width 149.3 height 113.4 -> bottom 306.7; text "결제 승인 요청 NEW\nasync ·\npayment.authorize.requ\nested\nunknown: retried on\ntimeout?"
+boxes bottom: 280; legend rule y 347; first legend row y 363..381
+tab sent the label with frameId "f"
+  ✓   1 .scratch/review-07/browser/probe.spec.mjs:100:1 › the legend does not cover the label of an arrow on the bottom row (1.9s)
+after the user took NEW off: ["async"]
+agent write before reading again: 409 stale_drawing
+after the user added CHANGED: ["changed","async"]; legend messages ["initial_elements f~legend,f~legend~new~sample,f~legend~new,f~legend~async~sample,f~legend~async","elements_batch_created f~legend~async~sample,f~legend~async","element_deleted f~legend~new~sample","element_deleted f~legend~new","elements_batch_created f~legend~changed~sample,f~legend~changed,f~legend~async~sample,f~legend~async"]
+resync: tab sent entries ["changed","async"], userChangedIds [], legend messages []
+agent's second write after its own first: 200 
+  ✓   2 .scratch/review-07/browser/probe.spec.mjs:143:1 › editing a label in the tab drops and adds its mark (8.6s)
+second sync: legend messages []; userChangedIds []
+widest gain of a legend text in the tab over the server's estimate: 0.0px (entries are 24px apart)
+  ✓   3 .scratch/review-07/browser/probe.spec.mjs:206:1 › every mark: the tab and the server do not rewrite the legend, and its entries do not run into each other (2.3s)
+agent update of the legend sample: 400; stored label undefined
+after the tab's sync: entries ["new"]; texts bound to the sample []
+  ✓   4 .scratch/review-07/browser/probe.spec.mjs:249:1 › a label the agent puts on a legend sample does not stay and is not read as a mark (1.6s)
+agent arrow billing -> f~legend~new~sample: 400
+legend rule y / frame height after each of five syncs with no user edit: 220/300, 220/300, 220/300, 220/300, 220/300
+  ✓   5 .scratch/review-07/browser/probe.spec.mjs:267:1 › an arrow the agent binds to a legend sample does not push the legend down sync after sync (6.1s)
+before: {"frame":"100,100 800x300","pieces":5,"ruleY":320,"bottom":280,"insideFrame":true,"allInFrame":true}
+after the drag: {"frame":"160,230 800x300","pieces":5,"ruleY":450,"bottom":410,"insideFrame":true,"allInFrame":true}; legend messages []
+resync: legend messages []
+  ✓   6 .scratch/review-07/browser/probe.spec.mjs:303:1 › the user drags the frame: the legend goes with the drawing and nothing is rewritten after (5.4s)
+frame f: entries ["new","async"] {"frame":"100,100 800x300","pieces":5,"ruleY":320,"bottom":280,"insideFrame":true,"allInFrame":true}
+frame HbBkj9Cn: entries [] {"frame":"110,110 800x300","pieces":0,"bottom":290,"insideFrame":true,"allInFrame":true}
+   f                      frame     frameId null     container          stroke solid text ""
+   orders                 rectangle frameId f        container          stroke solid text ""
+   YfHdnfoCQnSKVJ5YnrEeY  text      frameId f        container orders   stroke solid text "주문 알림 NEW\nservice · order-api"
+   billing                rectangle frameId f        container          stroke solid text ""
+   u0Nsp_4sSyPpDhIBWVCPW  text      frameId f        container billing  stroke solid text "billing\nservice · billing"
+   paid                   arrow     frameId f        container          stroke dashed text ""
+   OTov-37IUGtp9fzTEk5uS  text      frameId f        container paid     stroke solid text "결제 알림\nasync · payment.paid"
+   f~legend               line      frameId f        container          stroke solid text ""
+   f~legend~new~sample    rectangle frameId f        container          stroke solid text ""
+   f~legend~new           text      frameId f        container          stroke solid text "added"
+   f~legend~async~sample  line      frameId f        container          stroke dashed text ""
+   f~legend~async         text      frameId f        container          stroke solid text "async"
+   jTHms3CDoEj-gIfomUByZ  rectangle frameId HbBkj9Cn container          stroke solid text ""
+   _wT3gAByDmsduyIqJAr-B  rectangle frameId HbBkj9Cn container          stroke solid text ""
+   V_uBSFHDfRKJvDuD2Cj3X  arrow     frameId HbBkj9Cn container          stroke dashed text ""
+   HbBkj9CnbuGdG4uspXhCw  frame     frameId null     container          stroke solid text ""
+   the tab's last sync sent 21 elements, userChangedIds 9
+legend pieces under another id: 0; legend messages []
+  ✘   7 .scratch/review-07/browser/probe.spec.mjs:333:1 › the user duplicates the frame: each drawing has one legend of its own (4.2s)
+server after select-all and Delete: 3 elements ["orders","billing","paid"]
+the tab then syncs 3 elements ["orders","billing","paid"]
+  ✘   8 .scratch/review-07/browser/probe.spec.mjs:359:1 › the user selects everything and deletes it: no legend is left (5.3s)
+after undo: entries ["new","async"], {"frame":"100,100 800x300","pieces":5,"ruleY":320,"bottom":280,"insideFrame":true,"allInFrame":true}
+the tab holds legend pieces ["f~legend","f~legend~new~sample","f~legend~new","f~legend~async~sample","f~legend~async"]
+  ✓   9 .scratch/review-07/browser/probe.spec.mjs:376:1 › the user deletes the async arrow and undoes it: the entry comes back once (8.4s)
+as drawn {"frame":"100,100 800x375","pieces":7,"ruleY":400,"bottom":280,"insideFrame":true,"allInFrame":true}
+after the tab's first sync {"frame":"100,100 800x375","pieces":7,"ruleY":400,"bottom":360,"insideFrame":true,"allInFrame":true}; userChangedIds []
+agent write after the tab only opened and synced: 200 
+  ✓  10 .scratch/review-07/browser/probe.spec.mjs:404:1 › the tab grows a labelled box, the legend moves, and the agent may still write (2.0s)
+legend rule y after each of five syncs with no user edit: 330 (arrow lowest 289.50, boxes 180), 330 (arrow lowest 289.50, boxes 180), 330 (arrow lowest 289.50, boxes 180), 330 (arrow lowest 289.50, boxes 180), 330 (arrow lowest 289.50, boxes 180)
+  ✓  11 .scratch/review-07/browser/probe.spec.mjs:426:3 › control: an arrow bound to nothing is the lowest edge, and the legend stays put sync after sync (6.0s)
+legend rule y after each of five syncs with no user edit: 220 (arrow lowest 180.00, boxes 180), 220 (arrow lowest 180.00, boxes 180), 220 (arrow lowest 180.00, boxes 180), 220 (arrow lowest 180.00, boxes 180), 220 (arrow lowest 180.00, boxes 180)
+  ✓  12 .scratch/review-07/browser/probe.spec.mjs:426:3 › control: an arrow bound at its start only is the lowest edge, and the legend stays put sync after sync (6.1s)
+
+
+  1) .scratch/review-07/browser/probe.spec.mjs:333:1 › the user duplicates the frame: each drawing has one legend of its own 
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 4
+    + Received  + 1
+
+    - Array [
+    -   "new",
+    -   "async",
+    - ]
+    + Array []
+
+      347 |   console.log(`   the tab's last sync sent ${synced.at(-1).elements.length} elements, userChangedIds ${synced.at(-1).userChangedIds.length}`);
+      348 |   console.log(`legend pieces under another id: ${strays.length}; legend messages ${JSON.stringify(legendMessages.slice(1))}`);
+    > 349 |   for (const frame of frames) expect(entries(scene, frame.id)).toEqual(['new', 'async']);
+          |                                                                ^
+      350 |   expect(strays).toEqual([]);
+      351 |   expect(scene.filter(legendOf).length).toBe(10);
+      352 |   legendMessages.length = 0;
+        at /Users/leejuo/.t3/worktrees/excalidraw-architect/t3-a4e8ba6c-50168e36dde546bc/.scratch/review-07/browser/probe.spec.mjs:349:64
+
+    Error Context: .scratch/review-07/pw-results/probe-the-user-duplicates--4f013-g-has-one-legend-of-its-own/error-context.md
+
+  2) .scratch/review-07/browser/probe.spec.mjs:359:1 › the user selects everything and deletes it: no legend is left 
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  -   1
+    + Received  + 134
+
+    - Array []
+    + Array [
+    +   Object {
+    +     "angle": 0,
+    +     "backgroundColor": "#ffffff",
+    +     "boundElements": Array [
+    +       Object {
+    +         "id": "paid",
+    +         "type": "arrow",
+    +       },
+    +     ],
+    +     "fillStyle": "solid",
+    +     "frameId": null,
+    +     "groupIds": Array [],
+    +     "height": 60,
+    +     "id": "orders",
+    +     "index": "a0",
+    +     "isDeleted": false,
+    +     "link": null,
+    +     "locked": false,
+    +     "opacity": 100,
+    +     "roughness": 1,
+    +     "roundness": null,
+    +     "seed": 1248679412,
+    +     "source": "frontend_sync",
+    +     "strokeColor": "#2f9e44",
+    +     "strokeStyle": "solid",
+    +     "strokeWidth": 1,
+    +     "syncTimestamp": "2026-12-06T07:25:10.031Z",
+    +     "syncedAt": "2026-12-06T07:25:10.035Z",
+    +     "type": "rectangle",
+    +     "updated": 1796541908821,
+    +     "version": 1,
+    +     "versionNonce": 347279180,
+    +     "width": 200,
+    +     "x": 140,
+    +     "y": 220,
+    +   },
+    +   Object {
+    +     "angle": 0,
+    +     "backgroundColor": "#ffffff",
+    +     "boundElements": Array [
+    +       Object {
+    +         "id": "paid",
+    +         "type": "arrow",
+    +       },
+    +     ],
+    +     "fillStyle": "solid",
+    +     "frameId": null,
+    +     "groupIds": Array [],
+    +     "height": 60,
+    +     "id": "billing",
+    +     "index": "a8V",
+    +     "isDeleted": false,
+    +     "link": null,
+    +     "locked": false,
+    +     "opacity": 100,
+    +     "roughness": 1,
+    +     "roundness": null,
+    +     "seed": 1580348236,
+    +     "source": "frontend_sync",
+    +     "strokeColor": "#1e1e1e",
+    +     "strokeStyle": "solid",
+    +     "strokeWidth": 1,
+    +     "syncTimestamp": "2026-12-06T07:25:10.031Z",
+    +     "syncedAt": "2026-12-06T07:25:10.035Z",
+    +     "type": "rectangle",
+    +     "updated": 1796541908821,
+    +     "version": 1,
+    +     "versionNonce": 78333388,
+    +     "width": 200,
+    +     "x": 620,
+    +     "y": 220,
+    +   },
+    +   Object {
+    +     "angle": 0,
+    +     "backgroundColor": "#ffffff",
+    +     "boundElements": Array [
+    +       Object {
+    +         "id": "UvcxPAA_29RDt5ufzY4Ch",
+    +         "type": "text",
+    +       },
+    +     ],
+    +     "elbowed": false,
+    +     "endArrowhead": "arrow",
+    +     "endBinding": Object {
+    +       "elementId": "billing",
+    +       "focus": 0,
+    +       "gap": 8,
+    +     },
+    +     "fillStyle": "solid",
+    +     "frameId": null,
+    +     "groupIds": Array [],
+    +     "height": 0,
+    +     "id": "paid",
+    +     "index": "a9V",
+    +     "isDeleted": false,
+    +     "lastCommittedPoint": null,
+    +     "link": null,
+    +     "locked": false,
+    +     "opacity": 100,
+    +     "points": Array [
+    +       Array [
+    +         0,
+    +         0,
+    +       ],
+    +       Array [
+    +         263,
+    +         0,
+    +       ],
+    +     ],
+    +     "roughness": 1,
+    +     "roundness": null,
+    +     "seed": 2075555700,
+    +     "source": "frontend_sync",
+    +     "startArrowhead": null,
+    +     "startBinding": Object {
+    +       "elementId": "orders",
+    +       "focus": 0,
+    +       "gap": 8,
+    +     },
+    +     "strokeColor": "#1e1e1e",
+    +     "strokeStyle": "dashed",
+    +     "strokeWidth": 1,
+    +     "syncTimestamp": "2026-12-06T07:25:10.031Z",
+    +     "syncedAt": "2026-12-06T07:25:10.035Z",
+    +     "type": "arrow",
+    +     "updated": 1796541908314,
+    +     "version": 1,
+    +     "versionNonce": 445682892,
+    +     "width": 263,
+    +     "x": 348.5,
+    +     "y": 250,
+    +   },
+    + ]
+
+      370 |   const tab = await syncNow(page);
+      371 |   console.log(`the tab then syncs ${tab.elements.length} elements ${JSON.stringify(tab.elements.map(el => el.id))}`);
+    > 372 |   expect(scene).toEqual([]);
+          |                 ^
+      373 |   expect(tab.elements).toEqual([]);
+      374 | });
+      375 |
+        at /Users/leejuo/.t3/worktrees/excalidraw-architect/t3-a4e8ba6c-50168e36dde546bc/.scratch/review-07/browser/probe.spec.mjs:372:17
+
+    Error Context: .scratch/review-07/pw-results/probe-the-user-selects-eve-1f26f-eletes-it-no-legend-is-left/error-context.md
+
+  2 failed
+    .scratch/review-07/browser/probe.spec.mjs:333:1 › the user duplicates the frame: each drawing has one legend of its own 
+    .scratch/review-07/browser/probe.spec.mjs:359:1 › the user selects everything and deletes it: no legend is left 
+  10 passed (58.8s)

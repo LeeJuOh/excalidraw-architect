@@ -1,0 +1,9 @@
+not ok - an update cannot give an element a legend mark
+  AssertionError [ERR_ASSERTION]: PUT f-billing: {"success":true,"layoutProblems":[],"revisions":{"f":2}}
+  
+  200 !== 400
+  
+      at anUpdateCannotGiveAnElementALegendMark (file:///Users/leejuo/.t3/worktrees/excalidraw-architect/t3-a4e8ba6c-50168e36dde546bc/scripts/check-legend.mjs:455:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async file:///Users/leejuo/.t3/worktrees/excalidraw-architect/t3-a4e8ba6c-50168e36dde546bc/scripts/check-legend.mjs:838:7
+1 legend check(s) failed

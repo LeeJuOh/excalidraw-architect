@@ -1,0 +1,5 @@
+
+=== cli-update-legend-mark ===
+cli get f~legend~new~sample: status 0, customData {"archdraw":{"legendOf":"f"}}
+cli update f-billing --set customData.archdraw.legendOf: exit 1; stdout ; stderr Error: f-billing would get a legend mark, so nothing was written. The canvas draws each drawing's legend from the marks the drawing uses: change the marks in the drawing instead (a box's NEW, a dashed arrow's async, a badge). 
+f-billing in store: true; arrow f-paid still ends at: {"id":"f-billing"}; entries [new,async]

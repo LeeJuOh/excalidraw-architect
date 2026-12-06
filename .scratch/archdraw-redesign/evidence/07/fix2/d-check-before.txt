@@ -1,0 +1,25 @@
+not ok - a legend piece that lost its frame is left out of a restore and an import
+  AssertionError [ERR_ASSERTION]: snapshot restore stray --session 55b748 failed (1): Error: f~legend~new is the id of a legend element, so nothing was written. The canvas draws each drawing's legend from the marks the drawing uses: change the marks in the drawing instead (a box's NEW, a dashed arrow's async, a badge).
+  
+  
+  1 !== 0
+  
+      at cliOk (file:///Users/leejuo/.t3/worktrees/excalidraw-architect/t3-a4e8ba6c-50168e36dde546bc/scripts/check-legend.mjs:33:10)
+      at aLegendPieceThatLostItsFrameIsLeftOutOfARestoreAndAnImport (file:///Users/leejuo/.t3/worktrees/excalidraw-architect/t3-a4e8ba6c-50168e36dde546bc/scripts/check-legend.mjs:476:3)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async file:///Users/leejuo/.t3/worktrees/excalidraw-architect/t3-a4e8ba6c-50168e36dde546bc/scripts/check-legend.mjs:895:7
+1 legend check(s) failed
+not ok - a refused restore keeps the canvas
+  AssertionError [ERR_ASSERTION]: the CLI restore kept the canvas
+  + actual - expected
+  
+  + []
+  - [
+  -   {
+  -     createdAt: '2026-12-06T07:12:12.471Z',
+  -     height: 300,
+  -     id: 'f',
+  -     name: 'Orders',
+  -     type: 'frame',
+  -     updatedAt: '2026-12-06T07:12:12.471Z',
+1 legend check(s) failed

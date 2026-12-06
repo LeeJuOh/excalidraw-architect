@@ -1,0 +1,12 @@
+303c303
+<       info: `before=${beforeCount}, restore.ok=${restored.ok}, err=${restored.stderr.trim()}, after=${afterCount}`
+---
+>       info: `before=${beforeCount}, restore.ok=${restored.ok}, err=${restored.stderr?.trim()}, after=${afterCount}, legendWithoutFrame=${JSON.stringify((await all(url)).filter(e => legendOf(e) !== undefined && !e.frameId).map(e => e.id))}`
+323c323
+<       info: `import.ok=${imp.ok}, err=${imp.stderr.trim()}`
+---
+>       info: `import.ok=${imp.ok}, err=${imp.stderr?.trim()}, legendWithoutFrame=${JSON.stringify((await all(url)).filter(e => legendOf(e) !== undefined && !e.frameId).map(e => e.id))}`
+350c350
+<       info: `before=${beforeCount}, restore.ok=${restored.ok}, err=${restored.stderr.trim()}, after=${afterCount}`
+---
+>       info: `before=${beforeCount}, restore.ok=${restored.ok}, err=${restored.stderr?.trim()}, after=${afterCount}, legendWithoutFrame=${JSON.stringify((await all(url)).filter(e => legendOf(e) !== undefined && !e.frameId).map(e => e.id))}`

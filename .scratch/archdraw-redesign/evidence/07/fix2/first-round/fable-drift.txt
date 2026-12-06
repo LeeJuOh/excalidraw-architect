@@ -1,0 +1,10 @@
+
+Running 1 test using 1 worker
+
+arrow label after the first sync: x 427.2 y 231.1 width 105.6 height 37.8 textAlign center verticalAlign middle
+1 agent write(s) to the free text, then sync: arrow label moved by (0.0, 0.0); half its size is (52.8, 18.9); box label moved by (0.0, 0.0)
+2 agent write(s) to the free text, then sync: arrow label moved by (0.0, 0.0); half its size is (52.8, 18.9); box label moved by (0.0, 0.0)
+3 agent write(s) to the free text, then sync: arrow label moved by (0.0, 0.0); half its size is (52.8, 18.9); box label moved by (0.0, 0.0)
+  ✓  1 .scratch/review-07/browser/drift.spec.mjs:23:1 › agent writes to another element do not move an arrow label in what the tab syncs (5.2s)
+
+  1 passed (5.6s)

@@ -1,0 +1,5 @@
+
+=== cli-update-legend-mark ===
+cli get f~legend~new~sample: status 0, customData {"archdraw":{"legendOf":"f"}}
+cli update f-billing --set customData.archdraw.legendOf: exit 0; stdout { "success": true, "layoutProblems": [] } ; stderr 
+f-billing in store: false; arrow f-paid still ends at: {"id":"f-billing"}; entries [new,async]

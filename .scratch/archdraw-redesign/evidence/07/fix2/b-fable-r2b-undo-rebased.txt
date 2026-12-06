@@ -1,0 +1,17 @@
+
+Running 3 tests using 1 worker
+
+[plain] after Delete the server holds: orders(rectangle, frame null), billing(rectangle, frame null), paid(arrow, frame null)
+[plain] after Undo the server holds: f(frame, frame null), orders(rectangle, frame f), V99rzXIaqmyI8KMKP1nI1(text, frame f), billing(rectangle, frame f), iVZBdJcxuL8xU4zvNRbRK(text, frame f), paid(arrow, frame f), ptnA9GzJgEDoqNDdmVSDK(text, frame f)
+[plain] legend after Undo: []
+  ✓  1 .scratch/review-07-r2/browser/r2b.spec.mjs:85:3 › select-all Delete then Undo, plain drawing, without a manual sync first (9.3s)
+[marked] after Delete the server holds: orders(rectangle, frame null), billing(rectangle, frame null), paid(arrow, frame null)
+[marked] after Undo the server holds: f(frame, frame null), orders(rectangle, frame f), WG1mzImQhfKSxv0XNQusS(text, frame f), billing(rectangle, frame f), SDL39B2bW8JSP6OXba4Qk(text, frame f), paid(arrow, frame f), CtfO2caR3ZribseAOW_8b(text, frame f), f~legend(line, frame f), f~legend~new~sample(rectangle, frame f), f~legend~new(text, frame f)
+[marked] legend after Undo: [new]
+  ✓  2 .scratch/review-07-r2/browser/r2b.spec.mjs:85:3 › select-all Delete then Undo, marked drawing, without a manual sync first (7.6s)
+[quick] syncs sent before Undo: 0
+[quick] syncs sent in all: 1; after Undo the server holds: f(frame, frame null), orders(rectangle, frame f), 96D5_sb1RMC3qsE3Hp-7L(text, frame f), billing(rectangle, frame f), jMDMLgVLNVdu3pMRsMVMd(text, frame f), paid(arrow, frame f), zfCaMUk47hd9VxaExSccv(text, frame f), f~legend(line, frame f), f~legend~new~sample(rectangle, frame f), f~legend~new(text, frame f)
+[quick] legend after Undo: [new]
+  ✓  3 .scratch/review-07-r2/browser/r2b.spec.mjs:156:1 › select-all Delete then Undo within 300 ms, marked drawing (5.2s)
+
+  3 passed (22.5s)
