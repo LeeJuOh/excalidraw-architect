@@ -536,9 +536,14 @@ function writeUpdate(existingElement: ServerElement, { id, body, updates }: Elem
   }
 
   // A browser-measured size belongs to the old text; without it the frame
-  // grows by the estimate until the browser measures again.
+  // grows by the estimate until the browser measures again. A text with no
+  // size has its x, y at its alignment point, as the agent creates one, so
+  // the tab measures the new text around the old one's point.
   if (updatedElement.type === 'text' && !updatedElement.containerId &&
       touches(['text', 'fontSize']) && !touches(['width', 'height'])) {
+    const { width, height, textAlign, verticalAlign } = existingElement as ServerElement & { textAlign?: string; verticalAlign?: string };
+    if (width && !touches(['x'])) updatedElement.x += textAlign === 'center' ? width / 2 : textAlign === 'right' ? width : 0;
+    if (height && !touches(['y'])) updatedElement.y += verticalAlign === 'middle' ? height / 2 : 0;
     delete updatedElement.width;
     delete updatedElement.height;
   }

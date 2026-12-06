@@ -121,7 +121,7 @@ const isFreedrawElement = (element: Partial<ExcalidrawElement>): boolean => {
 // its alignment hangs from (Excalidraw's getTextElementPositionOffsets). A text
 // Excalidraw already laid out keeps x, y as its top left, so it goes in at
 // that point: unchanged, it comes back where it was; rewritten, it keeps its
-// centre. A text with no size yet has never been laid out.
+// centre. A text with no size already has its x, y at that point.
 const atAlignmentPoint = (element: Partial<ExcalidrawElement>): Partial<ExcalidrawElement> => {
   if (element.type !== 'text' || !element.width || !element.height) return element
   const { textAlign, verticalAlign } = element as Partial<Extract<ExcalidrawElement, { type: 'text' }>>
@@ -130,6 +130,18 @@ const atAlignmentPoint = (element: Partial<ExcalidrawElement>): Partial<Excalidr
     x: element.x! + (textAlign === 'center' ? element.width / 2 : textAlign === 'right' ? element.width : 0),
     y: element.y! + (verticalAlign === 'middle' ? element.height / 2 : 0),
   }
+}
+
+// The server's version of an element over the tab's. A text the server holds
+// with no size has its x, y at its alignment point, so the tab's size, which
+// goes with the tab's x, y, is left out.
+export const mergeServerElement = (
+  element: Partial<ExcalidrawElement>,
+  incoming: Partial<ExcalidrawElement>
+): Partial<ExcalidrawElement> => {
+  if (incoming.type !== 'text' || incoming.width) return { ...element, ...incoming }
+  const { width: _width, height: _height, ...unsized } = element
+  return { ...unsized, ...incoming }
 }
 
 const isShapeContainerType = (type: string | undefined): boolean => {

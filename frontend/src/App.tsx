@@ -10,7 +10,7 @@ import {
 import type { ExcalidrawElement } from '@excalidraw/excalidraw/element/types'
 import type { ExcalidrawImperativeAPI } from '@excalidraw/excalidraw/types'
 import { convertMermaidToExcalidraw, DEFAULT_MERMAID_CONFIG } from './utils/mermaidConverter'
-import { cleanElementForExcalidraw, prepareServerScene, assertScenePreserved, withLabelFrameIds, withoutBodyHitFill, withoutDeletedFrames, fitParts } from './utils/scene'
+import { cleanElementForExcalidraw, prepareServerScene, assertScenePreserved, withLabelFrameIds, withoutBodyHitFill, withoutDeletedFrames, mergeServerElement, fitParts } from './utils/scene'
 import type { ServerElement } from './utils/scene'
 import { loadSceneFonts } from './utils/fonts'
 import type { MermaidConfig } from '@excalidraw/mermaid-to-excalidraw'
@@ -398,7 +398,7 @@ function App(): JSX.Element {
           const incoming = incomingById.get(element.id)
           if (!incoming) return element
           incomingById.delete(element.id)
-          return { ...element, ...incoming }
+          return mergeServerElement(element, incoming)
         })
 
         mergedElements.push(...incomingById.values())
