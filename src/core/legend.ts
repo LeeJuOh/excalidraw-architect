@@ -82,7 +82,7 @@ const MARKS: readonly Mark[] = [
   // "| `no test: <what>` | ... | last line of the label of the transition or branch with no test |"
   { kind: 'no-test', words: 'untested', on: ANY, hint: 'no test:', finds: lineStarts('no test:'),
     sample: { shape: 'text', text: 'no test:' } },
-  // "A badge is a 96x28 box with the badge as its 14px label, `AGENT · A`." The badge list beside the
+  // "A badge is a 96x30 box with the badge as its 14px label, `AGENT · A`." The badge list beside the
   // drawing repeats the badge in free text, so only a box's label counts.
   { kind: 'agent', words: 'agent decided', on: ['shape'], hint: 'AGENT', finds: badge('AGENT'),
     sample: { shape: 'box', strokeColor: '#7048e8', backgroundColor: '#e5dbff' } },

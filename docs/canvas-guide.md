@@ -182,7 +182,7 @@ A badge points the reader at something they must judge.
 | `RISK` | Costly if wrong or hard to undo; the user should check the code | `#e67700` | `#fff3bf` |
 | `DEFECT` | A defect you found while reading the code | `#c2255c` | `#ffdeeb` |
 
-- A badge is a 96x28 box with the badge as its 14px label, `AGENT · A`. The
+- A badge is a 96x30 box with the badge as its 14px label, `AGENT · A`. The
   letters run across the diagram (A, B, C), whatever the kind.
 - It sits on the top-right corner of the element it marks, with its bottom
   edge on the element's top edge, and shares a `groupIds` entry with that
