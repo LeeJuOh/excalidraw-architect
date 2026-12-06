@@ -584,6 +584,26 @@ async function planningAgainOnItsOwnResultPlansNothing() {
   assert.deepEqual(rewritten.slice(0, 5), [], `${rewritten.length} of 2000 scenes planned again`);
 }
 
+// The legend is laid out for the frame's size and never holds the frame at
+// its old width. A width still never cuts a member off.
+async function theAgentCanNarrowADrawingWithALegend() {
+  await mcp.callOk('batch_create_elements', {
+    elements: [frame('f', 0), box('f-a', 'f', 40, 'orders NEW\nservice · order-api', { strokeColor: '#2f9e44' })]
+  });
+  assert.equal(legend(await all(), 'f').find(el => el.id === 'f~legend').width, 720);
+  await mcp.callOk('update_element', { id: 'f', width: 300 });
+  let elements = await all();
+  assert.equal(elements.find(el => el.id === 'f').width, 300);
+  assertLegendPlaced(elements, 'f');
+  await mcp.callOk('update_element', { id: 'f', x: 100, width: 290 });
+  elements = await all();
+  assert.deepEqual([elements.find(el => el.id === 'f').x, elements.find(el => el.id === 'f').width], [100, 290], 'moved and narrowed at once');
+  assertLegendPlaced(elements, 'f');
+  await mcp.callOk('update_element', { id: 'f', width: 100 });
+  const orders = (await all()).find(el => el.id === 'f-a');
+  assert.equal((await all()).find(el => el.id === 'f').width, orders.x + orders.width + 40 - 100, 'the box stays inside');
+}
+
 const cases = [
   ['a drawing\'s legend lists only the marks it uses', aDrawingsLegendListsOnlyTheMarksItUses],
   ['a sync that deletes the async arrow drops its entry', aSyncThatDeletesTheAsyncArrowDropsItsEntry],
@@ -601,7 +621,8 @@ const cases = [
   ['a dashed arrow labelled with spaces has no entry', aDashedArrowLabelledWithSpacesHasNoEntry],
   ['a copy through a file keeps a wrapped mark', aCopyThroughAFileKeepsAWrappedMark],
   ['a narrow drawing synced unchanged changes nothing', aNarrowDrawingSyncedUnchangedChangesNothing],
-  ['planning again on its own result plans nothing', planningAgainOnItsOwnResultPlansNothing]
+  ['planning again on its own result plans nothing', planningAgainOnItsOwnResultPlansNothing],
+  ['the agent can narrow a drawing with a legend', theAgentCanNarrowADrawingWithALegend]
 ];
 // LEGEND_CASES=<substring> runs only the cases whose name contains it.
 const only = process.env.LEGEND_CASES;

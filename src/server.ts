@@ -58,7 +58,7 @@ import { assertEvidence, findEvidenceProblems } from './core/evidence.js';
 import { layoutProblemsFor } from './core/layout-check.js';
 import { DrawingRevisions, Revisions, changedDrawings, frameOf, ownersOf, recordsOf } from './core/drawing-revisions.js';
 import { BODY_HIT_FILL, partOf, planIsEmpty, planParts, withNamedColors } from './core/parts.js';
-import { legendPlanIsEmpty, planLegends } from './core/legend.js';
+import { legendOf, legendPlanIsEmpty, planLegends } from './core/legend.js';
 
 // Load environment variables
 dotenv.config();
@@ -525,7 +525,8 @@ function writeUpdate(existingElement: ServerElement, { id, body, updates }: Elem
   if (updatedElement.type === 'frame') {
     const members = frameMembers(id, elements);
     if (touches(['width', 'height'])) {
-      clampFrameSize(updatedElement, members);
+      // The legend is laid out again for the new size.
+      clampFrameSize(updatedElement, members.filter(el => legendOf(el) === undefined));
       assertFramesHaveContent([updatedElement, ...members]);
     }
     const dx = updatedElement.x - existingElement.x;
@@ -989,14 +990,15 @@ function writeCreated(created: ServerElement[], options: { copy?: boolean } = {}
 const FRAME_FIT_KEYS = ['x', 'y', 'width', 'height', 'points', 'frameId', 'text', 'fontSize'];
 
 // Grows the frames of the given children until they fit. Returns the frames
-// that changed.
+// that changed. A legend element is not a child here: fitting the legends
+// grows a frame for the legend laid out at the frame's size.
 function growFramesOf(children: ServerElement[]): ServerElement[] {
   const frameIds = new Set(children.map(el => el.frameId).filter((fid): fid is string => !!fid));
   const grown: ServerElement[] = [];
   for (const frameId of frameIds) {
     const frame = elements.get(frameId);
     if (frame?.type !== 'frame') continue;
-    if (fitFrame(frame, children.filter(el => el.frameId === frameId))) {
+    if (fitFrame(frame, children.filter(el => el.frameId === frameId && legendOf(el) === undefined))) {
       frame.updatedAt = new Date().toISOString();
       frame.version = (frame.version || 0) + 1;
       grown.push(frame);
