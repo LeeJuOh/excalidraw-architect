@@ -10,7 +10,7 @@ import {
 import type { ExcalidrawElement } from '@excalidraw/excalidraw/element/types'
 import type { ExcalidrawImperativeAPI } from '@excalidraw/excalidraw/types'
 import { convertMermaidToExcalidraw, DEFAULT_MERMAID_CONFIG } from './utils/mermaidConverter'
-import { cleanElementForExcalidraw, prepareServerScene, assertScenePreserved, withLabelFrameIds, withoutBodyHitFill, fitParts } from './utils/scene'
+import { cleanElementForExcalidraw, prepareServerScene, assertScenePreserved, withLabelFrameIds, withoutBodyHitFill, withoutDeletedFrames, fitParts } from './utils/scene'
 import type { ServerElement } from './utils/scene'
 import { loadSceneFonts } from './utils/fonts'
 import type { MermaidConfig } from '@excalidraw/mermaid-to-excalidraw'
@@ -383,7 +383,7 @@ function App(): JSX.Element {
     }
 
     try {
-      const currentElements = excalidrawAPI.getSceneElements()
+      const currentElements = withoutDeletedFrames(excalidrawAPI.getSceneElementsIncludingDeleted())
       const mergeAndApplySceneElements = (incomingElements: Partial<ExcalidrawElement>[]): void => {
         if (incomingElements.length === 0) return
 
@@ -756,12 +756,8 @@ function App(): JSX.Element {
     }
 
     try {
-      // 1. Get current elements
-      const currentElements = api.getSceneElements()
-      console.log(`Syncing ${currentElements.length} elements to backend`)
-
-      // Filter out deleted elements
-      const activeElements = currentElements.filter(el => !el.isDeleted)
+      const activeElements = withoutDeletedFrames(api.getSceneElementsIncludingDeleted())
+      console.log(`Syncing ${activeElements.length} elements to backend`)
 
       // 3. Convert to backend format
       const backendElements = withoutBodyHitFill(withLabelFrameIds(activeElements)).map(convertToBackendFormat)

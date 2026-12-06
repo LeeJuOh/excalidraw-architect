@@ -1,0 +1,31 @@
+# tests/browser/zz-undo.spec.mjs (copy of undo-probe.spec.mjs) on three builds of frontend/src/App.tsx
+# server elements as id:frameId; a box label shows as text-label
+
+## base (origin/main + label fix, no frame fix)
+after Delete      server: billing:f orders:f paid:f
+after Undo        server: billing:f f:- orders:f paid:f text-label:f text-label:f text-label:f  (tab synced: true, paused banner: 0, sync enabled: true)
+  ✓  1 tests/browser/zz-undo.spec.mjs:15:3 › select all, Delete, Undo (3.9s)
+after Delete      server: billing:f orders:f paid:f
+after Undo        server: billing:f later:- orders:f paid:f  (tab synced: false, paused banner: 1, sync enabled: false)
+  console error: Error processing WebSocket message: Error: Scene restore changed frame membership for orders
+  console error: Scene load failed; backend sync is paused: Error: Scene restore changed frame membership for orders
+  ✓  2 tests/browser/zz-undo.spec.mjs:15:3 › select all, Delete, agent writes, Undo (7.8s)
+
+## fix 1, chosen: withoutDeletedFrames where the tab reads its scene for a sync or a merge
+after Delete      server: billing:- orders:- paid:-
+after Undo        server: billing:f f:- orders:f paid:f text-label:f text-label:f text-label:f  (tab synced: true, paused banner: 0, sync enabled: true)
+  ✓  1 tests/browser/zz-undo.spec.mjs:15:3 › select all, Delete, Undo (3.9s)
+after Delete      server: billing:- orders:- paid:-
+after Undo        server: billing:- f:- later:- orders:- paid:- text-label:- text-label:- text-label:-  (tab synced: true, paused banner: 0, sync enabled: true)
+  ✓  2 tests/browser/zz-undo.spec.mjs:15:3 › select all, Delete, agent writes, Undo (4.0s)
+
+## fix 2, not chosen: the tab rewrites its own scene after the Delete (applyOwnFit, outside the undo history)
+the tab syncs after Delete: orders(rectangle, frameId null), billing(rectangle, frameId null), paid(arrow, frameId null)
+the server holds after Delete: orders(rectangle, frameId null), billing(rectangle, frameId null), paid(arrow, frameId null)
+the server holds after the agent's box and a sync: orders(rectangle, frameId null), billing(rectangle, frameId null), paid(arrow, frameId null), later(rectangle, frameId null), duWz5XuZLaxWc3s8O3c6H(text, frameId null)
+after Delete      server: billing:- orders:- paid:-
+after Undo        server: billing:- f:- orders:- paid:- text-label:- text-label:- text-label:-  (tab synced: true, paused banner: 0, sync enabled: true)
+  ✓  2 tests/browser/zz-undo.spec.mjs:15:3 › select all, Delete, Undo (3.2s)
+after Delete      server: billing:- orders:- paid:-
+after Undo        server: billing:- f:- later:- orders:- paid:- text-label:- text-label:- text-label:-  (tab synced: true, paused banner: 0, sync enabled: true)
+  ✓  3 tests/browser/zz-undo.spec.mjs:15:3 › select all, Delete, agent writes, Undo (4.0s)
