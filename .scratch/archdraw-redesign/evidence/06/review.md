@@ -110,7 +110,9 @@ scratchpad 탐침(커밋 안 함)의 결과다.
 | 탭 둘일 때, 손대지 않은 탭이 다른 탭의 수정을 덮는다. | 탭이 서버 장면을 스스로 반영한 것을 보류 중의 사용자 수정으로 셌다(C). | `applySceneUpdateWithoutAutoSync`가 반영한 장면을 본 것으로 적는다. | `stale-write` "arrives right before the other tab's sync" |
 | 탭 전용 채우기 값이 SVG와 서버 저장소로 샌다. 알파가 0인 hex 색의 원통이 채운 것처럼 동작한다. | 값을 탭에서 서버로 보낼 때만 지웠다(D). | 탭이 이미지를 내보내기 전에 지운다. 서버는 쓰기마다 그 값을 `transparent`로 저장한다. 에이전트가 그 값을 색으로 대면 `transparent`로 적는다. 알파 0인 hex는 투명으로 본다. | `part-resize` "SVG export does not carry", "zero-alpha colour is hollow", `check-parts` "never reaches the store" |
 
-실행. `npm run type-check`, `npm run type-check:frontend`, `npm run build`, `node scripts/check-pack-contents.mjs` 통과. `npm test`는 두 번 돌렸다. 첫 번째는 마지막 단계의 `npx tsc`가 `Abort trap: 6`으로 죽었고(검사 실패가 아니다), 두 번째는 통과했다. `npx playwright test`는 77개 통과. 새 브라우저 검사 여섯은 3회씩 18번 통과.
+실행. `npm run type-check`, `npm run type-check:frontend`, `npm run build`, `node scripts/check-pack-contents.mjs` 통과. `npm test`는 두 번 돌렸다. 첫 번째는 마지막 단계의 `npx tsc`가 `Abort trap: 6`으로 죽었고(검사 실패가 아니다), 두 번째는 통과했다. `npx playwright test`는 77개 통과. 새 브라우저 검사 여섯은 3회씩 18번 통과. `stale-write`의 새 검사 둘은 10회씩 20번 통과.
+
+원인을 찾지 못한 실패 하나. `a22bf7f`에서 `part-resize`와 `stale-write` 두 파일을 돌렸을 때 기존 검사 "a cylinder the user resizes is protected"가 한 번 실패했다(409를 기대했고 200이 왔다). 그 검사는 그 전 전체 실행 둘과 그 뒤 단독 10회, `stale-write` 파일 3회 반복(102개 통과)에서 통과했다. 실패한 실행의 trace는 다음 실행이 지웠다. 이 수정 때문인지, 전부터 있던 시간 의존인지 가르지 못했다.
 
 고친 뒤에도 남는 것.
 
