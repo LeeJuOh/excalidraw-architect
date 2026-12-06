@@ -1,0 +1,39 @@
+
+> excalidraw-architect@0.2.0 test:legend
+> npm run build:server && node scripts/check-legend.mjs
+
+
+> excalidraw-architect@0.2.0 build:server
+> npx tsc
+
+ok - a drawing's legend lists only the marks it uses
+ok - a sync that deletes the async arrow drops its entry
+ok - a drawing without marks has no legend
+ok - the legend the server draws is not the user's change
+ok - the legend raises no layout problem
+ok - deleting every mark removes the legend
+ok - two drawings have their own legends
+ok - the same scene synced twice changes nothing the second time
+ok - the agent works around the legend
+ok - a copied drawing gets its own legend
+ok - the agent's writes refit the legend
+ok - duplicate, restore and import keep one legend per drawing
+ok - a contract number before async still says async
+ok - a dashed arrow labelled with spaces has no entry
+ok - a copy through a file keeps a wrapped mark
+ok - a narrow drawing synced unchanged changes nothing
+ok - planning again on its own result plans nothing
+ok - the agent can narrow a drawing with a legend
+ok - a frame the legend grows in a sync is not the user's change
+ok - the legend goes under a turned box
+ok - the legend goes under a diamond the tab grows
+ok - the legend goes under an arrow label
+ok - a label left without its box is not read
+ok - a label goes with its box into another drawing
+ok - the agent cannot write to the legend
+ok - a text bound to a legend element is no mark
+ok - an update cannot give an element a legend mark
+ok - a legend piece that lost its frame is left out of a restore and an import
+ok - a refused restore keeps the canvas
+legend checks passed
+exit 0

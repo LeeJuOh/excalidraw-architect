@@ -1,0 +1,16 @@
+96x28 write reports: [{"kind":"overlap","ids":["u","u-badge"]}]
+96x28 after the tab's sync, grouped: badge 96x29 at y 192, box top 220, badge bottom 1.0 px inside the box
+96x28 after the tab's sync, loose: badge 96x29 at y 192, box top 220, badge bottom 1.0 px inside the box
+96x28 a later write to the grouped badge reports: []
+96x28 a later write to the loose badge reports: [{"kind":"overlap","ids":["u","u-badge"]}]
+96x29 write reports: []
+96x29 after the tab's sync, grouped: badge 96x29 at y 191, box top 220, badge bottom 0.0 px inside the box
+96x29 after the tab's sync, loose: badge 96x29 at y 191, box top 220, badge bottom 0.0 px inside the box
+96x29 a later write to the grouped badge reports: []
+96x29 a later write to the loose badge reports: []
+96x30 write reports: []
+96x30 after the tab's sync, grouped: badge 96x30 at y 190, box top 220, badge bottom 0.0 px inside the box
+96x30 after the tab's sync, loose: badge 96x30 at y 190, box top 220, badge bottom 0.0 px inside the box
+96x30 a later write to the grouped badge reports: []
+96x30 a later write to the loose badge reports: []
+  3 passed (2.3s)

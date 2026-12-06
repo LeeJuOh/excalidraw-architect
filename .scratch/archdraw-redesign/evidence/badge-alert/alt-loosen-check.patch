@@ -1,0 +1,13 @@
+diff --git a/src/core/layout-check.ts b/src/core/layout-check.ts
+index 7505024..2c021a8 100644
+--- a/src/core/layout-check.ts
++++ b/src/core/layout-check.ts
+@@ -483,7 +483,7 @@ const overlaps: Check = ({ shapes }) => {
+ 
+ // The tab grows the box or breaks a Latin word between two letters.
+ const labelOverflows: Check = ({ fits }) =>
+-  fits.filter(f => f.grew > 0.5 || f.midword).map(f => ({ kind: 'label_overflow', id: f.id }));
++  fits.filter(f => f.grew > 1.5 || f.midword).map(f => ({ kind: 'label_overflow', id: f.id }));
+ 
+ // Excalidraw clips a frame's members at its border.
+ const outsideFrame: Check = ({ frame, members }) => {
