@@ -241,8 +241,8 @@ required.
   canvas URL, then retry.
 - **The user changed the drawing (refused write).** See "A refused write"
   above: read it again, then redo the change.
-- **A write to a legend element or a part's line was refused.** Change the
-  drawing's marks or the part itself instead.
+- **A write to a legend element was refused.** Change the drawing's marks
+  instead.
 - **Elements not visible.** Check `describe` — they may be off screen. Move the
   camera with `set_viewport` (`scrollToContent`, or `scrollToElementIds` with
   an optional zoom factor).

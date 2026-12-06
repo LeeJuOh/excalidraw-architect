@@ -42,6 +42,9 @@ resolves against that resource's name, as on a web page: `canvas-ops.md` in
 - The user gives a rough sketch (on the canvas, or a photo): draw the formal
   drawing beside it, keeping their arrangement. The sketch stays until they
   say to remove it.
+- The user asks whether an old drawing still matches the code: compare it
+  with the code as it is now and mark what differs with the change marks.
+  Only when asked.
 
 ## 2. Pick the kind
 
@@ -70,8 +73,12 @@ question wins over the name the user used: "draw the architecture" means
   candidate so the user picks by looking.
 - No kind fits: pick the nearest standard diagram and say why in one line.
   Priorities, UI design and metric charts are not drawn; answer in text.
-- Name the drawing's frame by the question it answers, in the project's
-  glossary terms when it has a glossary.
+- Name the drawing's frame by the question it answers. Name everything in it
+  with the project's glossary terms when it has a glossary; without one, keep
+  one name per thing for the conversation and prefer the user's word. When
+  the user renames something in a drawing, ask in one line whether to add the
+  name to the glossary; without a glossary, say once that the name holds for
+  this conversation only.
 - **Deeper on one part:** keep the drawing, and put a zoom-in drawing of that
   part beside it, linked from the part's box (`references/canvas-ops.md`,
   "Diagram references"). **Another topic:** a new drawing beside the old ones.
@@ -103,9 +110,11 @@ template and `guide://canvas` differ on how something looks, follow
 
 ## 4. Drawing on the canvas
 
-Look at your tool list. With the archdraw MCP tools (`batch_create_elements`,
-`describe_scene`, `get_canvas_screenshot`, …) use them, and run no shell
-command from this skill: the host already started the server. Without them,
+Look at your tool list. Some hosts list MCP tools only after a tool search;
+search for `archdraw` before you decide they are missing. With the archdraw
+MCP tools (`batch_create_elements`, `describe_scene`,
+`get_canvas_screenshot`, …) use them, and run no shell command from this
+skill: the host already started the server. Without them,
 the skill was installed with `npx skills add`; follow the **CLI fallback** in
 `references/canvas-ops.md`, where each step below is a shell command.
 
@@ -126,8 +135,9 @@ the skill was installed with `npx skills add`; follow the **CLI fallback** in
   decision: follow it when the meaning is plain, ask when it is not, and never
   take it as a fact about the code.
 - **Draw** with `batch_create_elements`: shapes with their labels, then the
-  arrows bound to them, then free text. Every drawing opens with a title and a
-  one-sentence point. The canvas adds the legend for the marks a drawing uses;
+  arrows bound to them, then free text. Every drawing opens with a title, a
+  one-sentence point and the info line with the date and commit it was drawn
+  from. The canvas adds the legend for the marks a drawing uses;
   never draw a legend.
 - **Fix what the write reports.** A write's response lists the layout
   problems it left — overlaps, clipped labels, arrows through boxes or text.
