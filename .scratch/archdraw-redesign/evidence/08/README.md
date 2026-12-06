@@ -139,3 +139,7 @@
 ### 첫 커밋 하나는 `test:mcp`가 실패한다
 
 `1d96dcf`(삭제)에서만 `check-mcp-stdio.mjs`의 시험 준비 단언이 실패하고 다음 커밋 `8b916ec`에서 통과한다. 증거 문서가 커밋 id를 가리켜서 두 커밋을 합치지 않았다.
+
+### 마지막 커밋의 CI
+
+`ci-final/`이다. `eb6807f`에서 돌렸고 코드와 스킬의 마지막 커밋은 `a3752fb`다(그 뒤 커밋은 이 폴더만 고친다). CI 순서의 명령 다섯과 `npm run test:manifests`가 종료 코드 0이고 `npx playwright test`는 89개가 통과했다. `check-pack-contents.mjs`도 통과했다(22개 경로). 그림 하나에 읽는 글은 이 커밋에서 32630바이트다(`SKILL.md` 11408, 시스템 구조 템플릿 3400, `docs/canvas-guide.md` 17822). main은 48633바이트다.
