@@ -3,6 +3,9 @@
 // conditions. This script holds the ones that can drift silently:
 //
 //   - SKILL.md stays under its line budget (spec 7-4)
+//   - there are twelve diagram-kind templates, each with the five sections in
+//     order, the must-draw section among them (redesign spec, Testing
+//     Decisions 2)
 //   - the skill never copies the canvas spec: no hex colors, no px, no
 //     dimensions — it points at the resource guide://canvas (ADR-0006)
 //   - the skill never copies the fixed canvas label strings (ADR-0006)
@@ -20,16 +23,35 @@ const skillDir = join(repoRoot, 'plugin', 'skills', 'archdraw');
 const read = (...parts) => fs.readFileSync(join(skillDir, ...parts), 'utf-8');
 
 const SKILL_MAX_LINES = 500;
+// The redesign spec fixes twelve diagram kinds. The count lives here once.
+const TEMPLATE_COUNT = 12;
+// Every template has these sections, in this order. The agent reads only the
+// template of the kind it picked, so a missing section is a missing rule.
+const TEMPLATE_SECTIONS = [
+  '## Question it answers',
+  '## Must draw',
+  '## Notation only this kind uses',
+  '## Limits',
+  '## Example drawing'
+];
 
 const skill = read('SKILL.md');
 const ops = read('references', 'canvas-ops.md');
 const saving = read('references', 'saving.md');
 
+const templatesDir = join(skillDir, 'references', 'templates');
+const templateFiles = fs.existsSync(templatesDir)
+  ? fs.readdirSync(templatesDir).filter((file) => file.endsWith('.md'))
+  : [];
+
 // The files the agent reads while drawing, by the name a failure should print.
 const FILES = {
   'SKILL.md': skill,
   'references/canvas-ops.md': ops,
-  'references/saving.md': saving
+  'references/saving.md': saving,
+  ...Object.fromEntries(
+    templateFiles.map((file) => [`references/templates/${file}`, read('references', 'templates', file)])
+  )
 };
 // The two the agent draws from, so they must point at the drawing spec.
 const DRAWING_FILES = ['SKILL.md', 'references/canvas-ops.md'];
@@ -108,6 +130,26 @@ for (const [name, text] of Object.entries(FILES)) {
   }
 }
 
+// --- The diagram-kind templates ------------------------------------------
+
+assert.equal(
+  templateFiles.length,
+  TEMPLATE_COUNT,
+  `references/templates/ holds ${templateFiles.length} templates, expected ${TEMPLATE_COUNT}`
+);
+
+// Every template is titled, and carries the five sections in order, each once.
+// The must-draw section holds at least one item.
+for (const file of templateFiles) {
+  const doc = FILES[`references/templates/${file}`];
+  assert.match(doc, /^# \S/m, `templates/${file} has no title`);
+  const headings = doc.split('\n').filter((line) => line.startsWith('## '));
+  assert.deepEqual(headings, TEMPLATE_SECTIONS, `templates/${file} does not have the five sections in order`);
+  const from = doc.indexOf('## Must draw\n') + '## Must draw\n'.length;
+  const mustDraw = doc.slice(from, doc.indexOf('\n## ', from)).trim();
+  assert.match(mustDraw, /^- \S/m, `templates/${file} has nothing under "## Must draw"`);
+}
+
 // --- Saving ---------------------------------------------------------------
 
 assert.match(skill, /references\/saving\.md/, 'SKILL.md does not point at references/saving.md');
@@ -149,4 +191,4 @@ assert.ok(
   'src/cli/commands/install-skill.ts is back'
 );
 
-console.log(`skill-docs: all assertions passed (SKILL.md ${skillLines} lines)`);
+console.log(`skill-docs: all assertions passed (SKILL.md ${skillLines} lines, ${templateFiles.length} templates)`);

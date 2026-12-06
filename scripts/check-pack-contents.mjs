@@ -8,6 +8,13 @@
 // runs on publish).
 
 import { execFileSync } from 'node:child_process';
+import fs from 'node:fs';
+
+const TEMPLATES_DIR = 'plugin/skills/archdraw/references/templates';
+const templates = fs
+  .readdirSync(TEMPLATES_DIR)
+  .filter((file) => file.endsWith('.md'))
+  .map((file) => `${TEMPLATES_DIR}/${file}`);
 
 const REQUIRED = [
   'dist/bin.js',
@@ -19,7 +26,8 @@ const REQUIRED = [
   'plugin/skills/archdraw/scripts/archdraw',
   'plugin/skills/archdraw/agents/openai.yaml',
   'plugin/skills/archdraw/references/canvas-ops.md',
-  'plugin/skills/archdraw/references/saving.md'
+  'plugin/skills/archdraw/references/saving.md',
+  ...templates
 ];
 
 const raw = execFileSync('npm', ['pack', '--dry-run', '--json'], {

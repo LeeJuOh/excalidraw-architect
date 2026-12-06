@@ -367,7 +367,7 @@ function referenceFiles(dir = join(SKILL_DIR, 'references')) {
 
 async function checkReferenceResources() {
   const files = referenceFiles();
-  assert(files.some(file => file.startsWith('references/situations/')), 'test setup: expected situation documents');
+  assert(files.some(file => file.startsWith('references/templates/')), 'test setup: expected template documents in a subfolder');
 
   const { responses } = await exchange([
     { jsonrpc: '2.0', id: 0, method: 'resources/list', params: { _meta: envelope() } },
