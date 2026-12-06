@@ -50,14 +50,18 @@ const templateFiles = fs.existsSync(templatesDir)
   ? fs.readdirSync(templatesDir).filter((file) => file.endsWith('.md'))
   : [];
 
+// Every file under references/, at any depth: the server hands each of them to
+// the agent as a guide:// resource.
+const referenceFiles = fs
+  .readdirSync(join(skillDir, 'references'), { recursive: true, withFileTypes: true })
+  .filter((entry) => entry.isFile())
+  .map((entry) => join(entry.parentPath, entry.name).slice(skillDir.length + 1).split('\\').join('/'))
+  .sort();
+
 // The files the agent reads while drawing, by the name a failure should print.
 const FILES = {
   'SKILL.md': skill,
-  'references/canvas-ops.md': ops,
-  'references/saving.md': saving,
-  ...Object.fromEntries(
-    templateFiles.map((file) => [`references/templates/${file}`, read('references', 'templates', file)])
-  )
+  ...Object.fromEntries(referenceFiles.map((file) => [file, read(file)]))
 };
 // The two the agent draws from, so they must point at the drawing spec.
 const DRAWING_FILES = ['SKILL.md', 'references/canvas-ops.md'];
@@ -74,11 +78,15 @@ assert.ok(
 
 // The skill steps in when the user asks about structure or flow, without being
 // named. Turning model invocation off, on either host, stops exactly that.
+const frontmatter = skill.match(/^---\n([\s\S]*?)\n---\n/)?.[1] ?? '';
 assert.doesNotMatch(
-  skill,
-  /^disable-model-invocation:\s*true\s*$/m,
-  'SKILL.md turns model invocation off — the entry point must let the host pick it by itself'
+  frontmatter,
+  /^disable-model-invocation\s*:/m,
+  'SKILL.md sets disable-model-invocation — the entry point must let the host pick it by itself'
 );
+// The host picks the skill by its description, and the server reads it for the
+// MCP prompt from this one line.
+assert.match(frontmatter, /^description: \S/m, 'SKILL.md has no description on one line');
 assert.match(
   openaiYaml,
   /^\s*allow_implicit_invocation:\s*true\s*$/m,
@@ -185,8 +193,30 @@ for (const { name, file, question } of kinds) {
     const next = doc.indexOf('\n## ', from);
     return doc.slice(from, next === -1 ? undefined : next).trim();
   };
+  for (const heading of TEMPLATE_SECTIONS) {
+    assert.ok(section(heading), `templates/${file} has nothing under "${heading}"`);
+  }
   assert.match(section('## Must draw'), /^- \S/m, `templates/${file} has nothing under "## Must draw"`);
   assert.equal(question, oneLine(section('## Question it answers')), `the question for "${name}" in SKILL.md differs from templates/${file}`);
+}
+
+// --- Links ------------------------------------------------------------------
+
+// A path to a skill document, as a Markdown link or in backticks, opens from
+// the file that names it: the agent resolves it against that file's own
+// guide:// name. A guide://references/ name is a file of the skill.
+for (const [name, text] of Object.entries(FILES)) {
+  const targets = [
+    ...[...text.matchAll(/\]\(([^)\s#]+\.md)(?:#[^)]*)?\)/g)].map((m) => m[1]),
+    // In backticks only a path with a folder in it: a bare file name is a mention.
+    ...[...text.matchAll(/`((?:guide:\/\/references\/)?[\w.-]*\/[\w./-]+\.md)`/g)].map((m) => m[1])
+  ];
+  for (const target of targets) {
+    const file = target.startsWith('guide://')
+      ? join(skillDir, target.slice('guide://'.length))
+      : join(skillDir, dirname(name), target);
+    assert.ok(fs.existsSync(file), `${name} points at ${target}, which does not open from there`);
+  }
 }
 
 // --- Saving ---------------------------------------------------------------
