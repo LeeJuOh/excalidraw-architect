@@ -514,6 +514,76 @@ async function aCopyThroughAFileKeepsAWrappedMark() {
   assert.deepEqual(entries(elements, copy.id), ['new', 'async']);
 }
 
+// A drawing narrower than one legend entry: the frame grows to hold the
+// entry. Laying the legend out again must find it as it is, so a tab that
+// sends the scene back unchanged gets nothing rewritten and the saved file
+// still matches. Frames of a given width, and frames the server sizes.
+async function aNarrowDrawingSyncedUnchangedChangesNothing() {
+  const given = [100, 140, 180, 200].flatMap((width, i) => {
+    const id = `n${width}`;
+    const x = i * 400;
+    return [
+      { id, type: 'frame', name: id, x, y: 0, width, height: 200 },
+      badge(`${id}-risk`, id, x + 40, 'RISK · A', '#e67700', '#fff3bf')
+    ];
+  });
+  await mcp.callOk('batch_create_elements', {
+    elements: [
+      ...given,
+      { id: 'sized', type: 'frame', name: 'sized', x: 1800, y: 0 },
+      { ...box('sized-a', 'sized', 1840, 'x NEW', { strokeColor: '#2f9e44' }), y: 40, width: 120 },
+      { id: 'sized-info', type: 'text', x: 1840, y: 120, text: 'example: demo', frameId: 'sized', fontSize: 14 },
+      { id: 'steps', type: 'frame', name: 'steps', x: 2400, y: 0 },
+      { ...box('steps-a', 'steps', 2440, 'parse'), y: 40, width: 100 },
+      { ...box('steps-b', 'steps', 2440, 'store'), y: 220, width: 100 },
+      arrow('steps-ab', 'steps', 'steps-a', 'steps-b', 'save\nunknown: retried?')
+    ]
+  });
+  await mcp.callOk('export_scene', { filePath: 'narrow.excalidraw' });
+  const saved = (await api('GET', '/api/save-state')).json.drawings;
+  assert.ok(saved.every(d => d.state === 'saved'), JSON.stringify(saved));
+  const before = await all();
+  const tab = await listen();
+  await sync(before, []);
+  await sleep(100);
+  tab.close();
+  assert.deepEqual(tab.messages.map(m => `${m.type} ${m.element?.id ?? m.elementId ?? ''}`.trim()), ['elements_synced'], 'no legend message');
+  assert.deepEqual((await api('GET', '/api/save-state')).json.drawings, saved, 'every drawing is still saved');
+}
+
+// planLegends run on its own result plans nothing (after the review's
+// fuzz-plan.mjs): frames of any width, at fractional x.
+async function planningAgainOnItsOwnResultPlansNothing() {
+  const { planLegends, legendPlanIsEmpty } = await import(pathToFileURL(join(repoRoot, 'dist', 'core', 'legend.js')).href);
+  const apply = (store, plan) => {
+    for (const id of plan.remove) store.delete(id);
+    for (const el of plan.elements) store.set(el.id, { ...store.get(el.id), ...el });
+    for (const [id, geometry] of plan.frames) Object.assign(store.get(id), geometry);
+  };
+  const LABELS = ['orders NEW\nservice · order-api', 'billing CHANGED\nservice · billing', 'old REMOVED\nservice · old',
+    'orders\nservice · order-api\nunknown: owner', 'pay\nno test: retry', 'AGENT · A', 'RISK · B', 'DEFECT · C'];
+  const TEXTS = ['2026-12-06 · abc · proposed', '2026-12-06 · abc · example: checkout', 'unknown: who calls this', 'no test: timeout'];
+  let seed = 7;
+  const rnd = () => (seed = (seed * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff;
+  const pick = list => list[Math.floor(rnd() * list.length)];
+  const rewritten = [];
+  for (let run = 0; run < 2000; run++) {
+    const store = new Map();
+    const fx = pick([0, 0.4, 100.5, -33.3]);
+    store.set('f', { id: 'f', type: 'frame', x: fx, y: 0, width: pick([150, 180, 200, 240, 280, 400, 800, 1200]), height: pick([200, 300, 600]) });
+    const n = 1 + Math.floor(rnd() * 5);
+    for (let i = 0; i < n; i++) {
+      store.set(`b${i}`, { id: `b${i}`, type: 'rectangle', frameId: 'f', x: fx + 40, y: 40 + i * pick([90, 180, 77.5]), width: pick([96, 120, 200]), height: 60, label: { text: pick(LABELS) }, strokeStyle: pick(['solid', 'dashed']) });
+    }
+    if (rnd() < 0.6) store.set('t', { id: 't', type: 'text', frameId: 'f', x: fx + 40, y: 10, text: pick(TEXTS), fontSize: 14 });
+    if (rnd() < 0.6) store.set('a', { id: 'a', type: 'arrow', frameId: 'f', x: fx + 40, y: 70, points: [[0, 0], [0, 110]], strokeStyle: pick(['solid', 'dashed']), label: { text: pick(['call\nasync · x', 'implements', 'call REMOVED', 'call\nPOST /x']) } });
+    apply(store, planLegends(store));
+    const again = planLegends(store);
+    if (!legendPlanIsEmpty(again)) rewritten.push(`run ${run}: ${[...again.elements.map(el => el.id), ...again.remove, ...again.frames.keys()].join(', ')}`);
+  }
+  assert.deepEqual(rewritten.slice(0, 5), [], `${rewritten.length} of 2000 scenes planned again`);
+}
+
 const cases = [
   ['a drawing\'s legend lists only the marks it uses', aDrawingsLegendListsOnlyTheMarksItUses],
   ['a sync that deletes the async arrow drops its entry', aSyncThatDeletesTheAsyncArrowDropsItsEntry],
@@ -529,7 +599,9 @@ const cases = [
   ['duplicate, restore and import keep one legend per drawing', copiesRestoresAndImportsKeepOneLegendPerDrawing],
   ['a contract number before async still says async', aContractNumberBeforeAsyncStillSaysAsync],
   ['a dashed arrow labelled with spaces has no entry', aDashedArrowLabelledWithSpacesHasNoEntry],
-  ['a copy through a file keeps a wrapped mark', aCopyThroughAFileKeepsAWrappedMark]
+  ['a copy through a file keeps a wrapped mark', aCopyThroughAFileKeepsAWrappedMark],
+  ['a narrow drawing synced unchanged changes nothing', aNarrowDrawingSyncedUnchangedChangesNothing],
+  ['planning again on its own result plans nothing', planningAgainOnItsOwnResultPlansNothing]
 ];
 // LEGEND_CASES=<substring> runs only the cases whose name contains it.
 const only = process.env.LEGEND_CASES;

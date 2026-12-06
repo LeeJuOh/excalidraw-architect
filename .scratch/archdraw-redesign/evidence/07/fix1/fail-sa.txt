@@ -1,0 +1,28 @@
+not ok - a narrow drawing synced unchanged changes nothing
+  AssertionError [ERR_ASSERTION]: no legend message
+  + actual - expected
+  
+    [
+      'elements_synced',
+  +   'element_updated n140~legend',
+  +   'element_updated sized~legend',
+  +   'element_updated steps~legend'
+    ]
+  
+      at aNarrowDrawingSyncedUnchangedChangesNothing (file:///Users/leejuo/.t3/worktrees/excalidraw-architect/t3-a4e8ba6c-50168e36dde546bc/scripts/check-legend.mjs:550:10)
+      at async file:///Users/leejuo/.t3/worktrees/excalidraw-architect/t3-a4e8ba6c-50168e36dde546bc/scripts/check-legend.mjs:615:7
+1 legend check(s) failed
+not ok - planning again on its own result plans nothing
+  AssertionError [ERR_ASSERTION]: 445 of 2000 scenes planned again
+  + actual - expected
+  
+  + [
+  +   'run 2: f~legend',
+  +   'run 7: f~legend',
+  +   'run 9: f~legend',
+  +   'run 16: f~legend',
+  +   'run 22: f~legend'
+  + ]
+  - []
+  
+1 legend check(s) failed

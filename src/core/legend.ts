@@ -357,13 +357,27 @@ export interface LegendPlan {
   elements: ServerElement[];
   remove: string[];
   // Frames that grow to hold their legend: the new geometry.
-  frames: Map<string, Pick<ServerElement, 'x' | 'y' | 'width' | 'height'>>;
+  frames: Map<string, Geometry>;
+}
+
+type Geometry = Pick<ServerElement, 'x' | 'y' | 'width' | 'height'>;
+const geometryOf = (frame: ServerElement): Geometry => ({ x: frame.x, y: frame.y, width: frame.width, height: frame.height });
+
+// The legend laid out at the width its frame ends up with. An entry wider
+// than the frame grows it; the row is laid out again at the grown width, so
+// the next fit draws the same legend. One pass more is enough: then every
+// entry is at most as wide as the row.
+function layoutGrown(frame: ServerElement, marks: Mark[], bottom: number): ServerElement[] {
+  const want = layout(frame, marks, bottom);
+  const wide = geometryOf(frame) as ServerElement;
+  if (!fitFrame(wide, want) || wide.width === frame.width) return want;
+  return layout({ ...frame, x: wide.x, width: wide.width }, marks, bottom);
 }
 
 function planDrawing(plan: LegendPlan, frame: ServerElement | undefined, marks: number, bottom: number, legend: readonly ServerElement[]): void {
   // No legend for a drawing without marks or without a size to lay one out in.
   const want = frame && marks && frame.width && frame.height && bottom > -Infinity
-    ? layout(frame, entriesOf(marks), bottom)
+    ? layoutGrown(frame, entriesOf(marks), bottom)
     : [];
   const current = new Map(legend.map(el => [el.id, el]));
   for (const el of want) {
@@ -373,8 +387,8 @@ function planDrawing(plan: LegendPlan, frame: ServerElement | undefined, marks: 
   const wanted = new Set(want.map(el => el.id));
   for (const el of legend) if (!wanted.has(el.id)) plan.remove.push(el.id);
   if (want.length > 0) {
-    const grown = { x: frame!.x, y: frame!.y, width: frame!.width, height: frame!.height } as ServerElement;
-    if (fitFrame(grown, want)) plan.frames.set(frame!.id, { x: grown.x, y: grown.y, width: grown.width, height: grown.height });
+    const grown = geometryOf(frame!) as ServerElement;
+    if (fitFrame(grown, want)) plan.frames.set(frame!.id, geometryOf(grown));
   }
 }
 
