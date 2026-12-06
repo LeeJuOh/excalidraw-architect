@@ -4,13 +4,15 @@
 
 A Claude Code / Codex plugin that lets a backend developer and an agent trade architecture as pictures instead of text, on a live [Excalidraw](https://excalidraw.com) canvas.
 
-The canvas comes from [yctimlin/mcp_excalidraw](https://github.com/yctimlin/mcp_excalidraw): the agent can draw, look at its own work via screenshots, and read what you change in the browser. What this fork adds is judgement — an `archdraw` skill that decides **what to draw and at which zoom level**, instead of defaulting to a box-and-arrow component diagram for every question.
+The canvas comes from [yctimlin/mcp_excalidraw](https://github.com/yctimlin/mcp_excalidraw): the agent can draw, look at its own work via screenshots, and read what you change in the browser. What this fork adds is judgement — an `archdraw` skill that decides **when a picture helps and which kind of picture answers the question**, instead of defaulting to a box-and-arrow component diagram for every question.
 
 ## What's different
 
-- **Situation → diagram routing.** "What happens when I call this API?" gets a sequence diagram; "how is this structured?" gets a zoom-level diagram; retry policies get a state chart with backoff and max attempts, because a retry diagram without those is decoration.
-- **Canvas first.** The agent looks at the canvas before acting. If you moved a box, that placement is the answer; the agent tidies alignment, never rearranges.
-- **Five zoom levels, stack-agnostic.** System context → deployment unit → module boundary → layer → boundary type. Each diagram is one box of the level above, zoomed in. Gradle multi-module and NestJS modules get their own level, which C4 does not give them.
+- **Steps in by itself, asks before drawing.** Ask how something is structured or how it flows, and the agent answers in text first, then offers in one line to draw it. "Draw it" draws at once; "don't ask, just draw" and "text only" hold for the rest of the conversation. A question one line answers gets no offer.
+- **Twelve kinds of diagram, one template each.** Use case, system structure, code structure, data model, deployment structure, sequence, flow and branch, state, timeline, data flow, technical concept, work order. Each template lists what that kind must draw — a system structure always shows who starts the flow, the external systems and the stores, grouped by domain — so nothing the question needs goes missing.
+- **The canvas checks the drawing.** A write's response lists overlaps and clipped labels; the agent fixes them and looks at a screenshot before it shows you the drawing. The canvas adds each drawing's legend itself.
+- **Your edits win.** If you change a drawing in the browser, a write from an agent that has not read it again is refused instead of overwriting your change. If you moved a box, that placement stays.
+- **Deeper and wider without losing the picture.** Asking about one part adds a zoom-in drawing beside the whole; a new topic gets a new drawing beside the old ones. One drawing can be exported as an image for a PR.
 - **Throwaway by default.** Diagrams are explanation until you say "keep it"; then they are promoted to a proper drawing and exported into your repo.
 
 ## Install
@@ -28,7 +30,7 @@ Use `codex` or `claude-code` for `<host>`. Keep `--agent` explicit: auto-detecti
 
 `@latest` is how this channel gets updates: there is no plugin to update.
 
-The skill is manual only. It never starts itself — you call it, and then it keeps drawing for that conversation.
+You rarely need to call the skill: the agent picks it when you ask about structure or flow, answers in text, and offers to draw. Calling it by name, as in the table, still works.
 
 **The first run needs internet.** The canvas server is not in this repo; the skill fetches it from npm (`npx -y excalidraw-architect@<version>`) the first time you draw. So the first command is slow, and it fails without network — including under Codex's default sandbox, which blocks it.
 
