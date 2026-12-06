@@ -463,6 +463,61 @@ async function anUpdateCannotGiveAnElementALegendMark() {
   assert.deepEqual(await all(), before, 'nothing was stored');
 }
 
+// Restore and import put back whole drawings. A legend piece in the file is
+// left out even when it lost its frame; the server draws the legend again.
+async function aLegendPieceThatLostItsFrameIsLeftOutOfARestoreAndAnImport() {
+  await mcp.callOk('batch_create_elements', { elements: newAndAsync() });
+  const saved = cliOk(['snapshot', 'save', 'stray', '--force', '--session', session]);
+  const snapshot = JSON.parse(fs.readFileSync(saved.path, 'utf-8'));
+  snapshot.elements.find(el => el.id === 'f~legend~new').frameId = null;
+  fs.writeFileSync(saved.path, JSON.stringify(snapshot));
+  const strays = elements => elements.filter(el => legendOf(el) !== undefined && !elements.some(f => f.type === 'frame' && f.id === el.frameId && f.id === legendOf(el)));
+
+  cliOk(['snapshot', 'restore', 'stray', '--session', session]);
+  let elements = await all();
+  assert.deepEqual(entries(elements, 'f'), ['new', 'async'], 'CLI restore');
+  assert.deepEqual(strays(elements).map(el => el.id), [], 'CLI restore leaves no legend piece outside its frame');
+
+  await mcp.callOk('restore_snapshot', { name: 'stray' });
+  elements = await all();
+  assert.deepEqual(entries(elements, 'f'), ['new', 'async'], 'MCP restore');
+  assert.deepEqual(strays(elements).map(el => el.id), [], 'MCP restore leaves no legend piece outside its frame');
+
+  const exported = cliOk(['export', '--session', session]);
+  exported.elements.find(el => el.id === 'f~legend~new').frameId = null;
+  const file = join(sandbox, 'stray.excalidraw');
+  fs.writeFileSync(file, JSON.stringify(exported));
+  cliOk(['import', file, '--session', session]);
+  elements = await all();
+  const frames = elements.filter(el => el.type === 'frame');
+  assert.equal(frames.length, 2, 'the import is a copy');
+  for (const f of frames) assert.deepEqual(entries(elements, f.id), ['new', 'async'], `import: ${f.id}`);
+  assert.deepEqual(strays(elements).map(el => el.id), [], 'the import leaves no legend piece outside its frame');
+}
+
+// A restore the canvas refuses leaves the canvas as it was. A frame whose id
+// is the shape of a legend id is refused, not dropped.
+async function aRefusedRestoreKeepsTheCanvas() {
+  await mcp.callOk('batch_create_elements', { elements: newAndAsync() });
+  const saved = cliOk(['snapshot', 'save', 'legacy', '--force', '--session', session]);
+  fs.writeFileSync(saved.path, JSON.stringify({
+    type: 'excalidraw', version: 2, source: 'excalidraw-architect-snapshot',
+    elements: [
+      { id: 'doc~legend', type: 'frame', name: 'Legend', x: 0, y: 0, width: 400, height: 200 },
+      { id: 'box1', type: 'rectangle', x: 40, y: 40, width: 100, height: 50, frameId: 'doc~legend', strokeColor: '#1e1e1e' }
+    ]
+  }));
+  const before = await all();
+  const cli = spawnSync(process.execPath, [binPath, 'snapshot', 'restore', 'legacy', '--session', session], { cwd: elsewhere, env: baseEnv, encoding: 'utf-8' });
+  assert.notEqual(cli.status, 0, `CLI restore answered ${cli.stdout}`);
+  assert.match(cli.stderr, /doc~legend/, 'CLI restore says why');
+  assert.deepEqual(await all(), before, 'the CLI restore kept the canvas');
+  const result = await mcp.call('restore_snapshot', { name: 'legacy' });
+  assert.equal(result.isError, true, `MCP restore answered ${result.text.slice(0, 160)}`);
+  assert.match(result.text, /doc~legend/, 'MCP restore says why');
+  assert.deepEqual(await all(), before, 'the MCP restore kept the canvas');
+}
+
 // A text bound to a legend element, as a tab may send it, is no mark.
 async function aTextBoundToALegendElementIsNoMark() {
   await mcp.callOk('batch_create_elements', { elements: newAndAsync() });
@@ -824,7 +879,9 @@ const cases = [
   ['a label goes with its box into another drawing', aLabelGoesWithItsBoxIntoAnotherDrawing],
   ['the agent cannot write to the legend', theAgentCannotWriteToTheLegend],
   ['a text bound to a legend element is no mark', aTextBoundToALegendElementIsNoMark],
-  ['an update cannot give an element a legend mark', anUpdateCannotGiveAnElementALegendMark]
+  ['an update cannot give an element a legend mark', anUpdateCannotGiveAnElementALegendMark],
+  ['a legend piece that lost its frame is left out of a restore and an import', aLegendPieceThatLostItsFrameIsLeftOutOfARestoreAndAnImport],
+  ['a refused restore keeps the canvas', aRefusedRestoreKeepsTheCanvas]
 ];
 // LEGEND_CASES=<substring> runs only the cases whose name contains it.
 const only = process.env.LEGEND_CASES;
