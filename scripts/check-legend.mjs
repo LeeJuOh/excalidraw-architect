@@ -428,6 +428,51 @@ async function aCopiedDrawingGetsItsOwnLegend() {
   assertLegendPlaced(elements, 'g');
 }
 
+// The agent's own writes refit the legend of the drawing they touch.
+async function theAgentsWritesRefitTheLegend() {
+  await mcp.callOk('batch_create_elements', { elements: newAndAsync() });
+  await mcp.callOk('delete_element', { id: 'f-paid' });
+  assert.deepEqual(entries(await all(), 'f'), ['new'], 'deleting the async arrow');
+  await mcp.callOk('update_element', { id: 'f-orders', text: '주문 알림\nservice · order-api' });
+  assert.deepEqual(legend(await all(), 'f'), [], 'a label that loses NEW');
+  await mcp.callOk('update_element', { id: 'f-billing', text: 'billing CHANGED\nservice · billing' });
+  assert.deepEqual(entries(await all(), 'f'), ['changed'], 'a label that gains CHANGED');
+  const ruleY = (await all()).find(el => el.id === 'f~legend').y;
+  await mcp.callOk('update_element', { id: 'f-billing', y: 300 });
+  const elements = await all();
+  assert.equal(elements.find(el => el.id === 'f~legend').y, ruleY + 180, 'moving the lowest box down moves the legend');
+  assertLegendPlaced(elements, 'f');
+}
+
+// Duplicate, snapshot and restore, export and import: each drawing ends up
+// with one legend of its own ids, and no copied piece is left.
+async function copiesRestoresAndImportsKeepOneLegendPerDrawing() {
+  await mcp.callOk('batch_create_elements', { elements: newAndAsync() });
+  const own = elements => {
+    const frames = elements.filter(el => el.type === 'frame');
+    for (const frame of frames) {
+      const pieces = legend(elements, frame.id);
+      assert.ok(pieces.every(el => el.id.startsWith(`${frame.id}~legend`) && el.frameId === frame.id), `${frame.id} has only its own legend`);
+    }
+    assert.equal(elements.filter(legendOf).length, frames.reduce((n, frame) => n + legend(elements, frame.id).length, 0), 'no legend piece is in another frame');
+    return frames.map(frame => entries(elements, frame.id));
+  };
+  // The agent duplicates the drawing's legend pieces along with a box.
+  const pieces = legend(await all(), 'f').map(el => el.id);
+  await mcp.callOk('duplicate_elements', { elementIds: ['f-orders', ...pieces], offsetX: 0, offsetY: 400 });
+  assert.deepEqual(own(await all()), [['new', 'async']], 'after duplicate');
+
+  await mcp.callOk('snapshot_scene', { name: 'legend' });
+  await mcp.callOk('restore_snapshot', { name: 'legend' });
+  assert.deepEqual(own(await all()), [['new', 'async']], 'after restore');
+
+  await mcp.callOk('export_scene', { filePath: 'legend.excalidraw' });
+  await mcp.callOk('import_scene', { filePath: 'legend.excalidraw' });
+  const imported = await all();
+  assert.equal(imported.filter(el => el.type === 'frame').length, 2, 'the import is a copy');
+  assert.deepEqual(own(imported), [['new', 'async'], ['new', 'async']], 'after import');
+}
+
 const cases = [
   ['a drawing\'s legend lists only the marks it uses', aDrawingsLegendListsOnlyTheMarksItUses],
   ['a sync that deletes the async arrow drops its entry', aSyncThatDeletesTheAsyncArrowDropsItsEntry],
@@ -438,7 +483,9 @@ const cases = [
   ['two drawings have their own legends', twoDrawingsHaveTheirOwnLegends],
   ['the same scene synced twice changes nothing the second time', theSameSceneSyncedTwiceChangesNothingTheSecondTime],
   ['the agent works around the legend', theAgentWorksAroundTheLegend],
-  ['a copied drawing gets its own legend', aCopiedDrawingGetsItsOwnLegend]
+  ['a copied drawing gets its own legend', aCopiedDrawingGetsItsOwnLegend],
+  ['the agent\'s writes refit the legend', theAgentsWritesRefitTheLegend],
+  ['duplicate, restore and import keep one legend per drawing', copiesRestoresAndImportsKeepOneLegendPerDrawing]
 ];
 
 let failed = 0;
