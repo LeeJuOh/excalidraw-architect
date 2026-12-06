@@ -57,7 +57,7 @@ import { recordSave, recordSnapshot, saveStateReport } from './core/save-state.j
 import { assertEvidence, findEvidenceProblems } from './core/evidence.js';
 import { layoutProblemsFor } from './core/layout-check.js';
 import { DrawingRevisions, Revisions, changedDrawings, frameOf, ownersOf, recordsOf } from './core/drawing-revisions.js';
-import { partOf, planIsEmpty, planParts, withNamedColors } from './core/parts.js';
+import { BODY_HIT_FILL, partOf, planIsEmpty, planParts, withNamedColors } from './core/parts.js';
 
 // Load environment variables
 dotenv.config();
@@ -1049,13 +1049,20 @@ interface PartsChange {
 // Fits each part's line to its body (core/parts.ts) after any write, so the
 // store never keeps a line from before the write. A line the plan names goes
 // right under a cylinder body, whose label it would otherwise cover, or right
-// over a queue body.
+// over a queue body. BODY_HIT_FILL is a tab's own fill: a scene that carries
+// it, from a saved file or an older tab, is stored as transparent.
 function fitParts(): PartsChange {
   const change: PartsChange = { added: new Set(), changed: [], removed: [] };
-  const plan = planParts(elements.values());
-  if (planIsEmpty(plan)) return change;
   const touched = (el: ServerElement): ServerElement =>
     ({ ...el, updatedAt: new Date().toISOString(), version: (el.version || 0) + 1 });
+  for (const el of [...elements.values()]) {
+    if (el.backgroundColor !== BODY_HIT_FILL) continue;
+    const clear = touched({ ...el, backgroundColor: 'transparent' });
+    elements.set(el.id, clear);
+    change.changed.push(clear);
+  }
+  const plan = planParts(elements.values());
+  if (planIsEmpty(plan)) return change;
 
   for (const [id, fix] of plan.bodies) {
     const body = touched({ ...elements.get(id)!, ...fix });
@@ -1071,7 +1078,9 @@ function fitParts(): PartsChange {
   const over = new Map<string, ServerElement>();
   for (const { decoration, bodyId, below } of plan.decorations) {
     const existing = elements.get(decoration.id);
-    const line = touched({ ...existing, ...decoration } as ServerElement);
+    // The line's index is from where it was. Without one, a tab gives it an
+    // index for its new place and leaves every other element's as it is.
+    const line = touched({ ...existing, ...decoration, index: undefined } as ServerElement);
     (below ? under : over).set(bodyId, line);
     if (existing) change.changed.push(line);
     else change.added.add(line.id);

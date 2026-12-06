@@ -603,3 +603,92 @@ test('an agent resize and recolour of a cylinder with the tab open are not the u
   expect(syncs.flatMap(s => s.userChangedIds ?? [])).not.toContain('DB~deco');
   await expectAccepted(await a.update('DB', { text: 'orders v2' }));
 });
+
+// --- second review ----------------------------------------------------------
+
+// The tab moves a cylinder's line beside its body when the user changes the
+// body's layer. That move must not touch any other element, or the tab takes
+// a box it changed itself for the user's.
+test('the user sends a loose cylinder to the back while a sync is answered: a write to the other drawing is accepted', async ({ page, request }) => {
+  test.setTimeout(60000);
+  const a = agent(request);
+  await openTab(page);
+  // A first drag on a freshly opened tab sends no sync.
+  await clickEmptyCanvas(page);
+  await expectAccepted(await a.draw([
+    { id: 'G', type: 'frame', name: 'G', x: 260, y: 60, width: 420, height: 220 },
+    { id: 'A', type: 'rectangle', frameId: 'G', x: 300, y: 110, width: 120, height: 60, text: 'A' },
+    { id: 'GN', type: 'rectangle', frameId: 'G', x: 500, y: 110, width: 120, height: 60, text: 'GN' },
+    { id: 'DB', type: 'rectangle', part: 'cylinder', x: 300, y: 340, width: 200, height: 80, text: 'DB' },
+  ]));
+  await page.waitForTimeout(500);
+  const syncs = [];
+  let releaseFirst;
+  let firstLanded;
+  const landed = new Promise(resolve => { firstLanded = resolve; });
+  const handler = async route => {
+    syncs.push(route.request().postDataJSON().userChangedIds);
+    if (syncs.length > 1) return route.continue();
+    const response = await route.fetch();
+    firstLanded();
+    await new Promise(resolve => { releaseFirst = resolve; });
+    await route.fulfill({ response });
+  };
+  await page.route('**/api/elements/sync', handler);
+  await dragBox(page, { x: 300, y: 110, width: 120, height: 60 }, 40, 0);
+  await landed;
+  const db = await onCanvas(page, 400, 380);
+  await page.mouse.click(db.x, db.y, { button: 'right' });
+  await page.getByText('Send to back', { exact: true }).first().click();
+  await page.waitForTimeout(100);
+  releaseFirst();
+  await page.waitForTimeout(150);
+  await a.read();
+  await expectAccepted(await a.remove('A'));
+  await expectAccepted(await a.draw([{ id: 'A', type: 'diamond', x: 300, y: 110, width: 140, height: 80, frameId: 'G', text: 'PaymentAuthorized?' }]));
+  await page.waitForTimeout(2200);
+  const written = await a.update('GN', { text: 'GN v2' });
+  await page.unroute('**/api/elements/sync', handler);
+  expect(syncs[1] ?? [], 'the sync of the layer change names only the cylinder').not.toContain('A');
+  await expectAccepted(written);
+});
+
+// The agent's update reaches the tab the user left alone right before the
+// other tab's sync does. What that tab then holds is the server's scene, not
+// an edit of its own.
+test('with two tabs, an agent write that arrives right before the other tab\'s sync does not make the tab the user left alone send', async ({ request, context }) => {
+  test.setTimeout(60000);
+  const page = await context.newPage();
+  const other = await context.newPage();
+  let holding = false;
+  const held = [];
+  await page.routeWebSocket(/^ws:/, ws => {
+    const server = ws.connectToServer();
+    ws.onMessage(message => server.send(message));
+    server.onMessage(message => {
+      const type = holding ? JSON.parse(message).type : undefined;
+      if (type !== 'element_updated' && type !== 'elements_synced') return ws.send(message);
+      held.push({ type, message });
+      if (held.length < 2) return;
+      holding = false;
+      ws.send(held.find(h => h.type === 'element_updated').message);
+      ws.send(held.find(h => h.type === 'elements_synced').message);
+    });
+  });
+  const a = agent(request);
+  await openTab(page);
+  await openTab(other);
+  await expectAccepted(await a.draw([frame, boxA, next]));
+  await clickEmptyCanvas(page);
+  const syncs = syncsOf(page);
+  holding = true;
+  await dragBox(other, A_AT, 80, 120);
+  await other.waitForResponse(r => r.url().endsWith('/api/elements/sync'));
+  await a.read();
+  await expectAccepted(await a.update('NEXT', { text: 'Next v2' }));
+  await page.waitForTimeout(3000);
+  const stored = (await (await request.get('/api/elements')).json()).elements.find(el => el.id === 'A');
+  expect(held.map(h => h.type).sort(), 'both messages reached the tab').toEqual(['element_updated', 'elements_synced']);
+  expect(syncs).toHaveLength(0);
+  expect([stored.x, stored.y]).toEqual([120, 160]);
+});

@@ -99,6 +99,26 @@ scratchpad 탐침(커밋 안 함)의 결과다.
 - 보이는 차이 하나. 채운 원통을 고르면 스타일 패널의 Background "현재 색" 칸이 투명 체크무늬 대신 빈 흰 칸으로 보인다(스크린숏으로 봄). 캔버스와 PNG에는 차이가 없다.
 - 검토자 3의 덧붙인 항목. `update_element`로 부품 몸체의 `type`을 바꾸면 이제 거절한다(`… delete the element and create it again to change its type`). 전에는 200을 주고 선이 사라진 보이지 않는 도형이 남았다.
 
+## 2차 검토(`3fcdc44`)와 고친 것
+
+검토자는 Fable과 Gemini다. 위의 수정 셋이 새 결함을 만들었고, 셋 다 되돌리지 않고 손봤다. 되돌린 사본은 위의 결함을 되살렸다. 검토자의 재현을 아래 검사로 옮겼고, 고치기 전에 모두 실패하는 것을 봤다.
+
+| 사용자가 겪는 것 | 원인 | 고친 것 | 검사 |
+|---|---|---|---|
+| 부품의 순서를 바꾼 뒤 실행 취소가 틀린 순서로 간다. 손대지 않은 그림의 쓰기가 거절된다. | 옮긴 선이 옛 순서 인덱스를 갖고 있어, 탭이 둘레 요소의 인덱스를 실행 취소 기록 밖에서 다시 매겼다(B). | 옮긴 선의 인덱스를 지운다. 탭은 `newLine`, 서버는 `fitParts`. | `part-resize` "changes a part's layer and undoes it", `stale-write` "sends a loose cylinder to the back while a sync is answered", `check-parts` "drops its old index" |
+| 원통이 든 그룹이 갈라진다. | 선이 몸체의 그룹에 들지 않았다(B). | `decorationFor`가 몸체의 `groupIds`를 선에 주고 `fits`가 비교한다. | `part-resize` "moves and copies a group that holds a cylinder", `check-parts` "takes the groups of its body" |
+| 탭 둘일 때, 손대지 않은 탭이 다른 탭의 수정을 덮는다. | 탭이 서버 장면을 스스로 반영한 것을 보류 중의 사용자 수정으로 셌다(C). | `applySceneUpdateWithoutAutoSync`가 반영한 장면을 본 것으로 적는다. | `stale-write` "arrives right before the other tab's sync" |
+| 탭 전용 채우기 값이 SVG와 서버 저장소로 샌다. 알파가 0인 hex 색의 원통이 채운 것처럼 동작한다. | 값을 탭에서 서버로 보낼 때만 지웠다(D). | 탭이 이미지를 내보내기 전에 지운다. 서버는 쓰기마다 그 값을 `transparent`로 저장한다. 에이전트가 그 값을 색으로 대면 `transparent`로 적는다. 알파 0인 hex는 투명으로 본다. | `part-resize` "SVG export does not carry", "zero-alpha colour is hollow", `check-parts` "never reaches the store" |
+
+실행. `npm run type-check`, `npm run type-check:frontend`, `npm run build`, `node scripts/check-pack-contents.mjs` 통과. `npm test`는 두 번 돌렸다. 첫 번째는 마지막 단계의 `npx tsc`가 `Abort trap: 6`으로 죽었고(검사 실패가 아니다), 두 번째는 통과했다. `npx playwright test`는 77개 통과. 새 브라우저 검사 여섯은 3회씩 18번 통과.
+
+고친 뒤에도 남는 것.
+
+- 원통 바로 아래의 요소를 한 칸 앞으로 올리면 아무 일도 일어나지 않는다. 원통 아래의 원통, 큐를 넘는 한 칸도 같다. 맨 앞으로와 맨 뒤로는 된다. (검증 실행, 여기서 다시 돌리지 않음)
+- 한 가지 그룹 배치에서 한 칸 앞으로가 그룹 안의 순서를 뒤집는다. (검증 실행, 여기서 다시 돌리지 않음)
+- Excalidraw 메뉴의 저장과 복사에는 탭 전용 채우기 값이 남는다. 그림은 같고, 서버는 받을 때 지운다. (검증 실행, 여기서 다시 돌리지 않음)
+- 서버가 옮긴 선은 인덱스가 없다. `export_scene`이 그 선에 다른 요소와 같은 인덱스를 줄 수 있다. Excalidraw가 불러올 때 고친다고 본다. (짐작)
+
 ## 기존 검사
 
 기존 검사의 단언은 하나도 고치지 않았다. 새 검사만 더했다. `assertParts`의 "저장된 원통 몸체는 `transparent`" 단언 때문에 D의 채우기를 탭 안에만 뒀다.

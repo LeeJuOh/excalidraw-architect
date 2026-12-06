@@ -383,7 +383,9 @@ export const prepareServerScene = (
 type Update = Parameters<typeof newElementWith>[1]
 
 const newLine = ({ id, ...fields }: Decoration, existing: ExcalidrawElement | undefined): ExcalidrawElement => {
-  if (existing) return newElementWith(existing, { ...fields, isDeleted: false } as Update)
+  // A line that moves keeps no index: with its old one, the scene would
+  // renumber the elements around it, outside the undo history.
+  if (existing) return newElementWith(existing, { ...fields, isDeleted: false, index: null } as Update)
   const [line] = convertToExcalidrawElements([{ id, ...fields }] as Parameters<typeof convertToExcalidrawElements>[0], { regenerateIds: false })
   return { ...line, ...fields, index: null } as unknown as ExcalidrawElement
 }

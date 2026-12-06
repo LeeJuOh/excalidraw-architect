@@ -130,6 +130,7 @@ async function listen() {
   return { messages, close: () => ws.close() };
 }
 
+const BODY_HIT_FILL = 'rgba(255, 255, 255, 0)';
 const S = { strokeWidth: 1, fillStyle: 'solid', roughness: 1 };
 const service = (id, x, y, text, extra = {}) => ({ id, type: 'rectangle', x, y, width: 200, height: 60, backgroundColor: '#ffffff', strokeColor: '#1e1e1e', text, ...S, ...extra });
 const cylinder = (id, x, y, text, extra = {}) => ({ id, type: 'rectangle', part: 'cylinder', x, y, backgroundColor: '#ffffff', strokeColor: '#1e1e1e', text, ...S, ...extra });
@@ -332,6 +333,57 @@ async function aSyncThatReordersBodiesGetsTheLinesMovedBack() {
   assert.deepEqual(elements.slice(-2).map(el => el.id), ['q', 'q~deco'], 'the queue stays at the front');
 }
 
+// A line the server moves has no place in the tab's order yet. Its old index
+// would make the tab renumber the elements around it.
+async function aLineTheServerMovesDropsItsIndex() {
+  await mcp.callOk('batch_create_elements', { elements: orders() });
+  const scene = (await all()).map((el, i) => ({ ...el, index: `a${i}` }));
+  assert.equal((await api('POST', '/api/elements/sync', { elements: scene })).status, 200);
+  const stored = await all();
+  assert.deepEqual(stored.map(el => el.index), scene.map(el => el.index), 'a sync that moves nothing keeps every index');
+  const db = stored.find(el => el.id === 'db');
+  const res = await api('POST', '/api/elements/sync', {
+    elements: [{ ...db, index: 'Zz' }, ...stored.filter(el => el !== db)],
+    userChangedIds: ['db']
+  });
+  assert.equal(res.status, 200, JSON.stringify(res.json));
+  const elements = await all();
+  assert.deepEqual(elements.slice(0, 2).map(el => [el.id, el.index]), [['db~deco', undefined], ['db', 'Zz']]);
+  assertParts(elements);
+}
+
+// A part's line is in the groups of its body, so a group that holds a part
+// moves and copies as one.
+async function theLineTakesItsBodysGroups() {
+  await mcp.callOk('batch_create_elements', { elements: orders() });
+  const groups = async () => { const [line] = lineOf(await all(), 'db'); return line.groupIds ?? []; };
+  assert.deepEqual(await groups(), []);
+  for (const groupIds of [['g1'], ['g1', 'g2'], []]) {
+    const scene = (await all()).map(el => (el.id === 'db' || el.id === 'api' ? { ...el, groupIds } : el));
+    assert.equal((await api('POST', '/api/elements/sync', { elements: scene, userChangedIds: ['db', 'api'] })).status, 200);
+    assert.deepEqual(await groups(), groupIds);
+    assertParts(await all());
+  }
+}
+
+// The fill that makes a filled cylinder clickable in the tab is the tab's
+// own. A sync, an import or an agent that carries it stores transparent.
+async function theTabOnlyFillNeverReachesTheStore() {
+  await mcp.callOk('batch_create_elements', { elements: [...orders(), service('plain', 0, 400, 'plain')] });
+  const carried = (await all()).map(el => (el.id === 'db' || el.id === 'plain' ? { ...el, backgroundColor: BODY_HIT_FILL } : el));
+  assert.equal((await api('POST', '/api/elements/sync', { elements: carried, userChangedIds: ['db', 'plain'] })).status, 200);
+  const fills = async () => Object.fromEntries((await all()).filter(el => el.type !== 'text' && el.type !== 'arrow').map(el => [el.id, el.backgroundColor]));
+  assert.deepEqual(await fills(), { api: '#ffffff', 'db~deco': '#ffffff', db: 'transparent', billing: '#ffffff', plain: 'transparent' }, 'after a sync');
+  assert.equal(JSON.stringify(await all()).includes(BODY_HIT_FILL), false, 'nothing in the store names the tab-only fill');
+
+  await mcp.callOk('create_element', cylinder('named', 600, 400, 'cache', { backgroundColor: BODY_HIT_FILL }));
+  await mcp.callOk('update_element', { id: 'db', backgroundColor: BODY_HIT_FILL });
+  const after = await all();
+  assert.deepEqual([lineOf(after, 'named')[0].backgroundColor, lineOf(after, 'db')[0].backgroundColor], ['transparent', 'transparent'], 'named by the agent');
+  assert.equal(JSON.stringify(after).includes(BODY_HIT_FILL), false, 'nothing in the store names the tab-only fill');
+  assertParts(after);
+}
+
 async function moveAlignAndFrameKeepTheLineOnTheBody() {
   await mcp.callOk('batch_create_elements', {
     elements: [
@@ -461,6 +513,9 @@ const cases = [
   ['a sync that resized the body gets a fitted line back', syncedResizeRefitsTheLine],
   ['a line the server refits after a sync is not the user\'s change', aSyncTheServerRefitsIsNotTheUsersChange],
   ['a sync that reorders bodies gets their lines moved back beside them', aSyncThatReordersBodiesGetsTheLinesMovedBack],
+  ['a line the server moves beside its body drops its old index', aLineTheServerMovesDropsItsIndex],
+  ['a part\'s line takes the groups of its body', theLineTakesItsBodysGroups],
+  ['the tab-only fill never reaches the store', theTabOnlyFillNeverReachesTheStore],
   ['move, align and a frame move keep the line on the body', moveAlignAndFrameKeepTheLineOnTheBody],
   ['stroke, dash and opacity written to the body show on its line', colorsFollowTheBody],
   ['the agent makes a cylinder\'s fill or stroke transparent', transparentReachesTheLine],
