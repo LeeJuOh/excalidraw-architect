@@ -1,0 +1,15 @@
+
+Running 2 tests using 1 worker
+
+three agent writes to the note, then sync: arrowLabel moved by (0.0, 0.0); half its size is (52.8, 18.9)
+three agent writes to the note, then sync: boxLabel moved by (0.0, 0.0); half its size is (64.6, 21.6)
+three agent writes to the note, then sync: centredText moved by (0.0, 0.0); half its size is (49.1, 13.5)
+reload, then sync: arrowLabel moved by (0.0, 0.0); half its size is (52.8, 18.9)
+reload, then sync: boxLabel moved by (0.0, 0.0); half its size is (64.6, 21.6)
+reload, then sync: centredText moved by (0.0, 0.0); half its size is (49.1, 13.5)
+  ✓  1 tests/browser/label-position.spec.mjs:52:1 › agent writes to another element and a reload do not move the labels and texts the tab laid out (5.2s)
+arrowLabel: width 105.6 -> 181.1; centre moved by (0.0, 0.0)
+centredText: width 98.2 -> 268.1; centre moved by (0.0, 0.0)
+  ✓  2 tests/browser/label-position.spec.mjs:82:1 › the agent rewrites the arrow label and the centred text: the tab measures each again around the same centre (1.1s)
+
+  2 passed (6.7s)
