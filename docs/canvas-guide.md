@@ -36,8 +36,8 @@ text element stays behind when the user moves the box.
 Color marks change status and badges, nothing else. Dashed means asynchronous:
 the sender does not wait for a reply, and the label says `async`. A
 relationship you could not confirm in code stays solid, and its label gets the
-line `unknown: <what>`. Every diagram gets a small legend for the marks it
-used.
+line `unknown: <what>`. The canvas adds each diagram's legend itself; never
+draw one.
 
 Draw in this order: shapes with their labels, then arrows bound to them, then
 standalone annotations.

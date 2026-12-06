@@ -180,7 +180,7 @@ call, the event, the result) come from the code.
   confirmed rather than guessing.
 - Where a situation document describes a diagram's symbols differently from
   `guide://canvas`, follow `guide://canvas`.
-- Give every diagram a legend for the notation it actually used.
+- The canvas adds each diagram's legend itself; never draw one.
 - Past roughly ten to fifteen main nodes, split into an overview diagram plus
   one diagram per group (`references/zoom-levels.md`).
 
