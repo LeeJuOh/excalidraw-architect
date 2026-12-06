@@ -231,12 +231,15 @@ for (const [name, text] of Object.entries(FILES)) {
 const SITUATION_DOCS = ['references/alternatives.md', 'references/feedback.md'];
 const readingOrder = skill.match(/^## 3\. Read in this order\n([\s\S]*?)(?=^## )/m)?.[1];
 assert.ok(readingOrder, 'SKILL.md has no "## 3. Read in this order" section');
-// Line breaks in the list are free; only the words count.
-const readingOrderWords = readingOrder.replace(/\s+/g, ' ');
+// One entry per numbered item, up to the first blank line. Line breaks inside
+// an item are free; only the words count.
+const readingOrderItems = readingOrder
+  .split(/\n(?=\d+\. )/)
+  .map((item) => item.split(/\n\s*\n/)[0].replace(/\s+/g, ' ').trim());
 for (const doc of SITUATION_DOCS) {
   assert.match(FILES[doc] ?? '', /^# \S.*\n[\s\S]*\S/, `${doc} is missing or has nothing under its title`);
   assert.ok(
-    new RegExp(`\\[${doc}\\]\\(${doc}\\) when \\S`).test(readingOrderWords),
+    readingOrderItems.some((item) => /^\d+\. /.test(item) && item.replace(/^\d+\. /, '').startsWith(`[${doc}](${doc}) when `) && item.length > `0. [${doc}](${doc}) when `.length),
     `SKILL.md's reading order does not link ${doc} and say when to read it`
   );
 }
