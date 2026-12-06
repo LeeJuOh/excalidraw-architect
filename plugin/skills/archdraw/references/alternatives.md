@@ -41,8 +41,9 @@ same things in the same places and only the difference stands out.
 - The gist of each drawing says how this option differs from the others, in
   one sentence.
 - Below each drawing, inside its frame, write two lines of text: what the
-  option gains, and what it loses. One line each, each a fact the drawing or the code shows.
-  `guide://canvas` says where they go ("Placing a new diagram").
+  option gains, and what it loses. One line each, each a fact the drawing or
+  the code shows. `guide://canvas` says where they go ("Placing a new
+  diagram").
 - Keep your recommendation off the canvas. Say it in chat, with the reason,
   after the drawings are there.
 
