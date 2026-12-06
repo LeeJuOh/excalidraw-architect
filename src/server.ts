@@ -421,11 +421,13 @@ function legendWriteProblem({ created = [], updates = [], deleteIds = [] }: Elem
 
 // Restore and import put back whole drawings, legends included. The server
 // draws each drawing's legend again, so a legend element that comes with its
-// frame is left out. One copied without its frame, as a duplicate, is kept
-// for refuseLegendWrite to refuse.
+// frame is left out, as is one that lost its legend mark but kept a legend
+// id. One copied without its frame, as a duplicate, is kept for
+// refuseLegendWrite to refuse.
 function withoutCopiedLegends(created: ServerElement[]): ServerElement[] {
   const frames = new Set(created.filter(el => el.type === 'frame').map(el => el.id));
-  return created.filter(el => legendOf(el) === undefined || !el.frameId || !frames.has(el.frameId));
+  const comesWithItsFrame = (el: ServerElement): boolean => !!el.frameId && frames.has(el.frameId);
+  return created.filter(el => !((legendOf(el) !== undefined || isLegendId(el.id)) && comesWithItsFrame(el)));
 }
 
 // Call after the write changed the store. Returns the revisions of the
@@ -669,8 +671,8 @@ function writeUpdate(existingElement: ServerElement, { id, body, updates }: Elem
   // After everything the update moved, so a legend sits under the drawing as
   // it now is. Fitting may also move a cylinder body's colours onto its line.
   const derived = fitDerived(framesOf([existingElement, updatedElement, ...moved.values(), ...grown]));
-  // Fitting may have removed it, as a legend element its drawing no longer
-  // has; the removal goes out with what fitting changed.
+  // Fitting removes what it no longer draws, so the element may be gone; its
+  // removal goes out with what fitting changed.
   const stored = elements.get(id);
 
   // Broadcast to all connected clients
