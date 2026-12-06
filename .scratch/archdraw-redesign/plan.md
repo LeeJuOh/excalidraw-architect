@@ -12,7 +12,7 @@ Status: ready-for-agent
 
 머지 순서는 01, 02, 03, 04, 05, 06, 07, 08, 09, 10이고 그 뒤에 11을 한다.
 
-머지된 PR(12-04). 01은 #5, 02는 #7, 05는 #8, 03은 #9다. 12-05의 interrogate에서 03, 04, 05에 결함이 나왔고 그 수정도 12-05에 머지됐다. 04는 #11, 05의 수정은 #12, 03의 수정은 #13이다(`origin/main` `325f0a8`). 06은 #10이고 12-06에 머지됐다(`origin/main` `5ffc899`). main 위로 다시 올렸고, 리뷰 두 번과 그 수정을 거쳤다. 07은 #15이고 12-06에 머지됐다(`origin/main` `17ce7aa`, fast-forward). 07의 리뷰가 찾은 탭 결함의 수정은 #14이고 그 앞에 머지됐다(`c806d8d`). 남은 한계와 재개 순서는 [research.md](research.md)의 "다음 행동"에 있다.
+머지된 PR(12-04). 01은 #5, 02는 #7, 05는 #8, 03은 #9다. 12-05의 interrogate에서 03, 04, 05에 결함이 나왔고 그 수정도 12-05에 머지됐다. 04는 #11, 05의 수정은 #12, 03의 수정은 #13이다(`origin/main` `325f0a8`). 06은 #10이고 12-06에 머지됐다(`origin/main` `5ffc899`). main 위로 다시 올렸고, 리뷰 두 번과 그 수정을 거쳤다. 07은 #15이고 12-06에 머지됐다(`origin/main` `17ce7aa`, fast-forward). 07의 리뷰가 찾은 탭 결함의 수정은 #14이고 그 앞에 머지됐다(`c806d8d`). 07을 하다 찾은 범위 밖 문제 둘 가운데 배지의 넘침 알림 수정은 #16이고 12-06에 머지됐다(`origin/main` `8274439`). 08은 #17로 열려 있다. 남은 한계와 재개 순서는 [research.md](research.md)의 "다음 행동"에 있다.
 
 | PR | 바꾸는 것 | 먼저 머지될 PR | 사용자 리뷰 뒤 머지 |
 |---|---|---|---|
@@ -226,20 +226,21 @@ declare function decorationFor(body: PartBody): Pick<LineElement, 'x' | 'y' | 'w
 
 ## 08. 스킬 교체
 
-- [ ] 먼저 머지될 PR. 02~07. 스킬이 03~07의 도구 동작을 설명한다.
-- [ ] 고칠 파일. `plugin/skills/archdraw/SKILL.md`(진입점. `disable-model-invocation: true`를 지우고 디스크립션을 스펙대로 영어 세 부분으로 쓴다), `plugin/skills/archdraw/agents/openai.yaml`(`allow_implicit_invocation: true`), 새 `references/templates/` 열두 파일, `references/situations/` 23개와 `references/routing-table.md`, `references/zoom-levels.md` 삭제, `references/canvas-ops.md`와 `references/saving.md`(새 도구 동작), `scripts/check-skill-docs.mjs`, `README.md`, `README.ko.md`.
-- [ ] 용어집. 이 PR이 넣는 말(그림 종류 열둘, 확대 그림)을 더한다.
+- PR #17로 올렸다(12-06, 브랜치 `feat/skill-templates`, head `c2975c3`, 코드의 마지막 커밋 `a3752fb`). **사용자 리뷰 뒤에 머지한다.** `origin/main` `17ce7aa`에서 땄고, 그 뒤 main에 PR #16(배지 수정)이 들어갔다. 머지할 때 main 위로 다시 올린다. 증거는 그 브랜치의 `evidence/08/`다.
+- [x] 먼저 머지될 PR. 02~07. 스킬이 03~07의 도구 동작을 설명한다.
+- [x] 고칠 파일. `plugin/skills/archdraw/SKILL.md`(진입점. `disable-model-invocation: true`를 지우고 디스크립션을 스펙대로 영어 세 부분으로 쓴다), `plugin/skills/archdraw/agents/openai.yaml`(`allow_implicit_invocation: true`), 새 `references/templates/` 열두 파일, `references/situations/` 23개와 `references/routing-table.md`, `references/zoom-levels.md` 삭제, `references/canvas-ops.md`와 `references/saving.md`(새 도구 동작), `scripts/check-skill-docs.mjs`, `README.md`, `README.ko.md`. 계획에 없던 파일은 `scripts/check-mcp-stdio.mjs`와 `scripts/check-pack-contents.mjs`(둘 다 지운 파일을 읽고 있었다. 아래 줄의 "검사하지 않는다"는 틀렸다), `package.json`의 설명과 생성된 매니페스트, `GLOSSARY.md`다.
+- [x] 용어집. 이 PR이 넣는 말(그림 종류 열둘, 확대 그림)을 더한다.
 - 참고 문서 resource의 이름은 경로를 따라 바뀐다(`src/core/skill-guide.ts`. 01이 0014를 0006에 합치며 이름 규칙은 ADR에서 뺐다). `src/core/skill-guide.ts`는 `references/`를 통째로 읽으므로 코드는 바뀌지 않는다. `scripts/check-mcp-stdio.mjs`는 이 이름을 검사하지 않는다(`rg`로 확인).
-- [ ] 만드는 변경. 자동으로 호출되는 진입 스킬 하나와 그림 종류마다 템플릿 하나로 바꾼다. 템플릿의 칸은 답하는 질문, 꼭 그릴 것, 그 종류만의 표기, 한도, 예시 그림이다.
-- [ ] 보이는 결과. 사용자가 부르지 않아도 구조나 흐름을 물으면 스킬이 나선다. 에이전트는 글로 먼저 답하고 그릴지 한 줄로 묻는다.
-- [ ] 단위. 공통 단위 확인과 `npm run test:manifests`가 통과한다. `check-skill-docs`는 템플릿 열두 개가 있고 모두 "꼭 그릴 것" 칸을 가지는지, 스킬에 표기의 값이 없는지, 진입점과 `openai.yaml`이 자동 호출을 허용하는지 본다.
-- [ ] 실제. 시나리오는 넷이다.
-  1. Claude Code에서 "이 레포에서 MCP 프로세스와 캔버스 서버가 어떻게 나뉘어 있는지 설명해 줘"라고 한다. 통과 조건은 글 답과 그릴지 묻는 한 줄이 있고 그림은 없는 것이다.
-  2. 이어서 "그려 줘"라고 한다. 통과 조건은 시스템 구조 그림에 흐름을 시작하는 쪽, 외부 시스템, 저장소, 도메인 묶음, 제목과 요점 한 문장, 07의 범례가 있고 03의 겹침 알림이 남지 않는 것이다.
-  3. "캔버스 서버의 기본 포트가 뭐야?"라고 한다. 통과 조건은 그릴지 묻지 않는 것이다.
-  4. Codex에서 1을 되풀이한다. 통과 조건은 1과 같은 동작이다.
-- [ ] 성능. 탐침은 그림 하나를 그릴 때 에이전트가 읽는 글의 바이트 수다(`wc -c`). main은 `SKILL.md`, `routing-table.md`, 상황 문서 하나, `zoom-levels.md`, `guide://canvas`다. 브랜치는 `SKILL.md`, 템플릿 하나, `guide://canvas`다. 브랜치가 main보다 크면 실패다. 스펙이 "고른 종류의 문서만 읽는다"고 정했기 때문이다.
-- [ ] 리뷰. 세 모델 검토를 받고 결과를 `evidence/08/review.md`에 남긴다.
+- [x] 만드는 변경. 자동으로 호출되는 진입 스킬 하나와 그림 종류마다 템플릿 하나로 바꾼다. 템플릿의 칸은 답하는 질문, 꼭 그릴 것, 그 종류만의 표기, 한도, 예시 그림이다.
+- [x] 보이는 결과. 사용자가 부르지 않아도 구조나 흐름을 물으면 스킬이 나선다. 에이전트는 글로 먼저 답하고 그릴지 한 줄로 묻는다. 같은 구조 질문에 호스트가 Skill 도구를 부른 것은 새 대화 여섯 번 중 네 번이다. 여섯 번 모두 글로 먼저 답하고 한 줄로 물었다.
+- [x] 단위. 공통 단위 확인과 `npm run test:manifests`가 통과한다(`eb6807f`, Playwright 89개). `check-skill-docs`는 템플릿 열두 개가 있고 모두 "꼭 그릴 것" 칸을 가지는지, 스킬에 표기의 값이 없는지, 진입점과 `openai.yaml`이 자동 호출을 허용하는지 본다. 리뷰 뒤 더 본다. 다섯 칸이 모두 비어 있지 않은지, `references/` 아래 모든 파일에 표기의 값이 없는지, 문서 경로가 그 파일에서 열리는지다.
+- [ ] 실제. 시나리오는 넷이다. **1, 3, 4는 통과했고 2는 실행마다 달랐다.** 1과 3은 Claude Code에서 네 번 돌려 네 번 통과했다.
+  1. Claude Code에서 "이 레포에서 MCP 프로세스와 캔버스 서버가 어떻게 나뉘어 있는지 설명해 줘"라고 한다. 통과 조건은 글 답과 그릴지 묻는 한 줄이 있고 그림은 없는 것이다. 통과.
+  2. 이어서 "그려 줘"라고 한다. 통과 조건은 시스템 구조 그림에 흐름을 시작하는 쪽, 외부 시스템, 저장소, 도메인 묶음, 제목과 요점 한 문장, 07의 범례가 있고 03의 겹침 알림이 남지 않는 것이다. 네 번 돌렸다. 세 번은 시스템 구조 그림이고 한 번은 시퀀스 그림이었다. 한 번은 겹침 알림 18건을 남긴 채 보여 줬다(쓰기 응답이 그 쓰기가 건드린 것만 알리는 것을 에이전트가 몰랐다. `802a05d`가 스킬에 적었고 그 뒤 두 번은 남은 알림이 없다). 도메인 묶음은 한 번도 없었다(이 레포는 도메인이 하나다. 한 번은 프로세스 묶음 둘이었다). 사용자가 PR을 리뷰할 때 판단한다.
+  3. "캔버스 서버의 기본 포트가 뭐야?"라고 한다. 통과 조건은 그릴지 묻지 않는 것이다. 통과.
+  4. Codex에서 1을 되풀이한다. 통과 조건은 1과 같은 동작이다. 통과(구현 서브에이전트의 실행 한 번. Gemini 리뷰의 요청 20개도 뜻대로였다).
+- [x] 성능. 탐침은 그림 하나를 그릴 때 에이전트가 읽는 글의 바이트 수다(`wc -c`). main은 `SKILL.md`, `routing-table.md`, 상황 문서 하나, `zoom-levels.md`, `guide://canvas`다. 브랜치는 `SKILL.md`, 템플릿 하나, `guide://canvas`다. 브랜치가 main보다 크면 실패다. 스펙이 "고른 종류의 문서만 읽는다"고 정했기 때문이다. main 48633, 브랜치 32630(가장 큰 템플릿인 시스템 구조로 잼). 통과.
+- [x] 리뷰. Gemini와 Opus의 검토를 받았고 결과는 `evidence/08/review.md`에 있다. 세 모델이 아니다. Fable과 Opus가 Claude 사용량 한도로 실패했고, 한도가 풀린 뒤 Opus만 다시 띄웠다. Gemini가 찾은 일곱 가운데 여섯을 고쳤다. Opus는 머지를 막을 결함을 찾지 못했다.
 - 덮는 스토리: 1~25, 27~45, 47~52, 68, 69.
 
 ## 09. 대안 비교와 피드백 왕복 문서
