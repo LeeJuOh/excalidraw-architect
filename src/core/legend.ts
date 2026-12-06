@@ -4,9 +4,10 @@
 // sync, so the agent never draws it and it follows what the user deletes or
 // adds. Pure: it reads only the elements it is given.
 
-import { normalizeFontFamily, type ServerElement } from '../types.js';
+import { defaultLabelFontSize, normalizeFontFamily, type ServerElement } from '../types.js';
+import { absolutePoints, isCurved, labelAnchor, type Point } from './arrow-path.js';
 import { fitFrame, FRAME_MARGIN } from './frames.js';
-import { lineHeightOf, measureLines } from './text-layout.js';
+import { layoutArrowLabel, layoutBoxLabel, lineHeightOf, measureLines } from './text-layout.js';
 
 // What carries a mark's words: a box (any shape), an arrow or a line, or a
 // free text.
@@ -141,26 +142,72 @@ export function legendOf(el: Pick<ServerElement, 'customData'>): string | undefi
   return typeof of === 'string' ? of : undefined;
 }
 
-// The lowest edge of an element, as frames.ts measures it.
+const isLine = (type: string): boolean => type === 'arrow' || type === 'line';
+
+const lineCount = (text: string | undefined): number => {
+  let lines = 1;
+  if (text) for (let at = text.indexOf('\n'); at >= 0; at = text.indexOf('\n', at + 1)) lines++;
+  return lines;
+};
+// Text the tab has not measured yet: its lines times the line height, as
+// estimateTextSize has it, without measuring the width.
+const textHeight = (el: ServerElement): number =>
+  el.height || Math.ceil(lineCount(el.text) * (el.fontSize ?? 20) * lineHeightOf(el.fontFamily));
+
+// The lowest of these points once the tab turns them by `angle` about the
+// middle of their bounds.
+function lowestTurned(P: Point[], angle: number): number {
+  let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+  for (const [x, y] of P) {
+    if (x < minX) minX = x;
+    if (x > maxX) maxX = x;
+    if (y < minY) minY = y;
+    if (y > maxY) maxY = y;
+  }
+  if (!angle) return maxY;
+  const cx = (minX + maxX) / 2, cy = (minY + maxY) / 2, sin = Math.sin(angle), cos = Math.cos(angle);
+  let low = -Infinity;
+  for (const [x, y] of P) low = Math.max(low, cy + (x - cx) * sin + (y - cy) * cos);
+  return low;
+}
+
+// Where the tab draws the label of an arrow or a line: centred on its anchor.
+// A label's own y is not read; the tab moves it.
+function labelBottom(line: ServerElement, P: Point[], height: number): number {
+  return labelAnchor(P, isCurved(line, P))[1] + height / 2;
+}
+
+// The lowest edge of an element as the tab shows it: turned by its angle,
+// with a box as tall as the tab grows it for the label the agent gave it,
+// and with the label the agent gave an arrow, which hangs below its line.
 function bottomOf(el: ServerElement): number {
   const points = el.points;
-  if ((el.type === 'arrow' || el.type === 'line' || el.type === 'freedraw') && Array.isArray(points) && points.length > 0) {
-    let low = -Infinity;
-    for (const p of points) {
-      const y = Array.isArray(p) ? p[1] : p?.y;
-      if (typeof y === 'number' && y > low) low = y;
+  if ((isLine(el.type) || el.type === 'freedraw') && Array.isArray(points) && points.length > 0) {
+    const label = el.label?.text;
+    if (!el.angle && !label) {
+      let low = -Infinity;
+      for (const p of points) {
+        const y = Array.isArray(p) ? p[1] : p?.y;
+        if (typeof y === 'number' && y > low) low = y;
+      }
+      return el.y + low;
     }
-    return el.y + low;
+    const P = absolutePoints(el);
+    const low = lowestTurned(P, el.angle ?? 0);
+    if (!label) return low;
+    const xs = P.map(p => p[0]);
+    const { fontSize, fontFamily } = el.label!;
+    const { h } = layoutArrowLabel([0, 0], Math.max(...xs) - Math.min(...xs), label, fontSize ?? defaultLabelFontSize(el.type), fontFamily);
+    return Math.max(low, labelBottom(el, P, h));
   }
-  // Text the tab has not measured yet: its lines times the line height, as
-  // estimateTextSize has it, without measuring the width.
-  if (el.type === 'text' && !el.height) {
-    const text = el.text ?? '';
-    let lines = 1;
-    for (let at = text.indexOf('\n'); at >= 0; at = text.indexOf('\n', at + 1)) lines++;
-    return el.y + Math.ceil(lines * (el.fontSize ?? 20) * lineHeightOf(el.fontFamily));
+  let height = el.type === 'text' ? textHeight(el) : el.height || 0;
+  if (el.label?.text && el.type !== 'text') {
+    const { text, fontSize, fontFamily } = el.label;
+    height = layoutBoxLabel({ type: el.type, x: el.x, y: el.y, width: el.width ?? 0, height }, text, fontSize ?? defaultLabelFontSize(el.type), fontFamily).height;
   }
-  return el.y + (el.height || 0);
+  if (!el.angle) return el.y + height;
+  const width = el.width || 0;
+  return el.y + height / 2 + (Math.abs(width * Math.sin(el.angle)) + Math.abs(height * Math.cos(el.angle))) / 2;
 }
 
 // What one drawing holds that its legend depends on.
@@ -173,8 +220,9 @@ interface Drawing {
 }
 
 // One pass over the elements, by drawing. A label belongs to its box's
-// drawing and is read as the box's words; it never sets the bottom, which its
-// box already covers. A legend element belongs to the drawing it names. With
+// drawing and is read as the box's words. A box covers its own label; the
+// label of an arrow or a line hangs below it and can set the bottom. A
+// legend element belongs to the drawing it names. With
 // a scope, only the drawings in it are read; a legend element another drawing
 // names, found in one of them, is kept as a stray of that one.
 function readDrawings(elements: Iterable<ServerElement>, get: Lookup, scope?: ReadonlySet<string>): Map<string, Drawing> {
@@ -211,7 +259,14 @@ function readDrawings(elements: Iterable<ServerElement>, get: Lookup, scope?: Re
     if (el.type === 'text' && el.containerId) {
       const box = get(el.containerId);
       if (box && !box.isDeleted) {
-        if (read(box.frameId)) drawing(box.frameId).marks |= marksOf(carrierOf(box.type), box.strokeStyle === 'dashed', el.originalText ?? el.text);
+        if (read(box.frameId)) {
+          const own = drawing(box.frameId);
+          own.marks |= marksOf(carrierOf(box.type), box.strokeStyle === 'dashed', el.originalText ?? el.text);
+          if (isLine(box.type) && Array.isArray(box.points) && box.points.length > 0) {
+            const bottom = labelBottom(box, absolutePoints(box), textHeight(el));
+            if (bottom > own.bottom) own.bottom = bottom;
+          }
+        }
         continue;
       }
     }

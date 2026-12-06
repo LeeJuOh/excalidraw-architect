@@ -1,0 +1,19 @@
+not ok - the legend goes under a turned box
+  AssertionError [ERR_ASSERTION]: the legend line at y 220 is under the box turned upright (bottom 250)
+      at ruleBelow (file:///Users/leejuo/.t3/worktrees/excalidraw-architect/t3-a4e8ba6c-50168e36dde546bc/scripts/check-legend.mjs:633:10)
+      at theLegendGoesUnderATurnedBox (file:///Users/leejuo/.t3/worktrees/excalidraw-architect/t3-a4e8ba6c-50168e36dde546bc/scripts/check-legend.mjs:645:3)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async file:///Users/leejuo/.t3/worktrees/excalidraw-architect/t3-a4e8ba6c-50168e36dde546bc/scripts/check-legend.mjs:711:7
+not ok - the legend goes under a diamond the tab grows
+  AssertionError [ERR_ASSERTION]: the legend line at y 220 is under the diamond the tab grows (bottom 270)
+      at ruleBelow (file:///Users/leejuo/.t3/worktrees/excalidraw-architect/t3-a4e8ba6c-50168e36dde546bc/scripts/check-legend.mjs:633:10)
+      at theLegendGoesUnderADiamondTheTabGrows (file:///Users/leejuo/.t3/worktrees/excalidraw-architect/t3-a4e8ba6c-50168e36dde546bc/scripts/check-legend.mjs:656:3)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async file:///Users/leejuo/.t3/worktrees/excalidraw-architect/t3-a4e8ba6c-50168e36dde546bc/scripts/check-legend.mjs:711:7
+not ok - the legend goes under an arrow label
+  AssertionError [ERR_ASSERTION]: the legend line at y 240 is under the arrow label as the agent wrote it (bottom 264.8)
+      at ruleBelow (file:///Users/leejuo/.t3/worktrees/excalidraw-architect/t3-a4e8ba6c-50168e36dde546bc/scripts/check-legend.mjs:633:10)
+      at theLegendGoesUnderAnArrowLabel (file:///Users/leejuo/.t3/worktrees/excalidraw-architect/t3-a4e8ba6c-50168e36dde546bc/scripts/check-legend.mjs:669:3)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async file:///Users/leejuo/.t3/worktrees/excalidraw-architect/t3-a4e8ba6c-50168e36dde546bc/scripts/check-legend.mjs:711:7
+3 legend check(s) failed

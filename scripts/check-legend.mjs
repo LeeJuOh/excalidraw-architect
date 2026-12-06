@@ -627,6 +627,54 @@ async function aFrameTheLegendGrowsInASyncIsNotTheUsersChange() {
   assert.match(refused.text, /The user changed the drawing "Flow"/);
 }
 
+const ruleBelow = (elements, frameId, bottom, what) => {
+  const rule = elements.find(el => el.id === `${frameId}~legend`);
+  assert.ok(rule, `${frameId} has a legend`);
+  assert.ok(rule.y > bottom, `the legend line at y ${rule.y} is under ${what} (bottom ${bottom})`);
+};
+
+// The legend goes under what the drawing shows: a box the user turned, a
+// diamond the tab grows to hold its label, and an arrow's label that hangs
+// below its line, as the agent wrote it and as the tab sends it back.
+async function theLegendGoesUnderATurnedBox() {
+  await mcp.callOk('batch_create_elements', {
+    elements: [frame('f', 0), box('f-a', 'f', 40, 'orders NEW\nservice', { strokeColor: '#2f9e44' }), box('f-r', 'f', 400, 'rotated')]
+  });
+  await sync((await all()).map(el => (el.id === 'f-r' ? { ...el, angle: Math.PI / 2 } : el)), ['f-r']);
+  const turned = (await all()).find(el => el.id === 'f-r');
+  ruleBelow(await all(), 'f', turned.y + turned.height / 2 + turned.width / 2, 'the box turned upright');
+}
+
+async function theLegendGoesUnderADiamondTheTabGrows() {
+  await mcp.callOk('batch_create_elements', {
+    elements: [
+      { id: 'f', type: 'frame', name: 'Flow', x: 0, y: 0, width: 600, height: 300 },
+      { id: 'd', type: 'diamond', x: 100, y: 120, width: 200, height: 60, frameId: 'f', strokeColor: '#1e1e1e', text: '결제 승인?\namount > 0\nno test: zero', ...S }
+    ]
+  });
+  // A real tab grows this diamond to 150 high.
+  ruleBelow(await all(), 'f', 120 + 150, 'the diamond the tab grows');
+}
+
+async function theLegendGoesUnderAnArrowLabel() {
+  const text = '1. 결제 완료 이벤트 전송 NEW\nasync · payment.completed\nretry 3x exponential\ntimeout 5000ms\nunknown: idempotency key\nno test: dlq path';
+  await mcp.callOk('batch_create_elements', {
+    elements: [
+      { id: 'f', type: 'frame', name: 'Seq', x: 40, y: 40, width: 700, height: 340 },
+      { id: 'ar', type: 'arrow', x: 80, y: 200, points: [[0, 0], [320, 0]], frameId: 'f', strokeStyle: 'dashed', strokeColor: '#1e1e1e', fontSize: 16, text }
+    ]
+  });
+  // A real tab lays this label out 129.6 high, centred on the line.
+  const labelBottom = 200 + 129.6 / 2;
+  ruleBelow(await all(), 'f', labelBottom, 'the arrow label as the agent wrote it');
+  // The tab's form: a bound text with the size the tab measured. Its own y is
+  // not where the tab draws it, so it is left at 0.
+  const scene = (await all()).map(({ label, ...el }) => el);
+  scene.push({ id: 'ar-label', type: 'text', containerId: 'ar', frameId: 'f', x: 0, y: 0, width: 220, height: 129.6, text, originalText: text, fontSize: 16, fontFamily: 5, textAlign: 'center', verticalAlign: 'middle' });
+  await sync(scene, []);
+  ruleBelow(await all(), 'f', labelBottom, 'the arrow label as the tab sends it');
+}
+
 const cases = [
   ['a drawing\'s legend lists only the marks it uses', aDrawingsLegendListsOnlyTheMarksItUses],
   ['a sync that deletes the async arrow drops its entry', aSyncThatDeletesTheAsyncArrowDropsItsEntry],
@@ -646,7 +694,10 @@ const cases = [
   ['a narrow drawing synced unchanged changes nothing', aNarrowDrawingSyncedUnchangedChangesNothing],
   ['planning again on its own result plans nothing', planningAgainOnItsOwnResultPlansNothing],
   ['the agent can narrow a drawing with a legend', theAgentCanNarrowADrawingWithALegend],
-  ['a frame the legend grows in a sync is not the user\'s change', aFrameTheLegendGrowsInASyncIsNotTheUsersChange]
+  ['a frame the legend grows in a sync is not the user\'s change', aFrameTheLegendGrowsInASyncIsNotTheUsersChange],
+  ['the legend goes under a turned box', theLegendGoesUnderATurnedBox],
+  ['the legend goes under a diamond the tab grows', theLegendGoesUnderADiamondTheTabGrows],
+  ['the legend goes under an arrow label', theLegendGoesUnderAnArrowLabel]
 ];
 // LEGEND_CASES=<substring> runs only the cases whose name contains it.
 const only = process.env.LEGEND_CASES;

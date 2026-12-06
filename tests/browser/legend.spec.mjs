@@ -135,3 +135,30 @@ test('a scene the tab syncs again unchanged gets no legend rewritten', async ({ 
   const rewritten = after.elements.filter(el => legendOf(el) && (el.source !== 'frontend_sync' || el.version !== 1));
   expect(rewritten.map(el => el.id), 'every legend element is as the tab sent it').toEqual([]);
 });
+
+test('the legend is under a diamond the tab grows and under a long arrow label', async ({ page, request }) => {
+  const label = '1. 결제 완료 이벤트 전송 NEW\nasync · payment.completed\nretry 3x exponential\ntimeout 5000ms\nunknown: idempotency key\nno test: dlq path';
+  expect((await agent(request).draw([
+    { id: 'flow', type: 'frame', name: 'Flow', x: 0, y: 0, width: 600, height: 300 },
+    { id: 'd', type: 'diamond', x: 100, y: 120, width: 200, height: 60, frameId: 'flow', strokeColor: '#1e1e1e', text: '결제 승인?\namount > 0\nno test: zero', ...S },
+    { id: 'seq', type: 'frame', name: 'Seq', x: 700, y: 40, width: 700, height: 340 },
+    { id: 'ar', type: 'arrow', x: 740, y: 200, points: [[0, 0], [320, 0]], frameId: 'seq', strokeStyle: 'dashed', strokeColor: '#1e1e1e', fontSize: 16, text: label }
+  ])).status).toBe(200);
+  await openTab(page);
+
+  // The tab's first sync holds the legend the server drew before it had the
+  // tab's sizes, and the diamond and the label as the tab lays them out.
+  const sent = (await syncNow(page)).elements;
+  const ruleY = (elements, frameId) => elements.find(el => el.id === `${frameId}~legend`).y;
+  const diamond = sent.find(el => el.id === 'd');
+  expect(diamond.height, 'the tab grew the diamond').toBeGreaterThan(60);
+  expect(ruleY(sent, 'flow')).toBeGreaterThan(diamond.y + diamond.height);
+  const arrowLabel = sent.find(el => el.type === 'text' && el.containerId === 'ar');
+  expect(ruleY(sent, 'seq')).toBeGreaterThan(arrowLabel.y + arrowLabel.height);
+
+  // The server, now with the tab's sizes, keeps the legend under them.
+  await page.waitForTimeout(300);
+  const stored = (await serverScene(request)).elements;
+  expect(ruleY(stored, 'flow')).toBeGreaterThan(diamond.y + diamond.height);
+  expect(ruleY(stored, 'seq')).toBeGreaterThan(arrowLabel.y + arrowLabel.height);
+});

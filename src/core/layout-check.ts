@@ -1,6 +1,7 @@
 import { ServerElement, DEFAULT_FONT_SIZE, defaultLabelFontSize } from '../types.js';
 import { Box, grownContainerHeight, layoutArrowLabel, layoutBoxLabel, lineHeightOf, measureLines } from './text-layout.js';
 import logger from '../utils/logger.js';
+import { absolutePoints, curveSegments, isCurved, labelAnchor, onCubic, type Point } from './arrow-path.js';
 import { legendOf } from './legend.js';
 import { decorationOf } from './parts.js';
 
@@ -25,7 +26,6 @@ export type LayoutProblem =
 
 // ---- scene model ----
 
-type Point = [number, number];
 type Outline = 'rect' | 'ellipse' | 'diamond';
 
 interface Shape extends Box {
@@ -167,49 +167,8 @@ function unionBoxes(boxes: Box[]): Box | null {
 const textPad = (fontSize: number, fontFamily: string | number | undefined): number =>
   Math.max(0, ((lineHeightOf(fontFamily) - 1) * fontSize) / 2);
 
-function absolutePoints(el: ServerElement): Point[] {
-  const raw: unknown[] = Array.isArray(el.points) ? el.points : [];
-  return raw.map(p => {
-    const [px, py] = Array.isArray(p) ? p as Point : [(p as { x: number }).x, (p as { y: number }).y];
-    return [el.x + px, el.y + py] as Point;
-  });
-}
-
 const isOrthogonal = (P: Point[]): boolean =>
   P.every((p, i) => i === 0 || Math.abs(p[0] - P[i - 1]![0]) < 0.6 || Math.abs(p[1] - P[i - 1]![1]) < 0.6);
-
-type Cubic = [Point, Point, Point, Point];
-
-// rough.js draws a curved arrow as a Catmull-Rom spline: one cubic per segment.
-function curveSegments(P: Point[]): Cubic[] {
-  const out: Cubic[] = [];
-  for (let i = 0; i < P.length - 1; i++) {
-    const p0 = P[i - 1] ?? P[i]!, p1 = P[i]!, p2 = P[i + 1]!, p3 = P[i + 2] ?? P[i + 1]!;
-    out.push([p1, [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6], [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6], p2]);
-  }
-  return out;
-}
-
-function onCubic([a, b, c, d]: Cubic, t: number): Point {
-  const u = 1 - t;
-  const at = (k: 0 | 1): number => u * u * u * a[k] + 3 * u * u * t * b[k] + 3 * u * t * t * c[k] + t * t * t * d[k];
-  return [at(0), at(1)];
-}
-
-function cubicMidpoint(seg: Cubic): Point {
-  const N = 40;
-  const samples: Array<[number, Point]> = [[0, seg[0]]];
-  let length = 0;
-  let prev = seg[0];
-  for (let i = 1; i <= N; i++) {
-    const p = onCubic(seg, i / N);
-    length += Math.hypot(p[0] - prev[0], p[1] - prev[1]);
-    samples.push([length, p]);
-    prev = p;
-  }
-  for (const [l, p] of samples) if (l >= length / 2) return p;
-  return seg[3];
-}
 
 function arrowModel(el: ServerElement, get: Lookup): ElementModel {
   const P = absolutePoints(el);
@@ -227,19 +186,13 @@ function arrowModel(el: ServerElement, get: Lookup): ElementModel {
     const member = { id: el.id, ...boxOfPoints(P) };
     return { arrow: { id: el.id, points: P, line: null, ends, startBound, endBound, groups, label: null }, member, extent: member };
   }
-  const curved = !!el.roundness && !linear.elbowed && P.length > 2;
+  const curved = isCurved(linear, P);
   let line = P;
   if (curved) {
     line = [P[0]!];
     for (const seg of curveSegments(P)) for (let i = 1; i <= 12; i++) line.push(onCubic(seg, i / 12));
   }
-  const n = P.length;
-  let anchor: Point;
-  if (n % 2 === 1) anchor = P[(n - 1) / 2]!;
-  else {
-    const i = n / 2 - 1;
-    anchor = curved ? cubicMidpoint(curveSegments(P)[i]!) : [(P[i]![0] + P[i + 1]![0]) / 2, (P[i]![1] + P[i + 1]![1]) / 2];
-  }
+  const anchor = labelAnchor(P, curved);
   let label: Text | null = null;
   const stored = labelOf(el, get);
   if (stored) {

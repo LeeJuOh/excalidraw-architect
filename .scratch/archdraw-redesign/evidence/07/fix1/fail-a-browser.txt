@@ -1,0 +1,38 @@
+
+Running 1 test using 1 worker
+
+  ✘  1 tests/browser/legend.spec.mjs:139:1 › the legend is under a diamond the tab grows and under a long arrow label (1.1s)
+
+
+  1) tests/browser/legend.spec.mjs:139:1 › the legend is under a diamond the tab grows and under a long arrow label 
+
+    Error: expect(received).toBeGreaterThan(expected)
+
+    Expected: > 270
+    Received:   220
+
+      153 |   const diamond = sent.find(el => el.id === 'd');
+      154 |   expect(diamond.height, 'the tab grew the diamond').toBeGreaterThan(60);
+    > 155 |   expect(ruleY(sent, 'flow')).toBeGreaterThan(diamond.y + diamond.height);
+          |                               ^
+      156 |   const arrowLabel = sent.find(el => el.type === 'text' && el.containerId === 'ar');
+      157 |   expect(ruleY(sent, 'seq')).toBeGreaterThan(arrowLabel.y + arrowLabel.height);
+      158 |
+        at /Users/leejuo/.t3/worktrees/excalidraw-architect/t3-a4e8ba6c-50168e36dde546bc/tests/browser/legend.spec.mjs:155:31
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/legend-the-legend-is-under-06789-nd-under-a-long-arrow-label/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/legend-the-legend-is-under-06789-nd-under-a-long-arrow-label/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/legend-the-legend-is-under-06789-nd-under-a-long-arrow-label/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/legend-the-legend-is-under-06789-nd-under-a-long-arrow-label/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    tests/browser/legend.spec.mjs:139:1 › the legend is under a diamond the tab grows and under a long arrow label 
