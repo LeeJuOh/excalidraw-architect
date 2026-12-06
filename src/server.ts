@@ -1220,14 +1220,23 @@ function fitParts(change: DerivedChange): void {
 }
 
 // Tells the tabs about a write's new elements and what the server derived.
-// New elements go out in one message in store order, so a part's line keeps
-// its place against its body.
+// New elements come first, in store order, so a part's line keeps its place
+// against its body; then the changed ones as stored now. They go out in one
+// message, which the tab merges by id: every message makes the tab rebuild
+// its scene, and each rebuild moves an arrow's label. A removed element goes
+// out on its own, as no message removes several.
 function broadcastWrite(createdIds: string[], derived: DerivedChange): void {
   const announce = new Set([...createdIds, ...derived.added]);
   const created = [...elements.values()].filter(el => announce.has(el.id));
-  if (created.length === 1) broadcast({ type: 'element_created', element: created[0]! } as ElementCreatedMessage);
-  else if (created.length > 1) broadcast({ type: 'elements_batch_created', elements: created } as BatchCreatedMessage);
-  broadcastUpdated(derived.changed.filter(el => !announce.has(el.id)));
+  const changed = new Map<string, ServerElement>();
+  for (const { id } of derived.changed) {
+    const stored = elements.get(id);
+    if (stored && !announce.has(id)) changed.set(id, withoutLabel(stored));
+  }
+  const out = [...created, ...changed.values()];
+  if (out.length === 1 && created.length === 1) broadcast({ type: 'element_created', element: created[0]! } as ElementCreatedMessage);
+  else if (out.length === 1) broadcast({ type: 'element_updated', element: out[0]! } as ElementUpdatedMessage);
+  else if (out.length > 1) broadcast({ type: 'elements_batch_created', elements: out } as BatchCreatedMessage);
   const sent = new Set(createdIds);
   broadcastDeleted(derived.removed.filter(id => !sent.has(id)));
 }

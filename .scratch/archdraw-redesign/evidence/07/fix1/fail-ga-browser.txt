@@ -1,0 +1,5 @@
+legend messages after one delete: 12 (element_updated, element_updated, element_updated, element_updated, element_updated, element_updated, element_updated, element_updated, element_updated, element_updated, element_deleted, element_deleted)
+  ✘  1 tests/browser/legend.spec.mjs:169:1 › deleting a NEW box in the tab sends its legend change in one batch, and the pieces land where the server has them (3.9s)
+    - Expected  -  1
+    + Received  + 10
+      192 |   console.log(`legend messages after one delete: ${legendMessages.length} (${legendMessages.join(', ')})`);

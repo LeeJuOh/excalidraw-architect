@@ -162,3 +162,42 @@ test('the legend is under a diamond the tab grows and under a long arrow label',
   expect(ruleY(stored, 'flow')).toBeGreaterThan(diamond.y + diamond.height);
   expect(ruleY(stored, 'seq')).toBeGreaterThan(arrowLabel.y + arrowLabel.height);
 });
+
+// Every server message makes the tab rebuild its scene, and each rebuild moves
+// an arrow's label (a tab bug the server cannot fix). One fit's legend change
+// goes out as one batch, plus one message per removed piece.
+test('deleting a NEW box in the tab sends its legend change in one batch, and the pieces land where the server has them', async ({ page, request }) => {
+  const box = (id, x, y, text, extra = {}) => ({ id, type: 'rectangle', x, y, width: 160, height: 50, frameId: 'f', strokeColor: '#1e1e1e', text, ...S, ...extra });
+  expect((await agent(request).draw([
+    { id: 'f', type: 'frame', name: 'Orders', x: 40, y: 40, width: 800, height: 320 },
+    { id: 'info', type: 'text', x: 80, y: 70, frameId: 'f', fontSize: 14, text: '2026-12-06 · ed76dee · example: demo · proposed' },
+    box('n', 80, 110, 'add NEW', { strokeColor: '#2f9e44' }),
+    box('c', 280, 110, 'chg CHANGED', { strokeColor: '#1971c2' }),
+    box('r', 480, 110, 'rm REMOVED', { strokeColor: '#e03131', strokeStyle: 'dashed', opacity: 60 }),
+    box('a', 80, 220, 'order', { width: 180, height: 60 }),
+    box('b', 560, 220, 'pay', { width: 180, height: 60 }),
+    { id: 'ar', type: 'arrow', x: 0, y: 0, frameId: 'f', startElementId: 'a', endElementId: 'b', strokeStyle: 'dashed', strokeColor: '#1e1e1e', text: '결제 요청\nasync · pay.req' }
+  ])).status).toBe(200);
+  await openTab(page);
+  await syncNow(page);
+  await page.waitForTimeout(300);
+  legendMessages.length = 0;
+
+  const origin = await page.locator('.excalidraw').boundingBox();
+  await page.mouse.click(origin.x + 160, origin.y + 135);
+  await page.keyboard.press('Delete');
+  await expect.poll(() => synced.at(-1)?.elements.some(el => el.id === 'n') ?? true, { timeout: 10000 }).toBe(false);
+  await expect.poll(async () => entries((await serverScene(request)).elements, 'f')).toEqual(['changed', 'removed', 'async', 'example', 'proposed']);
+  await page.waitForTimeout(600);
+  console.log(`legend messages after one delete: ${legendMessages.length} (${legendMessages.join(', ')})`);
+  expect(legendMessages).toEqual(['elements_batch_created', 'element_deleted', 'element_deleted']);
+
+  // The tab merged the batch by id: each piece is where the server has it,
+  // and the tab does not take the pieces for the user's change.
+  const sent = await syncNow(page);
+  const stored = new Map((await serverScene(request)).elements.map(el => [el.id, el]));
+  const pieces = sent.elements.filter(el => legendOf(el) === 'f');
+  expect(pieces.map(el => el.id).sort()).toEqual([...stored.values()].filter(el => legendOf(el) === 'f').map(el => el.id).sort());
+  for (const el of pieces) expect([el.id, el.x, el.y]).toEqual([el.id, stored.get(el.id).x, stored.get(el.id).y]);
+  expect((sent.userChangedIds ?? []).filter(id => id.includes('~legend'))).toEqual([]);
+});
