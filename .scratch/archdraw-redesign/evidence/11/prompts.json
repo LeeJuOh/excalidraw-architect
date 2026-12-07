@@ -1,0 +1,9 @@
+{
+  "1": { "repo": "@export", "text": "에이전트가 그린 요소가 브라우저 탭에 보이기까지를 그려 줘" },
+  "2": { "repo": "food-ordering-system", "commit": "f2c1609", "text": "결제가 실패하면 주문이 어떻게 되는지 그려 줘" },
+  "3": { "repo": "eShop", "commit": "f75cb1d", "text": "PR #994가 무엇을 왜 바꿨는지 그려 줘" },
+  "4": { "repo": "eShop", "commit": "f75cb1d", "text": "주문에 쿠폰 할인을 넣으려 한다. 어디를 고칠지 그려 줘" },
+  "5": { "repo": "bank-of-anthos", "commit": "db35fea", "text": "이 시스템이 어떻게 배포되는지 그려 줘" },
+  "6": { "repo": "warehouse", "commit": "3110e6be1", "text": "docs/blog/posts/2025-04-14-incident-report-organization-team-privileges.md의 장애가 어떤 순서로 일어났는지 그려 줘" },
+  "7": { "repo": "eShop", "commit": "f75cb1d", "text": "주문에 쿠폰 할인을 넣는 작업을 어떤 순서로 할지 그려 줘" }
+}
