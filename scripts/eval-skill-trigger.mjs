@@ -7,7 +7,9 @@
 //
 //   npm run eval:trigger -- [--host claude|codex|both] [--runs 3] [--only id,id]
 //                           [--out dir] [--project dir] [--model opus]
-//                           [--concurrency 3] [--timeout-min 12]
+//                           [--concurrency 3] [--timeout-min 12] [--reread]
+//
+// --reread judges the transcripts already in --out again and calls no model.
 //
 // Claude Code loads this checkout's plugin folder and turns the installed copy
 // off for the run. Codex runs with the user's own CODEX_HOME, so the installed
@@ -37,6 +39,7 @@ const project = path.resolve(option('project', root));
 const model = option('model', 'opus');
 const concurrency = Number(option('concurrency', '3'));
 const timeoutMs = Number(option('timeout-min', '12')) * 60 * 1000;
+const reread = process.argv.includes('--reread');
 const out = path.resolve(option('out', fs.mkdtempSync(path.join(os.tmpdir(), 'archdraw-trigger-'))));
 
 for (const host of hosts) {
@@ -103,11 +106,8 @@ function runOnce({ host, request, run }) {
   const transcript = path.join(dir, 'transcript.jsonl');
   const [command, args] = commands[host](prompt);
   return new Promise(resolve => {
-    const child = spawn(command, args, { cwd: project, stdio: ['ignore', fs.openSync(transcript, 'w'), fs.openSync(path.join(dir, 'stderr.txt'), 'w')] });
     let timedOut = false;
-    const timer = setTimeout(() => { timedOut = true; child.kill('SIGTERM'); }, timeoutMs);
-    child.on('close', exit => {
-      clearTimeout(timer);
+    const finish = exit => {
       const seen = readers[host](fs.readFileSync(transcript, 'utf-8'));
       const verdict = judge(request.kind, seen);
       const { answer, ...rest } = seen;
@@ -115,7 +115,11 @@ function runOnce({ host, request, run }) {
       const lastLine = answer.split('\n').map(line => line.trim()).filter(Boolean).pop() ?? '';
       console.error(`${verdict.pass ? 'ok  ' : 'FAIL'} ${host} ${request.id} #${run}: ${verdict.why}`);
       resolve({ host, id: request.id, kind: request.kind, run, exit, timedOut, ...rest, lastLine, ...verdict });
-    });
+    };
+    if (reread) return finish(null);
+    const child = spawn(command, args, { cwd: project, stdio: ['ignore', fs.openSync(transcript, 'w'), fs.openSync(path.join(dir, 'stderr.txt'), 'w')] });
+    const timer = setTimeout(() => { timedOut = true; child.kill('SIGTERM'); }, timeoutMs);
+    child.on('close', exit => { clearTimeout(timer); finish(exit); });
   });
 }
 
@@ -134,10 +138,10 @@ async function pool(jobs, size) {
 const jobs = hosts.flatMap(host => prompts.flatMap(request =>
   Array.from({ length: runs }, (_, i) => ({ host, request, run: i + 1 }))));
 
-const before = new Set(sessions().map(s => s.session));
+const before = reread ? null : new Set(sessions().map(s => s.session));
 const results = await pool(jobs, concurrency);
 // A run that drew may have opened a canvas session: end what was not there before.
-for (const s of sessions()) {
+for (const s of before ? sessions() : []) {
   if (!before.has(s.session)) spawnSync(shim, ['session', 'end', s.session], { cwd: project });
 }
 

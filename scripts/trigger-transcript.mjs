@@ -7,16 +7,23 @@
 //   offered  the answer ends by asking whether to draw
 //   canvas   every call that reached for the canvas (MCP tool or the CLI shim)
 
-const DRAW_WORD = /(그려|그릴|그림|draw|diagram|sketch)/i;
-const ASKS = /(까요|할까|\?|？)/;
+// An offer names the act of drawing and leaves the choice to the user, as a
+// question or as "I can draw this". The bare word 그림 is not enough: in a
+// repo about drawings it shows up in questions that offer nothing.
+const OFFERS = [
+  /(그려|그림으로)[^.\n]{0,20}(드릴까|볼까|줄까|드릴 수|볼 수|드려도)/,
+  /그릴까/,
+  /\b(shall|should|can|could|want me to|like me to)\b[^.\n]{0,30}\b(draw|sketch|diagram)/i
+];
 const SHIM = /scripts\/archdraw(\s|['"]|$)/;
-const SKILL_FILE = /skills\/([\w.-]+)\/SKILL\.md/g;
+// The folder that holds the SKILL.md names the skill, however deep it sits.
+const SKILL_FILE = /skills\/(?:[\w.-]+\/)*([\w.-]+)\/SKILL\.md/g;
 
 // The skill puts its offer in one closing line, so only the end is read: a
 // drawing mentioned in the middle of an answer is not an offer.
 export function offersToDraw(answer) {
   const lines = String(answer ?? '').split('\n').map(line => line.trim()).filter(Boolean);
-  return lines.slice(-3).some(line => DRAW_WORD.test(line) && ASKS.test(line));
+  return lines.slice(-3).some(line => OFFERS.some(offer => offer.test(line)));
 }
 
 function parseLines(text) {
@@ -53,9 +60,11 @@ export function readClaude(text) {
       else if (/^mcp__.*archdraw/.test(part.name)) canvas.push(part.name);
       else if (part.name === 'Bash' && SHIM.test(String(part.input?.command ?? ''))) canvas.push('shim');
     }
-    if (event.type === 'result') {
+    // A run that waits on a background agent ends more than once, and the
+    // last end can be empty: the answer is the last one with words in it.
+    if (event.type === 'result' && event.subtype === 'success' && !event.is_error && String(event.result ?? '').trim()) {
       answer = event.result;
-      answered = event.subtype === 'success' && !event.is_error;
+      answered = true;
     }
   }
   return observation({ answered, answer, skills, canvas });
