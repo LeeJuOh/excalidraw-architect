@@ -377,8 +377,10 @@ sketchy는 2026-11-19에 사용자 결정으로 더했다. 복제본 HEAD가 원
        2. D2. `scripts/eval-skill-trigger.mjs`의 `conversation.codex`와 `recordsOf`(112~123행). 대화 id가 UUID 형식일 때만 지운다. `find`가 실패해도 죽지 않게 한다.
        3. D4. `observe()`(181~189행)가 턴마다 물었는지를 결과에 남기고, 두 턴짜리 요청의 "다시 묻지 않는다"(`grilling-second-turn`)는 첫 턴에 물었을 때만 통과로 센다. 그 뒤 `evidence/10b-runs-local/`의 기록(`run1`, `baseline` 등)을 `--reread`로 다시 판정한다. 모델을 부르지 않는다.
        4. D5. 다시 판정한 숫자로 `evidence/10b/README.md`의 표와 PR #20 본문의 표를 고친다. 커밋된 요약 파일로 확인할 수 있는 숫자만 쓴다. `9148e71`과 `990b913`의 출처도 바로잡는다. D1, D7, D8은 한계에 한 줄씩 적는다.
-       5. CI 다섯 명령을 로컬에서 돌리고 push한다. GitHub CI 셋이 통과하면 사용자에게 머지를 묻는다. 머지는 fast-forward다(`git push origin <head>:refs/heads/main`).
-       6. 그 뒤가 작업 11이다.
+       5. 확인. 새 리뷰는 띄우지 않는다. 검토자의 탐침 `probe.mjs`(FINDINGS.md와 같은 폴더)의 PROBE 3a, 3b, 3e(D2)와 PROBE 4(D4)를 고친 코드에 다시 돌려 막혔는지 본다. 모델을 부르지 않는다. 그다음 CI 다섯 명령을 로컬에서 돌린다.
+       6. PR 본문은 표만 고치지 않고 최종 상태로 전체를 다시 쓴다(`pr-for-humans:open-pr`의 방식). 디스크립션이 바뀌므로 "What changed"도 바뀐다. PR #17~#20의 본문은 모두 영어였다. 본문의 언어를 정한 규칙은 프로젝트 문서에 없다(커밋만 영어로 정했다). 12-07 열넷째 멈춤 뒤 사용자가 "영어로 되어잇네?"라고 물었다. 언어는 답을 받은 대로 쓴다. 이 줄 아래에 답이 없으면 쓰기 전에 묻는다.
+       7. push한다. GitHub CI 셋이 통과하면 사용자에게 머지를 묻는다. 머지는 fast-forward다(`git push origin <head>:refs/heads/main`).
+       8. 그 뒤가 작업 11이다.
      - 아직 물을 것. D3의 남은 Codex 기록(파일 여섯과 DB 19개 대화, 아래 열셋째 멈춤의 D3)을 지울지는 따로 묻는다. 사용자의 데이터다.
      - 결함의 전문. 열셋째 멈춤의 D1~D8과 보고서 `~/.t3/worktrees/excalidraw-architect/t3-403a357f-572c8c5e638397e7/.scratch/review-10b/FINDINGS.md`(디스크에만 있다).
      - 보고하는 법. 이 세션에도 첫 판단 보고(결함 여덟의 표)에 "장황하네 다시보고해"라고 했다. 통한 답은 결론 한 문장, 실제 문제 하나를 사용자가 겪는 모습으로 한 문단, 할 일 번호 목록, 질문 한 줄이다.
