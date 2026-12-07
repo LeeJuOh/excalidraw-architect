@@ -261,7 +261,7 @@ declare function decorationFor(body: PartBody): Pick<LineElement, 'x' | 'y' | 'w
 
 ## 10. 스킬이 제때 나서는지 검사
 
-- PR #19로 올렸다(12-07, 브랜치 `feat/skill-trigger-eval`, `origin/main` `81d7f47`에서 땀). **사용자 리뷰 뒤에 머지한다.** 증거는 그 브랜치의 `evidence/10/README.md`다. 아래 칸은 12-07에 낮춘 기준으로 채웠다.
+- PR #19로 올렸다(12-07, 브랜치 `feat/skill-trigger-eval`, `origin/main` `81d7f47`에서 땀). 12-07에 사용자 지시("머지가능하면 머지해")로 fast-forward 머지했다(`origin/main` `0c7fd33`, 머지 직전에 CI 셋 통과와 충돌 없음을 확인). 증거는 그 브랜치의 `evidence/10/README.md`다. 아래 칸은 12-07에 낮춘 기준으로 채웠다.
   - 결과. 요청 10개를 두 호스트에서 세 번씩 돌렸고 60번 모두 기대대로다. 구조·흐름 질문 24번 모두 글로 답하고 끝에 그릴지 물었다. 조용해야 하는 요청 18번 모두 묻지 않았다. 워크플로우 요청 18번 모두 캔버스에 손대지 않았고 그중 3번은 마지막 줄에서 그릴지 권했다. archdraw를 끈 대조 실행 두 번은 묻지 않았다. 디스크립션은 고치지 않았다.
   - 리뷰. Gemini 한 명이 결함 열다섯을 찾았고 열넷을 고쳤다. 가장 큰 것은 Claude Code 실행이 읽기 전용이 아니었던 것이다(실행이 바꾼 파일은 없었다). 수정분은 다시 검토받지 않았다. 고친 뒤 Claude Code에서 요청 다섯을 한 번씩만 다시 돌렸다.
   - 계획과 다른 파일. `scripts/trigger-transcript.mjs`(판독기)와 `scripts/check-trigger-transcript.mjs`(그 검사)를 따로 뒀다. 견본은 둘이 아니라 다섯이다. npm 스크립트는 `eval:trigger`와 `test:trigger`다.
