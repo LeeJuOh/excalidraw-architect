@@ -108,18 +108,27 @@ const commands = {
 };
 
 // The id the host gave the conversation: Claude Code takes ours, Codex names
-// its own in the first event.
+// its own in its thread.started event. The id picks the records to delete, so
+// anything but a UUID counts as no id: the run stops and nothing is deleted.
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const conversation = {
   claude: (_text, ours) => ours,
-  codex: text => text.match(/"thread_id":"([^"]+)"/)?.[1] ?? null
+  codex: text => {
+    for (const line of text.split('\n')) {
+      let event;
+      try { event = JSON.parse(line); } catch { continue; }
+      if (event?.type === 'thread.started') return UUID.test(event.thread_id) ? event.thread_id : null;
+    }
+    return null;
+  }
 };
 
 function recordsOf(host, id) {
   const [home, depth] = host === 'claude'
     ? [path.join(os.homedir(), '.claude', 'projects'), 2]
     : [path.join(process.env.CODEX_HOME ?? path.join(os.homedir(), '.codex'), 'sessions'), 4];
-  const found = spawnSync('find', [home, '-maxdepth', String(depth), '-name', `*${id}*`], { encoding: 'utf-8' });
-  return found.stdout.split('\n').filter(Boolean);
+  const found = spawnSync('find', [home, '-maxdepth', String(depth), '-name', `*${id}*`], { encoding: 'utf-8', timeout: 60_000 });
+  return (found.stdout ?? '').split('\n').filter(Boolean);
 }
 
 // A request is one message, one message per host, or the turns of one conversation.
