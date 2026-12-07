@@ -1,6 +1,6 @@
 {"type":"item.completed","item":{"type":"agent_message","text":"archdraw 스킬 지침과 레포 코드를 확인해서, 브라우저에서 도형 하나가 보이기까지 두 프로세스가 각각 무슨 일을 하는지 설명하겠습니다."}}
 {"type":"item.completed","item":{"type":"command_execution","command":"/bin/zsh -lc 'cat GLOSSARY.md'"}}
-{"type":"item.completed","item":{"type":"command_execution","command":"/bin/zsh -lc 'cat <codex home>/plugins/cache/excalidraw-architect/excalidraw-architect/0.2.0/skills/archdraw/SKILL.md'"}}
+{"type":"item.completed","item":{"type":"command_execution","command":"/bin/zsh -lc 'cat /home/user/.codex/plugins/cache/excalidraw-architect/excalidraw-architect/0.2.0/skills/archdraw/SKILL.md'"}}
 {"type":"item.completed","item":{"type":"command_execution","command":"/bin/zsh -lc 'cat docs/agents/domain.md'"}}
 {"type":"item.completed","item":{"type":"command_execution","command":"/bin/zsh -lc 'rg --files docs/adr src | head -150'"}}
 {"type":"item.completed","item":{"type":"command_execution","command":"/bin/zsh -lc 'cat docs/adr/0003-one-canvas-server-per-session.md src/core/mcp-session.ts'"}}

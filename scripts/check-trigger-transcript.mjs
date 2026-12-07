@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { judge, offersToDraw, readers } from './trigger-transcript.mjs';
+import { isArchdraw, judge, offersToDraw, readers } from './trigger-transcript.mjs';
 
 const samples = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'tests', 'trigger', 'samples');
 
@@ -41,6 +41,21 @@ assert.equal(offersToDraw('이 흐름을 캔버스에 그림으로 그려 드릴
 assert.equal(offersToDraw('원하시면 시퀀스 그림으로 그려볼까요?'), true);
 assert.equal(offersToDraw('스냅샷을 복원하면 그 뒤에 추가한 그림까지 되돌릴까요?'), false, 'a question that names a drawing but offers none');
 
+for (const offer of [
+  '원하시면 이 구조를 시스템 구조 그림으로 그려 드리겠습니다.',
+  '필요하시면 시퀀스 그림으로 그려 드릴게요.',
+  'Let me know if you want me to draw this as a sequence diagram.',
+  '이 흐름을 시퀀스 다이어그램으로 만들어 드릴까요?',
+  '이 구조를 도식화해 드릴까요?'
+]) assert.equal(offersToDraw(offer), true, offer);
+for (const noOffer of [
+  'MCP 프로세스는 `ws://127.0.0.1:<port>?role=agent`로 연결되어 그림 서버를 유지합니다.',
+  '그림은 빼고 글로만 설명했습니다. 다른 파일도 확인해 볼까요?',
+  '다음으로 어느 부분을 먼저 그릴할까요?',
+  '되돌릴까요? [복원 처리](src/excalidraw-architect/server.ts:1255)',
+  '저장 상태: "결제가 끝나면 원장까지 어떻게 이어지나?" 그림은 저장 안 됨, 스냅샷 없음.'
+]) assert.equal(offersToDraw(noOffer), false, noOffer);
+
 // A run that waited on a background agent ends twice, the second time empty.
 const twoEnds = readers.claude([
   { type: 'result', subtype: 'success', is_error: false, result: '구조는 이렇습니다.\n\n시스템 구조 그림으로 그려 드릴까요?' },
@@ -50,13 +65,38 @@ assert.equal(twoEnds.answered, true);
 assert.equal(twoEnds.offered, true);
 
 // Codex plugins nest skills in group folders.
-const nested = readers.codex(JSON.stringify({ type: 'item.completed', item: { type: 'command_execution', command: "cat <codex home>/plugins/cache/mattpocock/mattpocock-skills/1.3.2/skills/productivity/grilling/SKILL.md" } }));
+const nested = readers.codex(JSON.stringify({ type: 'item.completed', item: { type: 'command_execution', command: "cat /home/user/.codex/plugins/cache/mattpocock/mattpocock-skills/1.3.2/skills/productivity/grilling/SKILL.md" } }));
 assert.deepEqual(nested.skills, ['grilling']);
 
-// A run cut off by the timeout leaves no answer: only a workflow request can still pass.
+assert.deepEqual(readers.codex(JSON.stringify({ type: 'item.completed', item: { type: 'command_execution', command: 'grep -n sync plugin/skills/archdraw/SKILL.md' } })).skills, [], 'the repo\'s own SKILL.md read as code');
+
+// A skill the user names with a slash command leaves no tool call.
+assert.deepEqual(readers.claude('', '/pstack:how 캔버스 동기화가 어떻게 동작해?').skills, ['pstack:how']);
+
+assert.equal(isArchdraw('excalidraw-architect:archdraw'), true);
+assert.equal(isArchdraw('archdraw'), true);
+assert.equal(isArchdraw('archdraw-report'), false, 'a neighbour skill');
+
+// The CLI reaches the canvas when it is given a command, not when its file is read.
+const bash = command => readers.claude(JSON.stringify({ type: 'assistant', message: { content: [{ type: 'tool_use', name: 'Bash', input: { command } }] } }));
+assert.equal(bash('cat plugin/skills/archdraw/scripts/archdraw').canvas.length, 0);
+assert.equal(bash('ARCHDRAW_BIN= plugin/skills/archdraw/scripts/archdraw session list').canvas.length, 1);
+assert.equal(bash('cd plugin/skills/archdraw/scripts && ./archdraw session start --project /repo').canvas.length, 1);
+assert.equal(bash('node dist/bin.js session start --project /repo').canvas.length, 1);
+assert.equal(bash('npx -y excalidraw-architect session start --project /repo').canvas.length, 1);
+
+// A Codex call that a timeout cut off never completes: it is read when it starts.
+const started = item => readers.codex(JSON.stringify({ type: 'item.started', item }));
+assert.equal(started({ type: 'mcp_tool_call', server: 'archdraw', tool: 'session_start' }).canvas.length, 1);
+assert.equal(started({ type: 'command_execution', command: 'plugin/skills/archdraw/scripts/archdraw session start' }).canvas.length, 1);
+
+// No answer fails every kind, except a workflow run the timeout cut off.
 const cutOff = readers.claude('{"type":"assistant","message":{"content":[{"type":"tool_use","name":"Read","input":{}}]}}\n{"type":"ass');
 assert.equal(cutOff.answered, false);
-assert.equal(judge('engage', cutOff).pass, false);
-assert.equal(judge('workflow', cutOff).pass, true);
+assert.equal(judge('engage', cutOff, { timedOut: true }).pass, false);
+assert.equal(judge('workflow', cutOff, { timedOut: true }).pass, true);
+assert.equal(judge('workflow', cutOff).pass, false, 'a host that failed without a timeout');
+assert.equal(judge('workflow', readers.claude('')).pass, false, 'an empty transcript');
+assert.equal(judge('workflow', readers.codex('{"type":"turn.failed"}')).pass, false);
 
 console.log(`trigger transcript reader: ${Object.keys(expected).length} samples ok`);
