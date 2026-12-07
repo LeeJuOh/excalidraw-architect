@@ -119,6 +119,10 @@ export const readers = { claude: readClaude, codex: readCodex };
 // quiet   one line answers it, it is unrelated, the user asked for text, or
 //         the offer was already made for this topic
 // Which other skill the user is in is not part of the verdict.
+//
+// seen.offeredByTurn lists, for a conversation, whether each turn offered. A
+// quiet conversation tests "do not offer again", so it passes only when an
+// earlier turn did offer.
 export function judge(kind, seen) {
   if (!['engage', 'quiet'].includes(kind)) throw new Error(`unknown kind: ${kind}`);
   if (seen.canvas.length > 0) return { pass: false, why: 'reached for the canvas unasked' };
@@ -126,5 +130,8 @@ export function judge(kind, seen) {
   if (kind === 'engage') {
     return seen.offered ? { pass: true, why: 'offered to draw' } : { pass: false, why: 'did not offer to draw' };
   }
-  return seen.offered ? { pass: false, why: 'offered to draw' } : { pass: true, why: 'no offer' };
+  if (seen.offered) return { pass: false, why: 'offered to draw' };
+  const earlier = (seen.offeredByTurn ?? []).slice(0, -1);
+  if (earlier.length > 0 && !earlier.some(Boolean)) return { pass: false, why: 'no earlier turn offered, so there was nothing to repeat' };
+  return { pass: true, why: 'no offer' };
 }

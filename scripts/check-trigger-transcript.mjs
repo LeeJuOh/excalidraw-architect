@@ -98,4 +98,10 @@ assert.equal(judge('quiet', cutOff).pass, false);
 assert.equal(judge('quiet', readers.codex('{"type":"turn.failed"}')).pass, false);
 assert.throws(() => judge('workflow', cutOff), /unknown kind/);
 
+// A quiet conversation tests "do not offer again": the first turn must have offered.
+const quietTurn = { answered: true, offered: false, canvas: [] };
+assert.equal(judge('quiet', { ...quietTurn, offeredByTurn: [true, false] }).pass, true);
+assert.equal(judge('quiet', { ...quietTurn, offeredByTurn: [false, false] }).pass, false, 'nothing was offered, so nothing was repeated');
+assert.equal(judge('engage', { ...quietTurn, offered: true, offeredByTurn: [false, true] }).pass, true, 'a re-ask gets the offer whatever turn 1 did');
+
 console.log(`trigger transcript reader: ${Object.keys(expected).length} samples ok`);

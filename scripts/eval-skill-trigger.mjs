@@ -185,8 +185,8 @@ function runTurn(command, args, dir, turn) {
   });
 }
 
-// The verdict reads the last turn's answer. A canvas call or a skill loaded
-// in any turn counts.
+// The verdict reads the last turn's answer and whether each turn offered. A
+// canvas call or a skill loaded in any turn counts.
 function observe(host, dir, turns) {
   const seen = turns.map((prompt, i) => {
     const file = path.join(dir, i === 0 ? 'transcript.jsonl' : `transcript-${i + 1}.jsonl`);
@@ -194,7 +194,13 @@ function observe(host, dir, turns) {
   });
   const last = seen.at(-1);
   const skills = [...new Set(seen.flatMap(s => s.skills))];
-  return { ...last, skills, archdrawPicked: skills.some(isArchdraw), canvas: seen.flatMap(s => s.canvas) };
+  return {
+    ...last,
+    skills,
+    archdrawPicked: skills.some(isArchdraw),
+    canvas: seen.flatMap(s => s.canvas),
+    offeredByTurn: seen.map(s => s.offered)
+  };
 }
 
 async function runOnce({ host, request, run }) {
@@ -263,7 +269,8 @@ const rows = hosts.flatMap(host => prompts.map(request => {
     pass: passed * 2 > mine.length,
     passed: `${passed}/${mine.length}`,
     archdrawPicked: count(mine, r => r.archdrawPicked),
-    offered: count(mine, r => r.offered),
+    // per turn for a conversation: "3 → 0" is three offers in turn 1, none in turn 2
+    offered: turnsOf(request, host).map((_, turn) => count(mine, r => r.offeredByTurn[turn])).join(' → '),
     canvas: count(mine, r => r.canvas.length > 0),
     otherSkills: [...new Set(mine.flatMap(r => r.skills).filter(name => !isArchdraw(name)))].join(', ')
   };
