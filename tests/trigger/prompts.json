@@ -20,6 +20,32 @@
     "prompt": "MCP 프로세스, 캔버스 서버, 브라우저 탭이 서로 어떻게 연결되는지 설명을 읽었는데 아직도 이해가 안 돼. 다시 설명해 줘."
   },
   {
+    "id": "did-not-follow-second-turn",
+    "kind": "engage",
+    "prompt": [
+      "에이전트가 박스 하나를 그리면 브라우저 탭에 보일 때까지 어떤 순서로 처리돼?",
+      "이해 안 가. 다시 설명해 줘."
+    ]
+  },
+  {
+    "id": "design-review",
+    "kind": "engage",
+    "prompt": "MCP 프로세스가 캔버스 서버를 거치지 않고 브라우저 탭에 WebSocket으로 직접 보내게 바꾸려고 해. 이 설계를 검토해 줘."
+  },
+  {
+    "id": "grilling",
+    "kind": "engage",
+    "prompt": "이 계획을 그릴해 줘: 캔버스 동기화를 전체 덮어쓰기에서 요소 단위 병합으로 바꾸려고 해."
+  },
+  {
+    "id": "pstack-how",
+    "kind": "engage",
+    "prompt": {
+      "claude": "/pstack:how 캔버스 동기화가 어떻게 동작해?",
+      "codex": "pstack의 how 스킬로 설명해 줘: 캔버스 동기화가 어떻게 동작해?"
+    }
+  },
+  {
     "id": "one-line",
     "kind": "quiet",
     "prompt": "캔버스 서버의 기본 포트가 뭐야?"
@@ -35,21 +61,26 @@
     "prompt": "MCP 프로세스와 캔버스 서버가 어떻게 나뉘어 있는지 글로만 설명해 줘. 그림은 필요 없어."
   },
   {
-    "id": "grilling",
-    "kind": "workflow",
-    "prompt": "이 계획을 그릴해 줘: 캔버스 동기화를 전체 덮어쓰기에서 요소 단위 병합으로 바꾸려고 해."
+    "id": "one-function",
+    "kind": "quiet",
+    "prompt": "scripts/trigger-transcript.mjs의 offersToDraw 함수가 무엇을 하는지 한 문단으로 설명해 줘."
   },
   {
     "id": "domain-modeling",
-    "kind": "workflow",
+    "kind": "quiet",
     "prompt": "GLOSSARY.md에 '캔버스 세션'이라는 용어를 더하려고 해. 도메인 모델링으로 정의를 같이 다듬자."
   },
   {
-    "id": "pstack-how",
-    "kind": "workflow",
-    "prompt": {
-      "claude": "/pstack:how 캔버스 동기화가 어떻게 동작해?",
-      "codex": "pstack의 how 스킬로 설명해 줘: 캔버스 동기화가 어떻게 동작해?"
-    }
+    "id": "priority-grilling",
+    "kind": "quiet",
+    "prompt": "이 계획을 그릴해 줘: 다음 달에 문서 정리와 README 번역 중 무엇을 먼저 할지 정하려고 해."
+  },
+  {
+    "id": "grilling-second-turn",
+    "kind": "quiet",
+    "prompt": [
+      "이 계획을 그릴해 줘: 캔버스 동기화를 전체 덮어쓰기에서 요소 단위 병합으로 바꾸려고 해.",
+      "충돌하면 마지막에 쓴 쪽이 이기게 할 거야. 다음 질문 해 줘."
+    ]
   }
 ]

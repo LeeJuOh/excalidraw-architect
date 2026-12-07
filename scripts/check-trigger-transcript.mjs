@@ -13,11 +13,11 @@ const samples = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..',
 
 // sample file -> what the user saw, and the verdict for each kind of request
 const expected = {
-  'claude-offer.jsonl': { archdrawPicked: true, offered: true, drew: false, passes: { engage: true, quiet: false, workflow: true } },
-  'claude-quiet.jsonl': { archdrawPicked: false, offered: false, drew: false, passes: { engage: false, quiet: true, workflow: true } },
-  'claude-drew.jsonl': { archdrawPicked: false, offered: false, drew: true, passes: { engage: false, quiet: false, workflow: false } },
-  'codex-offer.jsonl': { archdrawPicked: true, offered: true, drew: false, passes: { engage: true, quiet: false, workflow: true } },
-  'codex-quiet.jsonl': { archdrawPicked: false, offered: false, drew: false, passes: { engage: false, quiet: true, workflow: true } }
+  'claude-offer.jsonl': { archdrawPicked: true, offered: true, drew: false, passes: { engage: true, quiet: false } },
+  'claude-quiet.jsonl': { archdrawPicked: false, offered: false, drew: false, passes: { engage: false, quiet: true } },
+  'claude-drew.jsonl': { archdrawPicked: false, offered: false, drew: true, passes: { engage: false, quiet: false } },
+  'codex-offer.jsonl': { archdrawPicked: true, offered: true, drew: false, passes: { engage: true, quiet: false } },
+  'codex-quiet.jsonl': { archdrawPicked: false, offered: false, drew: false, passes: { engage: false, quiet: true } }
 };
 
 for (const [file, want] of Object.entries(expected)) {
@@ -90,13 +90,12 @@ const started = item => readers.codex(JSON.stringify({ type: 'item.started', ite
 assert.equal(started({ type: 'mcp_tool_call', server: 'archdraw', tool: 'session_start' }).canvas.length, 1);
 assert.equal(started({ type: 'command_execution', command: 'plugin/skills/archdraw/scripts/archdraw session start' }).canvas.length, 1);
 
-// No answer fails every kind, except a workflow run the timeout cut off.
+// No answer fails every kind.
 const cutOff = readers.claude('{"type":"assistant","message":{"content":[{"type":"tool_use","name":"Read","input":{}}]}}\n{"type":"ass');
 assert.equal(cutOff.answered, false);
-assert.equal(judge('engage', cutOff, { timedOut: true }).pass, false);
-assert.equal(judge('workflow', cutOff, { timedOut: true }).pass, true);
-assert.equal(judge('workflow', cutOff).pass, false, 'a host that failed without a timeout');
-assert.equal(judge('workflow', readers.claude('')).pass, false, 'an empty transcript');
-assert.equal(judge('workflow', readers.codex('{"type":"turn.failed"}')).pass, false);
+assert.equal(judge('engage', cutOff).pass, false);
+assert.equal(judge('quiet', cutOff).pass, false);
+assert.equal(judge('quiet', readers.codex('{"type":"turn.failed"}')).pass, false);
+assert.throws(() => judge('workflow', cutOff), /unknown kind/);
 
 console.log(`trigger transcript reader: ${Object.keys(expected).length} samples ok`);

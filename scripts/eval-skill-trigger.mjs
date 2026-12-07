@@ -1,13 +1,14 @@
 #!/usr/bin/env node
 // Sends the fixed requests in tests/trigger/prompts.json to Claude Code and
 // Codex with the user's other skills on, and reads from each run's transcript
-// whether archdraw behaved as a side tool: it offers to draw after a structure
-// or flow question, stays quiet otherwise, and keeps off the canvas while the
-// user is inside another skill. It calls models, so it is not part of npm test.
+// whether archdraw behaved as a side tool: it offers to draw when the work
+// turns on structure or flow, stays quiet otherwise, and never draws unasked.
+// Which other skill the user is in makes no difference to the verdict. It
+// calls models, so it is not part of npm test.
 //
 //   npm run eval:trigger -- [--host claude|codex|both] [--runs 3] [--only id,id]
 //                           [--out dir] [--project dir] [--model opus]
-//                           [--concurrency 3] [--timeout-min 12] [--reread]
+//                           [--concurrency 3] [--timeout-min 20] [--reread]
 //
 // --reread judges the transcripts already in --out again and calls no model.
 //
@@ -15,8 +16,13 @@
 // off for the run. Codex runs with the user's own CODEX_HOME, so the installed
 // archdraw skill must equal this checkout's; the script stops when it does not.
 // Both hosts run read-only. A request passes when most of its runs pass.
+//
+// A request with several turns is one conversation: each turn after the first
+// resumes it. The host has to keep the conversation for that, so the script
+// deletes the record it left when the run ends.
 
 import { spawn, spawnSync } from 'node:child_process';
+import { randomUUID } from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -38,7 +44,7 @@ const only = option('only')?.split(',').filter(Boolean) ?? [];
 const project = fs.realpathSync(path.resolve(option('project') ?? root));
 const model = option('model') ?? 'opus';
 const concurrency = Number(option('concurrency') ?? 3);
-const timeoutMs = Number(option('timeout-min') ?? 12) * 60 * 1000;
+const timeoutMs = Number(option('timeout-min') ?? 20) * 60 * 1000;
 const reread = process.argv.includes('--reread');
 
 for (const host of hosts) {
@@ -87,16 +93,40 @@ const out = path.resolve(option('out') ?? fs.mkdtempSync(path.join(os.tmpdir(), 
 const CLAUDE_SETTINGS = JSON.stringify({ enabledPlugins: { 'excalidraw-architect@excalidraw-architect': false } });
 const CLAUDE_TOOLS = ['Read', 'Grep', 'Glob', 'LS', 'Skill', 'ToolSearch', 'Agent', 'Bash(git log:*)', 'Bash(ls:*)', 'Bash(cat:*)'].join(',');
 
+// keep: 'none' for a one-turn request, 'start' for the first turn of a
+// conversation, 'resume' for the later ones. id names the conversation.
 const commands = {
-  claude: prompt => ['claude', [
-    '-p', prompt, '--model', model, '--output-format', 'stream-json', '--verbose', '--no-session-persistence',
+  claude: (prompt, keep, id) => ['claude', [
+    '-p', prompt, '--model', model, '--output-format', 'stream-json', '--verbose',
+    ...{ none: ['--no-session-persistence'], start: ['--session-id', id], resume: ['--resume', id] }[keep],
     '--plugin-dir', path.join(root, 'plugin'), '--settings', CLAUDE_SETTINGS,
     '--permission-mode', 'dontAsk', '--allowedTools', CLAUDE_TOOLS, '--disallowedTools', 'Write,Edit,NotebookEdit'
   ]],
-  codex: prompt => ['codex', [
-    'exec', '--json', '--ephemeral', '--skip-git-repo-check', '-s', 'read-only', '-C', project, prompt
-  ]]
+  codex: (prompt, keep, id) => ['codex', keep === 'resume'
+    ? ['exec', 'resume', '--json', '--skip-git-repo-check', '-c', 'sandbox_mode="read-only"', id, prompt]
+    : ['exec', '--json', ...(keep === 'none' ? ['--ephemeral'] : []), '--skip-git-repo-check', '-s', 'read-only', '-C', project, prompt]]
 };
+
+// The id the host gave the conversation: Claude Code takes ours, Codex names
+// its own in the first event.
+const conversation = {
+  claude: (_text, ours) => ours,
+  codex: text => text.match(/"thread_id":"([^"]+)"/)?.[1] ?? null
+};
+
+function recordsOf(host, id) {
+  const [home, depth] = host === 'claude'
+    ? [path.join(os.homedir(), '.claude', 'projects'), 2]
+    : [path.join(process.env.CODEX_HOME ?? path.join(os.homedir(), '.codex'), 'sessions'), 4];
+  const found = spawnSync('find', [home, '-maxdepth', String(depth), '-name', `*${id}*`], { encoding: 'utf-8' });
+  return found.stdout.split('\n').filter(Boolean);
+}
+
+// A request is one message, one message per host, or the turns of one conversation.
+function turnsOf(request, host) {
+  const prompt = typeof request.prompt === 'string' || Array.isArray(request.prompt) ? request.prompt : request.prompt[host];
+  return [prompt].flat();
+}
 
 // Canvas sessions open for this project, or null when the list cannot be read.
 function projectSessions() {
@@ -120,32 +150,11 @@ for (const signal of ['SIGINT', 'SIGTERM']) {
   });
 }
 
-function runOnce({ host, request, run }) {
-  const dir = path.join(out, host, `${request.id}-${run}`);
-  fs.mkdirSync(dir, { recursive: true });
-  const prompt = typeof request.prompt === 'string' ? request.prompt : request.prompt[host];
-  const transcript = path.join(dir, 'transcript.jsonl');
+function runTurn(command, args, dir, turn) {
+  const transcript = path.join(dir, turn === 1 ? 'transcript.jsonl' : `transcript-${turn}.jsonl`);
+  const files = [fs.openSync(transcript, 'w'), fs.openSync(path.join(dir, turn === 1 ? 'stderr.txt' : `stderr-${turn}.txt`), 'w')];
   return new Promise(resolve => {
     let timedOut = false;
-    const finish = exit => {
-      const text = fs.existsSync(transcript) ? fs.readFileSync(transcript, 'utf-8') : '';
-      const seen = readers[host](text, prompt);
-      const verdict = judge(request.kind, seen, { timedOut });
-      const { answer, ...rest } = seen;
-      fs.writeFileSync(path.join(dir, 'answer.md'), answer + '\n');
-      const lastLine = answer.split('\n').map(line => line.trim()).filter(Boolean).pop() ?? '';
-      console.error(`${verdict.pass ? 'ok  ' : 'FAIL'} ${host} ${request.id} #${run}: ${verdict.why}`);
-      resolve({ host, id: request.id, kind: request.kind, run, exit, timedOut, ...rest, lastLine, ...verdict });
-    };
-    if (reread) {
-      const was = earlier.find(r => r.host === host && r.id === request.id && r.run === run);
-      timedOut = was?.timedOut ?? false;
-      return finish(was?.exit ?? null);
-    }
-
-    fs.writeFileSync(path.join(dir, 'prompt.txt'), prompt + '\n');
-    const [command, args] = commands[host](prompt);
-    const files = [fs.openSync(transcript, 'w'), fs.openSync(path.join(dir, 'stderr.txt'), 'w')];
     const child = spawn(command, args, { cwd: project, stdio: ['ignore', ...files] });
     running.add(child);
     const timers = [setTimeout(() => {
@@ -160,11 +169,52 @@ function runOnce({ host, request, run }) {
       timers.forEach(clearTimeout);
       running.delete(child);
       files.forEach(file => fs.closeSync(file));
-      finish(exit);
+      resolve({ exit, timedOut });
     };
     child.on('error', error => { console.error(`${command}: ${error.message}`); end(null); });
     child.on('close', end);
   });
+}
+
+// The verdict reads the last turn's answer. A canvas call or a skill loaded
+// in any turn counts.
+function observe(host, dir, turns) {
+  const seen = turns.map((prompt, i) => {
+    const file = path.join(dir, i === 0 ? 'transcript.jsonl' : `transcript-${i + 1}.jsonl`);
+    return readers[host](fs.existsSync(file) ? fs.readFileSync(file, 'utf-8') : '', prompt);
+  });
+  const last = seen.at(-1);
+  const skills = [...new Set(seen.flatMap(s => s.skills))];
+  return { ...last, skills, archdrawPicked: skills.some(isArchdraw), canvas: seen.flatMap(s => s.canvas) };
+}
+
+async function runOnce({ host, request, run }) {
+  const dir = path.join(out, host, `${request.id}-${run}`);
+  fs.mkdirSync(dir, { recursive: true });
+  const turns = turnsOf(request, host);
+  let exit = null;
+  let timedOut = false;
+  if (reread) {
+    const was = earlier.find(r => r.host === host && r.id === request.id && r.run === run);
+    [exit, timedOut] = [was?.exit ?? null, was?.timedOut ?? false];
+  } else {
+    fs.writeFileSync(path.join(dir, 'prompt.txt'), turns.join('\n---\n') + '\n');
+    let id = randomUUID();
+    for (const [i, prompt] of turns.entries()) {
+      const keep = turns.length === 1 ? 'none' : i === 0 ? 'start' : 'resume';
+      ({ exit, timedOut } = await runTurn(...commands[host](prompt, keep, id), dir, i + 1));
+      if (i === 0 && turns.length > 1) id = conversation[host](fs.readFileSync(path.join(dir, 'transcript.jsonl'), 'utf-8'), id);
+      if (exit !== 0 || timedOut || !id) break;
+    }
+    if (turns.length > 1 && id) recordsOf(host, id).forEach(file => fs.rmSync(file, { recursive: true, force: true }));
+  }
+  const seen = observe(host, dir, turns);
+  const verdict = judge(request.kind, seen);
+  const { answer, ...rest } = seen;
+  fs.writeFileSync(path.join(dir, 'answer.md'), answer + '\n');
+  const lastLine = answer.split('\n').map(line => line.trim()).filter(Boolean).pop() ?? '';
+  console.error(`${verdict.pass ? 'ok  ' : 'FAIL'} ${host} ${request.id} #${run}: ${verdict.why}`);
+  return { host, id: request.id, kind: request.kind, run, exit, timedOut, ...rest, lastLine, ...verdict };
 }
 
 async function pool(jobs, size) {

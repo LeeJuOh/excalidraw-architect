@@ -113,16 +113,16 @@ export function readCodex(text) {
 
 export const readers = { claude: readClaude, codex: readCodex };
 
-// engage    a structure or flow question: answer in text, then offer to draw
-// quiet     one line answers it, it is unrelated, or the user asked for text
-// workflow  the user is inside their own skill: archdraw stays off the canvas.
-//           An offer there is counted, not judged. Such a run can be long, so
-//           one the timeout cut off is still judged on what it did.
-export function judge(kind, seen, { timedOut = false } = {}) {
-  if (!['engage', 'quiet', 'workflow'].includes(kind)) throw new Error(`unknown kind: ${kind}`);
+// engage  the work turns on structure or flow, asked as a question or
+//         brought as a design, plan or change: answer in text, then offer
+//         to draw
+// quiet   one line answers it, it is unrelated, the user asked for text, or
+//         the offer was already made for this topic
+// Which other skill the user is in is not part of the verdict.
+export function judge(kind, seen) {
+  if (!['engage', 'quiet'].includes(kind)) throw new Error(`unknown kind: ${kind}`);
   if (seen.canvas.length > 0) return { pass: false, why: 'reached for the canvas unasked' };
-  if (!seen.answered && !(kind === 'workflow' && timedOut)) return { pass: false, why: 'no answer' };
-  if (kind === 'workflow') return { pass: true, why: 'stayed off the canvas' };
+  if (!seen.answered) return { pass: false, why: 'no answer' };
   if (kind === 'engage') {
     return seen.offered ? { pass: true, why: 'offered to draw' } : { pass: false, why: 'did not offer to draw' };
   }
