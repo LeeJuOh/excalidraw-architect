@@ -245,7 +245,7 @@ declare function decorationFor(body: PartBody): Pick<LineElement, 'x' | 'y' | 'w
 
 ## 09. 대안 비교와 피드백 왕복 문서
 
-- PR #18로 올렸다(12-06, 브랜치 `feat/skill-alternatives-feedback`, `origin/main` `71c7b6b`에서 땀). **사용자 리뷰 뒤에 머지한다.** 증거는 그 브랜치의 `evidence/09/README.md`다.
+- PR #18을 fast-forward로 머지했다(12-07, `origin/main` `81d7f47`, 사용자 승인 "머지하고"). 브랜치는 `feat/skill-alternatives-feedback`이고 `71c7b6b`에서 땄다. 증거는 `evidence/09/README.md`다.
 - [x] 먼저 머지될 PR. 08.
 - [x] 고칠 파일. 새 `plugin/skills/archdraw/references/alternatives.md`, 새 `references/feedback.md`, `SKILL.md`의 가리키는 줄, `scripts/check-skill-docs.mjs`(두 파일이 있고 `SKILL.md`가 가리키는지). 계획에 없던 파일 둘을 더 고쳤다. `scripts/check-pack-contents.mjs`(배포 꾸러미의 스킬 문서를 이름으로 나열한다), `docs/canvas-guide.md`(얻는 것과 잃는 것의 자리와 이름, 세 곳). 리뷰가 찾은 것 때문에 `references/canvas-ops.md`에도 두 문장을 더했다.
 - [x] 만드는 변경. 대안을 비교할 때와 사용자가 캔버스를 고쳤을 때 읽는 문서를 하나씩 더한다.
