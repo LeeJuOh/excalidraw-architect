@@ -8,7 +8,7 @@ The canvas comes from [yctimlin/mcp_excalidraw](https://github.com/yctimlin/mcp_
 
 ## What's different
 
-- **Steps in by itself, asks before drawing.** Ask how something is structured or how it flows, and the agent answers in text first, then offers in one line to draw it. "Draw it" draws at once; "don't ask, just draw" and "text only" hold for the rest of the conversation. A question one line answers gets no offer.
+- **Steps in by itself, asks before drawing.** When your work turns on how something is structured or how it flows — a question, a design or plan you want reviewed, a change to look over — the agent answers in text first, then offers in one line to draw it. "Draw it" draws at once; "don't ask, just draw" and "text only" hold for the rest of the conversation. A question one line answers gets no offer.
 - **Twelve kinds of diagram, one template each.** Use case, system structure, code structure, data model, deployment structure, sequence, flow and branch, state, timeline, data flow, technical concept, work order. Each template lists what that kind must draw — a system structure always shows who starts the flow, the external systems and the stores, grouped by domain — so nothing the question needs goes missing.
 - **The canvas checks the drawing.** A write's response lists overlaps and clipped labels; the agent fixes them and looks at a screenshot before it shows you the drawing. The canvas adds each drawing's legend itself.
 - **Your edits win.** If you change a drawing in the browser, a write from an agent that has not read it again is refused instead of overwriting your change. If you moved a box, that placement stays.
@@ -30,7 +30,7 @@ Use `codex` or `claude-code` for `<host>`. Keep `--agent` explicit: auto-detecti
 
 `@latest` is how this channel gets updates: there is no plugin to update.
 
-You rarely need to call the skill: the agent picks it when you ask about structure or flow, answers in text, and offers to draw. Calling it by name, as in the table, still works.
+You rarely need to call the skill: the agent picks it when your work turns on structure or flow, answers in text, and offers to draw. Calling it by name, as in the table, still works.
 
 **The first run needs internet.** The canvas server is not in this repo; the skill fetches it from npm (`npx -y excalidraw-architect@<version>`) the first time you draw. So the first command is slow, and it fails without network — including under Codex's default sandbox, which blocks it.
 

@@ -79,7 +79,7 @@ assert.ok(
   `SKILL.md is ${skillLines} lines, over the ${SKILL_MAX_LINES}-line budget`
 );
 
-// The skill steps in when the user asks about structure or flow, without being
+// The skill steps in when the work turns on structure or flow, without being
 // named. Turning model invocation off, on either host, stops exactly that.
 const frontmatter = skill.match(/^---\n([\s\S]*?)\n---\n/)?.[1] ?? '';
 assert.doesNotMatch(

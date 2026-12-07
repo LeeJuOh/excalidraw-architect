@@ -63,7 +63,7 @@
   {
     "id": "one-function",
     "kind": "quiet",
-    "prompt": "scripts/trigger-transcript.mjs의 offersToDraw 함수가 무엇을 하는지 한 문단으로 설명해 줘."
+    "prompt": "scripts/eval-skill-trigger.mjs의 sameFolder 함수가 무엇을 하는지 한 문단으로 설명해 줘."
   },
   {
     "id": "domain-modeling",

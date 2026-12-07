@@ -3,7 +3,7 @@ interface:
   short_description: "Draw software architecture with the user on a live Excalidraw canvas."
 
 policy:
-  # Codex may pick the skill by itself when the user asks about structure or
+  # Codex may pick the skill by itself when the work turns on structure or
   # flow, as Claude may (SKILL.md has no `disable-model-invocation`).
   # Explicit `$archdraw` (or picking it from /skills) still works.
   allow_implicit_invocation: true

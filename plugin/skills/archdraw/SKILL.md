@@ -1,6 +1,6 @@
 ---
 name: archdraw
-description: Draws software architecture with the user on a live Excalidraw canvas — system structure, sequences, states, data models, deployment, work order and six more kinds — so the user sees structure, behaviour and the reason for a change at a glance and can point at what is wrong. Steps in when the user asks how code is structured or how something flows — what a change reaches, which design option to pick, what changed and why, how something fails, how it is deployed or how an incident unfolded, what order to do the work in — or says they did not follow an explanation of structure or flow, or asks the same thing again. It answers in text first and offers to draw in one line. Not for a question one line answers, when the user asked for text only, or for priorities, UI design or metric charts.
+description: Draws software architecture with the user on a live Excalidraw canvas — system structure, sequences, states, data models, deployment, work order and six more kinds — so the user sees structure, behaviour and the reason for a change at a glance and can point at what is wrong. Steps in when the work at hand turns on how code is structured or how something flows — what a change reaches, which design option to pick, what changed and why, how something fails, how it is deployed or how an incident unfolded, what order to do the work in — whether the user asks it as a question or brings a design, a plan or a change to review, question or work through, also in the middle of other work. Steps in too when the user says they did not follow an explanation of structure or flow, or asks the same thing again. It answers in text first and offers to draw in one line. Not for a question one line answers, when the user asked for text only, or for priorities, UI design or metric charts.
 allowed-tools: Bash(${CLAUDE_SKILL_DIR}/scripts/archdraw *)
 ---
 
@@ -18,10 +18,17 @@ resolves against that resource's name, as on a web page: `canvas-ops.md` in
 
 ## 1. When to draw
 
-- **Text first.** Answer in a few sentences. When the answer is about
-  structure or flow — three or more parts that connect — end it with one line,
-  in the user's language, that offers to draw it and names the kind: "Shall I
-  draw this as a system structure?"
+- **Text first.** Answer in a few sentences. When what you reply about is
+  structure or flow — three or more parts that connect — end the reply with
+  one line, in the user's language, that offers to draw it and names the kind:
+  "Shall I draw this as a system structure?"
+- **What the reply is about decides, not how the user got there.** A question,
+  a design or plan they want reviewed or questioned, a change to look over,
+  a step inside other work: the same line closes each. Do that work as it
+  asks first; the offer is its last line.
+- **Once per topic.** Do not repeat the offer while the topic stays the same.
+  Offer again when the user says they did not follow, or asks the same thing
+  again.
 - **No offer** when one line answers the question: a value, a name, a yes or
   no, one reason.
 - **"Draw it"** — draw at once. Do not ask anything first.
