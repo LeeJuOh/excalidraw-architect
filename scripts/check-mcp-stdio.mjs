@@ -45,7 +45,7 @@ const SKILL_PROMPT = 'archdraw';
 // Codex reads the head of `instructions` as the core; these are the rules
 // that must survive that clip (issue 09).
 const INSTRUCTIONS_HEAD_CHARS = 512;
-const INSTRUCTIONS_HEAD_TERMS = ['startElementId', '200x60', '320', '180'];
+const INSTRUCTIONS_HEAD_TERMS = ['startElementId', '200x60', '440', '220'];
 
 function envelope(version = MODERN_VERSION) {
   return {

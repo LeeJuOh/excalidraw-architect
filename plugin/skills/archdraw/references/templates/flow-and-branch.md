@@ -32,11 +32,11 @@ one stage into drawings side by side.
 ```
 What happens to a payment request?
 
-● ─▶ [validate card] ─▶ <PG approves?> ─yes─▶ [mark paid] ─▶ ◎
+● ─▶ (validate card) ─▶ <PG approves?> ─yes─▶ (mark paid) ─▶ ◉
                              │ no
                              ▼
-                        <retries left?> ─yes, after 30 s─▶ (back to PG)
+                        <retries left?> ─yes, after 30 s─▶ back to <PG approves?>
                              │ no
                              ▼
-                        [cancel order] ─▶ ◎
+                        (cancel order) ─▶ ◉
 ```

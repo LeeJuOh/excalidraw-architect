@@ -16,11 +16,12 @@ Who calls whom, and in what order?
 ## Notation only this kind uses
 
 - Draw it as the **Sequence** entry under "Notation per diagram kind" in
-  `guide://canvas` says: which responses to draw, how a branch or a loop is
-  framed, and what the notes under the drawing hold.
+  `guide://canvas` says: how the three kinds of message look, which responses
+  to draw, and how a branch or a loop is framed.
 - When the user asks how it behaves, number the messages (guide, "Step
-  numbers"). The notes under a sequence hold only what the labels could not
-  say, such as where a transaction begins and ends.
+  numbers"). What explains one message goes on its label. The notes under a
+  sequence hold only what belongs to no single message, such as where a
+  transaction begins and ends.
 - Start at the entry point. When a change is under discussion, keep the
   existing steps from the entry point up to the one before the change.
 - Do not stop at the HTTP response: carry on through the asynchronous work
@@ -45,10 +46,12 @@ Customer      Order API       Payment API        PG          paid queue
    │────────────▶│ 2. charge      │               │               │
    │             │───────────────▶│ 3. approve    │               │
    │             │                │──────────────▶│               │
-   │             │                │◀── approved ──│               │
+   │             │                │ return · approved             │
+   │             │                │◁- - - - - - - │               │
    │             │                │ 4. publish                    │
    │             │                │ async · payment.paid          │
-   │             │                │- - - - - - - - - - - - - - - ▶│
-   │◀─ 201 ──────│                │               │               │
+   │             │                │──────────────────────────────>│
+   │ return · 201│                │               │               │
+   │◁- - - - - - │                │               │               │
 notes: 2 and the order write share one transaction.
 ```

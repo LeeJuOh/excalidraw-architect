@@ -121,6 +121,10 @@ drawing: drawn from the code, stated as none, or marked not confirmed the way
 template and `guide://canvas` differ on how something looks, follow
 `guide://canvas`.
 
+Words that assert — "only", "always", "never", "in one message", "after",
+"before" — go on a drawing only when you have read the code line that makes
+them true. Without that line, name the call and leave the claim out.
+
 ## 4. Drawing on the canvas
 
 Look at your tool list. Some hosts list MCP tools only after a tool search;

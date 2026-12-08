@@ -607,6 +607,21 @@ async function aContractNumberBeforeAsyncStillSaysAsync() {
   assert.deepEqual(entries(await all(), 'f'), ['async']);
 }
 
+// A sequence diagram's response is dashed and says `return`; the word is the
+// legend, so the drawing gets no "see label" row for it.
+async function aDashedReturnHasNoEntry() {
+  await mcp.callOk('batch_create_elements', {
+    elements: [
+      frame('f', 0),
+      { id: 'ret', type: 'arrow', x: 480, y: 120, points: [[0, 0], [-440, 0]], frameId: 'f', strokeColor: '#1e1e1e', strokeStyle: 'dashed', text: '4. 승인 결과\nreturn · approved' },
+      { id: 'numbered', type: 'arrow', x: 480, y: 200, points: [[0, 0], [-440, 0]], frameId: 'f', strokeColor: '#1e1e1e', strokeStyle: 'dashed', text: '6. 결제 성공\n① return · 200 paymentId' }
+    ]
+  });
+  assert.deepEqual(legend(await all(), 'f'), [], 'a dashed arrow that says return has no entry');
+  await mcp.callOk('create_element', { id: 'impl', type: 'arrow', x: 40, y: 280, points: [[0, 0], [440, 0]], frameId: 'f', strokeColor: '#1e1e1e', strokeStyle: 'dashed', text: 'implements' });
+  assert.deepEqual(entries(await all(), 'f'), ['dashed'], 'another dashed line beside it still gets its row');
+}
+
 // A label of spaces only is no label.
 async function aDashedArrowLabelledWithSpacesHasNoEntry() {
   await mcp.callOk('batch_create_elements', {
@@ -867,6 +882,7 @@ const cases = [
   ['duplicate, restore and import keep one legend per drawing', copiesRestoresAndImportsKeepOneLegendPerDrawing],
   ['a contract number before async still says async', aContractNumberBeforeAsyncStillSaysAsync],
   ['a dashed arrow labelled with spaces has no entry', aDashedArrowLabelledWithSpacesHasNoEntry],
+  ['a dashed return has no entry', aDashedReturnHasNoEntry],
   ['a copy through a file keeps a wrapped mark', aCopyThroughAFileKeepsAWrappedMark],
   ['a narrow drawing synced unchanged changes nothing', aNarrowDrawingSyncedUnchangedChangesNothing],
   ['planning again on its own result plans nothing', planningAgainOnItsOwnResultPlansNothing],

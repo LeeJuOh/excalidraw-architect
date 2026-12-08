@@ -48,6 +48,8 @@ const removed = ends('REMOVED');
 // A contract number (`①` to `⑳`) starts the contract line: `① async · payment.paid`.
 const contract = (part: string | undefined): string | undefined => part?.replace(/^[①-⑳]\s*/, '');
 const saysAsync = (lines: readonly string[]): boolean => lines.some(line => contract(parts(line)[0]) === 'async');
+// A sequence diagram's response: `return · 200 paymentId`. The word says it, so it gets no entry.
+const saysReturn = (lines: readonly string[]): boolean => lines.some(line => contract(parts(line)[0]) === 'return');
 // Spaces only are no label.
 const hasWords = (lines: readonly string[]): boolean => lines.some(line => line !== '');
 const lineStarts = (prefix: string) => (lines: readonly string[]): boolean => lines.some(line => line.startsWith(prefix));
@@ -70,9 +72,10 @@ const MARKS: readonly Mark[] = [
   // A removed line is dashed for being removed.
   { kind: 'async', words: 'async', on: ['line'], dashed: true, hint: 'async',
     finds: lines => saysAsync(lines) && !removed(lines), sample: { shape: 'line', strokeStyle: 'dashed' } },
-  // "| A line the diagram kind's standard draws dashed | dashed | the label says what it is (`implements`, `batch`, `no FK`) |"
+  // "| A line the diagram kind's standard draws dashed | dashed | the label says what it is (`implements`, `batch`, `no FK`, `return`) |"
+  // "`async`, `return` and the frame words get no legend entry."
   { kind: 'dashed', words: 'see label', on: ['line'], dashed: true,
-    finds: lines => hasWords(lines) && !saysAsync(lines) && !removed(lines), sample: { shape: 'line', strokeStyle: 'dashed' } },
+    finds: lines => hasWords(lines) && !saysAsync(lines) && !saysReturn(lines) && !removed(lines), sample: { shape: 'line', strokeStyle: 'dashed' } },
   // "| `unknown: <what>` | A relationship you could not confirm in code | last line of that arrow's label |"
   { kind: 'unknown', words: 'not confirmed', on: ANY, hint: 'unknown:', finds: lineStarts('unknown:'),
     sample: { shape: 'text', text: 'unknown:' } },
@@ -82,8 +85,9 @@ const MARKS: readonly Mark[] = [
   // "| `no test: <what>` | ... | last line of the label of the transition or branch with no test |"
   { kind: 'no-test', words: 'untested', on: ANY, hint: 'no test:', finds: lineStarts('no test:'),
     sample: { shape: 'text', text: 'no test:' } },
-  // "A badge is a 96x30 box with the badge as its 14px label, `AGENT · A`." The badge list beside the
-  // drawing repeats the badge in free text, so only a box's label counts.
+  // "A badge is a 72x30 box with the badge as its 14px label, the word alone (`RISK`)." The reason lines under
+  // the drawing repeat the badge word in free text, so only a box's label counts. A drawing made before
+  // the letters were dropped still says `AGENT · A`.
   { kind: 'agent', words: 'agent decided', on: ['shape'], hint: 'AGENT', finds: badge('AGENT'),
     sample: { shape: 'box', strokeColor: '#7048e8', backgroundColor: '#e5dbff' } },
   // "| `RISK` | Costly if wrong or hard to undo; the user should check the code | `#e67700` | `#fff3bf` |"

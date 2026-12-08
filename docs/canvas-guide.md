@@ -13,7 +13,7 @@ Essentials is repeated below.
 Bind every arrow between two shapes — pass `startElementId` / `endElementId`
 and let the server route it. Never compute arrow coordinates by hand. Boxes are 200x60. When you
 draw a new diagram on empty canvas, give each node a (column, row) cell and
-place it with `x = column * 320 + 40`, `y = row * 180 + 160`, measured from that
+place it with `x = column * 440 + 40`, `y = row * 220 + 160`, measured from that
 diagram's own top-left origin — one node per cell, one flow direction per
 diagram. The rows above the first cell hold a title (`x = 40`, `y = 40`) and,
 under it, a one-sentence gist that states the point of the diagram. Set
@@ -28,13 +28,14 @@ tidy it up. When you add to a diagram that already exists, drop the formula and
 put the new element beside its neighbour at the same gaps; the user may have
 moved things, and their placement wins.
 
-A box or an arrow carries its words in its own label, in two lines: what it is
-or does, then its kind and technology or its contract —
+A box or an arrow carries its words in its own label: what it is or does,
+then its kind and technology or its contract —
 `"주문 알림\nservice · order-api"`, `"결제 요청\nPOST /payments"`. A separate
 text element stays behind when the user moves the box.
 
 Color marks change status and badges, nothing else. Dashed means asynchronous:
-the sender does not wait for a reply, and the label says `async`. A
+the sender does not wait for a reply, and the label says `async`. A sequence
+diagram follows UML instead. A
 relationship you could not confirm in code stays solid, and its label gets the
 line `unknown: <what>`. The canvas adds each diagram's legend itself; never
 draw one.
@@ -58,10 +59,9 @@ A diagram reads from top to bottom:
    drawn from (`2026-12-04 · 3f1f574`), then `example: <situation>` or
    `proposed` when either applies, joined by ` · `.
 3. The diagram itself.
-4. To its right, the list of badge reasons.
-5. Below it, the gain and loss lines of an alternative first, then the step
-   notes, then the contract cards.
-6. At the bottom, under a thin line, the legend.
+4. Below it, the gain and loss lines of an alternative first, then the badge
+   reasons, then the notes, then the contract cards.
+5. At the bottom, under a thin line, the legend.
 
 A box keeps its size whatever the label says. Do not size a box to its name —
 variable widths force a per-column width pass and that is exactly the
@@ -80,16 +80,18 @@ under the limit.
 
 Everything that has to stay with a box or an arrow goes in that element's
 label. A label is one text element, so its lines share one font and one color.
-Free text is for what belongs to no single element: the title, the gist, the
-info line, the badge list, the gain and loss lines, the step notes, the
-legend, and the inside of a card.
+Free text is for what belongs to no single element — the title, the gist, the
+info line, the gain and loss lines, the notes, the legend, the inside of a
+card — and for the badge reasons.
 
 - **Box.** Line 1 is a display name that says what the thing does. Line 2 is
   `kind · technology or code name`: `DB · PostgreSQL`, `queue · Kafka`,
   `service · order-api`, or just `external`. Outside a box, a code name goes
   in parentheses after the display name: `주문 알림 (OrderEventPublisher)`.
 - **Arrow.** Line 1 says what the call does (`결제 요청`). Line 2 is the
-  contract name (`POST /payments`, `async · payment.paid`).
+  contract name (`POST /payments`, `async · payment.paid`). What explains
+  that one step is line 3, one short line (`멱등 키로 한 번만`), and only
+  what the reader needs to judge that arrow. It does not go in the notes.
 - A change mark is the last word of line 1: `결제 승인 NEW`.
 - A step number starts line 1 (`1. 결제 요청`) and a contract number starts
   line 2 (`① POST /payments`).
@@ -116,13 +118,14 @@ A box's kind shows in its shape and its second line, never in its color.
 
 | Kind | Shape |
 |---|---|
-| Person | ellipse |
+| Person | ellipse, 200x80 with its `y` 10 less than the boxes in its row |
 | Our service, scheduler, job | box (`scheduler · cron` for something that starts a flow on a timer) |
 | External system | box filled `#e9ecef` |
 | Store | cylinder part |
 | Queue, topic | queue part: a box with three bars at its right end |
 
-An ellipse means a person in every kind of diagram.
+An ellipse means a person in every kind of diagram but one: in a use case
+diagram an ellipse is a job and a person is a stick figure.
 
 A part is one element. Its id takes the label, the arrows, every update and
 the delete, and its stroke and fill are given on it as on a box. The server
@@ -144,8 +147,8 @@ line (`strokeWidth: 2`), not a color.
 | External system fill | `#e9ecef` |
 | Group fill / border | `#f1f3f5` / `#ced4da` |
 | Group name | `#868e96` |
-| Info line, notes, badge list, legend text | `#495057` |
-| Response line (sequence), lifeline, thin rules | `#868e96`, `#adb5bd`, `#dee2e6` |
+| Info line, notes, legend text | `#495057` |
+| Lifeline (sequence), thin rules | `#adb5bd`, `#dee2e6` |
 
 The changes and the badges below are the only other colors. When the user asks
 for a color, choose one that is none of them. If the request clashes with their
@@ -183,16 +186,20 @@ A badge points the reader at something they must judge.
 | `RISK` | Costly if wrong or hard to undo; the user should check the code | `#e67700` | `#fff3bf` |
 | `DEFECT` | A defect you found while reading the code | `#c2255c` | `#ffdeeb` |
 
-- A badge is a 96x30 box with the badge as its 14px label, `AGENT · A`. The
-  letters run across the diagram (A, B, C), whatever the kind.
+- A badge is a 72x30 box with the badge as its 14px label, the word alone
+  (`RISK`).
 - It sits on the top-right corner of the element it marks, with its bottom
-  edge on the element's top edge, and shares a `groupIds` entry with that
-  element so a drag moves both.
-- At most three badges on the diagram. The list to the right gives each badge
-  one line of reason, a fact the code shows. Badges past three go under a
-  heading "others" in the list, with their kind and where they are. A decision
-  of yours with no element in the diagram goes last, under "not in the
-  diagram", with `AGENT`.
+  edge on the element's top edge and its right edge on the element's right
+  edge, and shares a `groupIds` entry with that element so a drag moves both.
+- Each badge gets one line of reason under the diagram, 14px, in the badge's
+  stroke color: the badge word, the display name of the element it marks, a
+  colon, then a fact the code shows (`RISK  환불 처리: 환불은 되돌릴 수 없다`).
+  Never write the reason next to the badge: it covers the labels of the
+  arrows that arrive there.
+- At most three badges on the diagram. Badges past three go under the reason
+  lines, under a heading "others", with their kind and where they are. A
+  decision of yours with no element in the diagram goes last, under "not in
+  the diagram", with `AGENT`.
 - `RISK` always applies to schemas and migrations, external interfaces,
   authentication, stored state, actions that cannot be undone, and payment
   and release paths; add others when you judge them risky.
@@ -202,8 +209,11 @@ A badge points the reader at something they must judge.
 
 - Each kind of diagram gives its arrows one meaning (the table under Notation
   per diagram kind). The legend says it in one line.
-- An arrow between two boxes needs at least 80px of run, 120px when it carries
-  a label. The cell formula already allows for this.
+- An arrow between two boxes needs at least 80px of run. When it carries a
+  label, its line has to show on both sides of the label, arrowhead included.
+  The cell formula leaves 240px across and 160px down for this. The canvas
+  reports an arrow whose label hides its line; move its boxes apart or
+  shorten the label.
 
 ### Line notation
 
@@ -211,11 +221,12 @@ A badge points the reader at something they must judge.
 |---|---|---|
 | The sender waits for the reply | solid | what it does, then the contract |
 | The sender does not wait (asynchronous) — to and from a queue too | dashed | what it does, then `async · <contract>` |
-| A line the diagram kind's standard draws dashed | dashed | the label says what it is (`implements`, `batch`, `no FK`) |
+| A line the diagram kind's standard draws dashed | dashed | the label says what it is (`implements`, `batch`, `no FK`, `return`) |
 | Not confirmed in code | solid | its usual label, then `unknown: <what>` |
 
 - Pick the line for each arrow by one question: does the sender wait for the
-  reply?
+  reply? A sequence diagram is the exception: its messages are UML's three
+  arrows (its entry under Notation per diagram kind).
 - Every dashed arrow carries a label.
 - Never use a dashed line for a guess. A plan's line that is not in the code
   yet stays solid and takes its change mark.
@@ -270,8 +281,10 @@ a domain, a layer, a zone, a system boundary, a lane.
 
 ## Step numbers
 
-When the user asks how something behaves, number the arrows (`1. 결제 요청`)
-and write one line per step, in order, under the diagram. A diagram that only
+When the user asks how something behaves, number the arrows (`1. 결제 요청`).
+What explains one step goes on that arrow's label, as its third line. The
+notes under the diagram hold only what belongs to no single arrow, such as
+where a transaction begins and ends, one line each. A diagram that only
 answers what the structure is has no step numbers. A step number is `1.`; a
 contract number is `①`.
 
@@ -300,24 +313,44 @@ the same place.
 | Concept | depends on the concept |
 | Work order | the earlier job must finish before the later one starts |
 
-- **Sequence.** Requests are black solid, responses `#868e96` solid,
-  asynchronous messages black dashed with `async`. Draw only three responses:
-  the last one back to the starter, one that causes a failure or a branch, and
-  one that returns a value a later step uses. Lifelines are thin `#adb5bd`
-  solid lines; nothing binds to a line, so messages are unbound horizontal
-  arrows between lifelines. A branch or a loop is a frame with its condition in words
-  (`condition: the payment provider approves`) — never `alt`, `opt` or `loop`.
-  No activation bars. The notes under the diagram hold only what the labels
-  could not say, such as transaction boundaries.
-- **State.** A state is a rounded box whose second line is the stored value
-  (`status = 'PAID'`). The start is a filled dot; a state with no way out has a
-  double border. A transition that can happen from any state is one line under
+- **Sequence.** UML notation, all in black. A call the sender waits on is a
+  solid line with a filled arrowhead (`endArrowhead: "triangle"`) and no kind
+  word. An asynchronous message is a solid line with an open arrowhead and
+  `async` before its contract (`async · payment.paid`). A response is a dashed
+  line with an open arrowhead and `return` before what comes back
+  (`return · 200 paymentId`). Draw only three responses: the last one back to
+  the starter, one that causes a failure or a branch, and one that returns a
+  value a later step uses. Lifelines are thin `#adb5bd` solid lines; nothing
+  binds to a line, so messages are unbound horizontal arrows between
+  lifelines. A branch or a loop is an unfilled frame with `opt`, `alt` or
+  `loop` and the condition in brackets, 14px, inside its top-left corner
+  (`opt [결제가 실패하면]`, `loop [최대 3회, 2초 간격]`). Each later section
+  of an `alt` starts under a dashed divider with its own condition
+  (`[아니면]`). Draw the frame as a closed `line` of five points, never a
+  rectangle: the canvas would report every message inside a rectangle. No
+  activation bars. `async`, `return` and the frame words get no legend entry.
+- **State.** UML notation. A state is a rounded box
+  (`roundness: { "type": 3 }`) whose second line is the stored value
+  (`status = 'PAID'`). The start is a filled 20px dot. The end is a filled dot
+  in a ring: a 24px circle with a 12px filled circle centred in it, the two in
+  one group, and arrows bind to the ring. A state with no way out has an arrow
+  to an end. A transition that can happen from any state is one line under
   the diagram.
-- **Flow and branch.** A step is a box, a branch a diamond with a condition on
-  each outgoing arrow, at most three. The start is a filled dot, an end a
-  ringed dot. Two or more actors get lanes.
-- **Use case.** A job the system does for someone is a rounded box named with
-  a verb. No `include` or `extend`.
+- **Flow and branch.** UML activity notation. A step is a rounded box. A
+  branch is a diamond, 200x100 with its `y` 20 less than the boxes in its row
+  and a one-line question, with a condition on each outgoing arrow, at most
+  three. The start and the ends are drawn as in a state diagram. Two or more
+  actors get lanes.
+- **Use case.** UML notation. A job the system does for someone is an
+  ellipse, 240x80, named with a verb. A person is a stick figure with the
+  name under it; an external system or a scheduler that starts a job stays a
+  box. No `include` or `extend`. A stick figure is one group built on a
+  100x124 rectangle with a transparent stroke, and arrows bind to that
+  rectangle, never to the head or the name. Measured from the rectangle's
+  top-left corner: the head is a 24px circle at (38, 4); the body is a line
+  from (50, 28) to (50, 64); the arms a line from (32, 40) to (68, 40); the
+  legs two lines from (50, 64) to (36, 88) and to (64, 88); the name is the
+  label of a 100x34 rectangle with a transparent stroke at (0, 90).
 - **Code structure.** The outer layer sits on top, so normal dependencies point
   down. The label word and the arrowhead tell the relationships apart: calls
   (solid, `arrow`), implements (dashed, `triangle_outline`), extends (solid,
@@ -356,5 +389,5 @@ the same place.
 ## Drawing order
 
 Groups go before the shapes they hold. The standalone annotations are the
-title, the gist, the info line, the badge list, the gain and loss lines, the
-step notes, the cards and the legend.
+title, the gist, the info line, the gain and loss lines, the badge reasons,
+the notes, the cards and the legend.

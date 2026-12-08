@@ -15,8 +15,9 @@ Who uses this system, and for what?
 ## Notation only this kind uses
 
 - Draw it as the **Use case** entry under "Notation per diagram kind" in
-  `guide://canvas` says. A job is named with a verb phrase, by what the
-  system does for the actor.
+  `guide://canvas` says: the shape of a job, and how a person differs from
+  an actor that is a system or a scheduler. A job is named with a verb
+  phrase, by what the system does for the actor.
 - An arrow goes from the actor who starts a job to the job.
 - No include or extend relationships: a shared step is not a job of its own.
 
@@ -30,11 +31,11 @@ drawings side by side.
 ```
 Who uses the shop?
 
-           ┌ shop ─────────────────────┐
-(Customer)─┼─▶ ( place an order )      │
-           │   ( track a delivery ) ◀──┼─(Customer)
-(Seller) ──┼─▶ ( list a product )      │
-[cron] ────┼─▶ ( cancel unpaid orders )│
-           └───────────────────────────┘
+               ┌ shop ─────────────────────┐
+웃 Customer ───┼─▶ ( place an order )      │
+     └─────────┼─▶ ( track a delivery )    │
+웃 Seller ─────┼─▶ ( list a product )      │
+[cron] ────────┼─▶ ( cancel unpaid orders )│
+               └───────────────────────────┘
 left out: returns, seller payouts
 ```
