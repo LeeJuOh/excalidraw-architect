@@ -20,6 +20,7 @@ export type LayoutProblem =
   | { kind: 'outside_frame'; id: string; frameId: string }
   | { kind: 'text_overlap'; textId: string; otherId: string }
   | { kind: 'arrow_label_overlap'; arrowId: string; otherId: string }
+  | { kind: 'arrow_label_hides_line'; arrowId: string }
   | { kind: 'arrow_through_shape'; arrowId: string; shapeId: string }
   | { kind: 'arrow_through_text'; arrowId: string; textId: string }
   | { kind: 'arrow_unchecked'; arrowId: string };
@@ -454,6 +455,25 @@ function lengthInside(line: Point[], s: Box, outline: Outline): number {
   return length;
 }
 
+// Length of the path before it first enters a box and after it last leaves
+// it, or null when the path misses the box.
+function lengthsOutside(line: Point[], box: Box): [number, number] | null {
+  let walked = 0;
+  let enter: number | null = null;
+  let leave = 0;
+  for (let i = 0; i < line.length - 1; i++) {
+    const a = line[i]!, b = line[i + 1]!;
+    const length = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    const r = clipSegment(a, b, box, 'rect');
+    if (r) {
+      enter ??= walked + r[0] * length;
+      leave = walked + r[1] * length;
+    }
+    walked += length;
+  }
+  return enter === null ? null : [enter, walked - leave];
+}
+
 function pointNear(p: Point, s: Box, outline: Outline, pad: number): boolean {
   const g = grow(s, pad);
   const rx = g.w / 2, ry = g.h / 2;
@@ -604,6 +624,31 @@ const arrowLabelOverlaps: Check = model => {
   return out;
 };
 
+// The tab clears the label's text box and 5 px around it from the line
+// (BOUND_TEXT_PADDING, @excalidraw/excalidraw 0.18.1
+// dist/dev/chunk-4FTI6OG3.js:8827).
+const LABEL_MASK_PAD = 5;
+
+// Line that must show on each side of an arrow label. Excalidraw 0.18.1 draws
+// an `arrow` head as two 25 px strokes at 20 degrees to the line
+// (getArrowheadSize and getArrowheadAngle, chunk-4FTI6OG3.js:10294-10318), so
+// the head covers 25 cos 20 = 23.5 px of the line, and it never lets the head
+// take more than half of its segment (getArrowheadPoints, :10355). The end
+// side shows the head and half a head of shaft; the start side, which can
+// carry a head too, needs the same. About 35 px. A whole head of shaft
+// (47 px) reported arrows that read well in a tab: the cell formula's 224 px
+// arrow under a 136 px label.
+const MIN_VISIBLE_LINE = 1.5 * 25 * Math.cos((20 * Math.PI) / 180);
+
+const arrowLabelsHidingLines: Check = ({ arrows }) =>
+  arrows
+    .filter(a => {
+      if (!a.label || !a.line) return false;
+      const outside = lengthsOutside(a.line, grow(a.label, LABEL_MASK_PAD));
+      return !!outside && Math.min(...outside) < MIN_VISIBLE_LINE;
+    })
+    .map(a => ({ kind: 'arrow_label_hides_line', arrowId: a.id }));
+
 const uncheckedArrows: Check = ({ arrows }) =>
   arrows.filter(a => !a.line).map(a => ({ kind: 'arrow_unchecked', arrowId: a.id }));
 
@@ -613,6 +658,7 @@ const CHECKS: Check[] = [
   outsideFrame,
   textOverlaps,
   arrowLabelOverlaps,
+  arrowLabelsHidingLines,
   arrowsThroughShapes,
   arrowsThroughText,
   uncheckedArrows
@@ -620,7 +666,7 @@ const CHECKS: Check[] = [
 
 const KIND_ORDER: LayoutProblem['kind'][] = [
   'overlap', 'label_overflow', 'outside_frame', 'text_overlap',
-  'arrow_label_overlap', 'arrow_through_shape', 'arrow_through_text', 'arrow_unchecked'
+  'arrow_label_overlap', 'arrow_label_hides_line', 'arrow_through_shape', 'arrow_through_text', 'arrow_unchecked'
 ];
 
 export function layoutProblemIds(p: LayoutProblem): string[] {
@@ -630,6 +676,7 @@ export function layoutProblemIds(p: LayoutProblem): string[] {
     case 'outside_frame': return [p.id, p.frameId];
     case 'text_overlap': return [p.textId, p.otherId];
     case 'arrow_label_overlap': return [p.arrowId, p.otherId];
+    case 'arrow_label_hides_line': return [p.arrowId];
     case 'arrow_through_shape': return [p.arrowId, p.shapeId];
     case 'arrow_through_text': return [p.arrowId, p.textId];
     case 'arrow_unchecked': return [p.arrowId];
@@ -828,6 +875,7 @@ function describeProblem(p: LayoutProblem): string {
     case 'outside_frame': return `- ${p.id} sticks out of frame ${p.frameId}; the canvas cuts it off at the frame border`;
     case 'text_overlap': return `- the text of ${p.textId} overlaps ${p.otherId}`;
     case 'arrow_label_overlap': return `- the label of arrow ${p.arrowId} overlaps ${p.otherId}`;
+    case 'arrow_label_hides_line': return `- the label of arrow ${p.arrowId} hides most of its line, so the arrow barely shows: move the boxes it joins apart to lengthen it, or shorten the label`;
     case 'arrow_through_shape': return `- arrow ${p.arrowId} passes through ${p.shapeId}`;
     case 'arrow_through_text': return `- arrow ${p.arrowId} crosses the text of ${p.textId}`;
     case 'arrow_unchecked': return `- arrow ${p.arrowId} was not checked: the canvas reroutes an unbound elbow arrow, so its path is unknown here`;

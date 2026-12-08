@@ -11,6 +11,10 @@
 // Checks: a = a bound arrow label overlaps a shape or another text.
 //         b = an arrow passes through a shape that is neither its start nor its end.
 //         b2 = an arrow line crosses a text (free text, box label, another arrow's label).
+//         d = an arrow label hides so much of its line that too little shows on one side.
+//             Added 12-09: A1 also expects d (its label is wider than its arrow), and the D
+//             cases take their answers from the user's verdict on the two cell spacings.
+//             Neither was checked in a tab.
 // Decided up front: an arrow that crosses a boundary box holding neither of its ends, without
 // touching anything inside it, is NOT a problem (a region border is a line crossing, like two
 // arrows crossing). A b2 hit on the label of a box that b already reports is redundant, not false.
@@ -25,7 +29,7 @@ const cases = [];
 const add = (id, expect, note, els) => cases.push({ id, expect, note, els });
 
 // ---- a: bound arrow label overlaps a shape or text ----
-add('A1', ['a'], 'short arrow (gap 130): 2-line label spills onto both end boxes', [
+add('A1', ['a', 'd'], 'short arrow (gap 130): 2-line label spills onto both end boxes', [
   box('a1s', 0, 0, { text: 'Order' }), box('a1e', 330, 0, { text: 'Payment' }),
   bound('a1r', 'a1s', 'a1e', { text: 'POST /v1/payments/authorize' })]);
 add('A2', ['a'], 'label top runs ~5px into a box above the line; the line itself clears the box', [
@@ -148,6 +152,17 @@ add('C8', ['b2'], 'mono contract text runs ~10px over a vertical arrow (real wid
 add('C9', [], 'near miss: mono contract text ends ~6px before a vertical arrow (repo estimate crosses)', [
   free('c9v', 400, -60, [[0, 0], [0, 160]]),
   mono('c9t', 400 - 208 - 6, 20, 'POST /v1/payments/authorize')]);
+
+// ---- d: the label hides the arrow's line ----
+add('D1', ['d'], 'old cell spacing, gap 120: a 2-line label leaves a few px of line on each side', [
+  box('d1s', 40, 0, { text: 'Client' }), box('d1e', 360, 0, { text: 'Refund API' }),
+  bound('d1r', 'd1s', 'd1e', { text: '1. 환불 요청\nPOST /refunds' })]);
+add('D2', [], 'new cell spacing, gap 240: the same label leaves the line on both sides', [
+  box('d2s', 40, 0, { text: 'Client' }), box('d2e', 480, 0, { text: 'Refund API' }),
+  bound('d2r', 'd2s', 'd2e', { text: '1. 환불 요청\nPOST /refunds' })]);
+add('D3', [], 'new cell spacing, one column, gap 160: a 2-line label on a vertical arrow', [
+  box('d3s', 40, -100, { text: 'Admin' }), box('d3e', 40, 120, { text: 'Refund API' }),
+  bound('d3r', 'd3s', 'd3e', { text: '수동 환불\nPOST /admin/refunds' })]);
 
 // B12: put a 16x16 box on the curve where it is farthest from the straight polyline.
 {

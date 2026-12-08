@@ -73,7 +73,7 @@ const frame = (id, x, y, width, height) => ({ id, type: 'frame', name: id, x, y,
 
 const KIND = {
   overlap: 'overlap', label: 'label_overflow', frame: 'outside_frame', text: 'text_overlap',
-  a: 'arrow_label_overlap', b: 'arrow_through_shape', b2: 'arrow_through_text'
+  a: 'arrow_label_overlap', b: 'arrow_through_shape', b2: 'arrow_through_text', d: 'arrow_label_hides_line'
 };
 
 // Per case: must-find kinds found or missed, and kinds found that the case
@@ -140,8 +140,8 @@ async function arrowFixtureMeetsTheBar() {
   assert.equal(created.status, 200, JSON.stringify(created.json).slice(0, 300));
   arrowStore = await all();
   const s = score(arrowFixture.fixtureCases, findLayoutProblems(arrowStore));
-  report('34-case arrow fixture', s);
-  assert.equal(s.found.length, 13, `must find 13 of 14: missed ${[...s.missed, ...s.unchecked].join(', ')}`);
+  report('37-case arrow fixture', s);
+  assert.equal(s.found.length, 15, `must find 15 of 16: missed ${[...s.missed, ...s.unchecked].join(', ')}`);
   assert.deepEqual(s.missed, [], 'the one not found is reported as arrow_unchecked');
   assert.equal(s.unchecked.length, 1);
   assert.deepEqual(s.falseFinds, [], 'no false finding');
@@ -209,7 +209,7 @@ const badgeOn = (target, id, text, extra = {}) => ({
 });
 
 async function aBadgeAsTheGuideSaysReportsNothing() {
-  const words = ['AGENT · A', 'RISK · B', 'DEFECT · C'];
+  const words = ['AGENT', 'RISK', 'DEFECT'];
   const grouped = words.map((_, i) => box(`g${i}`, 40 + i * 320, 100, { text: 'Order API', groupIds: [`gg${i}`] }));
   const res = await create([
     ...grouped,
@@ -336,6 +336,13 @@ function randomScene(seed) {
     }
     els.push(arrow);
   }
+  // Degenerate arrows, drawn last so the scene above stays as it was.
+  const x = 2000 + Math.round(rnd() * 700), y = Math.round(rnd() * 650);
+  els.push(
+    { id: 'z0', type: 'arrow', x, y, points: [[0, 0], [0, 0]], label: { text: pick(LABELS), fontSize: 14 } },
+    { id: 'z1', type: 'arrow', x, y, points: [[0, 0]], label: { text: pick(LABELS), fontSize: 14 } },
+    { id: 'z2', type: 'arrow', x, y, points: [[0, 0], [60, 0]], label: { text: '   ', fontSize: 14 } }
+  );
   return els;
 }
 
@@ -375,12 +382,59 @@ async function oneWriteMatchesTheFullCheck() {
 }
 
 // A long arrow label wraps into many lines and reaches a box far above the
-// arrow; a write to the box still finds it.
+// arrow; a write to the box still finds it. The 148 px label leaves 21 px of
+// the 200 px line on each side, less than the arrowhead.
 function writeReachesAWrappedArrowLabel() {
   const text = LABELS[5].repeat(2);
   const elements = [box('a', 0, 200), { id: 'r', type: 'arrow', x: 0, y: 300, points: [[0, 0], [200, 0]], label: { text, fontSize: 14 } }];
-  assert.deepEqual(findLayoutProblems(elements), [{ kind: 'arrow_label_overlap', arrowId: 'r', otherId: 'a' }]);
+  assert.deepEqual(findLayoutProblems(elements), [
+    { kind: 'arrow_label_overlap', arrowId: 'r', otherId: 'a' },
+    { kind: 'arrow_label_hides_line', arrowId: 'r' }
+  ]);
   assertScopeMatchesFullCheck(elements, [['a'], ['r']], 'wrapped arrow label');
+}
+
+// The cell spacing the guide gave before (320 x 180) leaves a two-line label
+// a few px of line on each side; the new spacing (440 x 220) leaves room.
+async function aLabelThatHidesItsArrowIsReported() {
+  const label = '1. 환불 요청\nPOST /refunds';
+  const arrow = (id, start, end, text) => ({ id, type: 'arrow', x: 0, y: 0, startElementId: start, endElementId: end, text });
+  const old = await create([box('a', 40, 160), box('b', 360, 160), arrow('r', 'a', 'b', label)]);
+  assert.equal(old.status, 200, JSON.stringify(old.json));
+  assert.deepEqual(old.json.layoutProblems, [{ kind: 'arrow_label_hides_line', arrowId: 'r' }]);
+
+  const apart = await update('b', { x: 480 });
+  assert.deepEqual(apart.json.layoutProblems, [], 'moving the box 240 px away lengthens the arrow the server reroutes');
+  const back = await update('b', { x: 360 });
+  assert.deepEqual(back.json.layoutProblems, [{ kind: 'arrow_label_hides_line', arrowId: 'r' }], 'the rerouted arrow counts as written');
+
+  const wide = await create([box('c', 40, 600), box('d', 480, 600), arrow('w', 'c', 'd', label)]);
+  assert.deepEqual(wide.json.layoutProblems, [], 'a 240 px gap on one row');
+  const column = await create([box('e', 920, 160), box('f', 920, 380), arrow('v', 'e', 'f', '수동 환불\nPOST /admin/refunds')]);
+  assert.deepEqual(column.json.layoutProblems, [], 'a 160 px gap in one column');
+}
+
+// The visible line is measured along the path, not between the ends. Both
+// arrows end on the label's row 150 px apart, which leaves 24 px of that row
+// on each side of the label; the zigzag runs about 200 px to reach it.
+function theLineIsMeasuredAlongThePath() {
+  const label = { text: 'POST /refunds', fontSize: 14 };
+  const straight = { id: 's', type: 'arrow', x: 0, y: 0, points: [[-45, 0], [105, 0]], label };
+  const zigzag = { id: 'z', type: 'arrow', x: 0, y: 400, points: [[-45, 0], [-45, -100], [30, 0], [105, -100], [105, 0]], label };
+  assert.deepEqual(findLayoutProblems([straight, zigzag]), [{ kind: 'arrow_label_hides_line', arrowId: 's' }]);
+}
+
+// Inputs the random scenes rarely hold.
+function degenerateArrowsAreRead() {
+  const at = (id, points, extra = {}) => ({ id, type: 'arrow', x: 0, y: 0, points, ...extra });
+  const label = text => ({ label: { text, fontSize: 14 } });
+  assert.deepEqual(findLayoutProblems([at('z', [[0, 0], [0, 0]], label('API'))]), [{ kind: 'arrow_label_hides_line', arrowId: 'z' }],
+    'a zero-length arrow shows no line');
+  assert.deepEqual(findLayoutProblems([at('o', [[0, 0]], label('API'))]), [], 'one point draws nothing to check');
+  assert.deepEqual(findLayoutProblems([at('s', [[0, 0], [400, 0]], label('   '))]), [], 'a label of spaces on a long arrow');
+  assert.deepEqual(findLayoutProblems([at('n', [[0, 0], [20, 0]])]), [], 'an arrow without a label');
+  assert.deepEqual(findLayoutProblems([at('e', [[0, 0], [300, 150]], { elbowed: true, ...label('결제 요청 · POST /payments') })]),
+    [{ kind: 'arrow_unchecked', arrowId: 'e' }], 'a rerouted elbow arrow stays unchecked');
 }
 
 // ---- elements the check cannot read ----
@@ -506,11 +560,13 @@ function agentTextSaysWhatToDo() {
   const text = describeLayoutProblems([{ kind: 'overlap', ids: ['a', 'b'] }, { kind: 'arrow_unchecked', arrowId: 'r' }]);
   assert.match(text, /^Layout problems \(2\)\. Fix them, then check the canvas, before you show the drawing:\n- a and b overlap\n- arrow r was not checked/);
   assert.ok(text.endsWith('\n\n'));
+  assert.match(describeLayoutProblems([{ kind: 'arrow_label_hides_line', arrowId: 'r' }]),
+    /\n- the label of arrow r hides most of its line, .*move the boxes it joins apart to lengthen it, or shorten the label\n/);
 }
 
 const cases = [
   ['33-case fixture: all 20 problems found, at most 1 false', boxFixtureMeetsTheBar],
-  ['34-case arrow fixture: 13 of 14 found, the other unchecked, none false', arrowFixtureMeetsTheBar],
+  ['37-case arrow fixture: 15 of 16 found, the other unchecked, none false', arrowFixtureMeetsTheBar],
   ['a batch reports its overlap; the fixing update reports none', batchReportsItsOverlap],
   ['problems among untouched elements are not repeated', untouchedProblemsAreNotRepeated],
   ['a copy (restore, import) reports nothing', copiesReportNothing],
@@ -520,6 +576,9 @@ const cases = [
   ['the synced form is read once, with the grown box', syncedFormIsReadOnce],
   ['one write reports the full check filtered to what it touched', oneWriteMatchesTheFullCheck],
   ['a write reaches an arrow label that wraps onto it', writeReachesAWrappedArrowLabel],
+  ['a label that hides its arrow is reported on the old spacing, not the new', aLabelThatHidesItsArrowIsReported],
+  ['the visible line is measured along the path', theLineIsMeasuredAlongThePath],
+  ['zero-length, one-point and space-labelled arrows are read', degenerateArrowsAreRead],
   ['a write next to an element the check cannot read answers 200', unreadableElementsDoNotFailWrites],
   ['CLI apply reports the problems as the canvas stands after the patch', applyReportsTheCanvasAfterThePatch],
   ['CLI apply reports an arrow the server moved', applyReportsArrowsTheServerMoved],
