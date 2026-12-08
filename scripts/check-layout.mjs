@@ -414,6 +414,44 @@ async function aLabelThatHidesItsArrowIsReported() {
   assert.deepEqual(column.json.layoutProblems, [], 'a 160 px gap in one column');
 }
 
+// The guide gives the lines an arrow label may have down a column: three
+// between two 200x60 boxes, two when a taller shape is at either end, one when
+// a diamond meets another taller shape. Each pair sits in one column of the
+// cell formula, at the size and `y` the guide gives the shape.
+async function aColumnFitsTheLabelLinesTheGuideGives() {
+  const SHAPES = {
+    box: { type: 'rectangle', height: 60, dy: 0 },
+    store: { type: 'rectangle', part: 'cylinder', height: 80, dy: -10 },
+    person: { type: 'ellipse', height: 80, dy: -10 },
+    diamond: { type: 'diamond', height: 100, dy: -20 },
+    repoBox: { type: 'rectangle', height: 80, dy: 0 }
+  };
+  const LABELS = [null, 'no', '2. 결제 요청\n① POST /payments', '2. 결제 요청\n① POST /payments\n멱등 키로 한 번만'];
+  const PAIRS = [
+    ['box', 'box', 3],
+    ['box', 'store', 2], ['person', 'box', 2], ['box', 'diamond', 2], ['diamond', 'box', 2],
+    ['store', 'store', 2], ['repoBox', 'repoBox', 2], ['store', 'repoBox', 2],
+    ['diamond', 'diamond', 1], ['store', 'diamond', 1], ['repoBox', 'diamond', 1]
+  ];
+  const column = (i, [top, bottom], lines) => {
+    const node = (id, kind, row) => {
+      const { dy, ...shape } = SHAPES[kind];
+      return { id, x: i * 440 + 40, y: row * 220 + 160 + dy, width: 200, ...shape };
+    };
+    return [node(`t${i}`, top, 0), node(`b${i}`, bottom, 1),
+      { id: `r${i}`, type: 'arrow', x: 0, y: 0, startElementId: `t${i}`, endElementId: `b${i}`, text: LABELS[lines] }];
+  };
+  const fits = await create(PAIRS.flatMap((pair, i) => column(i, pair, pair[2])));
+  assert.equal(fits.status, 200, JSON.stringify(fits.json).slice(0, 300));
+  assert.deepEqual(fits.json.layoutProblems, [], 'the lines the guide gives fit');
+
+  await clear();
+  const tight = PAIRS.filter(pair => pair[2] < 3);
+  const over = await create(tight.flatMap((pair, i) => column(i, pair, pair[2] + 1)));
+  assert.deepEqual(over.json.layoutProblems, tight.map((_, i) => ({ kind: 'arrow_label_hides_line', arrowId: `r${i}` })),
+    'one line more is reported, so the guide does not ask for less than fits');
+}
+
 // The visible line is measured along the path, not between the ends. Both
 // arrows end on the label's row 150 px apart, which leaves 24 px of that row
 // on each side of the label; the zigzag runs about 200 px to reach it.
@@ -577,6 +615,7 @@ const cases = [
   ['one write reports the full check filtered to what it touched', oneWriteMatchesTheFullCheck],
   ['a write reaches an arrow label that wraps onto it', writeReachesAWrappedArrowLabel],
   ['a label that hides its arrow is reported on the old spacing, not the new', aLabelThatHidesItsArrowIsReported],
+  ['down a column, the label lines the guide gives fit and one more is reported', aColumnFitsTheLabelLinesTheGuideGives],
   ['the visible line is measured along the path', theLineIsMeasuredAlongThePath],
   ['zero-length, one-point and space-labelled arrows are read', degenerateArrowsAreRead],
   ['a write next to an element the check cannot read answers 200', unreadableElementsDoNotFailWrites],

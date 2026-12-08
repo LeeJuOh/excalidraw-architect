@@ -213,9 +213,12 @@ A badge points the reader at something they must judge.
   per diagram kind). The legend says it in one line.
 - An arrow between two boxes needs at least 80px of run. When it carries a
   label, its line has to show on both sides of the label, arrowhead included.
-  The cell formula leaves 240px across and 160px down for this. The canvas
-  reports an arrow whose label hides its line; move its boxes apart or
-  shorten the label.
+  The cell formula leaves 240px across and 160px down for this between two
+  200x60 boxes. Down a column, a taller shape (a store, a person ellipse, a
+  diamond, a 200x80 box) takes its extra height from that room: the arrow's
+  label has two lines at most, and one line when a diamond meets another
+  taller shape. The canvas reports an arrow whose label hides its line; move
+  its boxes apart or shorten the label.
 
 ### Line notation
 
@@ -340,8 +343,9 @@ the same place.
   the diagram.
 - **Flow and branch.** UML activity notation. A step is a rounded box. A
   branch is a diamond, 200x100 with its `y` 20 less than the boxes in its row
-  and a one-line question, with a condition on each outgoing arrow, at most
-  three. The start and the ends are drawn as in a state diagram. Two or more
+  and a question short enough to stay on one line there, about 90px
+  (`PG 승인?`, `retries left?`), with a condition on each outgoing arrow, at
+  most three. The start and the ends are drawn as in a state diagram. Two or more
   actors get lanes.
 - **Use case.** UML notation. A job the system does for someone is an
   ellipse, 240x80, named with a verb. A person is a stick figure with the
