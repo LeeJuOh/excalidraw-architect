@@ -163,6 +163,9 @@ add('D2', [], 'new cell spacing, gap 240: the same label leaves the line on both
 add('D3', [], 'new cell spacing, one column, gap 160: a 2-line label on a vertical arrow', [
   box('d3s', 40, -100, { text: 'Admin' }), box('d3e', 40, 120, { text: 'Refund API' }),
   bound('d3r', 'd3s', 'd3e', { text: '수동 환불\nPOST /admin/refunds' })]);
+add('D4', [], 'new cell spacing, gap 240: a 136 px label leaves 39 px on each side, an arrowhead and more, and reads well in a tab', [
+  box('d4s', 40, 0, { text: 'Admin' }), box('d4e', 480, 0, { text: 'Refund API' }),
+  bound('d4r', 'd4s', 'd4e', { text: '수동 환불\nPOST /admin/refunds' })]);
 
 // B12: put a 16x16 box on the curve where it is farthest from the straight polyline.
 {

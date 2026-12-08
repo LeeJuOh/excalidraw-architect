@@ -140,7 +140,7 @@ async function arrowFixtureMeetsTheBar() {
   assert.equal(created.status, 200, JSON.stringify(created.json).slice(0, 300));
   arrowStore = await all();
   const s = score(arrowFixture.fixtureCases, findLayoutProblems(arrowStore));
-  report('37-case arrow fixture', s);
+  report('38-case arrow fixture', s);
   assert.equal(s.found.length, 15, `must find 15 of 16: missed ${[...s.missed, ...s.unchecked].join(', ')}`);
   assert.deepEqual(s.missed, [], 'the one not found is reported as arrow_unchecked');
   assert.equal(s.unchecked.length, 1);
@@ -566,7 +566,7 @@ function agentTextSaysWhatToDo() {
 
 const cases = [
   ['33-case fixture: all 20 problems found, at most 1 false', boxFixtureMeetsTheBar],
-  ['37-case arrow fixture: 15 of 16 found, the other unchecked, none false', arrowFixtureMeetsTheBar],
+  ['38-case arrow fixture: 15 of 16 found, the other unchecked, none false', arrowFixtureMeetsTheBar],
   ['a batch reports its overlap; the fixing update reports none', batchReportsItsOverlap],
   ['problems among untouched elements are not repeated', untouchedProblemsAreNotRepeated],
   ['a copy (restore, import) reports nothing', copiesReportNothing],

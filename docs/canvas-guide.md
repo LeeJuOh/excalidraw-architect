@@ -95,7 +95,9 @@ card — and for the badge reasons.
 - A change mark is the last word of line 1: `결제 승인 NEW`.
 - A step number starts line 1 (`1. 결제 요청`) and a contract number starts
   line 2 (`① POST /payments`).
-- `unknown: <what>` and `no test: <what>` are the label's last line.
+- `unknown: <what>` and `no test: <what>` are the label's last line. An arrow
+  label has at most three lines, so on an arrow the mark takes the place of
+  the explanation line.
 - Only when the work spans repositories does a box get a third line,
   `repo · <name>`. Then every box in that diagram is 200x80.
 
