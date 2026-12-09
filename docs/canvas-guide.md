@@ -214,11 +214,11 @@ A badge points the reader at something they must judge.
 - An arrow between two boxes needs at least 80px of run. When it carries a
   label, its line has to show on both sides of the label, arrowhead included.
   The cell formula leaves 240px across and 160px down for this between two
-  200x60 boxes. Down a column, a taller shape (a store, a person ellipse, a
-  diamond, a 200x80 box) takes its extra height from that room: the arrow's
-  label has two lines at most, and one line when a diamond meets another
-  taller shape. The canvas reports an arrow whose label hides its line; move
-  its boxes apart or shorten the label.
+  200x60 boxes: across, a label up to about 140px wide. Down a column, a
+  taller shape (a store, a person ellipse, a diamond, a 200x80 box) takes its
+  extra height from that room: the arrow's label has two lines at most, and
+  one line when a diamond meets another taller shape. The canvas reports an
+  arrow whose label hides its line; move its boxes apart or shorten the label.
 
 ### Line notation
 
@@ -355,8 +355,9 @@ the same place.
   rectangle, never to the head or the name. Measured from the rectangle's
   top-left corner: the head is a 24px circle at (38, 4); the body is a line
   from (50, 28) to (50, 64); the arms a line from (32, 40) to (68, 40); the
-  legs two lines from (50, 64) to (36, 88) and to (64, 88); the name is the
-  label of a 100x34 rectangle with a transparent stroke at (0, 90).
+  legs two lines from (50, 64) to (36, 88) and to (64, 88); the name, short
+  enough to stay on one line there (about 90px), is the label of a 100x34
+  rectangle with a transparent stroke at (0, 90).
 - **Code structure.** The outer layer sits on top, so normal dependencies point
   down. The label word and the arrowhead tell the relationships apart: calls
   (solid, `arrow`), implements (dashed, `triangle_outline`), extends (solid,
