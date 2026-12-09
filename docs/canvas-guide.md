@@ -13,7 +13,7 @@ Essentials is repeated below.
 Bind every arrow between two shapes — pass `startElementId` / `endElementId`
 and let the server route it. Never compute arrow coordinates by hand. Boxes are 200x60. When you
 draw a new diagram on empty canvas, give each node a (column, row) cell and
-place it with `x = column * 440 + 40`, `y = row * 220 + 160`, measured from that
+place it with `x = column * 440 + 40`, `y = row * 260 + 160`, measured from that
 diagram's own top-left origin — one node per cell, one flow direction per
 diagram. The rows above the first cell hold a title (`x = 40`, `y = 40`) and,
 under it, a one-sentence gist that states the point of the diagram. Set
@@ -213,12 +213,10 @@ A badge points the reader at something they must judge.
   per diagram kind). The legend says it in one line.
 - An arrow between two boxes needs at least 80px of run. When it carries a
   label, its line has to show on both sides of the label, arrowhead included.
-  The cell formula leaves 240px across and 160px down for this between two
-  200x60 boxes: across, a label up to about 140px wide. Down a column, a
-  taller shape (a store, a person ellipse, a diamond, a 200x80 box) takes its
-  extra height from that room: the arrow's label has two lines at most, and
-  one line when a diamond meets another taller shape. The canvas reports an
-  arrow whose label hides its line; move its boxes apart or shorten the label.
+  The cell formula leaves 240px across, room for a label up to about 140px
+  wide, and 200px down, room for three lines even between two diamonds. The
+  canvas reports an arrow whose label hides its line; move its boxes apart or
+  shorten the label.
 
 ### Line notation
 

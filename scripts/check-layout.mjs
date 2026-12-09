@@ -395,7 +395,7 @@ function writeReachesAWrappedArrowLabel() {
 }
 
 // The cell spacing the guide gave before (320 x 180) leaves a two-line label
-// a few px of line on each side; the new spacing (440 x 220) leaves room.
+// a few px of line on each side; the new spacing (440 x 260) leaves room.
 async function aLabelThatHidesItsArrowIsReported() {
   const label = '1. 환불 요청\nPOST /refunds';
   const arrow = (id, start, end, text) => ({ id, type: 'arrow', x: 0, y: 0, startElementId: start, endElementId: end, text });
@@ -414,11 +414,11 @@ async function aLabelThatHidesItsArrowIsReported() {
   assert.deepEqual(column.json.layoutProblems, [], 'a 160 px gap in one column');
 }
 
-// The guide gives the lines an arrow label may have down a column: three
-// between two 200x60 boxes, two when a taller shape is at either end, one when
-// a diamond meets another taller shape. Each pair sits in one column of the
-// cell formula, at the size and `y` the guide gives the shape.
-async function aColumnFitsTheLabelLinesTheGuideGives() {
+// The cell formula's 260 px rows leave a three-line arrow label its line down
+// a column whatever stands at the ends, at the size and `y` the guide gives
+// each shape. The 220 px rows before did so only under a 200x60 box, above a
+// shape that starts no higher than a box.
+async function aColumnFitsAThreeLineLabel() {
   const SHAPES = {
     box: { type: 'rectangle', height: 60, dy: 0 },
     store: { type: 'rectangle', part: 'cylinder', height: 80, dy: -10 },
@@ -426,30 +426,25 @@ async function aColumnFitsTheLabelLinesTheGuideGives() {
     diamond: { type: 'diamond', height: 100, dy: -20 },
     repoBox: { type: 'rectangle', height: 80, dy: 0 }
   };
-  const LABELS = [null, 'no', '2. 결제 요청\n① POST /payments', '2. 결제 요청\n① POST /payments\n멱등 키로 한 번만'];
-  const PAIRS = [
-    ['box', 'box', 3],
-    ['box', 'store', 2], ['person', 'box', 2], ['box', 'diamond', 2], ['diamond', 'box', 2],
-    ['store', 'store', 2], ['repoBox', 'repoBox', 2], ['store', 'repoBox', 2],
-    ['diamond', 'diamond', 1], ['store', 'diamond', 1], ['repoBox', 'diamond', 1]
-  ];
-  const column = (i, [top, bottom], lines) => {
+  const kinds = Object.keys(SHAPES);
+  const pairs = kinds.flatMap(top => kinds.map(bottom => [top, bottom]));
+  const columns = pitch => pairs.flatMap(([top, bottom], i) => {
     const node = (id, kind, row) => {
       const { dy, ...shape } = SHAPES[kind];
-      return { id, x: i * 440 + 40, y: row * 220 + 160 + dy, width: 200, ...shape };
+      return { id, x: i * 440 + 40, y: row * pitch + 160 + dy, width: 200, ...shape };
     };
     return [node(`t${i}`, top, 0), node(`b${i}`, bottom, 1),
-      { id: `r${i}`, type: 'arrow', x: 0, y: 0, startElementId: `t${i}`, endElementId: `b${i}`, text: LABELS[lines] }];
-  };
-  const fits = await create(PAIRS.flatMap((pair, i) => column(i, pair, pair[2])));
+      { id: `r${i}`, type: 'arrow', x: 0, y: 0, startElementId: `t${i}`, endElementId: `b${i}`, text: '2. 결제 요청\n① POST /payments\n멱등 키로 한 번만' }];
+  });
+  const fits = await create(columns(260));
   assert.equal(fits.status, 200, JSON.stringify(fits.json).slice(0, 300));
-  assert.deepEqual(fits.json.layoutProblems, [], 'the lines the guide gives fit');
+  assert.deepEqual(fits.json.layoutProblems, [], 'every pair of shapes, 260 px rows');
 
   await clear();
-  const tight = PAIRS.filter(pair => pair[2] < 3);
-  const over = await create(tight.flatMap((pair, i) => column(i, pair, pair[2] + 1)));
-  assert.deepEqual(over.json.layoutProblems, tight.map((_, i) => ({ kind: 'arrow_label_hides_line', arrowId: `r${i}` })),
-    'one line more is reported, so the guide does not ask for less than fits');
+  const before = await create(columns(220));
+  const reported = before.json.layoutProblems.map(p => `${p.kind} ${p.arrowId}`).sort();
+  const taller = pairs.flatMap(([top, bottom], i) => (top === 'box' && SHAPES[bottom].dy === 0 ? [] : [`arrow_label_hides_line r${i}`])).sort();
+  assert.deepEqual(reported, taller, 'on 220 px rows a shape taller than a box takes the room');
 }
 
 // The visible line is measured along the path, not between the ends. Both
@@ -615,7 +610,7 @@ const cases = [
   ['one write reports the full check filtered to what it touched', oneWriteMatchesTheFullCheck],
   ['a write reaches an arrow label that wraps onto it', writeReachesAWrappedArrowLabel],
   ['a label that hides its arrow is reported on the old spacing, not the new', aLabelThatHidesItsArrowIsReported],
-  ['down a column, the label lines the guide gives fit and one more is reported', aColumnFitsTheLabelLinesTheGuideGives],
+  ['down a column, a three-line label fits between any two shapes', aColumnFitsAThreeLineLabel],
   ['the visible line is measured along the path', theLineIsMeasuredAlongThePath],
   ['zero-length, one-point and space-labelled arrows are read', degenerateArrowsAreRead],
   ['a write next to an element the check cannot read answers 200', unreadableElementsDoNotFailWrites],
