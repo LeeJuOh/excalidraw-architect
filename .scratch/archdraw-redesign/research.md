@@ -370,7 +370,12 @@ sketchy는 2026-11-19에 사용자 결정으로 더했다. 복제본 HEAD가 원
 ### 다음 행동
 
 1. **더할 것을 찾는다.** "꼭 다룰 것" 8개에 깜빡하고 안 넣은 기능이 있는지 확인한다. 후보마다 "진행 방식"의 "묻기 전 준비"와 "추천"을 따라 하나씩 묻는다.
-   - **재개하면 먼저(12-09, PR #21 머지 뒤, 스물넷째 멈춤. 이 줄이 가장 새것이다).** `[사용자]` "아니 일번부터 pause safely 다음 세션에 할거야". 다음 세션은 아래 계획의 1번(배포)부터 한다.
+   - **재개하면 먼저(12-09, 0.3.0 배포 뒤. 이 줄이 가장 새것이다).** 아래 계획의 1번(배포)이 끝났다. 다음은 2번(원인을 아는 나쁜 그림 둘로 전제를 시험)이다. 2번과 평가 중 무엇이 먼저인지는 사용자에게 묻지 않았다.
+     - 한 일. `npm version 0.3.0`으로 커밋 `27a0016`("Release 0.3.0.")과 태그 `v0.3.0`을 만들었다. 사용자가 게시를 승인했다(질문 한 번, 답 "게시한다"). 태그를 push하고 GitHub 릴리스 `v0.3.0`을 만들자 `npm-publish.yml`이 게시했다(실행 `48208598841`, 성공). 그 뒤 `main`을 push했다(`origin/main` `27a0016`).
+     - 확인(실행). 레포 밖에 복사한 `plugin/`의 실행 스크립트를 `ARCHDRAW_BIN` 없이 띄워 `initialize`를 보냈다. `serverInfo.version`은 `0.3.0`이고 지침의 셀 공식은 `x = column * 440 + 40`, `y = row * 260 + 160`이다. npm의 `latest`도 `0.3.0`이다.
+     - 배포 방법(다음 배포에 쓴다). 로컬에 npm 로그인이 없다. 게시는 GitHub 릴리스가 시작한다. 순서는 `npm version <버전>`, 검사 넷(`npm run type-check`, `npm run build`, `npm test`, `node scripts/check-pack-contents.mjs`), 태그 push, `gh release create v<버전> -R LeeJuOh/excalidraw-architect --verify-tag --generate-notes`, 게시 확인, `main` push다. 워크플로가 끝난 뒤에도 패키지 파일 주소는 약 13분 동안 404였다(01:57 게시, 02:11 받아짐). 그동안 실행 스크립트는 `npm error 404`로 죽는다.
+     - 남은 것. 이 컴퓨터에 설치된 플러그인은 Claude Code와 Codex 모두 `0.2.0`이다(`~/.claude/plugins/cache/excalidraw-architect/excalidraw-architect/0.2.0`, `~/.codex/plugins/cache/excalidraw-architect/excalidraw-architect/0.2.0`). 사용자가 플러그인을 업데이트해야 새 서버가 돈다. 업데이트는 에이전트가 하지 않았다.
+   - **그 전의 줄(12-09, PR #21 머지 뒤, 스물넷째 멈춤).** `[사용자]` "아니 일번부터 pause safely 다음 세션에 할거야". 다음 세션은 아래 계획의 1번(배포)부터 한다.
      - 머지. `[사용자]` "오케이 이제머지하자". CI 셋이 통과한 뒤 PR #21을 fast-forward로 머지했다(`git push origin 5768184:refs/heads/main`, `origin/main` `5768184`). 로컬 `main`도 `5768184`다.
      - 배포 상태(실행 확인). npm 게시본은 `0.2.0`이다(10-11 게시). 12월의 서버 작업은 게시되지 않았다. 플러그인을 지금 설치하면 스킬 글은 GitHub `main`의 새것이고 서버는 실행 스크립트가 고정한 옛 `excalidraw-architect@0.2.0`이다(`plugin/skills/archdraw/scripts/archdraw` 18행). 배포 단계는 `plan.md`에 없다.
      - 사용자의 요구. `[사용자]` "일단 배포하고 평가 하는게나을거같은데? 그래서 평가 이외에도 실제로 써보면서 같이 확인하면 좋잖아 근데 내가 스킬쓰면서 맘에 안드는게 잇으면 뭐가문제인지 어떻게알아??". 에이전트가 풀어 쓴 의도를 사용자가 "아아 맞아"로 확인했다. 그림이 마음에 안 들 때 원인이 다섯 층(스킬 글, 지침의 규칙, 서버와 겹침 검사, 에이전트가 규칙을 안 따름, 에이전트가 코드를 잘못 읽음) 중 어디인지 그림만으로는 알 수 없다. 그림이 그렇게 나온 경위를 거꾸로 따라갈 기록이 필요하다.
