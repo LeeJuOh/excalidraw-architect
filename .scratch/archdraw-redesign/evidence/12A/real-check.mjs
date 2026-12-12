@@ -35,6 +35,9 @@ const bin = path.join(buildDir, 'dist', 'bin.js');
 fs.mkdirSync(work, { recursive: true });
 
 const SETTINGS = JSON.stringify({ enabledPlugins: { 'excalidraw-architect@excalidraw-architect': false } });
+// Read-only shell commands only. The host refuses a command with `$(…)` in it,
+// such as `git diff $(git merge-base …)`, so a branch or pull request prompt can
+// end without a drawing for that reason alone. The prompts here name commits.
 const TOOLS = [
   'Read', 'Grep', 'Glob', 'LS', 'Skill', 'ToolSearch', 'Agent',
   'mcp__plugin_excalidraw-architect_archdraw',
@@ -46,7 +49,14 @@ const sessions = () => {
   const r = spawnSync(process.execPath, [bin, 'session', 'list'], { cwd: project, encoding: 'utf-8' });
   try { return JSON.parse(r.stdout).filter(s => s.projectRoot === project); } catch { return []; }
 };
-const known = new Set(sessions().map(s => s.session));
+// The script ends every canvas session the project gains during the turn, so
+// the project must be a throwaway clone nobody else draws in.
+const live = sessions();
+if (live.length > 0) {
+  console.error(`${project} already has live canvas sessions (${live.map(s => s.session).join(', ')}). Use a throwaway clone nobody else draws in.`);
+  process.exit(2);
+}
+const known = new Set();
 
 const browser = await chromium.launch();
 const tabs = new Map();
@@ -134,8 +144,10 @@ for (const s of opened) {
     })).json().catch(() => ({}));
     if (exported.data) fs.writeFileSync(path.join(work, `frame-${s.session}-${frame.id}.png`), Buffer.from(exported.data, 'base64'));
   }
-  // Every word on the canvas, for reading the drawing without the image.
-  fs.writeFileSync(path.join(work, `text-${s.session}.txt`), els.filter(el => el.type === 'text').map(el => el.text).join('\n---\n') + '\n');
+  // Every word on the canvas, for reading the drawing without the image: free
+  // text, and the labels a box or an arrow carries.
+  const words = els.flatMap(el => [el.type === 'text' ? el.text : null, el.label?.text ?? null]).filter(Boolean);
+  fs.writeFileSync(path.join(work, `text-${s.session}.txt`), [...new Set(words)].join('\n---\n') + '\n');
   spawnSync(process.execPath, [bin, 'session', 'end', s.session], { cwd: project });
 }
 await browser.close();
