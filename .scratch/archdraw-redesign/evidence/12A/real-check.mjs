@@ -15,6 +15,7 @@
 import { spawn, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { chromium } from '@playwright/test';
 
 const PROMPTS = {
@@ -57,8 +58,19 @@ if (live.length > 0) {
   process.exit(2);
 }
 const known = new Set();
+const { sessionsDir } = await import(pathToFileURL(path.join(buildDir, 'dist', 'core', 'sessions.js')).href);
+// A session is the host's only when its canvas server started after the host
+// did. A slow server can miss the check above; this keeps it out anyway.
+const startedAfterHost = key => {
+  try {
+    return Date.parse(JSON.parse(fs.readFileSync(path.join(sessionsDir(), `${key}.json`), 'utf-8')).startedAt) >= started;
+  } catch {
+    return false;
+  }
+};
 
 const browser = await chromium.launch();
+const started = Date.now();
 const tabs = new Map();
 const opened = [];
 
@@ -69,7 +81,6 @@ const args = [
   '--plugin-dir', pluginDir, '--settings', SETTINGS,
   '--permission-mode', 'dontAsk', '--allowedTools', TOOLS.join(','), '--disallowedTools', 'Write,Edit,NotebookEdit'
 ];
-const started = Date.now();
 const host = spawn('claude', args, { cwd: project, env: { ...process.env, ARCHDRAW_BIN: bin }, stdio: ['ignore', out, 'pipe'] });
 let stderr = '';
 host.stderr.on('data', d => { stderr += d; });
@@ -78,7 +89,7 @@ const exit = new Promise(resolve => host.on('close', code => { done = true; reso
 const timer = setTimeout(() => host.kill('SIGTERM'), 30 * 60 * 1000);
 while (!done) {
   for (const s of sessions()) {
-    if (known.has(s.session)) continue;
+    if (known.has(s.session) || !startedAfterHost(s.session)) continue;
     known.add(s.session);
     opened.push({ session: s.session, url: s.url, openedAt: new Date().toISOString() });
     const page = await browser.newPage({ viewport: { width: 2200, height: 1400 } });
@@ -147,7 +158,7 @@ for (const s of opened) {
   // Every word on the canvas, for reading the drawing without the image: free
   // text, and the labels a box or an arrow carries.
   const words = els.flatMap(el => [el.type === 'text' ? el.text : null, el.label?.text ?? null]).filter(Boolean);
-  fs.writeFileSync(path.join(work, `text-${s.session}.txt`), [...new Set(words)].join('\n---\n') + '\n');
+  fs.writeFileSync(path.join(work, `text-${s.session}.txt`), words.join('\n---\n') + '\n');
   spawnSync(process.execPath, [bin, 'session', 'end', s.session], { cwd: project });
 }
 await browser.close();
