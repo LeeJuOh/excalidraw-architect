@@ -56,8 +56,22 @@
 - Q1. 바뀐 계약만 그림 밖에 올린다(humanlayer-skills, diagram-design의 장부, mellamopablo-skills, pr-lens의 테이블). 바뀜과 관계없이 모두 올린다(c4-model-skill의 표, arc42, engineering-handbook과 system-design-notes와 system-design-primer의 API 절과 스키마 절, whiteboard의 `database_lens`). 엔드포인트는 화살표 라벨이나 노드 이름에만 둔다(whiteboard, pr-lens, Understand-Anything, engineering-handbook의 그림).
 - Q2. 화살표 글을 짧게 두고 설명을 화살표 밖으로 보낸다(visual-explainer, diagram-design, archify, mellamopablo-skills, drawio-skill, sketchy, stack-diagram, pr-lens, whiteboard, Understand-Anything, c4-model-skill, engineering-handbook). 화살표 글에 예시 값까지 넣는다(위키의 explain-diff). 화살표에 설명 줄을 두는 곳은 찾지 못했다.
 - Q3. 구조 그림과 시퀀스 그림의 비동기 표기가 다르다(whiteboard, diagram-design, drawio-skill). 같게 쓴다(archify는 둘 다 파선, visual-explainer는 규칙 하나). 시퀀스 메시지에 `async` 낱말을 적는다(diagram-design의 `AUDIT · ASYNC`, engineering-handbook의 `(async)`). 적지 않는다(pr-lens, archify, whiteboard).
-- Q4. 숫자로 막는다(diagram-design 8, visual-explainer 3~6, pr-lens, sketchy 3~7). 접고 남은 수를 적는다(diagram-design `+ N more columns`, Understand-Anything `+N more`). 넘으면 그림을 나눈다(diagram-design, visual-explainer, engineering-handbook, C4). 한도 없음(archify, whiteboard).
+- Q4. [무엇을 세는지 원문에서 다시 확인했다](#한-줄-계약-카드의-개수-12-12). archify는 보충 설명 카드에 한도를 두지 않는다. visual-explainer는 번호 주석, diagram-design은 변경 목록, pr-lens는 참여자와 메시지, sketchy는 단계 수에 기준을 둔다. 그림을 나누는 기준은 변경 수나 노드 수다. 남은 개수만 적는 예는 테이블의 열과 변경 파일이다. 조사한 범위에서 한 줄 계약 카드의 개수를 직접 정한 규칙은 찾지 못했다.
 - Q5. 코드 이름을 코드에 있는 모양으로 적는다(effective-html의 `resolveAccess()`와 `/auth/*`, archify의 `archify/`, humanlayer-skills의 경로). 종류 낱말을 붙인다(drawio-skill, C4). 일반 낱말 뒤에 코드 이름을 한 번 붙인다(mellamopablo-skills). 폴더와 패키지는 박스가 아니라 묶음으로 그린다(sketchy, stack-diagram, C4).
+
+## 한 줄 계약 카드의 개수 (12-12)
+
+위 Q4의 근거를 같은 커밋에서 다시 확인했다. [12-09에 정한 표기](../research.md#L435)에서 화살표에는 번호와 이름이 있고, 종류는 카드에 있다. 예를 들어 환불 테이블과 토픽의 이름이 모두 `refunds`라면 ⑦·⑧ 카드에 각각 테이블과 토픽이라고 적는다. 환불만 그린 예시에는 두 카드만 해당한다. 여덟 카드를 비교하는 예시에는 ①부터 ⑧까지 모두 등장한다.
+
+| 방식 | 참고 레포에서 확인한 대상과 근거 |
+|---|---|
+| 가. 모두 보이기 | [archify의 작성 지침](../../../references/archify/archify/references/authoring-defaults.md#L9)은 보충 설명 카드 수에 한도를 두지 않는다. [c4-model-skill의 은행 예시](../../../references/c4-model-skill/skills/c4-model/examples/02-container.example.md#L32)는 그림의 관계 9개를 [아래 표에 9행](../../../references/c4-model-skill/skills/c4-model/examples/02-container.example.md#L65)으로 모두 옮겼다. 한 예시에서 확인한 방식이다. |
+| 나. 나누기 | [diagram-design](../../../references/diagram-design/skills/diagram-design/references/type-architecture-delta.md#L18)은 변경 목록이 8건을 넘으면 하위 시스템이나 단계로 나눈다. [visual-explainer](../../../references/visual-explainer/plugins/visual-explainer/references/diagrams.md#L68)는 번호 주석을 그림당 3~6개로 권한다. [개요와 별도 그림으로 나누는 기준](../../../references/visual-explainer/plugins/visual-explainer/references/diagrams.md#L24)은 노드 약 12개다. |
+| 다. 접기 | [diagram-design](../../../references/diagram-design/skills/diagram-design/references/type-db-schema.md#L13)은 표에서 생략한 열 수를 적는다. [Understand-Anything](../../../references/Understand-Anything/understand-anything-plugin/packages/dashboard/src/components/StalenessBanner.tsx#L171)은 변경 파일 8개까지 보이고 [나머지 개수를 적는다](../../../references/Understand-Anything/understand-anything-plugin/packages/dashboard/src/components/StalenessBanner.tsx#L218). |
+
+**실행 확인.** archify `e3784882`의 [범례 배치 함수](../../../references/archify/archify/renderers/shared/legend.mjs#L75)를 기본 글꼴 크기와 간격으로 실행했다. 예시의 번호, 이름, 종류를 공백으로 연결한 라벨 8개를 넣었다. 폭 360에서는 네 줄(2·2·2·2), 720에서는 두 줄(5·3), 1200에서는 한 줄에 순서대로 모두 들어갔다. 이 수치는 범례 줄바꿈 계산에만 해당한다. archdraw 계약 카드의 가독성은 측정하지 않았다.
+
+**[12-12 사용자 결정](../research.md#정한-것).** 가를 골랐다. 카드가 늘면 그림이 길어지지만, 그림을 나눠 흐름을 끊거나 번호가 가리키는 카드만 접어서 종류를 확인할 수 없게 되는 일을 피한다. 카드 수가 같아도 이름 길이와 가로 여백에 따라 필요한 줄 수가 달라진다. 비교에 쓴 6개는 임의의 예시다.
 
 ## 네 줄 라벨 측정(12-09)
 
@@ -86,8 +100,8 @@
 1. Q1. HTTP API에는 한 줄 카드를 그리지 않는다. 한 줄 카드는 이름만으로 종류가 보이지 않는 계약에 그린다(테이블, 토픽, 설정, gRPC 메서드). 기준 문장은 에이전트 추론이다. 직접 근거는 엔드포인트를 화살표나 노드 이름에만 두는 네 곳이고, 반대는 바뀜과 관계없이 모두 목록에 올리는 다섯 곳이다.
 2. Q2. 비동기 화살표에 설명이나 `unknown:` 표시가 있으면 넷째 줄에 적는다. 세 줄 한도(`[권장안]`)를 비동기 화살표에서만 네 줄로 늘린다. 12-08의 사용자 결정(설명은 그 화살표에 적고 노트에 적지 않는다)과 12-09의 결정(`async`를 따로 한 줄)을 둘 다 지킨다. 참고 자료는 반대다(설명을 화살표 밖에 두는 곳이 열둘, 화살표에 두는 곳은 찾지 못했다).
 3. Q3. 시퀀스 그림은 `async · payment.paid` 한 줄을 그대로 둔다(12-08 사용자 결정). 카드가 있는 계약이면 이름 앞에 번호만 붙인다(`async · ② payment.paid`). 12-12에 아래 실험으로 긴 이름의 줄바꿈을 정했다.
-4. Q4. 한 줄 카드의 개수 한도를 따로 두지 않는다. 카드는 가로로 나란히 놓고 넘치면 다음 줄로 넘긴다. 화살표의 번호가 가리키므로 카드를 빼거나 접지 않는다. 박스 약 12개의 한도(4.11)가 그림을 나눈다. 에이전트 추론이고 써 보며 고친다.
-5. Q5. `·` 왼쪽은 항상 종류 낱말이다. 코드 이름은 코드에 있는 모양으로 적는다(폴더는 `order-service/`, 함수는 `resolveAccess()`, 파일은 `App.tsx`). 반대 근거는 C4다(실행 단위를 보이고 폴더는 보이지 않는다).
+4. Q4. 한 줄 계약 카드에 개수 한도를 따로 두지 않는다. [12-12에 결정했다](#한-줄-계약-카드의-개수-12-12). 시스템 구조 그림의 박스 수 기준(4.11)은 별개다.
+5. Q5. 구성요소 박스의 둘째 줄은 종류로 시작한다. [12-12에 시퀀스 그림에도 적용하기로 했다](#구성요소의-종류와-박스-둘째-줄-12-12). 폴더나 함수 이름을 적는 법은 별개다. C4에서 폴더를 독립 구성요소로 그리지 않는다는 지침은 종류를 생략하는 근거가 되지 않는다.
 
 ## 시퀀스 그림의 계약 번호와 줄바꿈 (12-12)
 
@@ -101,3 +115,14 @@
 [라벨 배치 함수](../../../src/core/text-layout.ts#L214)는 이 간격에서 308px까지 한 줄로 배치한다. 가안의 둘째 줄은 각각 약 165px와 324px였다. 네 경우 모두 [겹침 검사](../../../src/core/layout-check.ts#L705)에서 문제가 나오지 않았다. 서버의 배치 계산을 실행했고, 비교용 HTML로 밝은 배경과 어두운 배경을 확인했다. 실제 캔버스 탭의 글자 폭을 측정한 결과는 아니다.
 
 [diagram-design 예시](../../../references/diagram-design/skills/diagram-design/assets/example-sequence-oauth.html#L171)는 메시지 이름과 비동기 표시를 붙여 쓴다. 계약 번호는 없다. [12-12 사용자 결정](../research.md#정한-것)에 따라 한 줄에 들어가면 가안을 쓰고, 넘치면 나안으로 번호와 이름을 함께 다음 줄에 쓴다.
+
+## 구성요소의 종류와 박스 둘째 줄 (12-12)
+
+[시스템 구조 그림](../notation.md#L100)은 박스 둘째 줄에 종류와 기술 또는 코드 이름을 쓴다. [다른 그림에 이 규칙을 적용하는 것은 권장안](../notation.md#L75)이다. [평가 1번](../evaluation.md#L11)과 [평가 2번](../evaluation.md#L48)은 모두 시퀀스 그림이다. 첫 그림의 브라우저 탭은 제품 이름으로 시작했고(`Excalidraw · App.tsx`), 둘째 그림의 주문 서비스와 주문 DB는 구성요소의 종류로 시작했다(`service · order-service`, `DB · PostgreSQL`). 로컬 원본은 `evidence/11-runs-local/new/1/r1/scene.json:465`와 `2/r1/scene.json:62,383`이다. 상태 그림의 저장값이나 작업 순서 그림의 수정 위치는 이번 비교 대상에서 제외했다.
+
+- 가. [c4-model-skill의 검토 기준](../../../references/c4-model-skill/skills/c4-model/SKILL.md#L90)은 요소마다 종류를 명시한다. [drawio-skill의 C4 라벨 생성 함수](../../../references/drawio-skill/skills/drawio-skill/scripts/c4.py#L100)는 이름 아래에 종류를 쓰고 기술을 아는 경우 함께 적는다.
+- 나. [drawio-skill의 Terraform 가져오기](../../../references/drawio-skill/skills/drawio-skill/scripts/tfimports.py#L230)는 아이콘이 있으면 이름만 쓰고, 아이콘이 없으면 둘째 줄에 리소스 종류를 적는다. [visual-explainer의 예시](../../../references/visual-explainer/plugins/visual-explainer/references/kit.md#L76)는 API 아래에 코드 이름만 쓰고 Postgres는 저장소 모양으로 표시한다.
+
+**확인 범위.** 위 레포의 조사표와 같은 커밋에서 문서와 소스를 다시 읽었다. 각 레포가 시퀀스 그림의 참여자에 이 형식을 강제하는지까지 확인한 것은 아니다. [서버의 글자 폭 계산](../../../src/core/text-layout.ts#L155)에 평가 당시 글꼴(Nunito 16px)을 넣었다. 주문 서비스의 둘째 줄은 종류를 적으면 약 158px, 코드 이름만 쓰면 약 96px다. 둘 다 200px 박스에서 계산한 최대 폭 190px 안에 든다. 비교 예시는 대화 안의 HTML로 확인했다. 실제 캔버스에서 읽는 속도를 측정하지 않았다.
+
+**[12-12 사용자 결정](../research.md#정한-것).** 가를 골랐다. 첫 줄과 종류가 중복될 수 있지만 그림을 오가며 같은 자리에서 구성요소의 종류를 확인할 수 있다. 나에서는 브라우저 탭의 둘째 줄에 제품 이름과 파일 이름을 함께 남길 수 있다. [표준과 참고 레포의 참여자 종류](2026-12-12-participant-kinds.md)는 따로 확인했다.
