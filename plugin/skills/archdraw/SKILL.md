@@ -38,7 +38,8 @@ resolves against that resource's name, as on a web page: `canvas-ops.md` in
 - In the middle of other work — writing a PR, reviewing a plan — the user or
   another skill may ask for a drawing. It becomes material for that work.
 - Draw from what the conversation already holds. Read code only for what the
-  drawing needs and the conversation lacks.
+  drawing needs and the conversation lacks. A drawing of what a change did is
+  the exception: it reads Git first (below).
 - Draw the architecture around the question, not only its answer, so the user
   can find problems they did not ask about. The whole system only when the
   user asks for it; functions, classes and logic only when the user asks.
@@ -52,6 +53,32 @@ resolves against that resource's name, as on a web page: `canvas-ops.md` in
 - The user asks whether an old drawing still matches the code: compare it
   with the code as it is now and mark what differs with the change marks.
   Only when asked.
+
+### A drawing of what a change did
+
+When the drawing shows what a pull request, a branch or a range of commits
+changed, check it against Git before you show it. Do this even when you made
+the change yourself in this conversation. Skip it for every other drawing.
+
+1. **Fix the range.** Two commits the user names are the range. For a pull
+   request or a branch, the base is where it left its target branch
+   (`git merge-base <target> <head>`) and the head is its latest commit. Never
+   compare the last commit alone.
+2. **List what changed:** `git diff --no-relative --name-status <base> <head>`.
+   Behaviour can change in templates, docs, scripts and tests as well as in
+   source.
+3. **Read what the question touches.** For each listed file that bears on the
+   question, read its diff and the code around each change.
+4. **Fill the gaps.** Hold the drawing against what you read, and add each
+   change in behaviour the question covers that the drawing lacks.
+5. **Moved is not removed.** A call that left one place may have moved or
+   been replaced. Search the head for it before you draw it as removed.
+6. **Mark behaviour, not files.** A changed file does not make its box
+   changed, and the drawing gets no list or labels of changed files. Change
+   marks follow `guide://canvas`.
+7. **Say what you could not check.** When a commit is missing, the clone is
+   shallow or a diff will not read, name in chat the range or files you did
+   not check.
 
 ## 2. Pick the kind
 
