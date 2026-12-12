@@ -166,7 +166,8 @@ should list them:
 `{"type": "frame", "name": "주문과 결제", "colors": {"#dbe4ff": "주문", "#c3fae8": "결제"}}`
 
 - Use light fills, so the black words stay readable: `#dbe4ff`, `#c3fae8`,
-  `#e9fac8` and `#e9ecef` read well. Another light color is fine.
+  `#e9fac8` and `#e9ecef` read well. Another light color is fine. Write each
+  fill as `#rrggbb`, in `colors` and on the boxes alike.
 - A box that belongs to none of the meanings stays white.
 - The legend lists a fill only while a shape in the drawing has it. A fill
   missing from `colors` gets no entry. To change a meaning, update the frame's
