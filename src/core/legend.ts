@@ -316,10 +316,10 @@ function bottomOf(el: ServerElement): number {
 interface Drawing {
   frame?: ServerElement;
   marks: number;
-  // The fills its shapes show, as written. Read only while the drawing may
-  // name fills: false once its frame is read and names none.
+  // The fills its shapes show, as written, read only when the frame the
+  // store holds under the drawing's id names fills.
   fills: Set<string>;
-  named?: boolean;
+  named: boolean;
   // The lowest edge of the drawing's own elements, legend and labels aside.
   bottom: number;
   legend: ServerElement[];
@@ -339,7 +339,7 @@ function readDrawings(elements: Iterable<ServerElement>, get: Lookup, scope?: Re
   const drawing = (id: string): Drawing => {
     if (id === lastId) return last!;
     let found = drawings.get(id);
-    if (!found) drawings.set(id, found = { marks: 0, fills: new Set(), bottom: -Infinity, legend: [] });
+    if (!found) drawings.set(id, found = { marks: 0, fills: new Set(), bottom: -Infinity, legend: [], named: meaningsOf(get(id)).length > 0 });
     lastId = id;
     return last = found;
   };
@@ -360,12 +360,7 @@ function readDrawings(elements: Iterable<ServerElement>, get: Lookup, scope?: Re
       continue;
     }
     if (el.type === 'frame') {
-      if (read(el.id)) {
-        const own = drawing(el.id);
-        own.frame = el;
-        const colors = el.customData?.archdraw?.colors;
-        own.named = Array.isArray(colors) && colors.length > 0;
-      }
+      if (read(el.id)) drawing(el.id).frame = el;
       continue;
     }
     if (el.type === 'text' && el.containerId) {
@@ -388,7 +383,7 @@ function readDrawings(elements: Iterable<ServerElement>, get: Lookup, scope?: Re
     const own = drawing(el.frameId);
     const bottom = bottomOf(el);
     if (bottom > own.bottom) own.bottom = bottom;
-    if (own.named !== false && isShape(el.type)) {
+    if (own.named && isShape(el.type)) {
       // A file can bring a fill that is no string.
       const fill = fillOf(el);
       if (typeof fill === 'string') own.fills.add(fill);

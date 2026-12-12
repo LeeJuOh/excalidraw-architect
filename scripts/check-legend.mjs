@@ -414,6 +414,19 @@ async function fillsAreReadAsTheColourTheyPaint() {
     { id: 'h', type: 'frame', name: 'h', x: 0, y: 0, width: 800, height: 300, customData: { archdraw: { colors: [['#dbe4ff', '주문']] } } }
   ], []);
   assert.deepEqual(entries(await all(), 'h'), ['fill-dbe4ff'], 'a box before its frame');
+  // An update whose body names another id leaves a second frame with the id
+  // `v#2` ahead of the real one (an old client cut the id at "#" in the path).
+  // The legend still reads the frame the store holds under that id.
+  await clear();
+  await mcp.callOk('batch_create_elements', { elements: [
+    frame('v', 0),
+    box('v-box', 'v#2', 1040, '주문 API\nservice · order-api', { backgroundColor: '#dbe4ff' }),
+    { ...frame('v#2', 1000), colors: { '#dbe4ff': '주문' } }
+  ] });
+  assert.deepEqual(entries(await all(), 'v#2'), ['fill-dbe4ff']);
+  const put = await api('PUT', '/api/elements/v', { id: 'v#2', name: 'renamed' });
+  assert.equal(put.status, 200, JSON.stringify(put.json));
+  assert.deepEqual(entries(await all(), 'v#2'), ['fill-dbe4ff'], 'after a frame with the same id comes first');
 }
 
 // A box nobody can see shows no fill.
