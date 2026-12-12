@@ -121,42 +121,64 @@ const MARK_COLORS: ReadonlyMap<string, string> = new Map([
 ]);
 
 const MEANING_MAX = 40;
+// Excalidraw breaks a line at each of these.
+const LINE_BREAK = /[\n\r\v\f\u0085\u2028\u2029]/;
 
-// What each fill means in one drawing, as the agent writes it on the frame:
-// `{"#dbe4ff": "주문"}`, in legend order. null removes it. Throws, saying
-// what to fix, when a key is not a fill the drawing may give a meaning.
-export function parseColorMeanings(input: unknown): Record<string, string> | null {
+// What each fill means in one drawing: [fill, words] in legend order. Kept as
+// a list, because a saved file sorts the keys of every object.
+export type ColorMeanings = [string, string][];
+
+// Why a fill may not mean these words, or undefined. The colour is lower case.
+function meaningProblem(color: string, words: string): string | undefined {
+  if (!/^#[0-9a-f]{6}$/.test(color)) return `"${color}" is not a fill; write each one as #rrggbb`;
+  const taken = MARK_COLORS.get(color);
+  if (taken) return `${color} is ${taken}; give the fill another light colour`;
+  if (!words) return `${color} needs a meaning, one or two words`;
+  if (LINE_BREAK.test(words) || words.length > MEANING_MAX) return `the meaning of ${color} is one line of at most ${MEANING_MAX} characters`;
+  return undefined;
+}
+
+// The meanings as the agent writes them on the frame, `{"#dbe4ff": "주문"}`
+// in legend order, as they are stored. null removes them. Throws, saying what
+// to fix, when a fill may not mean its words.
+export function parseColorMeanings(input: unknown): ColorMeanings | null {
   if (input === null) return null;
   if (typeof input !== 'object' || Array.isArray(input)) {
     throw new Error('colors maps each fill to what it means: {"#dbe4ff": "주문"}');
   }
-  const out: Record<string, string> = {};
+  const out: ColorMeanings = [];
   for (const [key, value] of Object.entries(input as Record<string, unknown>)) {
     const color = key.trim().toLowerCase();
-    if (!/^#[0-9a-f]{6}$/.test(color)) throw new Error(`colors: "${key}" is not a fill; write each one as #rrggbb`);
-    const taken = MARK_COLORS.get(color);
-    if (taken) throw new Error(`colors: ${color} is ${taken}; give the fill another light colour`);
     const words = typeof value === 'string' ? value.trim() : '';
-    if (!words) throw new Error(`colors: ${color} needs a meaning, one or two words`);
-    if (words.includes('\n') || words.length > MEANING_MAX) {
-      throw new Error(`colors: the meaning of ${color} is one line of at most ${MEANING_MAX} characters`);
-    }
-    if (color in out) throw new Error(`colors: ${color} is named twice`);
-    out[color] = words;
+    const problem = meaningProblem(color, words);
+    if (problem) throw new Error(`colors: ${problem}`);
+    if (out.some(([seen]) => seen === color)) throw new Error(`colors: ${color} is named twice`);
+    out.push([color, words]);
   }
   return out;
 }
 
-const colorsOf = (frame: ServerElement | undefined): Record<string, unknown> | undefined => {
-  const colors = frame?.customData?.archdraw?.colors;
-  return colors && typeof colors === 'object' ? colors : undefined;
-};
+// The meanings a frame holds that a write would have taken. A file, a
+// restore or a tab can bring others; the legend lists none of those.
+function meaningsOf(frame: ServerElement | undefined): ColorMeanings {
+  const stored = frame?.customData?.archdraw?.colors;
+  if (!Array.isArray(stored)) return [];
+  const out: ColorMeanings = [];
+  for (const pair of stored) {
+    if (!Array.isArray(pair) || typeof pair[0] !== 'string' || typeof pair[1] !== 'string') continue;
+    const color = pair[0].toLowerCase();
+    if (!meaningProblem(color, pair[1]) && !out.some(([seen]) => seen === color)) out.push([color, pair[1]]);
+  }
+  return out;
+}
 
-// The fill a reader sees on a shape: a cylinder's is on its line. Read on
-// every shape of every sync, so the part test is inlined and the case is
-// folded later, only for a drawing whose frame names fills.
+// The fill a reader sees on a shape: a cylinder's is on its line; a shape at
+// opacity 0 shows none. Read on every shape of every sync, so the part test
+// is inlined and the case is folded later, only for a drawing whose frame
+// names fills.
 const fillOf = (el: ServerElement): string | undefined =>
-  el.customData?.archdraw?.part === 'cylinder' && partOf(el) ? partColors(el).backgroundColor : el.backgroundColor;
+  el.opacity === 0 ? undefined
+    : el.customData?.archdraw?.part === 'cylinder' && partOf(el) ? partColors(el).backgroundColor : el.backgroundColor;
 
 const isShape = (type: string): boolean => type === 'rectangle' || type === 'ellipse' || type === 'diamond';
 
@@ -202,7 +224,7 @@ export function legendOf(el: Pick<ServerElement, 'customData'>): string | undefi
 
 // The ids the legend gives its elements (legendId, wordsId, sampleId),
 // whether or not the legend has one now. A fill's entry is `fill-<hex>`.
-export const isLegendId = (id: string): boolean => /~legend(?:~[a-z0-9-]+(?:~sample)?)?$/.test(id);
+export const isLegendId = (id: string): boolean => /~legend(?:~(?:[a-z-]+|fill-[0-9a-f]{6})(?:~sample)?)?$/.test(id);
 
 const isLine = (type: string): boolean => type === 'arrow' || type === 'line';
 
@@ -355,15 +377,11 @@ function readDrawings(elements: Iterable<ServerElement>, get: Lookup, scope?: Re
 // that a shape in it shows, in the frame's order, then the marks it uses.
 function entriesOf(frame: ServerElement | undefined, marks: number, fills: ReadonlySet<string>): Entry[] {
   const out: Entry[] = [];
-  const colors = fills.size > 0 ? colorsOf(frame) : undefined;
-  if (colors) {
+  const meanings = fills.size > 0 ? meaningsOf(frame) : [];
+  if (meanings.length > 0) {
     const shown = new Set([...fills].map(fill => fill.toLowerCase()));
-    const seen = new Set<string>();
-    for (const [key, words] of Object.entries(colors)) {
-      const color = key.toLowerCase();
-      if (typeof words !== 'string' || !words || !shown.has(color) || seen.has(color) || !/^#[0-9a-f]{6}$/.test(color)) continue;
-      seen.add(color);
-      out.push({ kind: `fill-${color.slice(1)}`, words, sample: { shape: 'box', strokeColor: INK, backgroundColor: color } });
+    for (const [color, words] of meanings) {
+      if (shown.has(color)) out.push({ kind: `fill-${color.slice(1)}`, words, sample: { shape: 'box', strokeColor: INK, backgroundColor: color } });
     }
   }
   for (let i = 0; i < MARKS.length; i++) if (marks & (1 << i)) out.push(MARKS[i]!);

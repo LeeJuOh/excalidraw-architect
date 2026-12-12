@@ -25,6 +25,7 @@ import {
   normalizeFontFamily,
   defaultLabelFontSize,
   labelStrokeColorFor,
+  INK,
   DEFAULT_FONT_FAMILY
 } from './types.js';
 import { z } from 'zod';
@@ -577,11 +578,11 @@ function writeUpdate(existingElement: ServerElement, { id, body, updates }: Elem
 
   if (touches(['colors'])) updatedElement.customData = withColorMeanings(updatedElement, colors);
 
-  // A box drawn in another colour, or none, keeps black label text, as at
-  // creation. A label the tab already draws black is left alone.
-  const darkLabel = touches(['strokeColor']) ? labelStrokeColorFor(updatedElement) : undefined;
+  // Whatever stroke a box, a badge or an arrow takes, its words are black, as
+  // at creation; an old drawing's coloured words turn black with it. A label
+  // the tab already draws black is left alone.
   const labelChange = labelUpdate ??
-    (darkLabel && shownLabelColor(existingElement, updatedElement) !== darkLabel ? { strokeColor: darkLabel } : undefined);
+    (touches(['strokeColor']) && shownLabelColor(existingElement, updatedElement) !== INK ? { strokeColor: INK } : undefined);
   if (labelChange && updatedElement.type !== 'text') {
     const label = mergeLabel(updatedElement, existingElement.label ?? storedLabelOf(existingElement), labelChange);
     if (label) updatedElement.label = label;
@@ -1363,6 +1364,10 @@ app.post('/api/elements/apply', (req: Request, res: Response) => {
         success: false,
         error: `Element with ID ${missing} not found`
       });
+    }
+    // Before anything is stored, so a wrong map refuses all of the write.
+    for (const u of updates) {
+      if (Object.prototype.hasOwnProperty.call(u.body, 'colors')) withColorMeanings(target(u.id)!, u.updates.colors);
     }
 
     const stored: ServerElement[] = [];

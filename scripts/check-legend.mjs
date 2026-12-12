@@ -251,7 +251,7 @@ async function aDrawingsLegendListsTheFillsItGivesAMeaningOnlyWhileUsed() {
   }
   assertLegendPlaced(elements, 'f');
   assert.deepEqual(elements.find(el => el.id === 'f').customData?.archdraw?.colors,
-    { '#dbe4ff': '주문', '#c3fae8': '결제', '#e9fac8': '알림', '#ffe8cc': '배송' }, 'the frame keeps what each fill means');
+    [['#dbe4ff', '주문'], ['#c3fae8', '결제'], ['#e9fac8', '알림'], ['#ffe8cc', '배송']], 'the frame keeps what each fill means, in order');
   // describe_scene says it, so the agent can give a linked drawing the same meanings.
   assert.match(await mcp.callOk('describe_scene', {}), /colors: #dbe4ff 주문, #c3fae8 결제, #e9fac8 알림, #ffe8cc 배송/);
 }
@@ -344,6 +344,8 @@ async function colorsThatAreNotADrawingsOrThatAMarkUsesAreRefused() {
     'the ink': [await mcp.call('update_element', { id: 'f', colors: { '#1e1e1e': '검정' } }), /ink|black|#1e1e1e/i],
     'not a hex colour': [await mcp.call('update_element', { id: 'f', colors: { blue: '주문' } }), /#rrggbb/],
     'no words': [await mcp.call('update_element', { id: 'f', colors: { '#dbe4ff': ' ' } }), /meaning|words/i],
+    'two lines by \\r': [await mcp.call('update_element', { id: 'f', colors: { '#dbe4ff': '주문\r결제' } }), /one line/],
+    'two lines by U+2028': [await mcp.call('update_element', { id: 'f', colors: { '#dbe4ff': '주문\u2028결제' } }), /one line/],
     'a fill entry\'s id': [await mcp.call('create_element', { ...box('f~legend~fill-dbe4ff', 'f', 40, 'x') }), /legend/]
   };
   for (const [what, [result, says]] of Object.entries(tries)) {
@@ -351,6 +353,66 @@ async function colorsThatAreNotADrawingsOrThatAMarkUsesAreRefused() {
     assert.match(result.text, says, `${what} says why: ${result.text.slice(0, 200)}`);
   }
   assert.deepEqual(await all(), before, 'nothing was stored');
+}
+
+// A file or a tab can bring a frame whose colors no write would take. The
+// legend lists none of those: a sample in a mark's colours beside other
+// words, or words on two lines, is the confusion the rule prevents.
+async function colorsNoWriteWouldTakeGetNoEntry() {
+  const colors = [['#d3f9d8', '주문'], ['#ffe3e3', '결제'], ['#dbe4ff', '첫 줄\n둘째 줄'], ['#c3fae8', '정산\r환불'], ['#e9fac8', '알림'], ['#ffe8cc', 'x'.repeat(41)]];
+  const scene = [
+    { id: 'f', type: 'frame', name: 'f', x: 0, y: 0, width: 1400, height: 300, customData: { archdraw: { colors } } },
+    ...['d3f9d8', 'ffe3e3', 'dbe4ff', 'c3fae8', 'e9fac8', 'ffe8cc'].map((hex, i) =>
+      ({ id: `b${i}`, type: 'rectangle', x: 40 + i * 220, y: 120, width: 200, height: 60, frameId: 'f', strokeColor: INK, backgroundColor: `#${hex}`, fillStyle: 'solid' }))
+  ];
+  await sync(scene, []);
+  assert.deepEqual(entries(await all(), 'f'), ['fill-e9fac8'], 'through a tab sync');
+  await clear();
+  const copy = await api('POST', '/api/elements/batch', { elements: scene, copy: true });
+  assert.equal(copy.status, 200, JSON.stringify(copy.json));
+  assert.deepEqual(entries(await all(), 'f'), ['fill-e9fac8'], 'through an import or a restore');
+}
+
+// The meanings travel in a saved file in the order the agent gave them; the
+// file sorts the keys of every object.
+async function theFillsKeepTheirOrderThroughAFile() {
+  await mcp.callOk('batch_create_elements', { elements: orderAndPayment('f', 0, { '#e9fac8': '알림', '#c3fae8': '결제', '#dbe4ff': '주문' }) });
+  assert.deepEqual(entries(await all(), 'f'), ['fill-e9fac8', 'fill-c3fae8', 'fill-dbe4ff']);
+  await mcp.callOk('export_scene', { filePath: 'meanings.excalidraw' });
+  await mcp.callOk('import_scene', { filePath: 'meanings.excalidraw' });
+  const elements = await all();
+  const copy = elements.find(el => el.type === 'frame' && el.id !== 'f');
+  assert.deepEqual(entries(elements, copy.id), ['fill-e9fac8', 'fill-c3fae8', 'fill-dbe4ff'], 'the copy lists them in the same order');
+}
+
+// A box nobody can see shows no fill.
+async function aBoxAtOpacityZeroShowsNoFill() {
+  await mcp.callOk('batch_create_elements', { elements: orderAndPayment() });
+  await mcp.callOk('update_element', { id: 'f-pay', opacity: 0 });
+  assert.deepEqual(entries(await all(), 'f'), ['fill-dbe4ff', 'fill-e9fac8']);
+}
+
+// A write that creates, updates and names a wrong fill is refused whole.
+async function aRefusedApplyStoresNothing() {
+  await mcp.callOk('batch_create_elements', { elements: orderAndPayment() });
+  const before = await all();
+  const apply = await api('POST', '/api/elements/apply', {
+    create: [box('f-new', 'f', 1000, '정산\nservice · settlement', { backgroundColor: '#c3fae8' })],
+    update: [{ id: 'f-order', x: 100 }, { id: 'f', colors: { '#fff3bf': '결제' } }]
+  });
+  assert.equal(apply.status, 400, JSON.stringify(apply.json));
+  assert.match(apply.json.error, /RISK/);
+  assert.deepEqual(await all(), before, 'nothing was stored');
+}
+
+// An element of the user's whose id only looks like a legend piece, as one
+// saved before fills had entries, comes back with a restore.
+async function anElementNamedLikeALegendPieceComesBackWithARestore() {
+  const restore = await api('POST', '/api/elements/batch', { copy: true, replace: true, elements: [
+    frame('f', 0), box('f-a', 'f', 40, 'a'), box('f~legend~v2', 'f', 520, 'v2')
+  ] });
+  assert.equal(restore.status, 200, JSON.stringify(restore.json));
+  assert.ok((await all()).some(el => el.id === 'f~legend~v2'), 'the element is back');
 }
 
 async function aDrawingsLegendListsOnlyTheMarksItUses() {
@@ -1009,6 +1071,11 @@ const cases = [
   ['an existing drawing keeps its legend', anExistingDrawingKeepsItsLegend],
   ['change badges list their change apart from judgment badges', changeBadgesListTheirChangeApartFromJudgmentBadges],
   ['colors that are not a drawing\'s, or that a mark uses, are refused', colorsThatAreNotADrawingsOrThatAMarkUsesAreRefused],
+  ['colors no write would take get no entry', colorsNoWriteWouldTakeGetNoEntry],
+  ['the fills keep their order through a file', theFillsKeepTheirOrderThroughAFile],
+  ['a box at opacity 0 shows no fill', aBoxAtOpacityZeroShowsNoFill],
+  ['a refused apply stores nothing', aRefusedApplyStoresNothing],
+  ['an element named like a legend piece comes back with a restore', anElementNamedLikeALegendPieceComesBackWithARestore],
   ['a drawing\'s legend lists only the marks it uses', aDrawingsLegendListsOnlyTheMarksItUses],
   ['a sync that deletes the async arrow drops its entry', aSyncThatDeletesTheAsyncArrowDropsItsEntry],
   ['a drawing without marks has no legend', aDrawingWithoutMarksHasNoLegend],

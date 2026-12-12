@@ -138,8 +138,8 @@ export function describeScene(sceneElements: ServerElement[]): string {
       lines.push(`  Frame "${frame.name ?? ''}" [${frame.id}] at (${Math.round(frame.x)}, ${Math.round(frame.y)}) size ${Math.round(frame.width || 0)}x${Math.round(frame.height || 0)} — ${count(list.length)}`);
       // What its fills mean, so a drawing linked to it can keep the meanings.
       const colors = frame.customData?.archdraw?.colors;
-      if (colors && typeof colors === 'object') {
-        lines.push(`    colors: ${Object.entries(colors).map(([color, words]) => `${color} ${words}`).join(', ')}`);
+      if (Array.isArray(colors) && colors.length > 0) {
+        lines.push(`    colors: ${colors.map(pair => (Array.isArray(pair) ? pair.join(' ') : '')).join(', ')}`);
       }
       lines.push(...sortByPosition(list).map(describeElement));
     }

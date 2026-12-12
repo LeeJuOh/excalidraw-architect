@@ -228,7 +228,7 @@ test('in the tab, badge and arrow words are black and the fills keep their meani
   for (const id of ['pay-changed', 'pay-risk', 'req', 'order']) {
     expect(words(id).map(el => el.strokeColor), `${id}: one label, black in the tab`).toEqual([INK]);
   }
-  expect(sent.find(el => el.id === 'p').customData?.archdraw?.colors, 'the tab sends the meanings back').toEqual({ '#dbe4ff': '주문', '#c3fae8': '결제' });
+  expect(sent.find(el => el.id === 'p').customData?.archdraw?.colors, 'the tab sends the meanings back').toEqual([['#dbe4ff', '주문'], ['#c3fae8', '결제']]);
   await expect.poll(async () => entries((await serverScene(request)).elements, 'p'))
     .toEqual(['fill-dbe4ff', 'fill-c3fae8', 'new', 'changed', 'risk']);
 

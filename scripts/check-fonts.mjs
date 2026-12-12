@@ -245,7 +245,25 @@ async function aStrokeColouredLaterKeepsOneBlackLabel() {
   assert.equal(expandElementsForExport(await all()).find(el => el.containerId === 'a').strokeColor, INK, 'export after a sync');
 }
 
+// A drawing made before words were black: after a sync its box and its words
+// are green. The agent moves it to the new style, a black border and a badge;
+// the words turn black too.
+async function aBorderTurnedBlackTakesTheWordsAlong() {
+  await create([box('b', { text: '주문 API NEW', strokeColor: '#2f9e44' })]);
+  const { label: _label, ...shape } = await get('b');
+  await syncScene([
+    { ...shape, boundElements: [{ id: 'b-text', type: 'text' }] },
+    { id: 'b-text', type: 'text', x: 60, y: 20, width: 80, height: 20, text: '주문 API NEW', originalText: '주문 API NEW', containerId: 'b', strokeColor: '#2f9e44', fontFamily: NUNITO, fontSize: 16 }
+  ]);
+  await update('b', { strokeColor: INK });
+  const after = await labelColor('b');
+  assert.ok(after.bound.length <= 1 && !(after.bound.length === 1 && after.label), `one label, not two: ${JSON.stringify(after)}`);
+  assert.equal(after.label ?? after.bound[0], INK, `the words are black: ${JSON.stringify(after)}`);
+  assert.equal(expandElementsForExport(await all()).find(el => el.containerId === 'b').strokeColor, INK, 'in export');
+}
+
 const cases = [
+  ['a border turned black takes the words along', aBorderTurnedBlackTakesTheWordsAlong],
   ['a coloured badge or arrow keeps black words, on the canvas and in export', colouredBadgesAndArrowsKeepBlackWords],
   ['a stroke coloured later keeps one black label, before and after a sync', aStrokeColouredLaterKeepsOneBlackLabel],
   ['a box turned borderless, or given its first label, gets a dark label', boxTurnedBorderlessGetsDarkLabel],
