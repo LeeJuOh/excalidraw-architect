@@ -396,7 +396,7 @@ function refuseLegendWrite(res: Response, write: ElementWrite): boolean {
   res.status(400).json({
     success: false,
     error: `${problem}, so nothing was written. The canvas draws each drawing's legend from the marks the drawing uses: ` +
-      'change the marks in the drawing instead (a box\'s NEW, a dashed arrow\'s async, a badge).'
+      'change the marks in the drawing instead (a badge, a dashed arrow\'s async, the frame\'s colors).'
   });
   return true;
 }

@@ -80,11 +80,16 @@ Both interfaces take the same agent-friendly shape and normalise it:
   the bars as a locked line and redraws it when the part changes; never draw
   or address that line. To turn a part into another type, delete it and
   create it again.
-- **Legend** — the canvas draws each drawing's legend from the marks the
-  drawing uses and redraws it after every change. Never draw one. A write
-  aimed at a legend element is refused and writes nothing; `describe_scene`
-  and the `elements` resource leave the legend out. To change the legend,
-  change the marks in the drawing.
+- **Legend** — the canvas draws each drawing's legend from the fills its
+  frame's `colors` name and the marks the drawing uses, and redraws it after
+  every change. Never draw one. A write aimed at a legend element is refused
+  and writes nothing; `describe_scene` and the `elements` resource leave the
+  legend out. To change the legend, change the marks in the drawing or the
+  frame's `colors`.
+- **Colors** — `"colors": {"<fill>": "주문"}` on a frame says what each fill
+  means in that drawing (`guide://canvas`, "Fills"); `describe_scene` shows
+  it. It is refused on any other element and for the ink, the group fill or a
+  change or badge color.
 - **Diagram reference** — a box that zooms into another diagram carries
   `"link": "?element=<target frame id>"` (see **Diagram references** below).
 - **Evidence** — `"evidence": {"tag": "code"|"design"|"log", "path": ..., "quote": ...}`.

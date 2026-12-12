@@ -33,7 +33,8 @@ then its kind and technology or its contract —
 `"주문 알림\nservice · order-api"`, `"결제 요청\nPOST /payments"`. A separate
 text element stays behind when the user moves the box.
 
-Color marks change status and badges, nothing else. Dashed means asynchronous:
+Text is black; fills mean what the frame's `colors` say; a changed box gets
+a corner badge. Dashed means asynchronous:
 the sender does not wait for a reply, and the label says `async`. A sequence
 diagram follows UML instead. A
 relationship you could not confirm in code stays solid, and its label gets the
@@ -116,13 +117,14 @@ card — and for the badge reasons.
 
 ## Shapes
 
-A box's kind shows in its shape and its second line, never in its color.
+A box's kind shows in its shape and its second line. Its fill says what the
+drawing's `colors` give it, never its kind on its own.
 
 | Kind | Shape |
 |---|---|
 | Person | ellipse, 200x80 with its `y` 10 less than the boxes in its row |
 | Our service, scheduler, job | box (`scheduler · cron` for something that starts a flow on a timer) |
-| External system | box filled `#e9ecef` |
+| External system | box (`external` on its second line) |
 | Store | cylinder part |
 | Queue, topic | queue part: a box with three bars at its right end |
 
@@ -137,50 +139,80 @@ Never draw or address that line.
 
 ## Colors
 
-Everything that is not changing is a white box (`#ffffff`) with a black 1px
-border and black text (`#1e1e1e`) — whatever kind of thing it is, and whether
-it is a success or a failure path. To make one thing stand out, use a thicker
-line (`strokeWidth: 2`), not a color.
+A box has a black 1px border and black text (`#1e1e1e`), whatever its fill,
+its change or its badge, and whether it is a success or a failure path; so do
+the words of a badge and of an arrow. Color goes only on a box's fill, on a
+badge's border and fill, and on a changed arrow's line. To make one thing
+stand out, use a thicker line (`strokeWidth: 2`), not a color.
 
 | Use | Value |
 |---|---|
-| Ink: borders, labels, arrows | `#1e1e1e` |
-| Box fill | `#ffffff` |
-| External system fill | `#e9ecef` |
+| Ink: borders, words, arrows | `#1e1e1e` |
+| A box whose fill means nothing | `#ffffff` |
 | Group fill / border | `#f1f3f5` / `#ced4da` |
 | Group name | `#868e96` |
 | Info line, notes, legend text | `#495057` |
 | Lifeline (sequence), thin rules | `#adb5bd`, `#dee2e6` |
 
-The changes and the badges below are the only other colors. When the user asks
-for a color, choose one that is none of them. If the request clashes with their
-meaning, say why in one line and offer another.
+### Fills
+
+Decide for each drawing what its fills tell apart, from what the user wants to
+see in it: business areas such as order and payment when the question is who
+owns what, roles such as service and store when it is how the system is laid
+out. No kind of box has a fixed fill, and a fill means nothing outside the
+drawing that names it. Write the meanings on the frame, in the order the legend
+should list them:
+
+`{"type": "frame", "name": "주문과 결제", "colors": {"#dbe4ff": "주문", "#c3fae8": "결제"}}`
+
+- Use light fills, so the black words stay readable: `#dbe4ff`, `#c3fae8`,
+  `#e9fac8` and `#e9ecef` read well. Another light color is fine.
+- A box that belongs to none of the meanings stays white.
+- The legend lists a fill only while a shape in the drawing has it. A fill
+  missing from `colors` gets no entry. To change a meaning, update the frame's
+  `colors`; `null` removes them.
+- A drawing linked to another (a zoom-in, the next step) keeps its meanings:
+  give it the same `colors`, then add its own. `describe_scene` shows each
+  frame's `colors`.
+- The ink, the group fill and the change and badge colors below are refused
+  in `colors`. When the user asks for a color, choose one that is none of them.
+  If the request clashes with their meaning, say why in one line and offer
+  another.
 
 ### Change marks
 
-Mark each element or field that changes; an unchanged one stays black. Do not
-pick one status for a whole diagram.
+Mark each element or field that changes; an unchanged one carries no mark. Do
+not pick one status for a whole diagram.
 
-| Change | Stroke | Mark | Field row |
-|---|---|---|---|
-| Added | `#2f9e44` | `NEW` | `+` |
-| Changed | `#1971c2` | `CHANGED` | `~` |
-| Removed | `#e03131`, `strokeStyle: "dashed"`, `opacity: 60` | `REMOVED` | `−` |
+| Change | Color | Badge fill | Mark | Field row |
+|---|---|---|---|---|
+| Added | `#2f9e44` | `#d3f9d8` | `NEW` | `+` |
+| Changed | `#1971c2` | `#d0ebff` | `CHANGED` | `~` |
+| Removed | `#e03131` | `#ffe3e3` | `REMOVED` | `−` |
 
 These marks are fixed strings: write them exactly as shown, in English,
 whatever language the conversation is in.
 
-- A box or an arrow takes the stroke of its change, and the mark ends the
-  first line of its label.
+- A changed box keeps its black border, its fill and its label. A change
+  badge on its top-left corner says the change: a box 72x30 for `NEW` and
+  92x30 for `CHANGED` and `REMOVED`, bordered in the change color, filled with
+  the badge fill, with the mark alone as its 14px label. Its bottom edge is on
+  the box's top edge and its left edge on the box's left edge, and it shares a
+  `groupIds` entry with the box. A judgment badge (below) takes the top-right
+  corner, so one box can carry both.
+- An arrow has no corner: its line takes the change color and the mark ends
+  the first line of its label (`결제 요청 NEW`).
 - A removed element stays on the canvas, so the reader sees what goes away.
-  Excalidraw has no strikethrough; the color, the dash and `REMOVED` say it.
+  A removed box has a black dashed border (`strokeStyle: "dashed"`) at
+  `opacity: 60` and a `REMOVED` badge at full opacity. A removed arrow is
+  red, dashed and at `opacity: 60`. Excalidraw has no strikethrough.
 - A changed type is written `old → new` (`amount: int → long`).
 - A design that is not in the code yet uses the same marks, and the info line
   says `proposed` once for the whole diagram.
 
 ### Badges
 
-A badge points the reader at something they must judge.
+A judgment badge points the reader at something they must judge.
 
 | Badge | Meaning | Stroke | Fill |
 |---|---|---|---|
@@ -189,7 +221,7 @@ A badge points the reader at something they must judge.
 | `DEFECT` | A defect you found while reading the code | `#c2255c` | `#ffdeeb` |
 
 - A badge is a 72x30 box with the badge as its 14px label, the word alone
-  (`RISK`).
+  (`RISK`), in black.
 - It sits on the top-right corner of the element it marks, with its bottom
   edge on the element's top edge and its right edge on the element's right
   edge, and shares a `groupIds` entry with that element so a drag moves both.
@@ -198,7 +230,8 @@ A badge points the reader at something they must judge.
   colon, then a fact the code shows (`RISK  환불 처리: 환불은 되돌릴 수 없다`).
   Never write the reason next to the badge: it covers the labels of the
   arrows that arrive there.
-- At most three badges on the diagram. Badges past three go under the reason
+- At most three judgment badges on the diagram; change badges do not count.
+  Badges past three go under the reason
   lines, under a heading "others", with their kind and where they are. A
   decision of yours with no element in the diagram goes last, under "not in
   the diagram", with `AGENT`.
@@ -233,7 +266,7 @@ A badge points the reader at something they must judge.
 - Every dashed arrow carries a label.
 - Never use a dashed line for a guess. A plan's line that is not in the code
   yet stays solid and takes its change mark.
-- A removed element is dashed as well; its red stroke and `REMOVED` tell it
+- A removed arrow is dashed as well; its red line and `REMOVED` tell it
   apart.
 - Arrowheads: `endArrowhead: "arrow"` unless the diagram kind says otherwise.
 
@@ -293,11 +326,13 @@ contract number is `①`.
 
 ## Legend
 
-Under everything, a thin `#dee2e6` line, and under it one row: a short sample of
-each mark the diagram uses, followed by one or two words in free text, left to
-right. A line sample is a short `line` element in that line's style, never an
-arrow. Only the marks this diagram uses. When the row is full, continue on a second row in
-the same place.
+Under everything, a thin `#dee2e6` line, and under it one row: first a sample
+of each fill the frame's `colors` name and a shape in the drawing has, with
+its meaning, then a short sample of each mark the diagram uses, followed by
+one or two words in free text, left to right. A change's sample looks like its
+badge. A line sample is a short `line` element in that line's style, never an
+arrow. Only the fills and marks this diagram uses. When the row is full,
+continue on a second row in the same place.
 
 ## Notation per diagram kind
 
