@@ -6,13 +6,13 @@ interrogate 방식으로 리뷰어마다 별도 체크아웃에서 변경을 깨
 
 | 차수 | 범위 | 모델과 추론 수준 | 결과 |
 |---|---|---|---|
-| 1차 | `6dd0485..472731d` | Claude Opus 5.5, effort high (Claude Code 하위 에이전트) | 결함 없음, 관찰 2건 |
+| 1차 | `6dd0485..472731d` | Claude Opus 5.5, 요청 effort high (Claude Code 하위 에이전트) | 결함 없음, 관찰 2건 |
 | 1차 | `6dd0485..472731d` | GPT-6.3 Astra, reasoningEffort high (T3 delegate_task, Codex) | 결함 3건 |
 | 1차 | `6dd0485..472731d` | Gemini 4 Neon, thought_level xhigh (T3 delegate_task, Antigravity) | 실행 안 됨. Antigravity 사용량 한도("Individual quota reached", 12시간 36분 뒤 초기화). 설정 규칙대로 다시 시도하지 않고 두 자리로 진행했다. |
-| 2차 | `472731d..8135034` | Claude Opus 5.5, effort high | 막는 결함 1건, 작은 결함 1건(Astra 5번과 같음) |
+| 2차 | `472731d..8135034` | Claude Opus 5.5, 요청 effort high | 막는 결함 1건, 작은 결함 1건(Astra 5번과 같음) |
 | 2차 | `472731d..8135034` | GPT-6.3 Astra, reasoningEffort high | 결함 2건 |
 | 3차 | `8135034..c2a1ec8` | GPT-6.3 Astra, reasoningEffort high | 결함 후보 1건, 회귀 아님으로 판단 |
-| 3차 | `8135034..c2a1ec8` | Claude Opus 5.5, effort high | 실행 안 됨. Claude 5시간 사용량 한도(HTTP 429)로 시작하자마자 끝났다. |
+| 3차 | `8135034..c2a1ec8` | Claude Opus 5.5, 요청 effort high | 실행 안 됨. Claude 5시간 사용량 한도(HTTP 429)로 시작하자마자 끝났다. |
 | 3차 | `8135034..c2a1ec8` | Gemini 4 Neon | 부르지 않음. 1차의 사용량 한도가 아직 풀리지 않았다. |
 
 Opus는 Claude Code의 `Agent`에 `model: opus`, `effort: high`를 주어 실행했다. 두 번 모두 리뷰어가 스스로 적은 추론 수준은 "15"였다. 그 값이 무엇을 뜻하는지는 확인하지 못했다.
