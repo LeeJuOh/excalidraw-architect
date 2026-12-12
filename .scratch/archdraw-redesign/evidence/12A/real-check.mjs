@@ -1,0 +1,143 @@
+#!/usr/bin/env node
+// Task 12A real check in Claude Code. One prompt, one turn. The host loads the
+// given plugin folder with --plugin-dir and a session-only --settings that
+// turns the installed copy off. When the agent opens a canvas session, this
+// script opens a headless Chromium tab on it, as a user would. When the turn
+// ends it saves the scene, a tab screenshot, one image per frame and a summary
+// of what the agent ran and read.
+//
+//   node real-check.mjs <work dir> <build dir> <plugin dir> <project dir> <prompt id> [model]
+//
+// <build dir> holds the dist/bin.js the shim runs (ARCHDRAW_BIN). <project
+// dir> is the host's working folder: a throwaway clone with the planning notes
+// removed, so the agent cannot read the expected answer there.
+
+import { spawn, spawnSync } from 'node:child_process';
+import fs from 'node:fs';
+import path from 'node:path';
+import { chromium } from '@playwright/test';
+
+const PROMPTS = {
+  // The change under test. The prompt names the two commits and the topic only.
+  range: '50084a7^과 50084a7 사이에서 범례와 시퀀스 표기가 어떻게 달라졌는지 그려 줘',
+  // A drawing that is not about a change: the PR steps must not run.
+  general: 'MCP 프로세스와 캔버스 서버가 어떻게 나뉘어 있는지 그려 줘'
+};
+
+const argv = process.argv.slice(2);
+const [work, buildDir, pluginDir, projectArg] = argv.slice(0, 4).map(a => path.resolve(a));
+const promptId = argv[4];
+const model = argv[5] ?? 'opus';
+const prompt = PROMPTS[promptId];
+if (!prompt) throw new Error(`unknown prompt id: ${promptId}`);
+const project = fs.realpathSync(projectArg);
+const bin = path.join(buildDir, 'dist', 'bin.js');
+fs.mkdirSync(work, { recursive: true });
+
+const SETTINGS = JSON.stringify({ enabledPlugins: { 'excalidraw-architect@excalidraw-architect': false } });
+const TOOLS = [
+  'Read', 'Grep', 'Glob', 'LS', 'Skill', 'ToolSearch', 'Agent',
+  'mcp__plugin_excalidraw-architect_archdraw',
+  'Bash(git:*)', 'Bash(ls:*)', 'Bash(cat:*)', 'Bash(rg:*)', 'Bash(grep:*)', 'Bash(sed:*)', 'Bash(head:*)', 'Bash(wc:*)'
+];
+
+const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+const sessions = () => {
+  const r = spawnSync(process.execPath, [bin, 'session', 'list'], { cwd: project, encoding: 'utf-8' });
+  try { return JSON.parse(r.stdout).filter(s => s.projectRoot === project); } catch { return []; }
+};
+const known = new Set(sessions().map(s => s.session));
+
+const browser = await chromium.launch();
+const tabs = new Map();
+const opened = [];
+
+fs.writeFileSync(path.join(work, 'prompt.txt'), prompt + '\n');
+const out = fs.openSync(path.join(work, 'transcript.jsonl'), 'w');
+const args = [
+  '-p', prompt, '--model', model, '--output-format', 'stream-json', '--verbose', '--no-session-persistence',
+  '--plugin-dir', pluginDir, '--settings', SETTINGS,
+  '--permission-mode', 'dontAsk', '--allowedTools', TOOLS.join(','), '--disallowedTools', 'Write,Edit,NotebookEdit'
+];
+const started = Date.now();
+const host = spawn('claude', args, { cwd: project, env: { ...process.env, ARCHDRAW_BIN: bin }, stdio: ['ignore', out, 'pipe'] });
+let stderr = '';
+host.stderr.on('data', d => { stderr += d; });
+let done = false;
+const exit = new Promise(resolve => host.on('close', code => { done = true; resolve(code); }));
+const timer = setTimeout(() => host.kill('SIGTERM'), 30 * 60 * 1000);
+while (!done) {
+  for (const s of sessions()) {
+    if (known.has(s.session)) continue;
+    known.add(s.session);
+    opened.push({ session: s.session, url: s.url, openedAt: new Date().toISOString() });
+    const page = await browser.newPage({ viewport: { width: 2200, height: 1400 } });
+    await page.goto(s.url);
+    tabs.set(s.session, page);
+  }
+  await sleep(500);
+}
+clearTimeout(timer);
+const code = await exit;
+fs.writeFileSync(path.join(work, 'stderr.txt'), stderr);
+
+function readTranscript(file) {
+  const calls = [];
+  let init = null;
+  let final = null;
+  for (const line of fs.readFileSync(file, 'utf-8').split('\n').filter(Boolean)) {
+    let msg;
+    try { msg = JSON.parse(line); } catch { continue; }
+    if (msg.type === 'system' && msg.subtype === 'init') {
+      init = {
+        plugins: (msg.plugins ?? []).filter(p => p.name.includes('excalidraw')).map(p => p.path ?? p.name),
+        skills: (msg.skills ?? []).filter(k => k.includes('archdraw')),
+        model: msg.model
+      };
+    }
+    for (const part of msg.message?.content ?? []) {
+      if (part.type === 'tool_use') calls.push({ name: part.name, input: part.input, sub: msg.parent_tool_use_id ?? null });
+    }
+    if (msg.type === 'result') final = msg.result;
+  }
+  const shell = calls.filter(c => c.name === 'Bash').map(c => c.input?.command ?? '');
+  return {
+    init,
+    finalAnswer: final,
+    toolCalls: calls.map(c => c.name),
+    skillCalls: calls.filter(c => c.name === 'Skill').map(c => c.input),
+    shellCommands: shell,
+    gitCommands: shell.filter(c => /\bgit\b/.test(c)),
+    // A Git call that lists the files a range changed.
+    changeListCalls: shell.filter(c => /\bgit\b[^|;&]*(--name-status|--name-only|--stat|--numstat)/.test(c)),
+    filesRead: calls.filter(c => c.name === 'Read').map(c => c.input?.file_path),
+    resourcesRead: calls.filter(c => /get_resource/.test(c.name)).map(c => c.input),
+    touchedPlanningNotes: calls.some(c => JSON.stringify(c.input ?? '').includes('.scratch')),
+    canvasWrites: calls.filter(c => /batch_create_elements|create_element|update_element/.test(c.name)).length
+  };
+}
+
+const summary = { promptId, prompt, pluginDir, project, exit: code, seconds: Math.round((Date.now() - started) / 1000), opened, ...readTranscript(path.join(work, 'transcript.jsonl')) };
+
+for (const s of opened) {
+  const els = await (await fetch(`${s.url}/api/elements`)).json().then(r => r.elements).catch(() => []);
+  fs.writeFileSync(path.join(work, `scene-${s.session}.json`), JSON.stringify(els, null, 2));
+  const page = tabs.get(s.session);
+  await page.reload();
+  await page.waitForTimeout(4000);
+  await fetch(`${s.url}/api/viewport`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ scrollToContent: true }) });
+  await page.waitForTimeout(1500);
+  await page.screenshot({ path: path.join(work, `tab-${s.session}.png`) });
+  for (const frame of els.filter(el => el.type === 'frame')) {
+    const exported = await (await fetch(`${s.url}/api/export/image`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ format: 'png', background: true, frame: frame.id })
+    })).json().catch(() => ({}));
+    if (exported.data) fs.writeFileSync(path.join(work, `frame-${s.session}-${frame.id}.png`), Buffer.from(exported.data, 'base64'));
+  }
+  // Every word on the canvas, for reading the drawing without the image.
+  fs.writeFileSync(path.join(work, `text-${s.session}.txt`), els.filter(el => el.type === 'text').map(el => el.text).join('\n---\n') + '\n');
+  spawnSync(process.execPath, [bin, 'session', 'end', s.session], { cwd: project });
+}
+await browser.close();
+fs.writeFileSync(path.join(work, 'summary.json'), JSON.stringify(summary, null, 2));
+console.log(JSON.stringify({ work, exit: code, seconds: summary.seconds, sessions: opened.length, changeListCalls: summary.changeListCalls, canvasWrites: summary.canvasWrites, touchedPlanningNotes: summary.touchedPlanningNotes }));
