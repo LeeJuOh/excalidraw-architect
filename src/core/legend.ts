@@ -178,9 +178,17 @@ export function meaningsOf(frame: Pick<ServerElement, 'customData'> | undefined)
 // opacity 0 shows none. Read on every shape of every sync, so the part test
 // is inlined and the case is folded later, only for a drawing whose frame
 // names fills.
-const fillOf = (el: ServerElement): string | undefined =>
+const fillOf = (el: ServerElement): unknown =>
   el.opacity === 0 ? undefined
     : el.customData?.archdraw?.part === 'cylinder' && partOf(el) ? partColors(el).backgroundColor : el.backgroundColor;
+
+// One spelling of the colour a fill paints: lower case, `#rgb` and an opaque
+// `#rrggbbff` written out as `#rrggbb`.
+function paintOf(fill: string): string {
+  const color = fill.trim().toLowerCase();
+  if (/^#[0-9a-f]{3}$/.test(color)) return `#${[...color.slice(1)].map(c => c + c).join('')}`;
+  return /^#[0-9a-f]{6}ff$/.test(color) ? color.slice(0, 7) : color;
+}
 
 const isShape = (type: string): boolean => type === 'rectangle' || type === 'ellipse' || type === 'diamond';
 
@@ -366,8 +374,9 @@ function readDrawings(elements: Iterable<ServerElement>, get: Lookup, scope?: Re
     const bottom = bottomOf(el);
     if (bottom > own.bottom) own.bottom = bottom;
     if (isShape(el.type)) {
+      // A file can bring a fill that is no string.
       const fill = fillOf(el);
-      if (fill) own.fills.add(fill);
+      if (typeof fill === 'string') own.fills.add(fill);
     }
     const words = el.type === 'text' ? el.originalText ?? el.text : el.label?.text;
     if (words) own.marks |= marksOf(carrierOf(el.type), el.strokeStyle === 'dashed', words);
@@ -381,7 +390,7 @@ function entriesOf(frame: ServerElement | undefined, marks: number, fills: Reado
   const out: Entry[] = [];
   const meanings = fills.size > 0 ? meaningsOf(frame) : [];
   if (meanings.length > 0) {
-    const shown = new Set([...fills].map(fill => fill.toLowerCase()));
+    const shown = new Set([...fills].map(paintOf));
     for (const [color, words] of meanings) {
       if (shown.has(color)) out.push({ kind: `fill-${color.slice(1)}`, words, sample: { shape: 'box', strokeColor: INK, backgroundColor: color } });
     }

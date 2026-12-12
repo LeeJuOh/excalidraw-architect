@@ -387,6 +387,24 @@ async function theFillsKeepTheirOrderThroughAFile() {
   assert.deepEqual(entries(elements, copy.id), ['fill-e9fac8', 'fill-c3fae8', 'fill-dbe4ff'], 'the copy lists them in the same order');
 }
 
+// A fill written another way that paints the same colour counts as that
+// fill; a fill that is no colour at all is skipped, and later writes go on.
+async function fillsAreReadAsTheColourTheyPaint() {
+  await mcp.callOk('batch_create_elements', { elements: orderAndPayment() });
+  await mcp.callOk('update_element', { id: 'f-order', backgroundColor: '#DBE4FFFF' });
+  assert.deepEqual(entries(await all(), 'f'), ['fill-dbe4ff', 'fill-c3fae8', 'fill-e9fac8'], 'an opaque 8-digit fill');
+  const odd = await api('POST', '/api/elements/batch', { copy: true, elements: [
+    { id: 'g', type: 'frame', name: 'g', x: 0, y: 600, width: 800, height: 300, customData: { archdraw: { colors: [['#dbe4ff', '주문']] } } },
+    { id: 'g-db', type: 'rectangle', x: 40, y: 700, width: 200, height: 80, frameId: 'g', customData: { archdraw: { part: 'cylinder', backgroundColor: 42 } } },
+    { id: 'g-box', type: 'rectangle', x: 300, y: 700, width: 200, height: 60, frameId: 'g', backgroundColor: '#dbe4ff', fillStyle: 'solid' }
+  ] });
+  assert.equal(odd.status, 200, JSON.stringify(odd.json));
+  const moved = await api('PUT', '/api/elements/g-box', { x: 320 });
+  assert.equal(moved.status, 200, JSON.stringify(moved.json));
+  const copy = (await all()).find(el => el.type === 'frame' && el.name === 'g (복사)')?.id ?? 'g';
+  assert.deepEqual(entries(await all(), copy), ['fill-dbe4ff']);
+}
+
 // A box nobody can see shows no fill.
 async function aBoxAtOpacityZeroShowsNoFill() {
   await mcp.callOk('batch_create_elements', { elements: orderAndPayment() });
@@ -1088,6 +1106,7 @@ const cases = [
   ['colors no write would take get no entry', colorsNoWriteWouldTakeGetNoEntry],
   ['the fills keep their order through a file', theFillsKeepTheirOrderThroughAFile],
   ['a box at opacity 0 shows no fill', aBoxAtOpacityZeroShowsNoFill],
+  ['fills are read as the colour they paint', fillsAreReadAsTheColourTheyPaint],
   ['a refused apply stores nothing', aRefusedApplyStoresNothing],
   ['an element named like a legend piece comes back with a restore', anElementNamedLikeALegendPieceComesBackWithARestore],
   ['a drawing\'s legend lists only the marks it uses', aDrawingsLegendListsOnlyTheMarksItUses],
