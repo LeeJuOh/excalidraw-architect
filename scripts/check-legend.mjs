@@ -407,6 +407,13 @@ async function fillsAreReadAsTheColourTheyPaint() {
   assert.equal(moved.status, 200, JSON.stringify(moved.json));
   const copy = (await all()).find(el => el.type === 'frame' && el.name === 'g (복사)')?.id ?? 'g';
   assert.deepEqual(entries(await all(), copy), ['fill-dbe4ff']);
+  // A scene can hold a box before its frame.
+  await clear();
+  await sync([
+    { id: 'h-box', type: 'rectangle', x: 40, y: 120, width: 200, height: 60, frameId: 'h', backgroundColor: '#dbe4ff', fillStyle: 'solid' },
+    { id: 'h', type: 'frame', name: 'h', x: 0, y: 0, width: 800, height: 300, customData: { archdraw: { colors: [['#dbe4ff', '주문']] } } }
+  ], []);
+  assert.deepEqual(entries(await all(), 'h'), ['fill-dbe4ff'], 'a box before its frame');
 }
 
 // A box nobody can see shows no fill.

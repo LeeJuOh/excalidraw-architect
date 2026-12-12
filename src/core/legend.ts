@@ -316,8 +316,10 @@ function bottomOf(el: ServerElement): number {
 interface Drawing {
   frame?: ServerElement;
   marks: number;
-  // The fills its shapes show, as written.
+  // The fills its shapes show, as written. Read only while the drawing may
+  // name fills: false once its frame is read and names none.
   fills: Set<string>;
+  named?: boolean;
   // The lowest edge of the drawing's own elements, legend and labels aside.
   bottom: number;
   legend: ServerElement[];
@@ -358,7 +360,12 @@ function readDrawings(elements: Iterable<ServerElement>, get: Lookup, scope?: Re
       continue;
     }
     if (el.type === 'frame') {
-      if (read(el.id)) drawing(el.id).frame = el;
+      if (read(el.id)) {
+        const own = drawing(el.id);
+        own.frame = el;
+        const colors = el.customData?.archdraw?.colors;
+        own.named = Array.isArray(colors) && colors.length > 0;
+      }
       continue;
     }
     if (el.type === 'text' && el.containerId) {
@@ -381,7 +388,7 @@ function readDrawings(elements: Iterable<ServerElement>, get: Lookup, scope?: Re
     const own = drawing(el.frameId);
     const bottom = bottomOf(el);
     if (bottom > own.bottom) own.bottom = bottom;
-    if (isShape(el.type)) {
+    if (own.named !== false && isShape(el.type)) {
       // A file can bring a fill that is no string.
       const fill = fillOf(el);
       if (typeof fill === 'string') own.fills.add(fill);
