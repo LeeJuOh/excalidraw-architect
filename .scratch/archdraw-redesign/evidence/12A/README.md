@@ -57,7 +57,7 @@ Opus 리뷰어가 `472731d`로 일곱 번 돌렸다. 일곱 번 모두 의도대
 
 ## 단위와 공통 검사
 
-CI 순서대로 `npm run type-check`, `npm run type-check:frontend`, `npm run build`, `npm test`, `npx playwright test`를 돌렸다. `472731d`와 `6b28c23`에서 모두 종료 코드 0이고, Playwright는 두 번 다 89 passed다. `c2a1ec8`의 결과는 PR 본문에 적는다. `npm run test:skill-docs`와 `npm run test:mcp`는 스킬을 바꿀 때마다 먼저 돌렸고 모두 통과했다.
+CI 순서대로 `npm run type-check`, `npm run type-check:frontend`, `npm run build`, `npm test`, `npx playwright test`를 돌렸다. `472731d`, `6b28c23`, `c2a1ec8`(최종 문구)에서 모두 종료 코드 0이고, Playwright는 세 번 다 89 passed다. `c2a1ec8`에서 `test:skill-docs`는 "SKILL.md 229 lines, 12 templates", `test:mcp`는 "All 13 stdio wire checks passed"를 출력했다. `npm run test:skill-docs`와 `npm run test:mcp`는 스킬을 바꿀 때마다 먼저 돌렸고 모두 통과했다.
 
 ## 성능
 
