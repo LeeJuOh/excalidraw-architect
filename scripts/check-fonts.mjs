@@ -257,6 +257,21 @@ async function aBorderTurnedBlackTakesTheWordsAlong() {
   ]);
   await update('b', { strokeColor: INK });
   const after = await labelColor('b');
+  // The same with the words sent along, as they were or new: still black.
+  await create([box('same', { text: '주문', strokeColor: '#2f9e44' }), box('new', { text: '주문', strokeColor: '#2f9e44' })]);
+  const tabForm = async id => {
+    const { label: _l, ...el } = await get(id);
+    return [{ ...el, boundElements: [{ id: `${id}-text`, type: 'text' }] },
+      { id: `${id}-text`, type: 'text', x: 60, y: 20, width: 40, height: 20, text: '주문', originalText: '주문', containerId: id, strokeColor: '#2f9e44', fontFamily: NUNITO, fontSize: 16 }];
+  };
+  await syncScene([...(await all()).filter(el => !['same', 'new'].includes(el.id) && !['same', 'new'].includes(el.containerId)), ...await tabForm('same'), ...await tabForm('new')]);
+  await update('same', { strokeColor: INK, text: '주문' });
+  await update('new', { strokeColor: INK, text: '정산' });
+  for (const id of ['same', 'new']) {
+    const words = await labelColor(id);
+    assert.equal(words.bound.length === 1 && words.label ? 'two' : 'one', 'one', `${id}: one label`);
+    assert.equal(words.label ?? words.bound[0], INK, `${id}: black with its words sent along: ${JSON.stringify(words)}`);
+  }
   assert.ok(after.bound.length <= 1 && !(after.bound.length === 1 && after.label), `one label, not two: ${JSON.stringify(after)}`);
   assert.equal(after.label ?? after.bound[0], INK, `the words are black: ${JSON.stringify(after)}`);
   assert.equal(expandElementsForExport(await all()).find(el => el.containerId === 'b').strokeColor, INK, 'in export');

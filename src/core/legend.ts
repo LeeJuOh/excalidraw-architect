@@ -158,16 +158,18 @@ export function parseColorMeanings(input: unknown): ColorMeanings | null {
   return out;
 }
 
-// The meanings a frame holds that a write would have taken. A file, a
-// restore or a tab can bring others; the legend lists none of those.
-function meaningsOf(frame: ServerElement | undefined): ColorMeanings {
+// The meanings a frame holds that a write would have taken, as a write
+// stores them. A file, a restore or a tab can bring others; the legend and
+// describe_scene show none of those.
+export function meaningsOf(frame: Pick<ServerElement, 'customData'> | undefined): ColorMeanings {
   const stored = frame?.customData?.archdraw?.colors;
   if (!Array.isArray(stored)) return [];
   const out: ColorMeanings = [];
   for (const pair of stored) {
     if (!Array.isArray(pair) || typeof pair[0] !== 'string' || typeof pair[1] !== 'string') continue;
-    const color = pair[0].toLowerCase();
-    if (!meaningProblem(color, pair[1]) && !out.some(([seen]) => seen === color)) out.push([color, pair[1]]);
+    const color = pair[0].trim().toLowerCase();
+    const words = pair[1].trim();
+    if (!meaningProblem(color, words) && !out.some(([seen]) => seen === color)) out.push([color, words]);
   }
   return out;
 }

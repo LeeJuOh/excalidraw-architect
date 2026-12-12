@@ -1,5 +1,5 @@
 import { ServerElement } from '../types.js';
-import { legendOf } from './legend.js';
+import { legendOf, meaningsOf } from './legend.js';
 import { decorationOf, partColors, partOf } from './parts.js';
 
 // Build an AI-readable description of the current canvas: element types,
@@ -137,10 +137,8 @@ export function describeScene(sceneElements: ServerElement[]): string {
       const list = members.get(frame.id)!;
       lines.push(`  Frame "${frame.name ?? ''}" [${frame.id}] at (${Math.round(frame.x)}, ${Math.round(frame.y)}) size ${Math.round(frame.width || 0)}x${Math.round(frame.height || 0)} — ${count(list.length)}`);
       // What its fills mean, so a drawing linked to it can keep the meanings.
-      const colors = frame.customData?.archdraw?.colors;
-      if (Array.isArray(colors) && colors.length > 0) {
-        lines.push(`    colors: ${colors.map(pair => (Array.isArray(pair) ? pair.join(' ') : '')).join(', ')}`);
-      }
+      const colors = meaningsOf(frame);
+      if (colors.length > 0) lines.push(`    colors: ${colors.map(([color, words]) => `${color} ${words}`).join(', ')}`);
       lines.push(...sortByPosition(list).map(describeElement));
     }
   }

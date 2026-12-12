@@ -581,8 +581,8 @@ function writeUpdate(existingElement: ServerElement, { id, body, updates }: Elem
   // Whatever stroke a box, a badge or an arrow takes, its words are black, as
   // at creation; an old drawing's coloured words turn black with it. A label
   // the tab already draws black is left alone.
-  const labelChange = labelUpdate ??
-    (touches(['strokeColor']) && shownLabelColor(existingElement, updatedElement) !== INK ? { strokeColor: INK } : undefined);
+  const blacken = touches(['strokeColor']) && (labelUpdate !== undefined || shownLabelColor(existingElement, updatedElement) !== INK);
+  const labelChange = blacken ? { ...labelUpdate, strokeColor: INK } : labelUpdate;
   if (labelChange && updatedElement.type !== 'text') {
     const label = mergeLabel(updatedElement, existingElement.label ?? storedLabelOf(existingElement), labelChange);
     if (label) updatedElement.label = label;
@@ -1365,9 +1365,13 @@ app.post('/api/elements/apply', (req: Request, res: Response) => {
         error: `Element with ID ${missing} not found`
       });
     }
-    // Before anything is stored, so a wrong map refuses all of the write.
+    // Before anything is stored, so a wrong map refuses all of the write. Each
+    // element is checked as the updates before it leave its type.
+    const typed = new Map<string, ServerElement>();
     for (const u of updates) {
-      if (Object.prototype.hasOwnProperty.call(u.body, 'colors')) withColorMeanings(target(u.id)!, u.updates.colors);
+      const el = { ...(typed.get(u.id) ?? target(u.id)!), ...(u.updates.type ? { type: u.updates.type } : {}) };
+      typed.set(u.id, el);
+      if (Object.prototype.hasOwnProperty.call(u.body, 'colors')) withColorMeanings(el, u.updates.colors);
     }
 
     const stored: ServerElement[] = [];

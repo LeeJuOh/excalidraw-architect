@@ -359,14 +359,16 @@ async function colorsThatAreNotADrawingsOrThatAMarkUsesAreRefused() {
 // legend lists none of those: a sample in a mark's colours beside other
 // words, or words on two lines, is the confusion the rule prevents.
 async function colorsNoWriteWouldTakeGetNoEntry() {
-  const colors = [['#d3f9d8', '주문'], ['#ffe3e3', '결제'], ['#dbe4ff', '첫 줄\n둘째 줄'], ['#c3fae8', '정산\r환불'], ['#e9fac8', '알림'], ['#ffe8cc', 'x'.repeat(41)]];
+  const colors = [['#d3f9d8', '주문'], ['#ffe3e3', '결제'], ['#dbe4ff', '첫 줄\n둘째 줄'], ['#c3fae8', '정산\r환불'], ['#e9fac8', '알림'], ['#ffe8cc', 'x'.repeat(41)], ['#e9ecef', '   ']];
   const scene = [
     { id: 'f', type: 'frame', name: 'f', x: 0, y: 0, width: 1400, height: 300, customData: { archdraw: { colors } } },
-    ...['d3f9d8', 'ffe3e3', 'dbe4ff', 'c3fae8', 'e9fac8', 'ffe8cc'].map((hex, i) =>
+    ...['d3f9d8', 'ffe3e3', 'dbe4ff', 'c3fae8', 'e9fac8', 'ffe8cc', 'e9ecef'].map((hex, i) =>
       ({ id: `b${i}`, type: 'rectangle', x: 40 + i * 220, y: 120, width: 200, height: 60, frameId: 'f', strokeColor: INK, backgroundColor: `#${hex}`, fillStyle: 'solid' }))
   ];
   await sync(scene, []);
   assert.deepEqual(entries(await all(), 'f'), ['fill-e9fac8'], 'through a tab sync');
+  // describe_scene shows only meanings a write would take, so the agent can copy them.
+  assert.match(await mcp.callOk('describe_scene', {}), /\n\s*colors: #e9fac8 알림\n/);
   await clear();
   const copy = await api('POST', '/api/elements/batch', { elements: scene, copy: true });
   assert.equal(copy.status, 200, JSON.stringify(copy.json));
@@ -403,6 +405,18 @@ async function aRefusedApplyStoresNothing() {
   assert.equal(apply.status, 400, JSON.stringify(apply.json));
   assert.match(apply.json.error, /RISK/);
   assert.deepEqual(await all(), before, 'nothing was stored');
+  // The check reads each element as the write leaves it: a frame turned into a box
+  // cannot take colors, a box turned into a frame can.
+  const turned = await api('POST', '/api/elements/apply', {
+    create: [box('f-new', 'f', 1000, '정산\nservice · settlement')],
+    update: [{ id: 'f-order', x: 100 }, { id: 'f', type: 'rectangle', colors: { '#dbe4ff': '주문' } }]
+  });
+  assert.equal(turned.status, 400, JSON.stringify(turned.json));
+  assert.match(turned.json.error, /frame/);
+  assert.deepEqual(await all(), before, 'nothing was stored either');
+  await mcp.callOk('create_element', { id: 'loose', type: 'rectangle', x: 0, y: 900, width: 400, height: 200, text: 'later a frame' });
+  const toFrame = await api('POST', '/api/elements/apply', { update: [{ id: 'loose', type: 'frame', colors: { '#dbe4ff': '주문' } }] });
+  assert.equal(toFrame.status, 200, JSON.stringify(toFrame.json));
 }
 
 // An element of the user's whose id only looks like a legend piece, as one
