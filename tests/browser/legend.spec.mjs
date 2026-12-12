@@ -201,3 +201,50 @@ test('deleting a NEW box in the tab sends its legend change in one batch, and th
   for (const el of pieces) expect([el.id, el.x, el.y]).toEqual([el.id, stored.get(el.id).x, stored.get(el.id).y]);
   expect((sent.userChangedIds ?? []).filter(id => id.includes('~legend'))).toEqual([]);
 });
+
+// Task 12C. The frame says what each fill means; the legend lists the fills
+// the drawing uses. Badges and arrows carry colour on their border, fill or
+// line, and their words stay black in the tab, which draws a label in its
+// container's stroke unless the label names its own colour.
+const INK = '#1e1e1e';
+const badge = (id, x, y, width, text, strokeColor, backgroundColor) =>
+  ({ id, type: 'rectangle', x, y, width, height: 30, frameId: 'p', text, fontSize: 14, strokeColor, backgroundColor, strokeWidth: 1, fillStyle: 'solid', roughness: 1 });
+const payment = [
+  { id: 'p', type: 'frame', name: '주문과 결제', x: 0, y: 0, width: 900, height: 360, colors: { '#dbe4ff': '주문', '#c3fae8': '결제' } },
+  { id: 'order', type: 'rectangle', x: 40, y: 160, width: 200, height: 60, frameId: 'p', strokeColor: INK, text: '주문 API\nservice · order-api', ...S, backgroundColor: '#dbe4ff' },
+  { id: 'pay', type: 'rectangle', x: 480, y: 160, width: 200, height: 60, frameId: 'p', strokeColor: INK, text: '결제 API\nservice · payment-api', ...S, backgroundColor: '#c3fae8' },
+  badge('pay-changed', 480, 130, 92, 'CHANGED', '#1971c2', '#d0ebff'),
+  badge('pay-risk', 608, 130, 72, 'RISK', '#e67700', '#fff3bf'),
+  { id: 'req', type: 'arrow', x: 0, y: 0, frameId: 'p', startElementId: 'order', endElementId: 'pay', strokeColor: '#2f9e44', endArrowhead: 'arrow', text: '결제 요청 NEW\nPOST /payments', ...S },
+  { id: 'back', type: 'arrow', x: 0, y: 0, frameId: 'p', startElementId: 'pay', endElementId: 'order', strokeColor: INK, endArrowhead: 'arrow', text: '결과\nwebhook', ...S }
+];
+
+test('in the tab, badge and arrow words are black and the fills keep their meaning', async ({ page, request }) => {
+  const me = agent(request);
+  expect((await me.draw(payment)).status).toBe(200);
+  await openTab(page);
+  const sent = (await syncNow(page)).elements;
+  const words = id => sent.filter(el => el.type === 'text' && el.containerId === id && !el.isDeleted);
+  for (const id of ['pay-changed', 'pay-risk', 'req', 'order']) {
+    expect(words(id).map(el => el.strokeColor), `${id}: one label, black in the tab`).toEqual([INK]);
+  }
+  expect(sent.find(el => el.id === 'p').customData?.archdraw?.colors, 'the tab sends the meanings back').toEqual({ '#dbe4ff': '주문', '#c3fae8': '결제' });
+  await expect.poll(async () => entries((await serverScene(request)).elements, 'p'))
+    .toEqual(['fill-dbe4ff', 'fill-c3fae8', 'new', 'changed', 'risk']);
+
+  // The agent marks the reply changed after the sync, the line first, then
+  // its words: each time one black label.
+  const backLabels = async () => (await syncNow(page)).elements
+    .filter(el => el.type === 'text' && el.containerId === 'back' && !el.isDeleted)
+    .map(el => [el.originalText, el.strokeColor]);
+  expect((await me.update('back', { strokeColor: '#1971c2' })).status).toBe(200);
+  await expect.poll(backLabels).toEqual([['결과\nwebhook', INK]]);
+  expect((await me.update('back', { label: { text: '결과 CHANGED\nwebhook' } })).status).toBe(200);
+  await expect.poll(backLabels).toEqual([['결과 CHANGED\nwebhook', INK]]);
+  await expect.poll(async () => entries((await serverScene(request)).elements, 'p'))
+    .toEqual(['fill-dbe4ff', 'fill-c3fae8', 'new', 'changed', 'risk']);
+
+  // The agent changes what 결제 means; the tab gets the new words.
+  expect((await me.update('p', { colors: { '#dbe4ff': '주문', '#c3fae8': '결제 영역' } })).status).toBe(200);
+  await expect.poll(async () => (await syncNow(page)).elements.find(el => el.id === 'p~legend~fill-c3fae8')?.text).toBe('결제 영역');
+});

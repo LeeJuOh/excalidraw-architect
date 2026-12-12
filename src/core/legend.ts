@@ -1,12 +1,14 @@
 // The legend of a drawing (docs/canvas-guide.md, "Legend"): under a thin
-// line, one row of a sample and one or two words for each mark the drawing
-// uses. The canvas server derives it from the drawing after every write and
-// sync, so the agent never draws it and it follows what the user deletes or
-// adds. Pure: it reads only the elements it is given.
+// line, one row of a sample and one or two words for each fill the drawing
+// gives a meaning and uses, then for each mark it uses. The canvas server
+// derives it from the drawing after every write and sync, so the agent never
+// draws it and it follows what the user deletes or adds. Pure: it reads only
+// the elements it is given.
 
 import { defaultLabelFontSize, normalizeFontFamily, type ServerElement } from '../types.js';
 import { absolutePoints, isCurved, labelAnchor, type Point } from './arrow-path.js';
 import { fitFrame, FRAME_MARGIN } from './frames.js';
+import { partColors, partOf } from './parts.js';
 import { layoutArrowLabel, layoutBoxLabel, lineHeightOf, measureLines } from './text-layout.js';
 
 // What carries a mark's words: a box (any shape), an arrow or a line, or a
@@ -18,10 +20,15 @@ type Sample =
   | { shape: 'line'; strokeStyle: 'dashed' }
   | { shape: 'text'; text: string };
 
-interface Mark {
+// One entry of the legend row.
+interface Entry {
   kind: string;
   // The one or two words the legend writes after the sample.
   words: string;
+  sample: Sample;
+}
+
+interface Mark extends Entry {
   // Only words on these carry the mark, and only on a dashed line when set.
   on: readonly Carrier[];
   dashed?: true;
@@ -30,7 +37,6 @@ interface Mark {
   hint?: string;
   // The words, one entry per line, trimmed.
   finds: (lines: readonly string[]) => boolean;
-  sample: Sample;
 }
 
 const DRAWN: readonly Carrier[] = ['shape', 'line'];
@@ -59,15 +65,16 @@ const badge = (word: string) => (lines: readonly string[]): boolean =>
 
 // The marks in legend order. To add a mark, add a row.
 const MARKS: readonly Mark[] = [
-  // "| Added | `#2f9e44` | `NEW` | `+` |" and "the mark ends the first line of its label".
+  // "| Added | `#2f9e44` | `#d3f9d8` | `NEW` | `+` |": a box's badge holds the word alone, an
+  // arrow's label ends its first line with it, and so did a box's label before badges.
   { kind: 'new', words: 'added', on: DRAWN, hint: 'NEW', finds: ends('NEW'),
-    sample: { shape: 'box', strokeColor: '#2f9e44', backgroundColor: '#ffffff' } },
-  // "| Changed | `#1971c2` | `CHANGED` | `~` |"
+    sample: { shape: 'box', strokeColor: '#2f9e44', backgroundColor: '#d3f9d8' } },
+  // "| Changed | `#1971c2` | `#d0ebff` | `CHANGED` | `~` |"
   { kind: 'changed', words: 'changed', on: DRAWN, hint: 'CHANGED', finds: ends('CHANGED'),
-    sample: { shape: 'box', strokeColor: '#1971c2', backgroundColor: '#ffffff' } },
-  // "| Removed | `#e03131`, `strokeStyle: \"dashed\"`, `opacity: 60` | `REMOVED` | `−` |"
+    sample: { shape: 'box', strokeColor: '#1971c2', backgroundColor: '#d0ebff' } },
+  // "| Removed | `#e03131` | `#ffe3e3` | `REMOVED` | `−` |"
   { kind: 'removed', words: 'removed', on: DRAWN, hint: 'REMOVED', finds: removed,
-    sample: { shape: 'box', strokeColor: '#e03131', backgroundColor: '#ffffff', strokeStyle: 'dashed', opacity: 60 } },
+    sample: { shape: 'box', strokeColor: '#e03131', backgroundColor: '#ffe3e3' } },
   // "| The sender does not wait (asynchronous) — to and from a queue too | dashed | what it does, then `async · <contract>` |"
   // A removed line is dashed for being removed.
   { kind: 'async', words: 'async', on: ['line'], dashed: true, hint: 'async',
@@ -101,10 +108,57 @@ const MARKS: readonly Mark[] = [
     sample: { shape: 'text', text: 'proposed' } }
 ];
 
-export interface LegendEntry {
-  kind: string;
-  words: string;
+const INK = '#1e1e1e';
+
+// The colours a mark draws in, by colour: a fill that meant something else
+// would show a mark's sample beside other words. A group box is filled too.
+const MARK_COLORS: ReadonlyMap<string, string> = new Map([
+  [INK, 'the ink of borders and words'],
+  ['#f1f3f5', 'the fill of groups'],
+  ...MARKS.flatMap(({ sample, hint }) => sample.shape === 'box'
+    ? [sample.strokeColor, sample.backgroundColor].map(color => [color, `the colour of ${hint} marks`] as [string, string])
+    : [])
+]);
+
+const MEANING_MAX = 40;
+
+// What each fill means in one drawing, as the agent writes it on the frame:
+// `{"#dbe4ff": "주문"}`, in legend order. null removes it. Throws, saying
+// what to fix, when a key is not a fill the drawing may give a meaning.
+export function parseColorMeanings(input: unknown): Record<string, string> | null {
+  if (input === null) return null;
+  if (typeof input !== 'object' || Array.isArray(input)) {
+    throw new Error('colors maps each fill to what it means: {"#dbe4ff": "주문"}');
+  }
+  const out: Record<string, string> = {};
+  for (const [key, value] of Object.entries(input as Record<string, unknown>)) {
+    const color = key.trim().toLowerCase();
+    if (!/^#[0-9a-f]{6}$/.test(color)) throw new Error(`colors: "${key}" is not a fill; write each one as #rrggbb`);
+    const taken = MARK_COLORS.get(color);
+    if (taken) throw new Error(`colors: ${color} is ${taken}; give the fill another light colour`);
+    const words = typeof value === 'string' ? value.trim() : '';
+    if (!words) throw new Error(`colors: ${color} needs a meaning, one or two words`);
+    if (words.includes('\n') || words.length > MEANING_MAX) {
+      throw new Error(`colors: the meaning of ${color} is one line of at most ${MEANING_MAX} characters`);
+    }
+    if (color in out) throw new Error(`colors: ${color} is named twice`);
+    out[color] = words;
+  }
+  return out;
 }
+
+const colorsOf = (frame: ServerElement | undefined): Record<string, unknown> | undefined => {
+  const colors = frame?.customData?.archdraw?.colors;
+  return colors && typeof colors === 'object' ? colors : undefined;
+};
+
+// The fill a reader sees on a shape: a cylinder's is on its line. Read on
+// every shape of every sync, so the part test is inlined and the case is
+// folded later, only for a drawing whose frame names fills.
+const fillOf = (el: ServerElement): string | undefined =>
+  el.customData?.archdraw?.part === 'cylinder' && partOf(el) ? partColors(el).backgroundColor : el.backgroundColor;
+
+const isShape = (type: string): boolean => type === 'rectangle' || type === 'ellipse' || type === 'diamond';
 
 // The rows that can match on each carrier, with or without a dashed stroke,
 // and one test that tells a text that matches none of them apart unsplit.
@@ -147,8 +201,8 @@ export function legendOf(el: Pick<ServerElement, 'customData'>): string | undefi
 }
 
 // The ids the legend gives its elements (legendId, wordsId, sampleId),
-// whether or not the legend has one now.
-export const isLegendId = (id: string): boolean => /~legend(?:~[a-z-]+(?:~sample)?)?$/.test(id);
+// whether or not the legend has one now. A fill's entry is `fill-<hex>`.
+export const isLegendId = (id: string): boolean => /~legend(?:~[a-z0-9-]+(?:~sample)?)?$/.test(id);
 
 const isLine = (type: string): boolean => type === 'arrow' || type === 'line';
 
@@ -222,6 +276,8 @@ function bottomOf(el: ServerElement): number {
 interface Drawing {
   frame?: ServerElement;
   marks: number;
+  // The fills its shapes show, as written.
+  fills: Set<string>;
   // The lowest edge of the drawing's own elements, legend and labels aside.
   bottom: number;
   legend: ServerElement[];
@@ -241,7 +297,7 @@ function readDrawings(elements: Iterable<ServerElement>, get: Lookup, scope?: Re
   const drawing = (id: string): Drawing => {
     if (id === lastId) return last!;
     let found = drawings.get(id);
-    if (!found) drawings.set(id, found = { marks: 0, bottom: -Infinity, legend: [] });
+    if (!found) drawings.set(id, found = { marks: 0, fills: new Set(), bottom: -Infinity, legend: [] });
     lastId = id;
     return last = found;
   };
@@ -285,21 +341,33 @@ function readDrawings(elements: Iterable<ServerElement>, get: Lookup, scope?: Re
     const own = drawing(el.frameId);
     const bottom = bottomOf(el);
     if (bottom > own.bottom) own.bottom = bottom;
+    if (isShape(el.type)) {
+      const fill = fillOf(el);
+      if (fill) own.fills.add(fill);
+    }
     const words = el.type === 'text' ? el.originalText ?? el.text : el.label?.text;
     if (words) own.marks |= marksOf(carrierOf(el.type), el.strokeStyle === 'dashed', words);
   }
   return drawings;
 }
 
-const entriesOf = (marks: number): Mark[] => MARKS.filter((_, i) => marks & (1 << i));
-
-// The marks a drawing uses, in legend order. `frameElements` are the
-// drawing's elements with their labels; a legend among them is not read.
-export function legendFor(frameElements: readonly ServerElement[]): LegendEntry[] {
-  const byId = new Map(frameElements.map(el => [el.id, el]));
-  let marks = 0;
-  for (const own of readDrawings(frameElements, id => byId.get(id)).values()) marks |= own.marks;
-  return entriesOf(marks).map(({ kind, words }) => ({ kind, words }));
+// A drawing's entries in legend order: the fills its frame gives a meaning
+// that a shape in it shows, in the frame's order, then the marks it uses.
+function entriesOf(frame: ServerElement | undefined, marks: number, fills: ReadonlySet<string>): Entry[] {
+  const out: Entry[] = [];
+  const colors = fills.size > 0 ? colorsOf(frame) : undefined;
+  if (colors) {
+    const shown = new Set([...fills].map(fill => fill.toLowerCase()));
+    const seen = new Set<string>();
+    for (const [key, words] of Object.entries(colors)) {
+      const color = key.toLowerCase();
+      if (typeof words !== 'string' || !words || !shown.has(color) || seen.has(color) || !/^#[0-9a-f]{6}$/.test(color)) continue;
+      seen.add(color);
+      out.push({ kind: `fill-${color.slice(1)}`, words, sample: { shape: 'box', strokeColor: INK, backgroundColor: color } });
+    }
+  }
+  for (let i = 0; i < MARKS.length; i++) if (marks & (1 << i)) out.push(MARKS[i]!);
+  return out;
 }
 
 // ---- layout ----
@@ -314,7 +382,6 @@ const SAMPLE_W = 28;
 const SAMPLE_H = 14;
 const SAMPLE_GAP = 6; // sample to words
 const ENTRY_GAP = 24; // words to the next sample
-const INK = '#1e1e1e';
 const WORDS = '#495057';
 const RULE = '#dee2e6';
 
@@ -351,7 +418,7 @@ const line = (id: string, frameId: string, x: number, y: number, width: number, 
   fillStyle: 'solid', roughness: 0, roundness: null, ...style
 } as ServerElement);
 
-function sampleOf(frameId: string, mark: Mark, x: number, y: number): ServerElement {
+function sampleOf(frameId: string, mark: Entry, x: number, y: number): ServerElement {
   const id = sampleId(frameId, mark.kind);
   const { sample } = mark;
   if (sample.shape === 'text') return text(id, frameId, x, y, sample.text, INK);
@@ -366,13 +433,13 @@ function sampleOf(frameId: string, mark: Mark, x: number, y: number): ServerElem
   } as ServerElement;
 }
 
-const sampleWidth = (mark: Mark): number => (mark.sample.shape === 'text' ? widthOf(mark.sample.text) : SAMPLE_W);
+const sampleWidth = (mark: Entry): number => (mark.sample.shape === 'text' ? widthOf(mark.sample.text) : SAMPLE_W);
 
 // The legend of one drawing as the server draws it: the line across the
 // drawing at its left margin, then the entries left to right, wrapping at
 // the right margin. Coordinates are whole pixels, so a tab that sends them
 // back sends the same numbers.
-function layout(frame: ServerElement, marks: Mark[], bottom: number): ServerElement[] {
+function layout(frame: ServerElement, marks: Entry[], bottom: number): ServerElement[] {
   const left = Math.round(frame.x + FRAME_MARGIN);
   const right = Math.max(left + SAMPLE_W, Math.round(frame.x + (frame.width ?? 0) - FRAME_MARGIN));
   const ruleY = Math.ceil(bottom) + RULE_GAP;
@@ -433,17 +500,17 @@ const geometryOf = (frame: ServerElement): Geometry => ({ x: frame.x, y: frame.y
 // than the frame grows it; the row is laid out again at the grown width, so
 // the next fit draws the same legend. One pass more is enough: then every
 // entry is at most as wide as the row.
-function layoutGrown(frame: ServerElement, marks: Mark[], bottom: number): ServerElement[] {
+function layoutGrown(frame: ServerElement, marks: Entry[], bottom: number): ServerElement[] {
   const want = layout(frame, marks, bottom);
   const wide = geometryOf(frame) as ServerElement;
   if (!fitFrame(wide, want) || wide.width === frame.width) return want;
   return layout({ ...frame, x: wide.x, width: wide.width }, marks, bottom);
 }
 
-function planDrawing(plan: LegendPlan, frame: ServerElement | undefined, marks: number, bottom: number, legend: readonly ServerElement[]): void {
-  // No legend for a drawing without marks or without a size to lay one out in.
-  const want = frame && marks && frame.width && frame.height && bottom > -Infinity
-    ? layoutGrown(frame, entriesOf(marks), bottom)
+function planDrawing(plan: LegendPlan, frame: ServerElement | undefined, entries: Entry[], bottom: number, legend: readonly ServerElement[]): void {
+  // No legend for a drawing without entries or without a size to lay one out in.
+  const want = frame && entries.length > 0 && frame.width && frame.height && bottom > -Infinity
+    ? layoutGrown(frame, entries, bottom)
     : [];
   const current = new Map(legend.map(el => [el.id, el]));
   for (const el of want) {
@@ -460,25 +527,17 @@ function planDrawing(plan: LegendPlan, frame: ServerElement | undefined, marks: 
 
 const emptyPlan = (): LegendPlan => ({ elements: [], remove: [], frames: new Map() });
 
-// What must change so one drawing's legend lists the marks it uses, under
-// everything else in it. `drawing` is the frame's elements with their labels,
-// `legend` the legend elements that name the frame.
-export function planLegend(frame: ServerElement, drawing: readonly ServerElement[], legend: readonly ServerElement[]): LegendPlan {
-  const plan = emptyPlan();
-  const byId = new Map(drawing.map(el => [el.id, el]));
-  const own = readDrawings(drawing, id => byId.get(id)).get(frame.id);
-  planDrawing(plan, frame, own?.marks ?? 0, own?.bottom ?? -Infinity, legend);
-  return plan;
-}
-
-// planLegend for every drawing on the canvas in one pass, and the removal of
-// legend elements whose drawing is gone or that a copy took into another
-// frame. A scope limits it to those drawings: the ones a write touched.
-// Running it on its own result plans nothing.
+// What must change so each drawing's legend lists the fills and marks it
+// uses, under everything else in it, in one pass over the canvas, and the
+// removal of legend elements whose drawing is gone or that a copy took into
+// another frame. A scope limits it to those drawings: the ones a write
+// touched. Running it on its own result plans nothing.
 export function planLegends(store: ReadonlyMap<string, ServerElement>, scope?: ReadonlySet<string>): LegendPlan {
   const plan = emptyPlan();
-  for (const { frame, marks, bottom, legend } of readDrawings(store.values(), id => store.get(id), scope).values()) {
-    if (legend.length > 0 || (frame && marks)) planDrawing(plan, frame, marks, bottom, legend);
+  for (const { frame, marks, fills, bottom, legend } of readDrawings(store.values(), id => store.get(id), scope).values()) {
+    if (legend.length === 0 && !frame) continue;
+    const entries = entriesOf(frame, marks, fills);
+    if (legend.length > 0 || entries.length > 0) planDrawing(plan, frame, entries, bottom, legend);
   }
   return plan;
 }

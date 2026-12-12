@@ -9,6 +9,12 @@ const partProperty = {
   description: 'Draw this rectangle as a part: "cylinder" for a store (database, cache, bucket), "queue" for a queue or topic. Give type "rectangle". The part keeps its cap and label size when resized, and arrows bind to it. It is one element: use its id for arrows, updates and deletes. A cylinder is 200x80 unless you give width and height. Set when the element is created; to change it, delete and recreate.'
 };
 
+const colorsProperty = {
+  type: ['object', 'null'],
+  additionalProperties: { type: 'string' },
+  description: 'For frames: what each box fill means in this drawing, in legend order, e.g. {"#dbe4ff": "주문", "#c3fae8": "결제"}. Choose the meaning for what the user wants to tell apart in this drawing. The canvas lists a fill in the legend only while a shape in the drawing has it. Give a drawing linked to this one the same map. Change and badge colours are refused. null removes it.'
+};
+
 const evidenceProperty = {
   type: ['object', 'null'],
   description: 'Where this line, box or value comes from. Not drawn on the canvas; describe shows it. tag "code" needs path (relative to the project root) and quote (code text that appears exactly once in that file; spaces and line breaks may differ). The server checks a code quote when you write evidence and refuses the whole write if the file or quote is wrong. A relationship you expect in the code but cannot find is not "design": draw it solid with an "unknown: <what>" line in its label. null removes the evidence.',
@@ -88,6 +94,7 @@ export const tools: Tool[] = [
         fontFamily: { type: ['string', 'number'], description: 'Font family: nunito (6, the default) or comic shanns/comic (8, monospace, for code and contracts). Also excalifont (5), lilita (7), or a numeric ID. Do not use virgil (1), helvetica (2) or cascadia (3): Excalidraw marks them old. On a box or an arrow it applies to the label.' },
         frameId: { type: ['string', 'null'], description: 'ID of the frame (drawing) this element belongs to. The frame must exist or be in the same batch. null takes the element out of its frame.' },
         name: { type: 'string', description: 'For frames: the drawing title shown on the frame' },
+        colors: colorsProperty,
         link: { type: ['string', 'null'], description: 'Link opened from the element. "?element=<frame id>" points at another drawing and moves the canvas to it on click. null removes the link.' },
         evidence: evidenceProperty,
         part: partProperty,
@@ -125,6 +132,7 @@ export const tools: Tool[] = [
         fontFamily: { type: ['string', 'number'], description: 'Font family: nunito (6, the default) or comic shanns/comic (8, monospace, for code and contracts). Also excalifont (5), lilita (7), or a numeric ID. Do not use virgil (1), helvetica (2) or cascadia (3): Excalidraw marks them old. On a box or an arrow it applies to the label.' },
         frameId: { type: ['string', 'null'], description: 'ID of the frame (drawing) this element belongs to. The frame must exist or be in the same batch. null takes the element out of its frame.' },
         name: { type: 'string', description: 'For frames: the drawing title shown on the frame' },
+        colors: colorsProperty,
         link: { type: ['string', 'null'], description: 'Link opened from the element. "?element=<frame id>" points at another drawing and moves the canvas to it on click. null removes the link.' },
         evidence: evidenceProperty
       },
@@ -338,6 +346,7 @@ export const tools: Tool[] = [
               fontFamily: { type: ['string', 'number'], description: 'Font family: nunito (6, the default) or comic shanns/comic (8, monospace, for code and contracts). Also excalifont (5), lilita (7), or a numeric ID. Do not use virgil (1), helvetica (2) or cascadia (3): Excalidraw marks them old. On a box or an arrow it applies to the label.' },
               frameId: { type: ['string', 'null'], description: 'ID of the frame (drawing) this element belongs to. The frame must exist or be in the same batch. null takes the element out of its frame.' },
               name: { type: 'string', description: 'For frames: the drawing title shown on the frame' },
+              colors: colorsProperty,
               link: { type: ['string', 'null'], description: 'Link opened from the element. "?element=<frame id>" points at another drawing and moves the canvas to it on click. null removes the link.' },
               evidence: evidenceProperty,
               part: partProperty,

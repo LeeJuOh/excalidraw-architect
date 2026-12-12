@@ -351,8 +351,11 @@ export function defaultLabelFontSize(containerType: string | undefined): number 
     : DEFAULT_FONT_SIZE;
 }
 
-// Excalidraw draws a label in its container's strokeColor, so a borderless
-// box (a note) would show invisible text.
+// Words are black (#1e1e1e) whatever colour a box, a badge or an arrow is
+// drawn in. Excalidraw draws a label in its container's strokeColor unless
+// the label names its own, so a container in any other stroke, transparent
+// included, gets black label text.
+export const INK = '#1e1e1e';
 export function labelStrokeColorFor(container: { strokeColor?: string }): string | undefined {
-  return container.strokeColor === 'transparent' ? '#1e1e1e' : undefined;
+  return container.strokeColor !== undefined && container.strokeColor !== INK ? INK : undefined;
 }

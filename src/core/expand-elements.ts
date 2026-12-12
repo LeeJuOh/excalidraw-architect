@@ -215,7 +215,8 @@ export function expandElementsForExport(
         width: textW,
         height: textH,
         angle: 0,
-        strokeColor: label?.strokeColor ?? (isArrow ? '#1e1e1e' : base.strokeColor),
+        // Words are black whatever the container's stroke.
+        strokeColor: label?.strokeColor ?? '#1e1e1e',
         backgroundColor: 'transparent',
         fillStyle: 'solid',
         strokeWidth: 1,

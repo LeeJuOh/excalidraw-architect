@@ -194,7 +194,60 @@ async function boxTurnedBorderlessGetsDarkLabel() {
   assert.equal((await get('empty')).label.strokeColor, '#1e1e1e', 'a label added to a borderless box');
 }
 
+// Colour goes on a badge's border and fill and on an arrow's line; their
+// words stay black (12-09). Excalidraw draws a label in its container's
+// stroke unless the label names its own colour.
+const INK = '#1e1e1e';
+const labelColor = async id => {
+  const el = await get(id);
+  const bound = (await all()).filter(t => t.containerId === id);
+  return { label: el.label?.strokeColor, bound: bound.map(t => t.strokeColor) };
+};
+
+async function colouredBadgesAndArrowsKeepBlackWords() {
+  await create([
+    box('changed', { width: 92, height: 30, text: 'CHANGED', fontSize: 14, strokeColor: '#1971c2', backgroundColor: '#d0ebff' }),
+    box('risk', { width: 72, height: 30, text: 'RISK', fontSize: 14, strokeColor: '#e67700', backgroundColor: '#fff3bf' }),
+    arrow('new', { text: '승인 요청 NEW\nPOST /v1/approve', strokeColor: '#2f9e44' }),
+    box('plain', { text: '결제 API' })
+  ]);
+  for (const id of ['changed', 'risk', 'new']) {
+    assert.equal((await get(id)).label.strokeColor, INK, `${id}: the stored label is black`);
+  }
+  assert.equal((await get('plain')).label.strokeColor, undefined, 'a black box needs no label colour of its own');
+  const exported = expandElementsForExport(await all());
+  for (const id of ['changed', 'risk', 'new', 'plain']) {
+    assert.equal(exported.find(el => el.containerId === id).strokeColor, INK, `${id}: the exported label is black`);
+  }
+}
+
+async function aStrokeColouredLaterKeepsOneBlackLabel() {
+  await create([box('b', { text: '결제 API' }), arrow('a', { text: '결제 요청\nPOST /payments' })]);
+  // Before the tab syncs: the label is still the server's `label`.
+  await update('b', { strokeColor: '#1971c2' });
+  assert.equal((await get('b')).label.strokeColor, INK, 'before a sync');
+  assert.equal(expandElementsForExport(await all()).find(el => el.containerId === 'b').strokeColor, INK, 'export before a sync');
+
+  // After the tab syncs: the label is a bound text, black as the tab drew it.
+  const { label: _label, ...shape } = await get('a');
+  await syncScene([
+    ...(await all()).filter(el => el.id !== 'a'),
+    { ...shape, boundElements: [{ id: 'a-text', type: 'text' }] },
+    { id: 'a-text', type: 'text', x: 100, y: 190, width: 80, height: 40, text: '결제 요청\nPOST /payments', originalText: '결제 요청\nPOST /payments', containerId: 'a', strokeColor: INK, fontFamily: NUNITO, fontSize: 14 }
+  ]);
+  await update('a', { strokeColor: '#2f9e44' });
+  const after = await labelColor('a');
+  assert.ok(after.bound.length + (after.label ? 1 : 0) >= 1, 'the arrow keeps its label');
+  assert.ok(after.bound.length <= 1 && !(after.bound.length === 1 && after.label), `one label, not two: ${JSON.stringify(after)}`);
+  assert.equal(after.label ?? after.bound[0], INK, 'after a sync');
+  await update('a', { text: '결제 요청 CHANGED\nPOST /payments' });
+  assert.equal((await get('a')).label.strokeColor, INK, 'a text update after the stroke change');
+  assert.equal(expandElementsForExport(await all()).find(el => el.containerId === 'a').strokeColor, INK, 'export after a sync');
+}
+
 const cases = [
+  ['a coloured badge or arrow keeps black words, on the canvas and in export', colouredBadgesAndArrowsKeepBlackWords],
+  ['a stroke coloured later keeps one black label, before and after a sync', aStrokeColouredLaterKeepsOneBlackLabel],
   ['a box turned borderless, or given its first label, gets a dark label', boxTurnedBorderlessGetsDarkLabel],
   ['a borderless box gets a dark label, on the canvas and in export', borderlessBoxLabelIsDark],
   ['box and arrow labels carry their own font', labelCarriesItsFont],

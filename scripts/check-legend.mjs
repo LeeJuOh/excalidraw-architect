@@ -216,7 +216,140 @@ function newAndAsync(f = 'f', x = 0) {
   ];
 }
 
+const INK = '#1e1e1e';
+// The words a legend writes for one entry, and the sample beside them.
+const wordsOf = (elements, frameId, kind) => elements.find(el => el.id === `${frameId}~legend~${kind}`)?.text;
+const sampleOf = (elements, frameId, kind) => elements.find(el => el.id === `${frameId}~legend~${kind}~sample`);
+
+// Order and payment told apart by fill, as the agent chose for this question.
+const MEANINGS = { '#dbe4ff': '주문', '#c3fae8': '결제', '#e9fac8': '알림', '#ffe8cc': '배송' };
+function orderAndPayment(f = 'f', x = 0, colors = MEANINGS) {
+  return [
+    { ...frame(f, x, '주문과 결제'), colors },
+    box(`${f}-order`, f, x + 40, '주문 API\nservice · order-api', { backgroundColor: '#dbe4ff' }),
+    box(`${f}-pay`, f, x + 520, '결제 API\nservice · payment-api', { backgroundColor: '#c3fae8' }),
+    // A cylinder's body is transparent; the fill the reader sees is on its line.
+    { id: `${f}-notify`, type: 'rectangle', part: 'cylinder', x: x + 40, y: 260, frameId: f, text: '알림 DB\nDB · Redis', strokeColor: INK, backgroundColor: '#E9FAC8', fillStyle: 'solid' },
+    box(`${f}-pg`, f, x + 520, 'PG사\nexternal', { y: 270, backgroundColor: '#e9ecef' }),
+    arrow(`${f}-req`, f, `${f}-order`, `${f}-pay`, '결제 요청\nPOST /payments')
+  ];
+}
+
 // ---- cases ----
+
+async function aDrawingsLegendListsTheFillsItGivesAMeaningOnlyWhileUsed() {
+  await mcp.callOk('batch_create_elements', { elements: orderAndPayment() });
+  const elements = await all();
+  assert.deepEqual(entries(elements, 'f'), ['fill-dbe4ff', 'fill-c3fae8', 'fill-e9fac8'],
+    'the fills the drawing uses, in the order the agent gave them: not 배송, which no box uses, nor the PG fill, which has no meaning');
+  assert.deepEqual(['dbe4ff', 'c3fae8', 'e9fac8'].map(hex => wordsOf(elements, 'f', `fill-${hex}`)), ['주문', '결제', '알림']);
+  for (const hex of ['dbe4ff', 'c3fae8', 'e9fac8']) {
+    const sample = sampleOf(elements, 'f', `fill-${hex}`);
+    assert.equal(sample.type, 'rectangle', `the ${hex} sample is a box`);
+    assert.equal(sample.backgroundColor, `#${hex}`, `the ${hex} sample has that fill`);
+    assert.equal(sample.strokeColor, INK, `the ${hex} sample has a black border`);
+  }
+  assertLegendPlaced(elements, 'f');
+  assert.deepEqual(elements.find(el => el.id === 'f').customData?.archdraw?.colors,
+    { '#dbe4ff': '주문', '#c3fae8': '결제', '#e9fac8': '알림', '#ffe8cc': '배송' }, 'the frame keeps what each fill means');
+}
+
+async function changingWhatAFillMeansRewritesItsEntry() {
+  await mcp.callOk('batch_create_elements', { elements: orderAndPayment() });
+  await mcp.callOk('update_element', { id: 'f', colors: { '#c3fae8': '결제 영역', '#dbe4ff': '주문 영역' } });
+  let elements = await all();
+  assert.deepEqual(entries(elements, 'f'), ['fill-c3fae8', 'fill-dbe4ff'], 'the new order, and 알림 lost its meaning');
+  assert.equal(wordsOf(elements, 'f', 'fill-c3fae8'), '결제 영역');
+  assert.equal(wordsOf(elements, 'f', 'fill-dbe4ff'), '주문 영역');
+  assertLegendPlaced(elements, 'f');
+  await mcp.callOk('update_element', { id: 'f', colors: null });
+  elements = await all();
+  assert.deepEqual(legend(elements, 'f'), [], 'no meanings, no marks: no legend');
+  assert.equal(elements.find(el => el.id === 'f').customData?.archdraw?.colors, undefined);
+}
+
+async function deletingTheLastBoxOfAFillDropsItsEntry() {
+  await mcp.callOk('batch_create_elements', { elements: [
+    ...orderAndPayment(),
+    box('f-pay2', 'f', 1000, '정산\nservice · settlement', { backgroundColor: '#c3fae8' })
+  ] });
+  await mcp.callOk('delete_element', { id: 'f-pay' });
+  assert.deepEqual(entries(await all(), 'f'), ['fill-dbe4ff', 'fill-c3fae8', 'fill-e9fac8'], 'another box still uses 결제');
+  await mcp.callOk('delete_element', { id: 'f-pay2' });
+  assert.deepEqual(entries(await all(), 'f'), ['fill-dbe4ff', 'fill-e9fac8'], 'the last 결제 box is gone');
+  assert.equal((await all()).some(el => el.id.startsWith('f~legend~fill-c3fae8')), false, 'its sample and words are gone');
+  // The user recolours the DB in the tab, then deletes the last 주문 box.
+  await sync(inTabForm(await all()), []);
+  // The tab's style panel writes the fill onto the body; the server moves it to the line.
+  const scene = (await all()).map(el => el.id === 'f-notify' ? { ...el, backgroundColor: '#dbe4ff' } : el);
+  await sync(scene, ['f-notify']);
+  assert.deepEqual(entries(await all(), 'f'), ['fill-dbe4ff'], 'the recoloured DB now says 주문');
+  const gone = new Set(['f-order', 'f-notify', ...scene.filter(el => el.containerId === 'f-order' || el.containerId === 'f-notify').map(el => el.id)]);
+  await sync((await all()).filter(el => !gone.has(el.id) && !(el.customData?.archdraw?.decorationOf === 'f-notify')), [...gone]);
+  assert.deepEqual(legend(await all(), 'f'), [], 'no box uses a fill with a meaning');
+}
+
+// A drawing made before fills had meanings keeps the legend it had: its
+// marks, and no entry for a fill nobody named.
+async function anExistingDrawingKeepsItsLegend() {
+  const old = [
+    frame('f', 0, 'Orders'),
+    box('f-api', 'f', 40, '주문 API CHANGED\nservice · order-api', { strokeColor: '#1971c2', backgroundColor: '#dbe4ff' }),
+    box('f-pay', 'f', 520, '결제 API\nservice · payment-api', { backgroundColor: '#c3fae8' }),
+    arrow('f-req', 'f', 'f-api', 'f-pay', '결제 요청 NEW\nPOST /payments', { strokeColor: '#2f9e44' })
+  ];
+  await mcp.callOk('batch_create_elements', { elements: old });
+  await sync(inTabForm(await all()), []);
+  assert.deepEqual(entries(await all(), 'f'), ['new', 'changed']);
+}
+
+// A changed box keeps its black border and text and carries a badge at its
+// top left; a judgment badge sits at its top right. The legend tells them
+// apart, and draws a change the way the badge looks.
+async function changeBadgesListTheirChangeApartFromJudgmentBadges() {
+  const B = (id, x, y, w, text, strokeColor, backgroundColor) =>
+    ({ id, type: 'rectangle', x, y, width: w, height: 30, frameId: 'f', text, fontSize: 14, strokeColor, backgroundColor, strokeWidth: 1, fillStyle: 'solid', roughness: 1 });
+  await mcp.callOk('batch_create_elements', { elements: [
+    ...orderAndPayment('f', 0, { '#dbe4ff': '주문', '#c3fae8': '결제' }),
+    B('f-pay-changed', 520, 90, 92, 'CHANGED', '#1971c2', '#d0ebff'),
+    B('f-pay-risk', 648, 90, 72, 'RISK', '#e67700', '#fff3bf'),
+    B('f-order-new', 40, 90, 72, 'NEW', '#2f9e44', '#d3f9d8'),
+    box('f-old', 'f', 1000, '결제 동기화\nservice · payment-sync', { backgroundColor: '#c3fae8', strokeStyle: 'dashed', opacity: 60 }),
+    B('f-old-removed', 1000, 90, 92, 'REMOVED', '#e03131', '#ffe3e3'),
+    { id: 'f-reason', type: 'text', x: 40, y: 400, frameId: 'f', fontSize: 14, strokeColor: '#e67700', text: 'RISK  결제 API: 결제 승인은 되돌릴 수 없다' }
+  ] });
+  const elements = await all();
+  assert.deepEqual(entries(elements, 'f'), ['fill-dbe4ff', 'fill-c3fae8', 'new', 'changed', 'removed', 'risk']);
+  const expect = { new: ['#2f9e44', '#d3f9d8'], changed: ['#1971c2', '#d0ebff'], removed: ['#e03131', '#ffe3e3'], risk: ['#e67700', '#fff3bf'] };
+  for (const [kind, [strokeColor, backgroundColor]] of Object.entries(expect)) {
+    const sample = sampleOf(elements, 'f', kind);
+    assert.deepEqual([sample.strokeColor, sample.backgroundColor, sample.strokeStyle, sample.opacity],
+      [strokeColor, backgroundColor, 'solid', 100], `the ${kind} sample looks like its badge`);
+  }
+  assertLegendPlaced(elements, 'f');
+}
+
+// What a fill means belongs to a drawing, and only a mark's own colours are
+// the marks'. A wrong map refuses the write and stores nothing.
+async function colorsThatAreNotADrawingsOrThatAMarkUsesAreRefused() {
+  await mcp.callOk('batch_create_elements', { elements: orderAndPayment() });
+  const before = await all();
+  const tries = {
+    'on a box': [await mcp.call('create_element', { ...box('x', 'f', 40, 'x'), colors: { '#dbe4ff': '주문' } }), /frame/],
+    'on a box, by update': [await mcp.call('update_element', { id: 'f-order', colors: { '#dbe4ff': '주문' } }), /frame/],
+    'a RISK fill': [await mcp.call('update_element', { id: 'f', colors: { '#FFF3BF': '검토' } }), /RISK/],
+    'a NEW fill': [await mcp.call('update_element', { id: 'f', colors: { '#d3f9d8': '신규' } }), /NEW/],
+    'the ink': [await mcp.call('update_element', { id: 'f', colors: { '#1e1e1e': '검정' } }), /ink|black|#1e1e1e/i],
+    'not a hex colour': [await mcp.call('update_element', { id: 'f', colors: { blue: '주문' } }), /#rrggbb/],
+    'no words': [await mcp.call('update_element', { id: 'f', colors: { '#dbe4ff': ' ' } }), /meaning|words/i],
+    'a fill entry\'s id': [await mcp.call('create_element', { ...box('f~legend~fill-dbe4ff', 'f', 40, 'x') }), /legend/]
+  };
+  for (const [what, [result, says]] of Object.entries(tries)) {
+    assert.equal(result.isError, true, `${what} is refused: ${result.text.slice(0, 160)}`);
+    assert.match(result.text, says, `${what} says why: ${result.text.slice(0, 200)}`);
+  }
+  assert.deepEqual(await all(), before, 'nothing was stored');
+}
 
 async function aDrawingsLegendListsOnlyTheMarksItUses() {
   const tab = await listen();
@@ -868,6 +1001,12 @@ async function aLabelGoesWithItsBoxIntoAnotherDrawing() {
 }
 
 const cases = [
+  ['a drawing\'s legend lists the fills it gives a meaning, only while a box uses them', aDrawingsLegendListsTheFillsItGivesAMeaningOnlyWhileUsed],
+  ['changing what a fill means rewrites its entry', changingWhatAFillMeansRewritesItsEntry],
+  ['deleting the last box of a fill drops its entry', deletingTheLastBoxOfAFillDropsItsEntry],
+  ['an existing drawing keeps its legend', anExistingDrawingKeepsItsLegend],
+  ['change badges list their change apart from judgment badges', changeBadgesListTheirChangeApartFromJudgmentBadges],
+  ['colors that are not a drawing\'s, or that a mark uses, are refused', colorsThatAreNotADrawingsOrThatAMarkUsesAreRefused],
   ['a drawing\'s legend lists only the marks it uses', aDrawingsLegendListsOnlyTheMarksItUses],
   ['a sync that deletes the async arrow drops its entry', aSyncThatDeletesTheAsyncArrowDropsItsEntry],
   ['a drawing without marks has no legend', aDrawingWithoutMarksHasNoLegend],

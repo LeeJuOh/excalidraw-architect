@@ -75,6 +75,7 @@ const ElementSchema = z.object({
   link: z.string().nullable().optional(),
   // The canvas server checks the shape, so MCP and CLI refuse the same way.
   evidence: z.unknown().optional(),
+  colors: z.unknown().optional(),
   // This schema drops customData, so a part's kind comes in as its own field.
   part: z.enum(PART_KINDS).optional(),
   locked: z.boolean().optional(),

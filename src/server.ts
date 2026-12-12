@@ -58,7 +58,7 @@ import { assertEvidence, findEvidenceProblems } from './core/evidence.js';
 import { layoutProblemsFor } from './core/layout-check.js';
 import { DrawingRevisions, Revisions, changedDrawings, frameOf, ownersOf, recordsOf } from './core/drawing-revisions.js';
 import { BODY_HIT_FILL, partOf, planIsEmpty, planParts, withNamedColors } from './core/parts.js';
-import { isLegendId, legendOf, legendPlanIsEmpty, planLegends } from './core/legend.js';
+import { isLegendId, legendOf, legendPlanIsEmpty, parseColorMeanings, planLegends } from './core/legend.js';
 
 // Load environment variables
 dotenv.config();
@@ -224,6 +224,8 @@ const CreateElementSchema = z.object({
   groupIds: z.array(z.string()).optional(),
   frameId: z.string().nullable().optional(),
   name: z.string().nullable().optional(),
+  // A frame's: what each fill means in the drawing (parseColorMeanings).
+  colors: z.unknown().optional(),
   locked: z.boolean().optional(),
   roundness: z.object({ type: z.number(), value: z.number().optional() }).nullable().optional(),
   fillStyle: z.string().optional(),
@@ -291,6 +293,7 @@ const UpdateElementSchema = z.object({
   groupIds: z.array(z.string()).optional(),
   frameId: z.string().nullable().optional(),
   name: z.string().nullable().optional(),
+  colors: z.unknown().optional(),
   locked: z.boolean().optional(),
   roundness: z.object({ type: z.number(), value: z.number().optional() }).nullable().optional(),
   fillStyle: z.string().optional(),
@@ -558,7 +561,7 @@ function writeUpdate(existingElement: ServerElement, { id, body, updates }: Elem
   if (part && updates.type !== undefined && updates.type !== existingElement.type) {
     throw new Error(`${id} is a ${part}, drawn on a rectangle; delete the element and create it again to change its type`);
   }
-  const { label: labelUpdate, ...otherUpdates } = updates;
+  const { label: labelUpdate, colors, ...otherUpdates } = updates;
   const touches = (keys: string[]): boolean =>
     keys.some(key => Object.prototype.hasOwnProperty.call(body, key));
   const updatedElement: ServerElement = withNamedColors({
@@ -572,9 +575,13 @@ function writeUpdate(existingElement: ServerElement, { id, body, updates }: Elem
     backgroundColor: touches(['backgroundColor']) ? updates.backgroundColor : undefined
   });
 
-  // A box turned borderless gets dark label text, as at creation.
+  if (touches(['colors'])) updatedElement.customData = withColorMeanings(updatedElement, colors);
+
+  // A box drawn in another colour, or none, keeps black label text, as at
+  // creation. A label the tab already draws black is left alone.
   const darkLabel = touches(['strokeColor']) ? labelStrokeColorFor(updatedElement) : undefined;
-  const labelChange = labelUpdate ?? (darkLabel ? { strokeColor: darkLabel } : undefined);
+  const labelChange = labelUpdate ??
+    (darkLabel && shownLabelColor(existingElement, updatedElement) !== darkLabel ? { strokeColor: darkLabel } : undefined);
   if (labelChange && updatedElement.type !== 'text') {
     const label = mergeLabel(updatedElement, existingElement.label ?? storedLabelOf(existingElement), labelChange);
     if (label) updatedElement.label = label;
@@ -1009,17 +1016,33 @@ function rerouteBoundArrows(movedId: string): ServerElement[] {
   return rerouted;
 }
 
-function buildCreatedElement(params: z.infer<typeof CreateElementSchema>): ServerElement {
-  return {
+function buildCreatedElement({ colors, ...params }: z.infer<typeof CreateElementSchema>): ServerElement {
+  const element = {
     id: params.id || generateId(),
     ...(params.type === 'frame' ? { name: null } : {}),
     ...params,
     fontFamily: normalizeFontFamily(params.fontFamily),
-    ...(params.label ? { label: { ...params.label, fontFamily: normalizeFontFamily(params.label.fontFamily) } } : {}),
+    ...(params.label ? {
+      label: { ...params.label, fontFamily: normalizeFontFamily(params.label.fontFamily), strokeColor: params.label.strokeColor ?? labelStrokeColorFor(params) }
+    } : {}),
     createdAt: new Date().toISOString(),
     updatedAt: new Date().toISOString(),
     version: 1
   } as ServerElement;
+  if (element.label && element.label.strokeColor === undefined) delete element.label.strokeColor;
+  if (colors !== undefined) element.customData = withColorMeanings(element, colors);
+  return element;
+}
+
+// What each fill means belongs to the drawing, so it is kept on the frame,
+// in customData: the tab and saved files keep it as they keep the frame.
+function withColorMeanings(element: ServerElement, input: unknown): ServerElement['customData'] {
+  if (element.type !== 'frame') {
+    throw new Error(`colors belong to a frame: what each fill means is the drawing's. Set them on the frame${element.frameId ? ` ${element.frameId}` : ''}, not on ${element.id}`);
+  }
+  const colors = parseColorMeanings(input);
+  const { colors: _old, ...archdraw } = element.customData?.archdraw ?? {};
+  return { ...element.customData, archdraw: colors ? { ...archdraw, colors } : archdraw };
 }
 
 // Validates frame membership and evidence before anything is stored, so a bad
@@ -1095,6 +1118,15 @@ function storedLabelOf(container: ServerElement): Label | undefined {
     fontSize: text.fontSize,
     ...(text.strokeColor && text.strokeColor !== container.strokeColor ? { strokeColor: text.strokeColor } : {})
   };
+}
+
+// The colour a tab draws the element's label in once the update is stored:
+// a label the server still holds takes the box's stroke unless it names its
+// own; a bound text has its own.
+function shownLabelColor(existing: ServerElement, updated: ServerElement): string | undefined {
+  if (existing.label) return existing.label.strokeColor ?? updated.strokeColor;
+  for (const el of elements.values()) if (el.type === 'text' && el.containerId === existing.id) return el.strokeColor;
+  return undefined;
 }
 
 // Font and size not named in the update stay as they were. A new label gets
