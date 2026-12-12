@@ -64,8 +64,9 @@ the change yourself in this conversation. Skip it for every other drawing.
    request or a branch, the base is where it left its target branch
    (`git merge-base <target> <head>`) and the head is its latest commit. Never
    compare the last commit alone.
-2. **List what changed:** `git diff --name-status <base> <head>`. Behaviour
-   can change in templates, docs, scripts and tests as well as in source.
+2. **List what changed** from the repository root:
+   `git diff --name-status <base> <head>`. Behaviour can change in templates,
+   docs, scripts and tests as well as in source.
 3. **Read what the question touches.** For each listed file that bears on the
    question, read its diff and the code around each change.
 4. **Fill the gaps.** Hold the drawing against what you read, and add each
