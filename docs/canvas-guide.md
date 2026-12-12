@@ -142,7 +142,8 @@ Never draw or address that line.
 A box has a black 1px border and black text (`#1e1e1e`), whatever its fill,
 its change or its badge, and whether it is a success or a failure path; so do
 the words of a badge and of an arrow. Color goes only on a box's fill, on a
-badge's border and fill, and on a changed arrow's line. To make one thing
+badge's border and fill, on a changed arrow's line, on a badge's reason line
+under the diagram and on a changed field row of a card. To make one thing
 stand out, use a thicker line (`strokeWidth: 2`), not a color.
 
 | Use | Value |

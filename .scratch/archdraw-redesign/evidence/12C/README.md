@@ -1,6 +1,6 @@
 # 작업 12C 증거 (그림의 색과 변경 표시를 범례에 반영)
 
-브랜치 `feat/12c-canvas-color-legend`의 기록이다. 기준 커밋은 `origin/main` `6dd0485`이다. 이미지, 호스트 대화 기록, 원본 로그는 커밋하지 않고 작업 폴더 밖(세션 scratchpad)에 둔다.
+브랜치 `feat/12c-canvas-color-legend`의 기록이다. 기준 커밋은 `origin/main` `6dd0485`이다. 이미지, 호스트 대화 기록, 원본 로그는 커밋하지 않고 로컬 `evidence/12C-runs-local/`(git이 무시한다)에 둔다. 변경 전후 그림은 `pictures/`(`pictures.mjs`로 main과 브랜치 빌드에 같은 두 그림을 그려 내보냈다), 실제 호스트 실행은 `real-<커밋>/`이다.
 
 ## 바뀐 것
 
