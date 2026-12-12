@@ -136,6 +136,11 @@ export function describeScene(sceneElements: ServerElement[]): string {
     for (const frame of frames) {
       const list = members.get(frame.id)!;
       lines.push(`  Frame "${frame.name ?? ''}" [${frame.id}] at (${Math.round(frame.x)}, ${Math.round(frame.y)}) size ${Math.round(frame.width || 0)}x${Math.round(frame.height || 0)} — ${count(list.length)}`);
+      // What its fills mean, so a drawing linked to it can keep the meanings.
+      const colors = frame.customData?.archdraw?.colors;
+      if (colors && typeof colors === 'object') {
+        lines.push(`    colors: ${Object.entries(colors).map(([color, words]) => `${color} ${words}`).join(', ')}`);
+      }
       lines.push(...sortByPosition(list).map(describeElement));
     }
   }

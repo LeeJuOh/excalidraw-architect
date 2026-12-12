@@ -252,6 +252,8 @@ async function aDrawingsLegendListsTheFillsItGivesAMeaningOnlyWhileUsed() {
   assertLegendPlaced(elements, 'f');
   assert.deepEqual(elements.find(el => el.id === 'f').customData?.archdraw?.colors,
     { '#dbe4ff': '주문', '#c3fae8': '결제', '#e9fac8': '알림', '#ffe8cc': '배송' }, 'the frame keeps what each fill means');
+  // describe_scene says it, so the agent can give a linked drawing the same meanings.
+  assert.match(await mcp.callOk('describe_scene', {}), /colors: #dbe4ff 주문, #c3fae8 결제, #e9fac8 알림, #ffe8cc 배송/);
 }
 
 async function changingWhatAFillMeansRewritesItsEntry() {
