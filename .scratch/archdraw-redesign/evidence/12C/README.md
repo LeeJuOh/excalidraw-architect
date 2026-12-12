@@ -31,7 +31,7 @@
 - 새 검사를 먼저 쓰고 main 빌드에서 돌렸다(`checks-on-main.txt`). `test:legend` 새 경우 6개 중 5개, `test:fonts` 새 경우 2개 모두 실패했다. 통과한 하나("기존 도면은 범례를 유지한다")는 회귀 방지용이다.
 - 리뷰가 찾은 결함마다 검사를 더하고, 수정 전 커밋 `a9a8f22` 빌드에서 실패를 먼저 봤다(`review-checks-before-fix.txt`, 8건 실패).
 - 리뷰 2~8차의 결함도 같은 방법으로 수정 전 빌드에서 실패를 먼저 봤다(`review<차수>-checks-before-fix.txt`).
-- CI 다섯 명령(`ci.sh`). PR head `e8dabac`에서 type-check 둘, build, `npm test`, Playwright 90개가 모두 종료 코드 0이다(`ci.txt`).
+- CI 다섯 명령(`ci.sh`). PR head `abc2d8e`에서 type-check 둘, build, `npm test`, Playwright 90개가 모두 종료 코드 0이다(`ci.txt`).
 
 ## 실제 확인 (`real-check.mjs`, `real-result.json`)
 

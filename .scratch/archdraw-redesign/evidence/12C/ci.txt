@@ -1,4 +1,4 @@
-head e8dabac, dirty files: 0
+head abc2d8e, dirty files: 0
 === npm run type-check
 exit 0
 === npm run type-check:frontend
@@ -8,7 +8,7 @@ exit 0
 === npm test
 skill-docs: all assertions passed (SKILL.md 202 lines, 12 templates)
 All 13 stdio wire checks passed using node.
-Local bind check passed on port 32544 using node: default bind is IPv4 loopback only, duplicate startup fails, and HOST=:: is guarded.
+Local bind check passed on port 33550 using node: default bind is IPv4 loopback only, duplicate startup fails, and HOST=:: is guarded.
 data-dir: all assertions passed
 All 11 session checks passed.
 frame checks passed
@@ -20,6 +20,6 @@ legend checks passed
 exit 0
 === npx playwright test
   ✓  38 tests/browser/scene-reload.spec.mjs:231:1 › failed remote restore preserves visible scene and cancels a pending autosync (2.1s)
-  ✓  43 tests/browser/scene-reload.spec.mjs:313:1 › failed clear keeps the visible and saved scene protected (419ms)
+  ✓  43 tests/browser/scene-reload.spec.mjs:313:1 › failed clear keeps the visible and saved scene protected (418ms)
   90 passed (5.0m)
 exit 0
