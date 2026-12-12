@@ -182,12 +182,20 @@ const fillOf = (el: ServerElement): unknown =>
   el.opacity === 0 ? undefined
     : el.customData?.archdraw?.part === 'cylinder' && partOf(el) ? partColors(el).backgroundColor : el.backgroundColor;
 
-// One spelling of the colour a fill paints: lower case, `#rgb` and an opaque
-// `#rrggbbff` written out as `#rrggbb`.
+// One spelling of the colour a fill paints, `#rrggbb` in lower case, for the
+// spellings an agent or a tab writes: `#rgb`, `#rrggbb`, opaque `#rgbf` and
+// `#rrggbbff`, and opaque `rgb()` or `rgba()`. A colour name stays as it is.
 function paintOf(fill: string): string {
   const color = fill.trim().toLowerCase();
-  if (/^#[0-9a-f]{3}$/.test(color)) return `#${[...color.slice(1)].map(c => c + c).join('')}`;
-  return /^#[0-9a-f]{6}ff$/.test(color) ? color.slice(0, 7) : color;
+  const short = /^#([0-9a-f]{3})f?$/.exec(color);
+  if (short) return `#${[...short[1]!].map(c => c + c).join('')}`;
+  const long = /^#([0-9a-f]{6})(?:ff)?$/.exec(color);
+  if (long) return `#${long[1]}`;
+  const rgb = /^rgba?\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})\s*(?:,\s*(?:1|1\.0+|100%)\s*)?\)$/.exec(color);
+  if (rgb && rgb.slice(1, 4).every(n => Number(n) <= 255)) {
+    return `#${rgb.slice(1, 4).map(n => Number(n).toString(16).padStart(2, '0')).join('')}`;
+  }
+  return color;
 }
 
 const isShape = (type: string): boolean => type === 'rectangle' || type === 'ellipse' || type === 'diamond';

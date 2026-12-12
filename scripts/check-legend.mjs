@@ -393,6 +393,10 @@ async function fillsAreReadAsTheColourTheyPaint() {
   await mcp.callOk('batch_create_elements', { elements: orderAndPayment() });
   await mcp.callOk('update_element', { id: 'f-order', backgroundColor: '#DBE4FFFF' });
   assert.deepEqual(entries(await all(), 'f'), ['fill-dbe4ff', 'fill-c3fae8', 'fill-e9fac8'], 'an opaque 8-digit fill');
+  await mcp.callOk('update_element', { id: 'f', colors: { '#dbe4ff': '주문', '#c3fae8': '결제', '#ddeeff': '배송' } });
+  await mcp.callOk('update_element', { id: 'f-pay', backgroundColor: 'rgb(195, 250, 232)' });
+  await mcp.callOk('update_element', { id: 'f-pg', backgroundColor: '#DEFf' });
+  assert.deepEqual(entries(await all(), 'f'), ['fill-dbe4ff', 'fill-c3fae8', 'fill-ddeeff'], 'an rgb() fill and an opaque 4-digit fill');
   const odd = await api('POST', '/api/elements/batch', { copy: true, elements: [
     { id: 'g', type: 'frame', name: 'g', x: 0, y: 600, width: 800, height: 300, customData: { archdraw: { colors: [['#dbe4ff', '주문']] } } },
     { id: 'g-db', type: 'rectangle', x: 40, y: 700, width: 200, height: 80, frameId: 'g', customData: { archdraw: { part: 'cylinder', backgroundColor: 42 } } },
