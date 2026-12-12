@@ -414,9 +414,8 @@ async function fillsAreReadAsTheColourTheyPaint() {
     { id: 'h', type: 'frame', name: 'h', x: 0, y: 0, width: 800, height: 300, customData: { archdraw: { colors: [['#dbe4ff', '주문']] } } }
   ], []);
   assert.deepEqual(entries(await all(), 'h'), ['fill-dbe4ff'], 'a box before its frame');
-  // An update whose body names another id leaves a second frame with the id
-  // `v#2` ahead of the real one (an old client cut the id at "#" in the path).
-  // The legend still reads the frame the store holds under that id.
+  // An id with "#" reaches its own element, and an update never changes an
+  // element's id, so no two frames share one and the legend reads the right one.
   await clear();
   await mcp.callOk('batch_create_elements', { elements: [
     frame('v', 0),
@@ -424,9 +423,15 @@ async function fillsAreReadAsTheColourTheyPaint() {
     { ...frame('v#2', 1000), colors: { '#dbe4ff': '주문' } }
   ] });
   assert.deepEqual(entries(await all(), 'v#2'), ['fill-dbe4ff']);
-  const put = await api('PUT', '/api/elements/v', { id: 'v#2', name: 'renamed' });
+  await mcp.callOk('update_element', { id: 'v#2', name: 'renamed', colors: { '#dbe4ff': '주문 영역' } });
+  let elements = await all();
+  assert.deepEqual(elements.filter(el => el.type === 'frame').map(el => [el.id, el.name]), [['v', 'v'], ['v#2', 'renamed']], 'the update reached v#2');
+  assert.equal(wordsOf(elements, 'v#2', 'fill-dbe4ff'), '주문 영역');
+  const put = await api('PUT', '/api/elements/v', { id: 'v#2', name: 'v again' });
   assert.equal(put.status, 200, JSON.stringify(put.json));
-  assert.deepEqual(entries(await all(), 'v#2'), ['fill-dbe4ff'], 'after a frame with the same id comes first');
+  elements = await all();
+  assert.deepEqual(elements.filter(el => el.type === 'frame').map(el => el.id), ['v', 'v#2'], 'a body id does not rename the element');
+  assert.deepEqual(entries(elements, 'v#2'), ['fill-dbe4ff']);
 }
 
 // A box nobody can see shows no fill.

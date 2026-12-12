@@ -151,6 +151,9 @@ class CanvasHttpError extends Error {
   }
 }
 
+// An id may hold "#", "?" or "/"; unescaped, the path would end there.
+const elementPath = (id: string): string => `/api/elements/${encodeURIComponent(id)}`;
+
 export async function syncToCanvas(operation: string, data: any): Promise<SyncResponse | null> {
   if (!ENABLE_CANVAS_SYNC) {
     logger.debug('Canvas sync disabled, skipping');
@@ -163,10 +166,10 @@ export async function syncToCanvas(operation: string, data: any): Promise<SyncRe
       request = ['/api/elements', 'POST', data];
       break;
     case 'update':
-      request = [`/api/elements/${data.id}`, 'PUT', data];
+      request = [elementPath(data.id), 'PUT', data];
       break;
     case 'delete':
-      request = [`/api/elements/${data.id}`, 'DELETE', {}];
+      request = [elementPath(data.id), 'DELETE', {}];
       break;
     case 'batch_create':
     case 'batch_copy':
@@ -255,7 +258,7 @@ export async function getElementFromCanvas(elementId: string): Promise<ServerEle
 
   try {
     await assertCanvasIdentity();
-    const response = await canvasFetch(`/api/elements/${elementId}`);
+    const response = await canvasFetch(elementPath(elementId));
     if (!response.ok) {
       logger.warn(`Failed to fetch element ${elementId}: ${response.status}`);
       return null;
@@ -399,12 +402,12 @@ export async function sendMermaid(mermaidDiagram: string, config?: Record<string
 // the CLI wants hard failures with real error messages instead.
 
 export async function updateElementStrict(element: Partial<ServerElement> & { id: string }): Promise<WrittenElement> {
-  const data = await writeJson(`/api/elements/${element.id}`, 'PUT', element);
+  const data = await writeJson(elementPath(element.id), 'PUT', element);
   return { element: data.element!, layoutProblems: data.layoutProblems ?? [] };
 }
 
 export async function getElementStrict(id: string): Promise<ServerElement> {
-  const data = await requestJson<ApiResponse>(`/api/elements/${id}`);
+  const data = await requestJson<ApiResponse>(elementPath(id));
   if (!data.element) {
     throw new Error(`Element ${id} not found`);
   }

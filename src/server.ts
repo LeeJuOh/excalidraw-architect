@@ -515,7 +515,8 @@ app.put('/api/elements/:id', (req: Request, res: Response) => {
     const { id } = req.params;
     const base = takeBaseRevisions(req);
     const body = req.body && typeof req.body === 'object' ? req.body : {};
-    const updates = UpdateElementSchema.parse({ id, ...body });
+    // The path names the element; an id in the body does not move it.
+    const updates = UpdateElementSchema.parse({ ...body, id });
 
     if (!id) {
       return res.status(400).json({
@@ -562,7 +563,8 @@ function writeUpdate(existingElement: ServerElement, { id, body, updates }: Elem
   if (part && updates.type !== undefined && updates.type !== existingElement.type) {
     throw new Error(`${id} is a ${part}, drawn on a rectangle; delete the element and create it again to change its type`);
   }
-  const { label: labelUpdate, colors, ...otherUpdates } = updates;
+  // An update never changes an element's id: the store keys it by that id.
+  const { label: labelUpdate, colors, id: _id, ...otherUpdates } = updates;
   const touches = (keys: string[]): boolean =>
     keys.some(key => Object.prototype.hasOwnProperty.call(body, key));
   const updatedElement: ServerElement = withNamedColors({
