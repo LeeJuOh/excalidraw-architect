@@ -125,9 +125,10 @@ export function prepareElementUpdate(
     [key: string]: unknown;
   };
 
+  // The element named by `id` is the one updated, whatever id the updates hold.
   const updatePayload: Partial<ServerElement> & { id: string } = {
-    id,
     ...rest,
+    id,
     points: rawPoints ? normalizePoints(rawPoints) : undefined,
     updatedAt: new Date().toISOString()
   };

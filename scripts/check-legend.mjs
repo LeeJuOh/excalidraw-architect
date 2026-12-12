@@ -432,6 +432,12 @@ async function fillsAreReadAsTheColourTheyPaint() {
   elements = await all();
   assert.deepEqual(elements.filter(el => el.type === 'frame').map(el => el.id), ['v', 'v#2'], 'a body id does not rename the element');
   assert.deepEqual(entries(elements, 'v#2'), ['fill-dbe4ff']);
+  // The CLI updates the element it names, whatever id the --set body holds.
+  const cli = spawnSync(process.execPath, [binPath, 'update', 'v#2', '--set', JSON.stringify({ id: 'v', colors: { '#dbe4ff': '주문 관리' } }), '--session', session], { cwd: elsewhere, env: baseEnv, encoding: 'utf-8' });
+  assert.equal(cli.status, 0, cli.stderr);
+  elements = await all();
+  assert.equal(wordsOf(elements, 'v#2', 'fill-dbe4ff'), '주문 관리', 'the CLI changed v#2');
+  assert.equal(elements.find(el => el.id === 'v').customData?.archdraw?.colors, undefined, 'and left v alone');
 }
 
 // A box nobody can see shows no fill.
