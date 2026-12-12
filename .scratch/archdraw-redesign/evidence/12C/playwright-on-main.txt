@@ -1,0 +1,40 @@
+
+Running 1 test using 1 worker
+[1/1] tests/browser/legend.spec.mjs:222:1 › in the tab, badge and arrow words are black and the fills keep their meaning
+  1) tests/browser/legend.spec.mjs:222:1 › in the tab, badge and arrow words are black and the fills keep their meaning 
+
+    Error: pay-changed: one label, black in the tab
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Array [
+    -   "#1e1e1e",
+    +   "#1971c2",
+      ]
+
+      227 |   const words = id => sent.filter(el => el.type === 'text' && el.containerId === id && !el.isDeleted);
+      228 |   for (const id of ['pay-changed', 'pay-risk', 'req', 'order']) {
+    > 229 |     expect(words(id).map(el => el.strokeColor), `${id}: one label, black in the tab`).toEqual([INK]);
+          |                                                                                       ^
+      230 |   }
+      231 |   expect(sent.find(el => el.id === 'p').customData?.archdraw?.colors, 'the tab sends the meanings back').toEqual({ '#dbe4ff': '주문', '#c3fae8': '결제' });
+      232 |   await expect.poll(async () => entries((await serverScene(request)).elements, 'p'))
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    (이미지와 추적 파일은 커밋하지 않음)
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: (이미지와 추적 파일은 커밋하지 않음)
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    (이미지와 추적 파일은 커밋하지 않음)
+    Usage:
+
+        npx playwright show-trace (이미지와 추적 파일은 커밋하지 않음)
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+  1 failed

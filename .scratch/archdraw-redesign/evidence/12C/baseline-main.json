@@ -1,0 +1,88 @@
+{
+  "repo": "main",
+  "legend": [
+    {
+      "kind": "new",
+      "words": "added",
+      "sample": {
+        "type": "rectangle",
+        "strokeColor": "#2f9e44",
+        "backgroundColor": "#ffffff",
+        "strokeStyle": "solid",
+        "opacity": 100
+      }
+    },
+    {
+      "kind": "changed",
+      "words": "changed",
+      "sample": {
+        "type": "rectangle",
+        "strokeColor": "#1971c2",
+        "backgroundColor": "#ffffff",
+        "strokeStyle": "solid",
+        "opacity": 100
+      }
+    },
+    {
+      "kind": "removed",
+      "words": "removed",
+      "sample": {
+        "type": "rectangle",
+        "strokeColor": "#e03131",
+        "backgroundColor": "#ffffff",
+        "strokeStyle": "dashed",
+        "opacity": 60
+      }
+    },
+    {
+      "kind": "risk",
+      "words": "check the code",
+      "sample": {
+        "type": "rectangle",
+        "strokeColor": "#e67700",
+        "backgroundColor": "#fff3bf",
+        "strokeStyle": "solid",
+        "opacity": 100
+      }
+    }
+  ],
+  "labels": {
+    "pay-changed": {
+      "stroke": "#1971c2",
+      "stored": "(none: the tab takes the stroke)",
+      "exported": "#1971c2"
+    },
+    "pay-risk": {
+      "stroke": "#e67700",
+      "stored": "(none: the tab takes the stroke)",
+      "exported": "#e67700"
+    },
+    "pg-new": {
+      "stroke": "#2f9e44",
+      "stored": "(none: the tab takes the stroke)",
+      "exported": "#2f9e44"
+    },
+    "old-removed": {
+      "stroke": "#e03131",
+      "stored": "(none: the tab takes the stroke)",
+      "exported": "#e03131"
+    },
+    "a-pg": {
+      "stroke": "#2f9e44",
+      "stored": "(none: the tab takes the stroke)",
+      "exported": "#1e1e1e"
+    },
+    "pay": {
+      "stroke": "#1e1e1e",
+      "stored": "(none: the tab takes the stroke)",
+      "exported": "#1e1e1e"
+    }
+  },
+  "frameKeeps": {
+    "colors": {
+      "#dbe4ff": "주문",
+      "#c3fae8": "결제"
+    },
+    "customData": null
+  }
+}

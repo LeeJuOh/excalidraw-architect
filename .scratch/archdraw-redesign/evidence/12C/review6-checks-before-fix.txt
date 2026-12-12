@@ -1,0 +1,3 @@
+not ok - fills are read as the colour they paint
+  AssertionError [ERR_ASSERTION]: after a frame with the same id comes first
+1 legend check(s) failed

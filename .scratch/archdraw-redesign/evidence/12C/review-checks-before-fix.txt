@@ -1,0 +1,18 @@
+not ok - a drawing's legend lists the fills it gives a meaning, only while a box uses them
+  AssertionError [ERR_ASSERTION]: the frame keeps what each fill means, in order
+not ok - colors that are not a drawing's, or that a mark uses, are refused
+  AssertionError [ERR_ASSERTION]: two lines by \r is refused: Element updated successfully!
+not ok - colors no write would take get no entry
+  AssertionError [ERR_ASSERTION]: through a tab sync
+not ok - the fills keep their order through a file
+  AssertionError [ERR_ASSERTION]: the copy lists them in the same order
+not ok - a box at opacity 0 shows no fill
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+not ok - a refused apply stores nothing
+  AssertionError [ERR_ASSERTION]: nothing was stored
+not ok - an element named like a legend piece comes back with a restore
+  AssertionError [ERR_ASSERTION]: the element is back
+7 legend check(s) failed
+not ok - a border turned black takes the words along
+  AssertionError [ERR_ASSERTION]: the words are black: {"bound":["#2f9e44"]}
+1 font check(s) failed

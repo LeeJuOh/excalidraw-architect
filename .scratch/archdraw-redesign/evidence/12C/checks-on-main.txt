@@ -1,0 +1,55 @@
+not ok - a drawing's legend lists the fills it gives a meaning, only while a box uses them
+not ok - changing what a fill means rewrites its entry
+not ok - deleting the last box of a fill drops its entry
+ok - an existing drawing keeps its legend
+not ok - change badges list their change apart from judgment badges
+not ok - colors that are not a drawing's, or that a mark uses, are refused
+ok - a drawing's legend lists only the marks it uses
+ok - a sync that deletes the async arrow drops its entry
+ok - a drawing without marks has no legend
+ok - the legend the server draws is not the user's change
+ok - the legend raises no layout problem
+ok - deleting every mark removes the legend
+ok - two drawings have their own legends
+ok - the same scene synced twice changes nothing the second time
+ok - the agent works around the legend
+ok - a copied drawing gets its own legend
+ok - the agent's writes refit the legend
+ok - duplicate, restore and import keep one legend per drawing
+ok - a contract number before async still says async
+ok - a dashed arrow labelled with spaces has no entry
+ok - a dashed return has no entry
+ok - a copy through a file keeps a wrapped mark
+ok - a narrow drawing synced unchanged changes nothing
+ok - planning again on its own result plans nothing
+ok - the agent can narrow a drawing with a legend
+ok - a frame the legend grows in a sync is not the user's change
+ok - the legend goes under a turned box
+ok - the legend goes under a diamond the tab grows
+ok - the legend goes under an arrow label
+ok - a label left without its box is not read
+ok - a label goes with its box into another drawing
+ok - the agent cannot write to the legend
+ok - a text bound to a legend element is no mark
+ok - an update cannot give an element a legend mark
+ok - a legend piece that lost its frame is left out of a restore and an import
+ok - a refused restore keeps the canvas
+5 legend check(s) failed
+not ok - a coloured badge or arrow keeps black words, on the canvas and in export
+  AssertionError [ERR_ASSERTION]: changed: the stored label is black
+  + actual - expected
+  
+not ok - a stroke coloured later keeps one black label, before and after a sync
+  AssertionError [ERR_ASSERTION]: before a sync
+  + actual - expected
+  
+ok - a box turned borderless, or given its first label, gets a dark label
+ok - a borderless box gets a dark label, on the canvas and in export
+ok - box and arrow labels carry their own font
+ok - missing font gets Nunito, 16 for boxes and text, 14 for arrow labels
+ok - a text-only label update keeps font and size, before and after sync
+ok - a font-only label change replaces the stored label text
+ok - a font-only box update reaches the label
+ok - a label added by an update gets the defaults
+ok - export reads the label font first, then the defaults
+2 font check(s) failed

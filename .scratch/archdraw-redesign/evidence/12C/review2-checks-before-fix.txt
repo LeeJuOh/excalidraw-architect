@@ -1,0 +1,9 @@
+not ok - colors no write would take get no entry
+  AssertionError [ERR_ASSERTION]: through a tab sync
+1 legend check(s) failed
+not ok - a refused apply stores nothing
+  AssertionError [ERR_ASSERTION]: nothing was stored either
+1 legend check(s) failed
+not ok - a border turned black takes the words along
+  AssertionError [ERR_ASSERTION]: same: black with its words sent along: {"bound":["#2f9e44"]}
+1 font check(s) failed

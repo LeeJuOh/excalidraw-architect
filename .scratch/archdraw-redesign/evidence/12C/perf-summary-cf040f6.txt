@@ -1,0 +1,2 @@
+update: main 1.46, 1.44, 1.41, 1.43, 1.47 ms (median 1.44, 1.41–1.47); branch 1.45, 1.45, 1.46, 1.45, 1.45 ms (median 1.45, 1.45–1.46); store 2833 / 2833 elements; pass
+sync: main 8.11, 8.08, 8.15, 8.04, 8.18 ms (median 8.11, 8.04–8.18); branch 8.11, 8.08, 8.11, 8.16, 8.01 ms (median 8.11, 8.01–8.16); store 2833 / 2833 elements; pass

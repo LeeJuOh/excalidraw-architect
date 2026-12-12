@@ -1,0 +1,3 @@
+not ok - fills are read as the colour they paint
+  AssertionError [ERR_ASSERTION]: an rgb() fill and an opaque 4-digit fill
+1 legend check(s) failed

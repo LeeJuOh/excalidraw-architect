@@ -1,0 +1,6 @@
+not ok - fills are read as the colour they paint
+  AssertionError [ERR_ASSERTION]: an opaque 8-digit fill
+1 legend check(s) failed
+not ok - fills are read as the colour they paint
+  AssertionError [ERR_ASSERTION]: {"success":false,"error":"fill.trim is not a function"}
+1 legend check(s) failed

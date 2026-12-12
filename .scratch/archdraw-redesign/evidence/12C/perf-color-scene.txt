@@ -1,0 +1,4 @@
+frames with meanings: 28
+{"repo":"feat-12c-canvas-color-l-ad08650ffe548f6c","mode":"update","storeElements":2924,"timed":30,"medianMs":1.46,"p90Ms":1.75,"maxMs":1.87,"load1":1.73}
+{"repo":"feat-12c-canvas-color-l-ad08650ffe548f6c","mode":"sync","storeElements":2924,"timed":30,"medianMs":8.72,"p90Ms":9.49,"maxMs":11.89,"load1":1.73}
+{"framesWithMeanings":28,"framesListingAFill":28,"fillEntries":45}
