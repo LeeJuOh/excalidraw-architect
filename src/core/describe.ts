@@ -57,8 +57,9 @@ export function describeScene(sceneElements: ServerElement[]): string {
       parts.push(`stroke: ${strokeColor}`);
     }
     if (el.evidence && typeof el.evidence === 'object') {
-      const { tag, path, quote } = el.evidence;
-      parts.push(['evidence:', tag, path, quote === undefined ? undefined : JSON.stringify(quote)]
+      const { tag, path, quote, commit } = el.evidence;
+      const version = commit === undefined ? undefined : `at ${commit}`;
+      parts.push(['evidence:', tag, path, version, quote === undefined ? undefined : JSON.stringify(quote)]
         .filter(part => part !== undefined).join(' '));
     } else if (el.evidence) {
       // A restore or import keeps evidence of any shape; show it as stored.

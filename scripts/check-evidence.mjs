@@ -15,6 +15,7 @@ const repoRoot = join(dirname(fileURLToPath(import.meta.url)), '..');
 const binPath = join(repoRoot, 'dist', 'bin.js');
 const mcpPath = join(repoRoot, 'dist', 'index.js');
 const { expandElementsForExport } = await import(pathToFileURL(join(repoRoot, 'dist', 'core', 'expand-elements.js')).href);
+const { findEvidenceProblems } = await import(pathToFileURL(join(repoRoot, 'dist', 'core', 'evidence.js')).href);
 
 const sandbox = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'archdraw-evidence-')));
 const home = join(sandbox, 'home');
@@ -145,6 +146,96 @@ const arrow = (id, evidence, extra = {}) => ({
   start: { id: 'order' }, end: { id: 'payment' }, evidence, ...extra
 });
 const twoBoxes = () => [box('order', 0), box('payment', 320)];
+
+// ---- a project that is a real repository, for evidence that names a commit ----
+// Two commits: `before` restores a snapshot by clearing the canvas first, and
+// `after` drops that call. Clearing on request stays in both, so
+// `await clearCanvas();` is in the file twice before and once after.
+
+const RESTORE_BEFORE = [
+  'export async function restoreSnapshot(snapshot) {',
+  '  await clearCanvas();',
+  '  const restored = await batchCreate(snapshot.elements, { copy: true });',
+  '  return restored;',
+  '}',
+  'export async function clearOnRequest() {',
+  '  await clearCanvas();',
+  '}',
+  ''
+].join('\n');
+const RESTORE_AFTER = [
+  'export async function restoreSnapshot(snapshot) {',
+  '  const restored = await batchCreate(snapshot.elements, { copy: true, replace: true });',
+  '  return restored;',
+  '}',
+  'export async function clearOnRequest() {',
+  '  await clearCanvas();',
+  '}',
+  ''
+].join('\n');
+const CLEAR_THEN_RESTORE = 'await clearCanvas();\n  const restored = await batchCreate(snapshot.elements, { copy: true });';
+const RESTORE_WITH_REPLACE = 'const restored = await batchCreate(snapshot.elements, { copy: true, replace: true });';
+
+const repo = join(sandbox, 'repo');
+const app = join(repo, 'app');
+const restoreFile = join(repo, 'src', 'restore.ts');
+// The user's git settings (signing, hooks, a default branch name) stay out.
+const gitEnv = {
+  ...baseEnv,
+  GIT_CONFIG_GLOBAL: '/dev/null', GIT_CONFIG_NOSYSTEM: '1',
+  GIT_AUTHOR_NAME: 'archdraw test', GIT_AUTHOR_EMAIL: 'test@example.invalid',
+  GIT_COMMITTER_NAME: 'archdraw test', GIT_COMMITTER_EMAIL: 'test@example.invalid'
+};
+
+function git(...args) {
+  const result = spawnSync('git', args, { cwd: repo, env: gitEnv, encoding: 'utf-8' });
+  assert.equal(result.status, 0, `git ${args.join(' ')} failed: ${result.stderr}`);
+  return result.stdout.trim();
+}
+
+function commitAll(message) {
+  git('add', '-A');
+  git('commit', '--quiet', '-m', message);
+  return git('rev-parse', 'HEAD');
+}
+
+fs.mkdirSync(join(repo, 'src'), { recursive: true });
+fs.mkdirSync(join(app, 'src'), { recursive: true });
+git('init', '--quiet', '-b', 'main');
+fs.writeFileSync(restoreFile, RESTORE_BEFORE);
+fs.writeFileSync(join(repo, 'src', 'gone.ts'), 'export const legacy = oldQueue.push(job);\n');
+fs.symlinkSync('restore.ts', join(repo, 'src', 'link.ts'));
+fs.writeFileSync(join(repo, 'top.ts'), 'export const top = payment.charge(top);\n');
+fs.writeFileSync(join(app, 'src', 'inner.ts'), 'export const inner = cache.get(key);\n');
+const before = commitAll('restore clears the canvas first');
+fs.writeFileSync(restoreFile, RESTORE_AFTER);
+fs.rmSync(join(repo, 'src', 'gone.ts'));
+const after = commitAll('restore replaces in one call');
+
+function canvasOf(projectRoot) {
+  const key = cliOk(['session', 'start', '--project', projectRoot]).session;
+  const url = `http://127.0.0.1:${JSON.parse(fs.readFileSync(join(sessionsDir, `${key}.json`), 'utf-8')).port}`;
+  const call = async (method, route, body) => {
+    const response = await fetch(`${url}${route}`, {
+      method,
+      headers: { 'Content-Type': 'application/json' },
+      body: body === undefined ? undefined : JSON.stringify(body)
+    });
+    return { status: response.status, json: await response.json() };
+  };
+  return {
+    key,
+    api: call,
+    cli: args => cli([...args, '--session', key]),
+    clear: () => call('DELETE', '/api/elements/clear'),
+    all: async () => (await call('GET', '/api/elements')).json.elements,
+    get: async id => (await call('GET', `/api/elements/${id}`)).json.element,
+    batch: elements => call('POST', '/api/elements/batch', { elements })
+  };
+}
+
+const inRepo = canvasOf(repo);
+const at = (commit, quote, file = 'src/restore.ts') => ({ tag: 'code', path: file, quote, commit });
 
 // The refusal names the element, path, quote and reason, and gives exactly the
 // two ways out: a correct quote, or no code evidence and a solid line marked
@@ -502,6 +593,290 @@ async function restoreAndImportAreNotRefused() {
   }
 }
 
+// ---- evidence that names a commit ----
+
+async function removedAndChangedCodeEachPassAtTheirOwnCommit() {
+  const res = await inRepo.batch([
+    ...twoBoxes(),
+    arrow('removed', at(before.slice(0, 7), CLEAR_THEN_RESTORE)),
+    arrow('changed', at(after, RESTORE_WITH_REPLACE), { y: 50 })
+  ]);
+  assert.equal(res.status, 200, JSON.stringify(res.json));
+  // Stored with the full hash, so the two stay apart however the repository grows.
+  assert.deepEqual((await inRepo.get('removed')).evidence, at(before, CLEAR_THEN_RESTORE));
+  assert.deepEqual((await inRepo.get('changed')).evidence, at(after, RESTORE_WITH_REPLACE));
+
+  const described = inRepo.cli(['describe']);
+  assert.equal(described.status, 0, described.stderr);
+  assert.match(described.stdout, new RegExp(`\\[removed\\] arrow.*evidence: code src/restore\\.ts at ${before} "await clearCanvas\\(\\);`));
+  assert.match(described.stdout, new RegExp(`\\[changed\\] arrow.*evidence: code src/restore\\.ts at ${after} "const restored`));
+}
+
+async function swappedCommitsRefuseTheWholeWrite() {
+  const res = await inRepo.batch([
+    ...twoBoxes(),
+    arrow('removed', at(after, CLEAR_THEN_RESTORE)),
+    arrow('changed', at(before, RESTORE_WITH_REPLACE), { y: 50 })
+  ]);
+  assert.equal(res.status, 400, JSON.stringify(res.json));
+  assertRefusal(res.json.error, { id: 'removed', file: 'src/restore.ts', quote: 'await clearCanvas();', reason: /not in the file at that commit/ });
+  assert.match(res.json.error, new RegExp(`removed[^\\n]*commit "${after}"[^\\n]*not in the file at that commit`));
+  assert.match(res.json.error, new RegExp(`changed[^\\n]*commit "${before}"[^\\n]*not in the file at that commit`));
+  assert.match(res.json.error, /never from the file as it is now/);
+  assert.equal((await inRepo.all()).length, 0, 'nothing created, not even the boxes');
+
+  // One right and one swapped: still nothing.
+  const mixed = await inRepo.batch([
+    ...twoBoxes(),
+    arrow('removed', at(before, CLEAR_THEN_RESTORE)),
+    arrow('changed', at(before, RESTORE_WITH_REPLACE), { y: 50 })
+  ]);
+  assert.equal(mixed.status, 400, JSON.stringify(mixed.json));
+  assert.doesNotMatch(mixed.json.error, /arrow removed/);
+  assert.equal((await inRepo.all()).length, 0);
+}
+
+async function aQuoteIsCountedInTheNamedCommitOnly() {
+  const clearOnly = 'await clearCanvas();';
+  const twice = await inRepo.batch([...twoBoxes(), arrow('clear', at(before, clearOnly))]);
+  assert.equal(twice.status, 400, JSON.stringify(twice.json));
+  assertRefusal(twice.json.error, { id: 'clear', file: 'src/restore.ts', quote: clearOnly, reason: /2 times at that commit/ });
+  assert.equal((await inRepo.all()).length, 0);
+
+  const once = await inRepo.batch([...twoBoxes(), arrow('clear', at(after, clearOnly)), arrow('now', code(clearOnly, 'src/restore.ts'), { y: 50 })]);
+  assert.equal(once.status, 200, JSON.stringify(once.json));
+}
+
+async function aCommitThatIsNotInTheCloneCannotBeChecked() {
+  // The quote is in the file as it is now. That does not stand in for the commit.
+  for (const missing of ['f'.repeat(40), '0123abc']) {
+    const res = await inRepo.batch([...twoBoxes(), arrow('lost', at(missing, RESTORE_WITH_REPLACE))]);
+    assert.equal(res.status, 400, `${missing}: ${JSON.stringify(res.json)}`);
+    assertRefusal(res.json.error, {
+      id: 'lost', file: 'src/restore.ts', quote: RESTORE_WITH_REPLACE,
+      reason: new RegExp(`cannot be checked: commit ${missing} is not in this clone`)
+    });
+  }
+  assert.equal((await inRepo.all()).length, 0);
+}
+
+async function onlyAHashNamesACommit() {
+  for (const name of ['HEAD', 'main', 'HEAD~1', 'v1.0', after.slice(0, 6), `${after}^`, '--output=x', '']) {
+    const res = await inRepo.batch([...twoBoxes(), arrow('named', at(name, RESTORE_WITH_REPLACE))]);
+    assert.equal(res.status, 400, `${name}: ${JSON.stringify(res.json)}`);
+    assert.match(res.json.error, /commit must be a commit hash of 7 or more hex digits, not a branch, a tag or HEAD/, name);
+  }
+  const notText = await inRepo.batch([...twoBoxes(), arrow('named', at(42, RESTORE_WITH_REPLACE))]);
+  assert.match(notText.json.error, /commit must be a string/);
+  const design = await inRepo.batch([...twoBoxes(), arrow('plan', { tag: 'design', commit: after })]);
+  assert.match(design.json.error, /only code evidence takes a commit/);
+  assert.equal((await inRepo.all()).length, 0);
+}
+
+async function aFileDeletedSinceIsReadFromItsCommit() {
+  const quote = 'oldQueue.push(job)';
+  const then = await inRepo.batch([...twoBoxes(), arrow('queue', at(before, quote, 'src/gone.ts'))]);
+  assert.equal(then.status, 200, JSON.stringify(then.json));
+  await inRepo.clear();
+
+  const now = await inRepo.batch([...twoBoxes(), arrow('queue', code(quote, 'src/gone.ts'))]);
+  assert.match(now.json.error, /the file does not exist/);
+  const later = await inRepo.batch([...twoBoxes(), arrow('queue', at(after, quote, 'src/gone.ts'))]);
+  assert.equal(later.status, 400, JSON.stringify(later.json));
+  assertRefusal(later.json.error, { id: 'queue', file: 'src/gone.ts', quote, reason: /the file is not in that commit/ });
+  assert.equal((await inRepo.all()).length, 0);
+}
+
+async function pathLimitsHoldWithACommit() {
+  for (const [label, file, reason] of [
+    ['absolute', restoreFile, /relative to the project root/],
+    ['dot dot', '../repo/src/restore.ts', /inside the project root/],
+    ['.git', '.git/config', /\.git/],
+    ['.git in other case', '.GIT/HEAD', /\.git/],
+    ['a folder', 'src', /not a file in that commit/],
+    ['a link', 'src/link.ts', /a link in that commit/],
+    ['missing file', 'src/nope.ts', /the file is not in that commit/]
+  ]) {
+    const quote = 'await clearCanvas();';
+    const res = await inRepo.batch([...twoBoxes(), arrow('bad', at(before, quote, file))]);
+    assert.equal(res.status, 400, `${label}: ${JSON.stringify(res.json)}`);
+    assertRefusal(res.json.error, { id: 'bad', file, quote, reason });
+  }
+  assert.equal((await inRepo.all()).length, 0);
+}
+
+async function uncommittedEditsAreReadOnlyWithoutACommit() {
+  const edited = '{ copy: true, replace: true, quiet: true }';
+  fs.writeFileSync(restoreFile, RESTORE_AFTER.replace('{ copy: true, replace: true }', edited));
+  try {
+    const res = await inRepo.batch([
+      ...twoBoxes(),
+      arrow('editing', code(edited, 'src/restore.ts')),
+      // The commit keeps its text while the file on disk moves on.
+      arrow('committed', at(after, RESTORE_WITH_REPLACE), { y: 50 })
+    ]);
+    assert.equal(res.status, 200, JSON.stringify(res.json));
+    await inRepo.clear();
+
+    const notCommitted = await inRepo.batch([...twoBoxes(), arrow('editing', at(after, edited))]);
+    assert.match(notCommitted.json.error, /not in the file at that commit/);
+    const notOnDisk = await inRepo.batch([...twoBoxes(), arrow('committed', code(RESTORE_WITH_REPLACE, 'src/restore.ts'))]);
+    assert.match(notOnDisk.json.error, /the quote is not in the file$/m);
+    assert.equal((await inRepo.all()).length, 0);
+  } finally {
+    fs.writeFileSync(restoreFile, RESTORE_AFTER);
+  }
+}
+
+async function updateChecksTheNamedCommit() {
+  await inRepo.batch([...twoBoxes(), arrow('call', at(before, CLEAR_THEN_RESTORE))]);
+  const stored = await inRepo.get('call');
+
+  const swapped = await inRepo.api('PUT', '/api/elements/call', { evidence: at(after, CLEAR_THEN_RESTORE), strokeColor: '#e03131' });
+  assert.equal(swapped.status, 400, JSON.stringify(swapped.json));
+  assertRefusal(swapped.json.error, { id: 'call', file: 'src/restore.ts', quote: 'await clearCanvas();', reason: /not in the file at that commit/ });
+  assert.deepEqual(await inRepo.get('call'), stored, 'the element is as it was');
+
+  const changed = await inRepo.api('PUT', '/api/elements/call', { evidence: at(after.slice(0, 8), RESTORE_WITH_REPLACE) });
+  assert.equal(changed.status, 200, JSON.stringify(changed.json));
+  assert.equal((await inRepo.get('call')).evidence.commit, after);
+  const moved = await inRepo.api('PUT', '/api/elements/call', { y: 90 });
+  assert.equal(moved.status, 200, JSON.stringify(moved.json));
+}
+
+// `session start` takes the folder that holds `.git` as the project root, but a
+// canvas server started by hand can be given a folder inside the repository. A
+// path is then read under that folder in the commit, not from the repository's top.
+function aProjectFolderInsideTheRepositoryReadsItsOwnFiles() {
+  const reasonFor = (file, quote) =>
+    findEvidenceProblems([{ id: 'a', type: 'arrow', evidence: at(after, quote, file) }], app).map(problem => problem.reason);
+  assert.deepEqual(reasonFor('src/inner.ts', 'cache.get(key)'), []);
+  assert.deepEqual(reasonFor('top.ts', 'payment.charge(top)'), ['the file is not in that commit']);
+  assert.deepEqual(reasonFor('src/restore.ts', RESTORE_WITH_REPLACE), ['the file is not in that commit']);
+  assert.deepEqual(reasonFor(':(top)top.ts', 'payment.charge(top)'), ['the file is not in that commit']);
+}
+
+async function withoutARepositoryACommitCannotBeChecked() {
+  const quote = 'payment.charge(order.total,';
+  const res = await batch([...twoBoxes(), arrow('pay', { ...code(quote), commit: after })]);
+  assert.equal(res.status, 400, JSON.stringify(res.json));
+  assertRefusal(res.json.error, { id: 'pay', file: 'src/order.ts', quote, reason: /cannot be checked: the project is not a git repository/ });
+  assert.equal((await all()).length, 0);
+}
+
+async function mcpAndCliCheckTheNamedCommitTheSameWay() {
+  const good = at(after.slice(0, 7), RESTORE_WITH_REPLACE);
+  const swapped = at(before, RESTORE_WITH_REPLACE);
+  const mcp = await new McpClient().init();
+  try {
+    await mcp.callOk('session_attach', { key: inRepo.key });
+    await mcp.callOk('create_element', box('m1', 0, { evidence: good }));
+    const cliCreated = inRepo.cli(['add', '--one', JSON.stringify(box('c1', 320, { evidence: good }))]);
+    assert.equal(cliCreated.status, 0, cliCreated.stderr);
+    assert.deepEqual((await inRepo.get('m1')).evidence, at(after, RESTORE_WITH_REPLACE));
+    assert.deepEqual((await inRepo.get('c1')).evidence, at(after, RESTORE_WITH_REPLACE));
+    assert.match(await mcp.callOk('describe_scene'), new RegExp(`\\[m1\\] rectangle.*evidence: code src/restore\\.ts at ${after} `));
+
+    const refusal = { file: 'src/restore.ts', quote: RESTORE_WITH_REPLACE, reason: /not in the file at that commit/ };
+    const mcpRefused = await mcp.call('batch_create_elements', { elements: [box('m2', 0, { evidence: swapped })] });
+    assert.equal(mcpRefused.isError, true);
+    assertRefusal(mcpRefused.text, { id: 'm2', ...refusal });
+    const cliRefused = inRepo.cli(['add', '--one', JSON.stringify(box('c2', 0, { evidence: swapped }))]);
+    assert.notEqual(cliRefused.status, 0);
+    assertRefusal(cliRefused.stderr, { id: 'c2', ...refusal });
+    const mcpUpdate = await mcp.call('update_element', { id: 'm1', evidence: swapped });
+    assert.equal(mcpUpdate.isError, true);
+    assert.match(mcpUpdate.text, /m1[^\n]*not in the file at that commit/);
+    assert.deepEqual((await inRepo.all()).map(el => el.id).sort(), ['c1', 'm1']);
+  } finally {
+    await mcp.kill();
+  }
+}
+
+// A restore, an import or a duplicate keeps evidence whose commit cannot be
+// read or does not have the quote, and lists it. Runs last: it removes a
+// commit from the repository for good.
+async function copiesKeepEvidenceTheirCommitNoLongerBacksAndListIt() {
+  git('checkout', '--quiet', '-b', 'throwaway');
+  fs.writeFileSync(join(repo, 'src', 'temp.ts'), 'export const temp = scratch.run(job);\n');
+  const pruned = commitAll('a commit that is about to be lost');
+  const lost = at(pruned, 'scratch.run(job)', 'src/temp.ts');
+  const written = await inRepo.batch([
+    ...twoBoxes(),
+    arrow('lost', lost),
+    arrow('keep', at(after, RESTORE_WITH_REPLACE), { y: 50 })
+  ]);
+  assert.equal(written.status, 200, JSON.stringify(written.json));
+  assert.equal(inRepo.cli(['snapshot', 'save', 'with-commits', '--force']).status, 0);
+  const scene = join(sandbox, 'with-commits.excalidraw');
+  // A file from elsewhere can carry what a write here would refuse.
+  const swapped = arrow('swapped', at(before, RESTORE_WITH_REPLACE), { y: 70 });
+  fs.writeFileSync(scene, JSON.stringify({ type: 'excalidraw', version: 2, elements: [...await inRepo.all(), swapped] }));
+
+  git('checkout', '--quiet', 'main');
+  git('branch', '--quiet', '-D', 'throwaway');
+  git('reflog', 'expire', '--expire=now', '--all');
+  git('gc', '--quiet', '--prune=now');
+  assert.notEqual(spawnSync('git', ['cat-file', '-e', pruned], { cwd: repo, env: gitEnv }).status, 0, 'the commit is gone');
+
+  const lostProblem = id => ({
+    id, type: 'arrow', path: 'src/temp.ts', commit: pruned, quote: 'scratch.run(job)',
+    reason: `cannot be checked: commit ${pruned} is not in this clone`
+  });
+  const lostLine = id => new RegExp(
+    `^- arrow ${id}, path "src/temp\\.ts", commit "${pruned}", quote "scratch\\.run\\(job\\)": cannot be checked: commit ${pruned} is not in this clone$`, 'm'
+  );
+  const newCopies = async run => {
+    const had = new Set((await inRepo.all()).map(el => el.id));
+    const result = await run();
+    const copies = (await inRepo.all()).filter(el => !had.has(el.id));
+    const idOf = quote => copies.find(el => el.evidence?.quote === quote)?.id;
+    return { result, lost: idOf('scratch.run(job)'), swapped: copies.find(el => el.evidence?.commit === before)?.id };
+  };
+
+  const mcp = await new McpClient().init();
+  try {
+    await mcp.callOk('session_attach', { key: inRepo.key });
+
+    const cliRestored = inRepo.cli(['snapshot', 'restore', 'with-commits']);
+    assert.equal(cliRestored.status, 0, cliRestored.stderr);
+    assert.deepEqual(Object.keys(cliRestored.json).slice(0, 2), ['success', 'staleEvidence'], 'the list comes first');
+    assert.deepEqual(cliRestored.json.staleEvidence, [lostProblem('lost')]);
+    assert.deepEqual((await inRepo.get('lost')).evidence, lost, 'kept as saved');
+    assert.deepEqual((await inRepo.get('keep')).evidence, at(after, RESTORE_WITH_REPLACE));
+
+    const mcpRestored = await mcp.callOk('restore_snapshot', { name: 'with-commits' });
+    assert.match(mcpRestored, /^Evidence no longer checks out for 1 element\(s\); they were placed as saved:\n/);
+    assert.match(mcpRestored.split('\n\n')[0], lostLine('lost'));
+    assert.doesNotMatch(mcpRestored.split('\n\n')[0], /keep/, 'evidence its commit still backs is not listed');
+
+    const cliCopied = await newCopies(() => inRepo.cli(['arrange', 'duplicate', '--ids', 'lost,keep']));
+    assert.equal(cliCopied.result.status, 0, cliCopied.result.stderr);
+    assert.deepEqual(cliCopied.result.json.staleEvidence, [lostProblem(cliCopied.lost)]);
+    const mcpCopied = await newCopies(() => mcp.callOk('duplicate_elements', { elementIds: ['lost', 'keep'] }));
+    assert.match(mcpCopied.result.split('\n\n')[0], lostLine(mcpCopied.lost));
+
+    await inRepo.clear();
+    const cliImported = await newCopies(() => inRepo.cli(['import', scene]));
+    assert.equal(cliImported.result.status, 0, cliImported.result.stderr);
+    assert.deepEqual(cliImported.result.json.staleEvidence, [
+      lostProblem(cliImported.lost),
+      {
+        id: cliImported.swapped, type: 'arrow', path: 'src/restore.ts', commit: before, quote: RESTORE_WITH_REPLACE,
+        reason: 'the quote is not in the file at that commit'
+      }
+    ]);
+    const mcpImported = await newCopies(() => mcp.callOk('import_scene', { filePath: scene }));
+    const listed = mcpImported.result.split('\n\n')[0];
+    assert.match(listed, /^Evidence no longer checks out for 2 element\(s\); they were placed as saved:\n/);
+    assert.match(listed, lostLine(mcpImported.lost));
+    assert.match(listed, new RegExp(`arrow ${mcpImported.swapped}, path "src/restore\\.ts", commit "${before}"[^\\n]*not in the file at that commit$`, 'm'));
+    assert.equal((await inRepo.all()).filter(el => el.type === 'arrow').length, 6, 'both imports landed whole');
+  } finally {
+    await mcp.kill();
+  }
+}
+
 const cases = [
   ['a code arrow whose quote is in the file once is created as drawn', codeArrowWithOneMatchIsCreatedAsDrawn],
   ['a quote not in the file is refused with both fixes, nothing created', missingQuoteRejectsAndCreatesNothing],
@@ -518,13 +893,26 @@ const cases = [
   ['elements without a tag behave as before', untaggedElementsBehaveAsBefore],
   ['update checks evidence only when the write carries it', updateChecksOnlyWhenEvidenceIsWritten],
   ['MCP create/batch/update and CLI add/apply/update give the same result', mcpAndCliGiveTheSameResult],
-  ['snapshot restore, import and duplicate keep stale code evidence and list it first, CLI and MCP', restoreAndImportAreNotRefused]
+  ['snapshot restore, import and duplicate keep stale code evidence and list it first, CLI and MCP', restoreAndImportAreNotRefused],
+  ['removed code passes at the commit before and changed code at the commit after, stored with full hashes', removedAndChangedCodeEachPassAtTheirOwnCommit],
+  ['swapped commits refuse the whole write, alone or beside a right one', swappedCommitsRefuseTheWholeWrite],
+  ['a quote twice in the named commit is refused though it is once now', aQuoteIsCountedInTheNamedCommitOnly],
+  ['a commit that is not in the clone cannot be checked; the file as it is now does not stand in', aCommitThatIsNotInTheCloneCannotBeChecked],
+  ['a branch, a tag, HEAD or an option is not a commit; only code evidence takes one', onlyAHashNamesACommit],
+  ['a file deleted since is read from the commit that had it', aFileDeletedSinceIsReadFromItsCommit],
+  ['absolute, .., .git, folders and links are refused with a commit too', pathLimitsHoldWithACommit],
+  ['uncommitted edits count without a commit and never with one', uncommittedEditsAreReadOnlyWithoutACommit],
+  ['update checks evidence against the commit it names', updateChecksTheNamedCommit],
+  ['a project folder inside the repository reads its own files at the commit', aProjectFolderInsideTheRepositoryReadsItsOwnFiles],
+  ['a commit cannot be checked in a project that is not a repository', withoutARepositoryACommitCannotBeChecked],
+  ['MCP and CLI check the named commit the same way', mcpAndCliCheckTheNamedCommitTheSameWay],
+  ['restore, import and duplicate keep evidence whose commit is gone or wrong and list it, CLI and MCP', copiesKeepEvidenceTheirCommitNoLongerBacksAndListIt]
 ];
 
 let failed = 0;
 try {
   for (const [name, fn] of cases) {
-    await clear();
+    await Promise.all([clear(), inRepo.clear()]);
     try {
       await fn();
       console.log(`ok - ${name}`);
