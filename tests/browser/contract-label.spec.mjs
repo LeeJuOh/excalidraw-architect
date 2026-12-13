@@ -110,6 +110,11 @@ test('a name of the length the guide gives for an arrow stays whole behind its n
     };
     pair('oneCell', 40, 1);
     pair('twoColumns', 1000, 2);
+    // Down a column the same length holds as across one cell.
+    const top = { id: `column-${letters}-a`, type: 'rectangle', x: 3600 + row * 300, y: 160, width: 200, height: 60, text: 'a' };
+    scene.push(top, { ...top, id: `column-${letters}-b`, y: 420, text: 'b' },
+      { id: `column-${letters}`, type: 'arrow', x: 0, y: 0, startElementId: top.id, endElementId: `column-${letters}-b`, strokeColor: '#1e1e1e', endArrowhead: 'arrow', text: `저장\n${name('oneCell')}` });
+    expected.set(`column-${letters}`, ['저장', name('oneCell')]);
     // A sequence message, the name on a line of its own and then sharing
     // line 2 with `async`, 8 letters shorter.
     const alone = name('lifelines');
@@ -125,6 +130,13 @@ test('a name of the length the guide gives for an arrow stays whole behind its n
   for (const [arrowId, lines] of expected) {
     const label = elements.find(el => el.type === 'text' && el.containerId === arrowId);
     expect(String(label.text).split('\n'), arrowId).toEqual(lines);
+    // The line the arrow shows on each side of the label, by the label size
+    // the tab measured: an arrowhead and half as much again, as the server
+    // asks, beside the 5 px the label masks.
+    const arrow = elements.find(el => el.id === arrowId);
+    const [dx, dy] = arrow.points.at(-1);
+    const shown = (Math.abs(dx) >= Math.abs(dy) ? Math.abs(dx) - label.width : Math.abs(dy) - label.height) / 2 - 5;
+    expect(shown, `${arrowId} shows ${shown.toFixed(1)} px of line beside its label`).toBeGreaterThanOrEqual(35.24);
   }
 });
 
@@ -168,7 +180,8 @@ test('a card of the width the guide gives keeps its kind clear of the longest na
     return [
       { id: `card${i}`, type: 'rectangle', x: 40, y, width, height: 36, backgroundColor: '#f1f3f5', strokeColor: '#1e1e1e', groupIds: [`g${i}`] },
       { id: `name${i}`, type: 'text', x: 52, y: y + 9, text: `⑥ ${name}`, groupIds: [`g${i}`], ...MONO },
-      { id: `kind${i}`, type: 'text', x: 40 + width - 72, y: y + 9, text: 'topic', groupIds: [`g${i}`], ...MONO }
+      // The longest kind word the guide allows: 8 letters.
+      { id: `kind${i}`, type: 'text', x: 40 + width - 72, y: y + 9, text: 'endpoint', groupIds: [`g${i}`], ...MONO }
     ];
   });
   const { elements } = await drawAndSync(page, request, scene);

@@ -359,7 +359,8 @@ A one-line card is a `#f1f3f5` box, 300x36, with a black 1px border. Its number
 and name are free text in 14px Comic Shanns that starts 12 in from the left
 edge and 9 down from the top (`① refunds`), and its kind is free text at the
 same height that starts 72 before the right edge: `API`, `topic`, `table`,
-`config`, or the short word that fits. Never shorten a name to fit a card:
+`config`, or another single word of at most 8 letters (`key`, `gRPC`). Never
+shorten a name to fit a card:
 a card 300 wide holds a name of up to 24 letters, one 460 wide up to 45, one
 620 wide up to 65, and a Korean letter counts as two. The box and its two
 texts share one `groupIds` entry, so a drag moves the card whole.
