@@ -121,18 +121,23 @@ function guidanceRead(calls) {
   const seen = new Set();
   // The path under the skill folder that a word of a command or a tool input names, or null.
   const inSkill = (word, folder = '') => {
-    const clean = word.replace(/^["']|["',;)]$/g, '');
+    // `"${CLAUDE_SKILL_DIR}/SKILL.md"` and `$S/references/x.md` name a file of the skill folder.
+    const clean = word.replace(/^["']|["',;)]+$/g, '').replace(/^\$\{?\w+\}?\//, '');
     const at = clean.indexOf('/skills/archdraw/');
-    const rel = at !== -1 ? clean.slice(at + '/skills/archdraw/'.length)
-      : (clean.match(/(?:^|\/)(references(?:\/[\w./-]*)?)$/)?.[1] ?? path.join(folder, clean.replace(/^\.\//, '')));
-    return rel && !rel.startsWith('..') && fs.existsSync(path.join(skillDir, rel)) ? rel : null;
+    const named = at !== -1 ? clean.slice(at + '/skills/archdraw/'.length)
+      : (clean.match(/(?:^|\/)(references(?:\/[\w./-]*)?)$/)?.[1] ?? path.join(folder, clean));
+    const rel = path.normalize(named);
+    return rel && rel !== '.' && !rel.startsWith('..') && !path.isAbsolute(rel) && fs.existsSync(path.join(skillDir, rel)) ? rel : null;
   };
   const READERS = new Set(['cat', 'head', 'tail', 'sed', 'awk', 'rg', 'grep', 'less', 'more', 'nl', 'bat']);
   for (const c of calls) {
     const input = JSON.stringify(c.input ?? {});
     if (c.name === 'Skill' && /archdraw/.test(input)) seen.add('SKILL.md');
     if (/get_resource|ReadMcpResource/.test(c.name)) {
-      for (const m of input.matchAll(/guide:\/\/([\w./-]+)/g)) seen.add(m[1] === 'canvas' ? 'canvas-guide.md' : m[1]);
+      for (const m of input.matchAll(/guide:\/\/([\w./-]+)/g)) {
+        const rel = m[1] === 'canvas' ? 'canvas-guide.md' : inSkill(`/skills/archdraw/${m[1]}`);
+        if (rel) seen.add(rel);
+      }
     }
     const file = c.name === 'Read' ? c.input?.file_path : c.name === 'Grep' ? c.input?.path : null;
     if (typeof file === 'string') {
@@ -142,13 +147,14 @@ function guidanceRead(calls) {
     }
     if (c.name !== 'Bash') continue;
     const shell = String(c.input?.command ?? '');
-    if (/scripts\/archdraw guide\b/.test(shell)) seen.add('canvas-guide.md');
     // One command at a time: `cd` moves the folder later words are read
     // from, and only the arguments of a command that prints files count.
     let folder = '';
     for (const part of shell.split(/&&|\|\||[;|\n]/)) {
       const words = part.trim().split(/\s+/).filter(Boolean);
       if (words[0] === 'cd' && words[1]) { folder = inSkill(words[1]) ?? folder; continue; }
+      // The shim's `guide` command prints the canvas guide.
+      if (/scripts\/archdraw["']?$/.test(words[0] ?? '') && words[1] === 'guide') { seen.add('canvas-guide.md'); continue; }
       if (!READERS.has(words[0])) continue;
       for (const word of words.slice(1)) {
         if (/docs\/canvas-guide\.md/.test(word)) seen.add('canvas-guide.md');

@@ -29,7 +29,7 @@ const BADGES = new Set(['NEW', 'CHANGED', 'REMOVED', 'AGENT', 'RISK', 'DEFECT'])
 
 function judge(elements) {
   const out = {};
-  const frames = elements.filter(el => el.type === 'frame');
+  const frames = elements.filter(el => el.type === 'frame' && !el.isDeleted);
   // The tab stores a label as a text bound to its element; the server stores it on the element.
   const bound = new Map(elements.filter(el => el.type === 'text' && el.containerId && !el.isDeleted).map(el => [el.containerId, el]));
   const labelLines = el => (bound.has(el.id) ? lines(bound.get(el.id)) : lines(el));
@@ -74,7 +74,7 @@ function judge(elements) {
     const numbered = new Map();
     for (const text of arrowEls.map(writtenLines)) for (const line of text) {
       // The sequence form puts the number after `async · `, and two contracts can share a line.
-      for (const part of line.split(' · ')) {
+      for (const part of line.split(/\s*·\s*/)) {
         const m = part.trim().match(NUMBER);
         if (m) numbered.set(`${m[1]} ${m[2]}`, true);
       }
@@ -86,7 +86,8 @@ function judge(elements) {
       const head = texts.find(el => NUMBER.test(String(el.text)));
       if (!head) continue;
       const [, n, name] = String(head.text).match(NUMBER);
-      const kind = texts.find(el => el !== head);
+      // The kind is the last text on the band: a type summary may stand between it and the name.
+      const kind = texts.filter(el => el !== head).at(-1);
       const grouped = (band.groupIds ?? []).length > 0 && texts.every(el => (el.groupIds ?? []).some(g => band.groupIds.includes(g)));
       const rows = freeTexts.filter(el => !onBand(band, el) && (el.groupIds ?? []).some(g => (band.groupIds ?? []).includes(g))).length;
       cards.push({ n, name: name.trim(), kind: kind ? String(kind.text) : null, fields: rows, grouped, x: band.x, y: band.y, width: band.width });
