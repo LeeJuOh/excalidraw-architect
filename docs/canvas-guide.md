@@ -29,7 +29,7 @@ put the new element beside its neighbour at the same gaps; the user may have
 moved things, and their placement wins.
 
 A box or an arrow carries its words in its own label: what it is or does,
-then its kind and technology or its contract —
+then its role and technology or its contract —
 `"주문 알림\nservice · order-api"`, `"결제 요청\nPOST /payments"`. A separate
 text element stays behind when the user moves the box.
 
@@ -86,19 +86,36 @@ info line, the gain and loss lines, the notes, the legend, the inside of a
 card — and for the badge reasons.
 
 - **Box.** Line 1 is a display name that says what the thing does. Line 2 is
-  `kind · technology or code name`: `DB · PostgreSQL`, `queue · Kafka`,
-  `service · order-api`, or just `external`. Outside a box, a code name goes
-  in parentheses after the display name: `주문 알림 (OrderEventPublisher)`.
+  `role · technology or code name`: `service · order-api`, `DB · PostgreSQL`,
+  `worker · refund-worker`, or just `external`. The role is the job the thing
+  does in this system, in the word that fits it; there is no fixed list of
+  roles. One technology that does two jobs is two boxes, each named for its
+  job: a Redis that keeps looked-up orders for a while is `cache · Redis`,
+  and the same Redis holding jobs for a worker is `queue · Redis`. Every box
+  of a system structure and every participant of a sequence has this line,
+  also when its name or its shape already tells the role. Outside a box, a
+  code name goes in parentheses after the display name:
+  `주문 알림 (OrderEventPublisher)`.
 - **Arrow.** Line 1 says what the call does (`결제 요청`). Line 2 is the
-  contract name (`POST /payments`, `async · payment.paid`). What explains
-  that one step is line 3, one short line (`멱등 키로 한 번만`), and only
-  what the reader needs to judge that arrow. It does not go in the notes.
+  contract: the name alone for an HTTP API (`POST /payments`), the number and
+  the name for a contract that has a card (`① orders`, see Contracts). What
+  explains that one step is line 3, one short line (`재고가 없으면 409`),
+  and only what the reader needs to judge that arrow. It does not go in the
+  notes.
+- **Asynchronous arrow.** `async` takes line 2 for itself and the contract
+  moves to line 3: `"환불 발행\nasync\n② refunds"`. A delivery property the
+  reader has to know follows `async` as one English word, such as
+  `idempotent`, `at-least-once`, `exactly-once`, `ordered` or `retry`:
+  `async · idempotent`. One word, never a sentence. A sequence writes `async`
+  its own way (its entry under Notation per diagram kind).
 - A change mark is the last word of line 1: `결제 승인 NEW`.
 - A step number starts line 1 (`1. 결제 요청`) and a contract number starts
-  line 2 (`① POST /payments`).
+  the contract's line (`① orders`).
 - `unknown: <what>` and `no test: <what>` are the label's last line. An arrow
   label has at most three lines, so on an arrow the mark takes the place of
-  the explanation line.
+  the explanation line. An asynchronous arrow is the one exception: its three
+  lines are taken, so what you could not confirm about it is a fourth line
+  (`unknown: 재시도 횟수`), and the arrow keeps its line.
 - Only when the work spans repositories does a box get a third line,
   `repo · <name>`. Then every box in that diagram is 200x80.
 
@@ -117,8 +134,8 @@ card — and for the badge reasons.
 
 ## Shapes
 
-A box's kind shows in its shape and its second line. Its fill says what the
-drawing's `colors` give it, never its kind on its own.
+A box's kind shows in its shape, and its second line says its role. Its fill
+says what the drawing's `colors` give it, never its kind on its own.
 
 | Kind | Shape |
 |---|---|
@@ -252,13 +269,33 @@ A judgment badge points the reader at something they must judge.
   wide, and 200px down, room for three lines even between two diamonds. The
   canvas reports an arrow whose label hides its line; move its boxes apart or
   shorten the label.
+- A four-line label down a column needs 60px more: add 60 to the `y` of the
+  lower row and of every row under it.
+- A contract's number and its name stay on one line, and the name is never
+  shortened. A name longer than its arrow shows would hide the line or break
+  after its number, so give the arrow room instead: put its two boxes in one
+  row, two columns apart, and leave the cell between them empty. How long a
+  name fits behind its number:
+
+  | Arrow | Lowercase letters | Capitals | Korean letters |
+  |---|---|---|---|
+  | One cell long, or down a column | 12 | 9 | 8 |
+  | Two columns apart in one row | 45 | 36 | 30 |
+  | A sequence message between neighbouring lifelines | 30 | 24 | 20 |
+
+  Count a name in mixed case as capitals. A name longer than the second row
+  takes one more column. The lengths are for ordinary names, and wide
+  letters such as `m` and `w` take more room, so the write's report and the
+  picture decide: when the report says a label hides its line, or the
+  picture shows a number alone at the end of a line, move the far box one
+  column further.
 
 ### Line notation
 
 | Relationship | Line | Label |
 |---|---|---|
 | The sender waits for the reply | solid | what it does, then the contract |
-| The sender does not wait (asynchronous) — to and from a queue too | dashed | what it does, then `async · <contract>` |
+| The sender does not wait (asynchronous) — to and from a queue too | dashed | what it does, then `async`, then the contract |
 | A line the diagram kind's standard draws dashed | dashed | the label says what it is (`implements`, `batch`, `no FK`, `return`) |
 | Not confirmed in code | solid | its usual label, then `unknown: <what>` |
 
@@ -280,6 +317,7 @@ something; what you ran or read in the code carries no mark.
 | Mark | When | Where |
 |---|---|---|
 | `unknown: <what>` | A relationship you could not confirm in code | last line of that arrow's label; the line stays solid |
+| `unknown: <what>` | A fact about a confirmed relationship that you could not confirm, such as how often a publish is retried | last line of that arrow's label; the arrow keeps the line it has: dashed for an asynchronous arrow, the message's own line in a sequence |
 | `example: <situation>` | A diagram with made-up values | the info line. A structure diagram never holds made-up values: draw the example as its own diagram |
 | `no test: <what>` | The user asked whether tests cover it, and the diagram shows implemented behavior | last line of the label of the transition or branch with no test |
 | `proposed` | A design not in the code yet | the info line |
@@ -289,20 +327,61 @@ something; what you ran or read in the code carries no mark.
 A contract is the shape of something that crosses a boundary: an API, a message
 topic, a table, a setting.
 
-- An unchanged contract shows only its name, on the arrow's second line.
-- A changed or added contract, or one the user asked about, shows its fields.
-  Its arrow says only the number and the name (`① POST /payments`), and its
-  card goes below the diagram.
+- **A table or a topic always has a number and a card**, changed or not. Its
+  arrow says the number and the name (`① refunds`), and its card under the
+  diagram says the kind: the name alone does not tell a table `refunds` from
+  a topic `refunds`. So does any other contract whose name does not show its
+  kind, such as a queue key, a gRPC method or a setting.
+- **An HTTP API that did not change** shows only its name on its arrow
+  (`POST /refunds`), with no number and no card: the name says what it is.
+- **Fields show** when the contract changed or was added, when the user asked
+  about it, or when the question the drawing answers turns on its request or
+  response fields. An HTTP API gets its number and its card then. Every other
+  card stays one line.
+- A contract has one number in a drawing: every arrow that uses it says the
+  same number and the same name as its card, letter for letter. Number the
+  contracts from `①` in the order the arrows are read. A card stands only
+  for a number on this drawing's arrows. Drawings that go together (a
+  zoom-in, the next phase of a sequence, a structure and its sequence) keep
+  one number for one contract: the later drawing takes the numbers the
+  earlier one gave and counts on from its highest.
+- An arrow that uses two contracts gives each a line of its own, the second
+  in place of the explanation line:
+  `"주문 확인 뒤 환불 저장\n① orders\n② refunds"`. When that arrow needs
+  `unknown:` or `no test:` as well, put its two boxes two columns apart in
+  one row: there the two contracts share line 2 (`① orders · ② refunds`)
+  and the mark is line 3. The two names and 6 letters more for what stands
+  between them count as one name in the table under Arrows. An asynchronous
+  arrow names one contract.
 - A field shows its type. Add a value only where the type alone cannot decide
   it — a unit, the allowed values — and only a value found in code, tests or
   logs.
 
-A card is a white box with a black 1px border. A `#f1f3f5` band across its top
-holds the number, the name and a short type summary on the left
-(`① POST /payments`) and the kind (`API`, `topic`, `table`, `config`) on the
-right. Below come the sections `REQUEST` and `RESPONSE 200`, one field per row,
-in Comic Shanns. A field row starts with its change sign and takes its color.
-Give all of a card's elements one `groupIds` entry.
+A one-line card is a `#f1f3f5` box, 310x36, with a black 1px border. Its number
+and name are free text in 14px Comic Shanns that starts 8 in from the left
+edge and 9 down from the top (`① refunds`), and its kind is free text at the
+same height that starts 72 before the right edge: `API`, `topic`, `table`,
+`config`, or another single word of at most 8 letters, 4 in Korean (`key`,
+`gRPC`). Never shorten a name to fit a card.
+
+Count the name and any type summary together. Count a Korean letter as two.
+Use a width of 310 for up to 24 letters, 480 for up to 45, and 640 for up to
+65. Leave at least 8px between the name and the kind. If the gap is smaller,
+widen the card. Give the box and both texts the same `groupIds` entry so a
+drag moves the whole card.
+
+The cards stand under the diagram in number order, left to right, 20 apart,
+the first at the diagram's left edge. Every card shows, however many there
+are: when the next card would pass the diagram's right edge, start a new row
+48 lower. Never split a diagram or fold cards because there are many.
+
+A card with fields is a white box with a black 1px border, and the one-line
+card is the band across its top. The name stays as the arrow says it, and a
+short type summary may stand after it (`① POST /payments  PaymentRequest`).
+Below the band come the sections `REQUEST` and `RESPONSE 200`, one field per
+row, in Comic Shanns. A field row starts with its change sign and takes its
+color. The card keeps its place in the order, and the row after it starts
+under it. All of its elements share the card's `groupIds` entry.
 
 A table or a setting is a table card. A row reads change sign, key chip (`PK`,
 `FK`, `UQ`), name, type; `type?` allows NULL. Fold the unchanged columns into
@@ -353,10 +432,20 @@ continue on a second row in the same place.
 | Concept | depends on the concept |
 | Work order | the earlier job must finish before the later one starts |
 
-- **Sequence.** UML notation, all in black. A call the sender waits on is a
+- **Sequence.** UML notation, all in black. A participant stands at the top
+  of its lifeline in the shape of its kind, with the two lines of any box:
+  its name, then `role · technology or code name`. A call the sender waits on
+  is a
   solid line with a filled arrowhead (`endArrowhead: "triangle"`) and no kind
   word. An asynchronous message is a solid line with an open arrowhead and
-  `async` before its contract (`async · payment.paid`). A response is a dashed
+  `async` before its contract on line 2: `async · ② payment.paid` when the
+  contract has a card (the number, then the name), `async · POST /notify`
+  when it has none. When the contract's name is within 8 letters of what the
+  line holds (the table under Arrows), or the message carries a delivery
+  property word, split it: `async` or `async · idempotent` on line 2, the
+  number and the name on line 3. If the name is longer than the line holds,
+  move the receiving lifeline one column further, so the number and the name
+  never part. A response is a dashed
   line with an open arrowhead and `return` before what comes back
   (`return · 200 paymentId`). Draw only three responses: the last one back to
   the starter, one that causes a failure or a branch, and one that returns a

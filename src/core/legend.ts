@@ -51,7 +51,8 @@ const lastWord = (line: string | undefined): string => {
 const parts = (line: string): string[] => line.split('·').map(part => part.trim());
 const ends = (word: string) => (lines: readonly string[]): boolean => lastWord(lines[0]) === word;
 const removed = ends('REMOVED');
-// A contract number (`①` to `⑳`) starts the contract line: `① async · payment.paid`.
+// A contract number (`①` to `⑳`) starts the contract line: `① orders`. A drawing made before `async` took a
+// line of its own still says `① async · payment.paid`.
 const contract = (part: string | undefined): string | undefined => part?.replace(/^[①-⑳]\s*/, '');
 const saysAsync = (lines: readonly string[]): boolean => lines.some(line => contract(parts(line)[0]) === 'async');
 // A sequence diagram's response: `return · 200 paymentId`. The word says it, so it gets no entry.
@@ -75,7 +76,7 @@ const MARKS: readonly Mark[] = [
   // "| Removed | `#e03131` | `#ffe3e3` | `REMOVED` | `−` |"
   { kind: 'removed', words: 'removed', on: DRAWN, hint: 'REMOVED', finds: removed,
     sample: { shape: 'box', strokeColor: '#e03131', backgroundColor: '#ffe3e3' } },
-  // "| The sender does not wait (asynchronous) — to and from a queue too | dashed | what it does, then `async · <contract>` |"
+  // "| The sender does not wait (asynchronous) — to and from a queue too | dashed | what it does, then `async`, then the contract |"
   // A removed line is dashed for being removed.
   { kind: 'async', words: 'async', on: ['line'], dashed: true, hint: 'async',
     finds: lines => saysAsync(lines) && !removed(lines), sample: { shape: 'line', strokeStyle: 'dashed' } },
