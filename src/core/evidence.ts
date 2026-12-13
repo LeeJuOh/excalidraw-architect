@@ -210,30 +210,64 @@ class CommitFiles {
     // what is in it, or nothing at all when it follows a file name.
     const segments = file.split('/');
     if (['', '.'].includes(segments.at(-1)!)) return { problem: 'path is not a file in that commit' };
-    const name = segments.filter(segment => segment !== '' && segment !== '.').join('/');
-    // A commit keeps a name with its letters composed or apart, and a disk on
-    // macOS answers to both. So the name is asked for as given and in both
-    // forms, and git is kept from composing what it is given: composed, it
-    // would never find a name the commit keeps apart.
-    const spellings = [...new Set([name, name.normalize('NFC'), name.normalize('NFD')])];
-    // `./` reads the path under the project root also when the root is a folder
-    // inside the repository, and keeps a leading `:` from meaning the repository's top.
-    const listed = this.git([
-      '-c', 'core.precomposeunicode=false', 'ls-tree', '-z', hash, '--', ...spellings.map(spelling => `./${spelling}`)
-    ]);
-    if (!('ok' in listed)) return { problem: `${CANNOT_CHECK}: ${listed.problem}` };
-    // "<mode> <type> <object>\t<name>\0", one entry for each spelling the commit has.
-    const entries = listed.ok.split('\0').filter(Boolean)
-      .map(line => /^(?<mode>\d+) (?<type>\w+) (?<object>[0-9a-f]+)\t(?<name>[^]*)$/.exec(line)?.groups)
-      .filter(found => found !== undefined && spellings.includes(found.name!));
-    const entry = entries.find(found => found!.name === name) ?? (entries.length === 1 ? entries[0] : undefined);
-    if (!entry) return { problem: 'the file is not in that commit' };
-    if (entry.type !== 'blob') return { problem: 'path is not a file in that commit' };
-    if (entry.mode === '120000') return { problem: 'path is a link in that commit; give the path of the file it points to' };
-    const blob = this.git(['cat-file', 'blob', entry.object!]);
+    const names = segments.filter(segment => segment !== '' && segment !== '.');
+    const entry = this.find(hash, names);
+    if (!('ok' in entry)) return { problem: `${CANNOT_CHECK}: ${entry.problem}` };
+    if (!entry.ok) return { problem: 'the file is not in that commit' };
+    if (entry.ok.type !== 'blob') return { problem: 'path is not a file in that commit' };
+    if (entry.ok.mode === '120000') return { problem: 'path is a link in that commit; give the path of the file it points to' };
+    const blob = this.git(['cat-file', 'blob', entry.ok.object]);
     if (!('ok' in blob)) return { problem: `${CANNOT_CHECK}: ${blob.problem}` };
     return blob;
   }
+
+  // The commit's entry for the path, spelled exactly as given. A name with a
+  // letter that can be kept composed or apart (한, é) may be kept the other
+  // way than it was written, and a disk on macOS answers to both. Such a path
+  // is then followed one name at a time: in each folder the name as written
+  // wins, else the only name that differs from it in composition alone.
+  private find(hash: string, names: string[]): Read<TreeEntry | undefined> {
+    const whole = names.join('/');
+    const exact = this.list(hash, whole);
+    if (!('ok' in exact)) return exact;
+    const asWritten = exact.ok.find(entry => entry.name === whole);
+    if (asWritten || (whole.normalize('NFC') === whole && whole.normalize('NFD') === whole)) return { ok: asWritten };
+
+    let folder = '';
+    for (const [at, name] of names.entries()) {
+      const inside = this.list(hash, folder);
+      if (!('ok' in inside)) return inside;
+      const alike = inside.ok.filter(entry => entry.name.slice(folder.length).normalize('NFC') === name.normalize('NFC'));
+      const entry = alike.find(found => found.name === folder + name) ?? (alike.length === 1 ? alike[0] : undefined);
+      if (!entry || at === names.length - 1) return { ok: entry };
+      if (entry.type !== 'tree') return { ok: undefined };
+      folder = `${entry.name}/`;
+    }
+    return { ok: undefined };
+  }
+
+  // What the commit has at a path, or in a folder when the path ends in `/` or is empty.
+  private list(hash: string, pathInProject: string): Read<TreeEntry[]> {
+    // Git on macOS composes the letters of a path it is given, so it would
+    // never find a name the commit keeps apart. `./` reads the path under the
+    // project root also when the root is a folder inside the repository, and
+    // keeps a leading `:` from meaning the repository's top.
+    const listed = this.git(['-c', 'core.precomposeunicode=false', 'ls-tree', '-z', hash, '--', `./${pathInProject}`]);
+    if (!('ok' in listed)) return listed;
+    // "<mode> <type> <object>\t<name>\0"
+    return {
+      ok: listed.ok.split('\0').filter(Boolean)
+        .map(line => /^(?<mode>\d+) (?<type>\w+) (?<object>[0-9a-f]+)\t(?<name>[^]*)$/.exec(line)?.groups as TreeEntry | undefined)
+        .filter(entry => entry !== undefined)
+    };
+  }
+}
+
+interface TreeEntry {
+  mode: string;
+  type: string;
+  object: string;
+  name: string;
 }
 
 interface Checked {

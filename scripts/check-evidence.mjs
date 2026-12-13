@@ -860,10 +860,22 @@ async function describeShowsOddEvidenceAsStored() {
   assert.equal(described.status, 0, described.stderr);
   const lines = described.stdout.split('\n').filter(line => line.includes('evidence:'));
   assert.equal(lines.length, 4, described.stdout);
-  assert.ok(lines[0].endsWith(`evidence: ${JSON.stringify(odd)}`), lines[0]);
-  assert.ok(lines[1].endsWith(`evidence: code ${JSON.stringify(dressed.path)}`), lines[1]);
-  assert.ok(lines[2].endsWith(`evidence: code ${JSON.stringify(twoLines.path)} "q"`), lines[2]);
-  assert.ok(lines[3].endsWith(`evidence: ${JSON.stringify(branch)}`), lines[3]);
+  for (const [i, evidence] of [odd, dressed, twoLines, branch].entries()) {
+    assert.ok(lines[i].endsWith(`evidence: ${JSON.stringify(evidence)}`), lines[i]);
+  }
+
+  // A path with a space is not a quote, and a line separator does not start a new line.
+  await inRepo.clear();
+  const spaced = { tag: 'design', path: 'spec notes.md' };
+  const quoted = { tag: 'design', quote: 'spec notes.md' };
+  const separated = { tag: 'log', quote: 'first\u2028second\u2029third' };
+  const written = await inRepo.batch([spaced, quoted, separated].map((evidence, i) => box(`d${i}`, i * 300, { evidence })));
+  assert.equal(written.status, 200, JSON.stringify(written.json));
+  const shown = inRepo.cli(['describe']).stdout.split(/\r?\n|\u2028|\u2029/).filter(line => line.includes('evidence:'));
+  assert.equal(shown.length, 3, shown.join('\n'));
+  assert.ok(shown[0].endsWith('evidence: {"tag":"design","path":"spec notes.md"}'), shown[0]);
+  assert.ok(shown[1].endsWith('evidence: design "spec notes.md"'), shown[1]);
+  assert.ok(shown[2].endsWith('evidence: log "first\\u2028second\\u2029third"'), shown[2]);
 }
 
 // A commit keeps a name in Korean or with an accent with its letters composed
@@ -871,22 +883,49 @@ async function describeShowsOddEvidenceAsStored() {
 // whichever way the commit keeps it.
 async function aNameIsFoundComposedOrApart() {
   const blob = spawnSync('git', ['hash-object', '-w', '--stdin'], { cwd: repo, env: gitEnv, input: 'export const greeting = hello.say();\n', encoding: 'utf-8' }).stdout.trim();
-  const names = { composed: '한글.ts'.normalize('NFC'), apart: 'café.ts' };
+  const names = { composed: '한글.ts'.normalize('NFC'), apart: 'café.ts'.normalize('NFD') };
   const tree = spawnSync('git', ['mktree'], {
     cwd: repo, env: gitEnv, encoding: 'utf-8',
     input: `100644 blob ${blob}\t${names.composed}\n100644 blob ${blob}\t${names.apart}\n`
   }).stdout.trim();
   const commit = git('commit-tree', tree, '-m', 'names kept composed and apart');
   git('update-ref', 'refs/heads/names', commit);
+  const reasonsAt = (hash, quote, written) =>
+    findEvidenceProblems([{ id: 'a', type: 'arrow', evidence: at(hash, quote, written) }], repo).map(problem => problem.reason);
   try {
     for (const kept of Object.values(names)) {
       for (const written of [kept.normalize('NFC'), kept.normalize('NFD')]) {
-        const reasons = findEvidenceProblems([{ id: 'a', type: 'arrow', evidence: at(commit, 'hello.say()', written) }], repo).map(problem => problem.reason);
-        assert.deepEqual(reasons, [], JSON.stringify([kept, written]));
+        assert.deepEqual(reasonsAt(commit, 'hello.say()', written), [], JSON.stringify([kept, written]));
       }
     }
   } finally {
     git('update-ref', '-d', 'refs/heads/names');
+  }
+
+  // Two folders whose names differ in composition alone are two folders. The
+  // one written is the one read, also when it is a link and has no file inside,
+  // and a file kept apart in a folder kept composed is found.
+  const object = (command, input) => spawnSync('git', command, { cwd: repo, env: gitEnv, input, encoding: 'utf-8' }).stdout.trim();
+  const other = object(['hash-object', '-w', '--stdin'], 'export const other = other.run();\n');
+  const linkText = object(['hash-object', '-w', '--stdin'], 'elsewhere');
+  const [folderComposed, folderApart] = ['한글'.normalize('NFC'), '한글'.normalize('NFD')];
+  const fileApart = 'café.ts'.normalize('NFD');
+  const withOther = object(['mktree'], `100644 blob ${other}\ta.ts\n`);
+  const withGreeting = object(['mktree'], `100644 blob ${blob}\t${fileApart}\n`);
+  const twoFolders = git('commit-tree', '-m', 'a link and a folder of one name', object(['mktree'],
+    `120000 blob ${linkText}\t${folderComposed}\n040000 tree ${withOther}\t${folderApart}\n`));
+  const mixed = git('commit-tree', '-m', 'a file kept apart in a folder kept composed', object(['mktree'],
+    `040000 tree ${withGreeting}\t${folderComposed}\n040000 tree ${withOther}\t${folderApart}\n`));
+  git('update-ref', 'refs/heads/names', twoFolders);
+  git('update-ref', 'refs/heads/names2', mixed);
+  try {
+    assert.deepEqual(reasonsAt(twoFolders, 'other.run()', `${folderComposed}/a.ts`), ['the file is not in that commit']);
+    assert.deepEqual(reasonsAt(twoFolders, 'other.run()', `${folderApart}/a.ts`), []);
+    assert.deepEqual(reasonsAt(mixed, 'hello.say()', `${folderComposed}/café.ts`.normalize('NFC')), []);
+    assert.deepEqual(reasonsAt(mixed, 'other.run()', `${folderComposed}/a.ts`), ['the file is not in that commit']);
+  } finally {
+    git('update-ref', '-d', 'refs/heads/names');
+    git('update-ref', '-d', 'refs/heads/names2');
   }
 }
 
