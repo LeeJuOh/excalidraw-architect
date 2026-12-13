@@ -111,32 +111,52 @@ fs.writeFileSync(path.join(work, 'stderr.txt'), stderr);
 
 // Every guidance document the agent opened, by its path under the skill
 // folder (or `canvas-guide.md`). Only a call that reads counts: the Skill
-// tool loads SKILL.md, an MCP resource read names guide://…, a Read names the
-// file, and a shell command that prints a file (`cat`, `head`, `sed`, `rg`,
-// …) names its path. A drawing whose label mentions a path, or an `ls`, read
-// nothing.
+// tool loads SKILL.md, an MCP resource read names guide://…, a Read or a Grep
+// names the file, and a shell command that prints a file names it as an
+// argument (`cat`, `head`, `sed`, `rg`, …). A drawing whose label mentions a
+// path read nothing, and neither did `ls`, also when its output is piped on.
 function guidanceRead(calls) {
-  const PRINTS = /(^|[\s;&|(])(cat|head|tail|sed|awk|rg|grep|less|more|nl|bat)\s/;
   const skillDir = path.join(pluginDir, 'skills', 'archdraw');
   const guide = path.join(buildDir, 'docs', 'canvas-guide.md');
   const seen = new Set();
+  // The path under the skill folder that a word of a command or a tool input names, or null.
+  const inSkill = (word, folder = '') => {
+    const clean = word.replace(/^["']|["',;)]$/g, '');
+    const at = clean.indexOf('/skills/archdraw/');
+    const rel = at !== -1 ? clean.slice(at + '/skills/archdraw/'.length)
+      : (clean.match(/(?:^|\/)(references(?:\/[\w./-]*)?)$/)?.[1] ?? path.join(folder, clean.replace(/^\.\//, '')));
+    return rel && !rel.startsWith('..') && fs.existsSync(path.join(skillDir, rel)) ? rel : null;
+  };
+  const READERS = new Set(['cat', 'head', 'tail', 'sed', 'awk', 'rg', 'grep', 'less', 'more', 'nl', 'bat']);
   for (const c of calls) {
     const input = JSON.stringify(c.input ?? {});
     if (c.name === 'Skill' && /archdraw/.test(input)) seen.add('SKILL.md');
-    const resource = /get_resource|ReadMcpResource/.test(c.name);
-    const shell = c.name === 'Bash' ? String(c.input?.command ?? '') : '';
-    if (resource) for (const m of input.matchAll(/guide:\/\/([\w./-]+)/g)) seen.add(m[1] === 'canvas' ? 'canvas-guide.md' : m[1]);
-    if (shell && /scripts\/archdraw guide\b/.test(shell)) seen.add('canvas-guide.md');
-    const text = c.name === 'Read' ? String(c.input?.file_path ?? '') : (PRINTS.test(shell) ? shell : '');
-    if (!text) continue;
-    for (const m of text.matchAll(/\/skills\/archdraw\/([\w./-]+\.md)/g)) seen.add(m[1]);
-    // A path given from inside the skill folder or through a variable, as
-    // `cat ./references/templates/sequence.md` or `"${CLAUDE_SKILL_DIR}/references/…"`.
-    // Only a file the skill really has counts.
-    for (const m of text.matchAll(/(?<!\w)(references\/[\w./-]+\.md)/g)) {
-      if (fs.existsSync(path.join(skillDir, m[1]))) seen.add(m[1]);
+    if (/get_resource|ReadMcpResource/.test(c.name)) {
+      for (const m of input.matchAll(/guide:\/\/([\w./-]+)/g)) seen.add(m[1] === 'canvas' ? 'canvas-guide.md' : m[1]);
     }
-    if (/docs\/canvas-guide\.md/.test(text)) seen.add('canvas-guide.md');
+    const file = c.name === 'Read' ? c.input?.file_path : c.name === 'Grep' ? c.input?.path : null;
+    if (typeof file === 'string') {
+      if (file.endsWith('docs/canvas-guide.md')) seen.add('canvas-guide.md');
+      const rel = file.endsWith('.md') ? inSkill(file) : null;
+      if (rel) seen.add(rel);
+    }
+    if (c.name !== 'Bash') continue;
+    const shell = String(c.input?.command ?? '');
+    if (/scripts\/archdraw guide\b/.test(shell)) seen.add('canvas-guide.md');
+    // One command at a time: `cd` moves the folder later words are read
+    // from, and only the arguments of a command that prints files count.
+    let folder = '';
+    for (const part of shell.split(/&&|\|\||[;|\n]/)) {
+      const words = part.trim().split(/\s+/).filter(Boolean);
+      if (words[0] === 'cd' && words[1]) { folder = inSkill(words[1]) ?? folder; continue; }
+      if (!READERS.has(words[0])) continue;
+      for (const word of words.slice(1)) {
+        if (/docs\/canvas-guide\.md/.test(word)) seen.add('canvas-guide.md');
+        if (!/\.md["']?$/.test(word)) continue;
+        const rel = inSkill(word, folder);
+        if (rel) seen.add(rel);
+      }
+    }
   }
   const size = name => {
     try { return fs.statSync(name === 'canvas-guide.md' ? guide : path.join(skillDir, name)).size; } catch { return null; }

@@ -55,7 +55,7 @@ function judge(elements) {
       const shown = lines(tab);
       return String(tab.originalText).split('\n').map(line => line.trim()).some(line => /[①-⑳]/.test(line) && !shown.includes(line));
     }).map(el => labelLines(el).join(' | '));
-    const HTTP = /(GET|POST|PUT|PATCH|DELETE) \//;
+    const HTTP = /(GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS) \//;
     const names = line => /^[①-⑳]/.test(line) || HTTP.test(line);
     const mark = line => /^(unknown|no test):/.test(line);
     const unnumbered = arrowEls.map(writtenLines).flatMap(text => text.flatMap((line, i) => {
@@ -92,7 +92,9 @@ function judge(elements) {
       cards.push({ n, name: name.trim(), kind: kind ? String(kind.text) : null, fields: rows, grouped, x: band.x, y: band.y, width: band.width });
     }
     cards.sort((a, b) => a.n.localeCompare(b.n));
-    const cardKeys = new Set(cards.map(c => `${c.n} ${c.name}`));
+    // A card with fields may add a short type summary after the name, so the
+    // arrow's name has to open the card's head, whole.
+    const sameContract = (key, c) => { const head = `${c.n} ${c.name}`; return head === key || head.startsWith(`${key} `); };
     const byName = new Map();
     for (const c of cards) byName.set(c.name, [...(byName.get(c.name) ?? []), `${c.n} ${c.kind}`]);
 
@@ -102,8 +104,8 @@ function judge(elements) {
       secondLines: nodes.filter(n => n.text.length >= 2).map(n => n.text[1]),
       numbered: [...numbered.keys()].sort(),
       cards: cards.map(c => `${c.n} ${c.name} ${c.kind}${c.fields > 0 ? ` (+${c.fields} rows)` : ''}`),
-      numberWithoutCard: [...numbered.keys()].filter(key => !cardKeys.has(key)),
-      cardWithoutArrow: cards.filter(c => !numbered.has(`${c.n} ${c.name}`)).map(c => `${c.n} ${c.name}`),
+      numberWithoutCard: [...numbered.keys()].filter(key => !cards.some(c => sameContract(key, c))),
+      cardWithoutArrow: cards.filter(c => ![...numbered.keys()].some(key => sameContract(key, c))).map(c => `${c.n} ${c.name}`),
       cardRows: new Set(cards.map(c => Math.round(c.y))).size,
       cardsNotGrouped: cards.filter(c => !c.grouped).map(c => c.n),
       sameNameKinds: Object.fromEntries([...byName].filter(([, list]) => list.length > 1)),

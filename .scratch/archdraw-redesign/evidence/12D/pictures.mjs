@@ -13,9 +13,10 @@
 //   eight   환불 처리 구조: one Redis as a cache and as a queue, eight cards
 //           (one with fields, one with a long name) in two rows, a four-line
 //           label down a column, a long contract name two columns across.
-//   seq     환불 순서: participants with a role line, `async · ② name` on
+//   seq     환불 순서: participants with a role line, `async · ④ name` on
 //           one line, the split form with a property word, a long name and a
-//           fourth line, four cards.
+//           fourth line, four cards. It goes with `eight`, so its contracts
+//           keep the numbers and names they have there.
 //
 //   node pictures.mjs <repo checkout with a built dist/> <out dir>
 
@@ -162,17 +163,17 @@ const seq = drawing('seq', '환불 순서', { x: 0, y: 2300 }, null, d => {
   const sync = { endArrowhead: 'triangle' };
   const reply = { strokeStyle: 'dashed' };
   d.message('m1', x('customer'), x('api'), 300, '1. 환불 요청\nPOST /refunds', sync);
-  d.message('m2', x('api'), x('db'), 390, '2. 환불 저장\n① refunds', sync);
-  d.message('m3', x('api'), x('refunds'), 480, '3. 환불 발행\nasync · ② refunds');
+  d.message('m2', x('api'), x('db'), 390, '2. 환불 저장\n③ refunds', sync);
+  d.message('m3', x('api'), x('refunds'), 480, '3. 환불 발행\nasync · ④ refunds');
   d.message('m4', x('api'), x('customer'), 570, 'return · 202 refundId', reply);
-  d.message('m5', x('refunds'), x('worker'), 660, '4. 전달\nasync · ② refunds');
-  d.message('m6', x('worker'), x('db'), 750, '5. 정산 기록\n③ ledger_entries', sync);
-  d.message('m7', x('worker'), x('settled'), 880, `6. 정산 완료 발행\nasync · at-least-once\n④ ${LONG}\nunknown: 재시도 횟수`);
+  d.message('m5', x('refunds'), x('worker'), 660, '4. 전달\nasync · ④ refunds');
+  d.message('m6', x('worker'), x('db'), 750, '5. 정산 기록\n⑤ ledgers', sync);
+  d.message('m7', x('worker'), x('settled'), 880, `6. 정산 완료 발행\nasync · at-least-once\n⑥ ${LONG}\nunknown: 재시도 횟수`);
   d.cards(bottom + 40, 2880, [
-    { n: '①', name: 'refunds', kind: 'table' },
-    { n: '②', name: 'refunds', kind: 'topic' },
-    { n: '③', name: 'ledger_entries', kind: 'table' },
-    { n: '④', name: LONG, kind: 'topic', wide: true }
+    { n: '③', name: 'refunds', kind: 'table' },
+    { n: '④', name: 'refunds', kind: 'topic' },
+    { n: '⑤', name: 'ledgers', kind: 'table' },
+    { n: '⑥', name: LONG, kind: 'topic', wide: true }
   ]);
 });
 
