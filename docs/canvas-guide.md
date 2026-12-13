@@ -350,7 +350,9 @@ topic, a table, a setting.
   `"주문 확인 뒤 환불 저장\n① orders\n② refunds"`. When that arrow needs
   `unknown:` or `no test:` as well, put its two boxes two columns apart in
   one row: there the two contracts share line 2 (`① orders · ② refunds`)
-  and the mark is line 3. An asynchronous arrow names one contract.
+  and the mark is line 3. The two names and 6 letters more for what stands
+  between them count as one name in the table under Arrows. An asynchronous
+  arrow names one contract.
 - A field shows its type. Add a value only where the type alone cannot decide
   it — a unit, the allowed values — and only a value found in code, tests or
   logs.
@@ -359,8 +361,8 @@ A one-line card is a `#f1f3f5` box, 300x36, with a black 1px border. Its number
 and name are free text in 14px Comic Shanns that starts 12 in from the left
 edge and 9 down from the top (`① refunds`), and its kind is free text at the
 same height that starts 72 before the right edge: `API`, `topic`, `table`,
-`config`, or another single word of at most 8 letters (`key`, `gRPC`). Never
-shorten a name to fit a card:
+`config`, or another single word of at most 8 letters, 4 in Korean (`key`,
+`gRPC`). Never shorten a name to fit a card:
 a card 300 wide holds a name of up to 24 letters, one 460 wide up to 45, one
 620 wide up to 65, and a Korean letter counts as two. The box and its two
 texts share one `groupIds` entry, so a drag moves the card whole.
