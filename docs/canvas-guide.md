@@ -114,8 +114,8 @@ card — and for the badge reasons.
 - `unknown: <what>` and `no test: <what>` are the label's last line. An arrow
   label has at most three lines, so on an arrow the mark takes the place of
   the explanation line. An asynchronous arrow is the one exception: its three
-  lines are taken, so its `unknown: <what>` is a fourth line
-  (`unknown: 재시도 횟수`).
+  lines are taken, so what you could not confirm about it is a fourth line
+  (`unknown: 재시도 횟수`), and the arrow stays dashed.
 - Only when the work spans repositories does a box get a third line,
   `repo · <name>`. Then every box in that diagram is 200x80.
 
@@ -272,11 +272,20 @@ A judgment badge points the reader at something they must judge.
 - A four-line label down a column needs 60px more: add 60 to the `y` of the
   lower row and of every row under it.
 - A contract's number and its name stay on one line, and the name is never
-  shortened. An arrow one cell long, or one down a column, shows a line of
-  about 140px, some 18 letters; a longer name would hide the line or break
-  after its number. Give that arrow room instead: put its two boxes in one
-  row, two columns apart, and leave the cell between them empty. That arrow
-  shows a line of about 460px, some 55 letters.
+  shortened. A name longer than its arrow shows would hide the line or break
+  after its number, so give the arrow room instead: put its two boxes in one
+  row, two columns apart, and leave the cell between them empty. How long a
+  name fits behind its number:
+
+  | Arrow | Lowercase letters | Capitals | Korean letters |
+  |---|---|---|---|
+  | One cell long, or down a column | 18 | 12 | 9 |
+  | Two columns apart in one row | 55 | 40 | 30 |
+  | A sequence message between neighbouring lifelines | 36 | 28 | 20 |
+
+  A name longer than the second row takes one more column. When the picture
+  still shows a number alone at the end of a line, move the far box one
+  column further.
 
 ### Line notation
 
@@ -285,7 +294,7 @@ A judgment badge points the reader at something they must judge.
 | The sender waits for the reply | solid | what it does, then the contract |
 | The sender does not wait (asynchronous) — to and from a queue too | dashed | what it does, then `async`, then the contract |
 | A line the diagram kind's standard draws dashed | dashed | the label says what it is (`implements`, `batch`, `no FK`, `return`) |
-| Not confirmed in code | the line it would have if confirmed | its usual label, then `unknown: <what>` |
+| Not confirmed in code | solid | its usual label, then `unknown: <what>` |
 
 - Pick the line for each arrow by one question: does the sender wait for the
   reply? A sequence diagram is the exception: its messages are UML's three
@@ -304,7 +313,8 @@ something; what you ran or read in the code carries no mark.
 
 | Mark | When | Where |
 |---|---|---|
-| `unknown: <what>` | A relationship, or something about one, that you could not confirm in code | last line of that arrow's label; the line keeps the style it would have if confirmed |
+| `unknown: <what>` | A relationship you could not confirm in code | last line of that arrow's label; the line stays solid |
+| `unknown: <what>` | A fact about a confirmed relationship that you could not confirm, such as how often a publish is retried | last line of that arrow's label; the line stays as it is, dashed when the arrow is asynchronous |
 | `example: <situation>` | A diagram with made-up values | the info line. A structure diagram never holds made-up values: draw the example as its own diagram |
 | `no test: <what>` | The user asked whether tests cover it, and the diagram shows implemented behavior | last line of the label of the transition or branch with no test |
 | `proposed` | A design not in the code yet | the info line |
@@ -333,7 +343,10 @@ topic, a table, a setting.
   the numbers the earlier one gave and counts on from its highest.
 - An arrow that uses two contracts gives each a line of its own, the second
   in place of the explanation line:
-  `"주문 확인 뒤 환불 저장\n① orders\n② refunds"`.
+  `"주문 확인 뒤 환불 저장\n① orders\n② refunds"`. When that arrow needs
+  `unknown:` or `no test:` as well, the two contracts share line 2
+  (`① orders · ② refunds`) and the mark is line 3. An asynchronous arrow
+  names one contract.
 - A field shows its type. Add a value only where the type alone cannot decide
   it — a unit, the allowed values — and only a value found in code, tests or
   logs.
@@ -342,8 +355,9 @@ A one-line card is a `#f1f3f5` box, 300x36, with a black 1px border. Its number
 and name are free text in 14px Comic Shanns that starts 12 in from the left
 edge and 9 down from the top (`① refunds`), and its kind is free text at the
 same height that starts 72 before the right edge: `API`, `topic`, `table`,
-`config`, or the short word that fits. A name longer than about 25 letters
-gets a card 460 wide. Never shorten a name to fit a card. The box and its two
+`config`, or the short word that fits. Never shorten a name to fit a card:
+a card 300 wide holds a name of up to 24 letters, one 460 wide up to 45, one
+620 wide up to 65, and a Korean letter counts as two. The box and its two
 texts share one `groupIds` entry, so a drag moves the card whole.
 
 The cards stand under the diagram in number order, left to right, 20 apart,
@@ -415,11 +429,12 @@ continue on a second row in the same place.
   word. An asynchronous message is a solid line with an open arrowhead and
   `async` before its contract on line 2: `async · ② payment.paid` when the
   contract has a card (the number, then the name), `async · POST /notify`
-  when it has none. When that line would pass about 300px, some 36 letters,
-  or carries a delivery property word, split it: `async` or
-  `async · idempotent` on line 2, the number and the name on line 3. If the
-  number and the name alone are still longer, move the receiving lifeline one
-  column further, so the two never part. A response is a dashed
+  when it has none. When the contract's name is within 8 letters of what the
+  line holds (the table under Arrows), or the message carries a delivery
+  property word, split it: `async` or `async · idempotent` on line 2, the
+  number and the name on line 3. If the name is longer than the line holds,
+  move the receiving lifeline one column further, so the number and the name
+  never part. A response is a dashed
   line with an open arrowhead and `return` before what comes back
   (`return · 200 paymentId`). Draw only three responses: the last one back to
   the starter, one that causes a failure or a branch, and one that returns a
