@@ -121,20 +121,22 @@ try {
   const exported = cli(['export', '--out', drawing, '--session', session]);
   const exportOk = exported.status === 0 && fs.existsSync(drawing);
   if (!exportOk) fs.writeFileSync(drawing, JSON.stringify({ type: 'excalidraw', version: 2, elements: await stored() }));
-  cli(['session', 'end', '--session', session]);
+  const ended = cli(['session', 'end', session]);
   const restarted = cli(['session', 'start', '--project', project]);
   const session2 = JSON.parse(restarted.stdout).session;
   const imported = cli(['import', drawing, '--session', session2]);
   const reopened = cli(['describe', '--session', session2]);
   const reopenedLines = reopened.stdout.split('\n').filter(line => line.includes('evidence:')).map(line => line.trim());
-  cli(['session', 'end', '--session', session2]);
+  cli(['session', 'end', session2]);
 
   console.log(JSON.stringify({
-    build: buildDir,
+    build: path.basename(buildDir),
     projectHead: git(['rev-parse', '--short', 'HEAD'], project),
     rows,
     describeAfterWrite: evidenceLines,
     savedWith: exportOk ? 'export' : 'GET /api/elements (export failed)',
+    firstSessionEnded: ended.status === 0,
+    reopenedInNewSession: session2 !== session,
     importStatus: imported.status,
     importStale: (() => { try { return JSON.parse(imported.stdout).staleEvidence; } catch { return imported.stdout.slice(0, 400); } })(),
     describeAfterReopen: reopenedLines

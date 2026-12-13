@@ -191,9 +191,10 @@ and `describe` read them; the user sees only the lines and labels.
   refused like any other. A commit that is not in the clone is refused as one
   that cannot be checked: fetch it, or drop the `code` evidence, mark the line
   as not confirmed and say in chat what you could not check. A branch, a tag
-  or `HEAD` is not accepted, because it moves. The quote of a removed call
-  must hold enough of the lines around it to be the removed call alone; the
-  same call may live on elsewhere in the file for another purpose.
+  or `HEAD` is not accepted, because it moves. For a removed call, quote the
+  call itself, not a comment about it, with enough of the lines around it to
+  be that call alone; the same call may live on elsewhere in the file for
+  another purpose.
 - **`design`** — agreed or under discussion, not in the code yet: a migration
   plan, a contract being negotiated, a change proposal. Not checked. Tagged
   `code`, such a line is refused, because the code is not there yet. A

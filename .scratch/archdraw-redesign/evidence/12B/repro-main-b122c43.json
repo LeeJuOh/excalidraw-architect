@@ -1,5 +1,5 @@
 {
-  "build": "/private/tmp/claude-501/-Users-leejuo--t3-worktrees-excalidraw-architect-feat-12b-revision-evide-d72e4cd437950a38/5d3e9c2d-3645-484b-85a2-f81efae44fff/scratchpad/base",
+  "build": "base",
   "projectHead": "06bba7f",
   "rows": [
     {
@@ -102,6 +102,8 @@
   ],
   "describeAfterWrite": [],
   "savedWith": "export",
+  "firstSessionEnded": true,
+  "reopenedInNewSession": true,
   "importStatus": 1,
   "importStale": "",
   "describeAfterReopen": []

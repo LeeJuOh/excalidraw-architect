@@ -610,6 +610,13 @@ async function removedAndChangedCodeEachPassAtTheirOwnCommit() {
   assert.equal(described.status, 0, described.stderr);
   assert.match(described.stdout, new RegExp(`\\[removed\\] arrow.*evidence: code src/restore\\.ts at ${before} "await clearCanvas\\(\\);`));
   assert.match(described.stdout, new RegExp(`\\[changed\\] arrow.*evidence: code src/restore\\.ts at ${after} "const restored`));
+
+  // The tab sends the scene back without evidence; the server keeps each one's own.
+  const fromTab = (await inRepo.all()).map(({ evidence: _evidence, ...element }) => element);
+  const synced = await inRepo.api('POST', '/api/elements/sync', { elements: fromTab, timestamp: new Date().toISOString() });
+  assert.equal(synced.status, 200, JSON.stringify(synced.json));
+  assert.deepEqual((await inRepo.get('removed')).evidence, at(before, CLEAR_THEN_RESTORE));
+  assert.deepEqual((await inRepo.get('changed')).evidence, at(after, RESTORE_WITH_REPLACE));
 }
 
 async function swappedCommitsRefuseTheWholeWrite() {
