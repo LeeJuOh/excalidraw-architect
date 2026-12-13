@@ -357,16 +357,18 @@ topic, a table, a setting.
   it — a unit, the allowed values — and only a value found in code, tests or
   logs.
 
-A one-line card is a `#f1f3f5` box, 300x36, with a black 1px border. Its number
+A one-line card is a `#f1f3f5` box, 310x36, with a black 1px border. Its number
 and name are free text in 14px Comic Shanns that starts 8 in from the left
 edge and 9 down from the top (`① refunds`), and its kind is free text at the
 same height that starts 72 before the right edge: `API`, `topic`, `table`,
 `config`, or another single word of at most 8 letters, 4 in Korean (`key`,
-`gRPC`). Never shorten a name to fit a card:
-a card 300 wide holds a name and any type summary after it up to 24 letters,
-one 460 wide up to 45, one 620 wide up to 65, and a Korean letter counts as
-two. The box and its two texts share one `groupIds` entry, so a drag moves the
-card whole.
+`gRPC`). Never shorten a name to fit a card.
+
+Count the name and any type summary together. Count a Korean letter as two.
+Use a width of 310 for up to 24 letters, 480 for up to 45, and 640 for up to
+65. Leave at least 8px between the name and the kind. If the gap is smaller,
+widen the card. Give the box and both texts the same `groupIds` entry so a
+drag moves the whole card.
 
 The cards stand under the diagram in number order, left to right, 20 apart,
 the first at the diagram's left edge. Every card shows, however many there

@@ -173,8 +173,10 @@ test('a name twice as long as the guide gives does not fit the same arrow', asyn
 test('a card of the width the guide gives keeps its kind clear of the longest name it holds', async ({ page, request }) => {
   const MONO = { fontFamily: 'comic shanns', fontSize: 14, strokeColor: '#1e1e1e' };
   const nameX = 40 + 8;
-  // [card width, letters, a Korean letter counts as two]
-  const cases = [[300, 24, 'lowercase'], [460, 45, 'lowercase'], [620, 65, 'lowercase'], [300, 24, 'capitals'], [300, 12, 'korean'], [460, 22, 'korean'], [620, 32, 'korean']];
+  const sizes = [[310, 24], [480, 45], [640, 65]];
+  const cases = sizes.flatMap(([width, limit]) => Object.keys(NAMES).map(kind =>
+    [width, kind === 'korean' ? Math.floor(limit / 2) : limit, kind]
+  ));
   const scene = cases.flatMap(([width, letters, kind], i) => {
     const y = i * 60;
     const name = (NAMES[kind] + NAMES[kind]).slice(0, letters);
@@ -186,11 +188,11 @@ test('a card of the width the guide gives keeps its kind clear of the longest na
     ];
   });
   // The longest kind word in Korean: 4 letters.
-  scene.push({ id: 'cardK', type: 'rectangle', x: 40, y: 600, width: 300, height: 36, backgroundColor: '#f1f3f5', strokeColor: '#1e1e1e', groupIds: ['gK'] },
-    { id: 'kindK', type: 'text', x: 40 + 300 - 72, y: 609, text: '메시지큐', groupIds: ['gK'], ...MONO });
-  // The guide's field-card band example: `POST /payments  PaymentRequest` is
-  // 30 letters with its type summary, so 300 overlaps `API` and 460 clears it.
-  for (const [id, y, width] of [['Summary300', 660, 300], ['Summary460', 720, 460]]) {
+  const nextY = cases.length * 60;
+  const [[small], [medium]] = sizes;
+  scene.push({ id: 'cardK', type: 'rectangle', x: 40, y: nextY, width: small, height: 36, backgroundColor: '#f1f3f5', strokeColor: '#1e1e1e', groupIds: ['gK'] },
+    { id: 'kindK', type: 'text', x: 40 + small - 72, y: nextY + 9, text: '메시지큐', groupIds: ['gK'], ...MONO });
+  for (const [id, y, width] of [['SummarySmall', nextY + 60, small], ['SummaryMedium', nextY + 120, medium]]) {
     scene.push(
       { id: `card${id}`, type: 'rectangle', x: 40, y, width, height: 36, backgroundColor: '#f1f3f5', strokeColor: '#1e1e1e', groupIds: [`g${id}`] },
       { id: `name${id}`, type: 'text', x: nameX, y: y + 9, text: '① POST /payments  PaymentRequest', groupIds: [`g${id}`], ...MONO },
@@ -199,15 +201,15 @@ test('a card of the width the guide gives keeps its kind clear of the longest na
   }
   const { elements } = await drawAndSync(page, request, scene);
   const korean = elements.find(el => el.id === 'kindK');
-  expect(korean.x + korean.width, 'a Korean kind word stays inside the card').toBeLessThanOrEqual(40 + 300 - 8);
+  expect(korean.x + korean.width, 'a Korean kind word stays inside the card').toBeLessThanOrEqual(40 + small - 8);
   const gap = id => {
     const name = elements.find(el => el.id === `name${id}`);
     const word = elements.find(el => el.id === `kind${id}`);
     return { gap: word.x - (name.x + name.width), right: word.x + word.width };
   };
-  expect(gap('Summary300').gap, 'a 300 card overlaps the guide type-summary example').toBeLessThan(0);
-  expect(gap('Summary460').gap, 'a 460 card clears the guide type-summary example').toBeGreaterThanOrEqual(8);
-  expect(gap('Summary460').right, 'API stays inside the 460 card').toBeLessThanOrEqual(40 + 460 - 8);
+  expect(gap('SummarySmall').gap, 'a small card overlaps the guide type-summary example').toBeLessThan(0);
+  expect(gap('SummaryMedium').gap, 'a medium card clears the guide type-summary example').toBeGreaterThanOrEqual(8);
+  expect(gap('SummaryMedium').right, 'API stays inside the medium card').toBeLessThanOrEqual(40 + medium - 8);
   cases.forEach(([width, letters, kind], i) => {
     const name = elements.find(el => el.id === `name${i}`);
     const word = elements.find(el => el.id === `kind${i}`);

@@ -70,7 +70,7 @@ function drawing(f, name, origin, colors, build) {
     cards(top, rightEdge, list) {
       let x = 40, y = top, rowHeight = 36;
       for (const card of list) {
-        const width = card.wide ? 460 : 300;
+        const width = card.wide ? 480 : 310;
         const height = card.fields ? 36 + 12 + card.fields.length * 24 : 36;
         if (x > 40 && x + width > rightEdge) { x = 40; y += rowHeight + 12; rowHeight = 36; }
         const group = [`${f}-card-${card.n}`];

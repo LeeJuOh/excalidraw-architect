@@ -25,7 +25,7 @@
 3. 시퀀스에서 전달 성질 낱말이 있으면 `async · 낱말`과 `② 이름`을 두 줄로 나눈다.
 4. 함께 보는 그림(확대 그림, 시퀀스의 다음 구간, 구조 그림과 그 시퀀스)은 같은 계약에 같은 번호를 쓴다.
 5. 화살표 하나가 계약 둘을 쓰면 계약마다 한 줄이다. 표시(`unknown:` 등)까지 붙으면 두 계약을 한 줄에 `·`로 잇는다. 비동기 화살표는 계약 하나만 적는다.
-6. 한 줄 카드는 300x36이고, 이름과 뒤의 타입 요약이 24자를 넘으면 460, 45자를 넘으면 620이다(한글은 두 자로 센다). 종류는 8자 이하의 낱말 하나다. 간격은 20, 줄 간격은 48이다.
+6. 한 줄 카드는 310x36이고, 이름과 뒤의 타입 요약이 24자를 넘으면 480, 45자를 넘으면 640이다(한글은 두 자로 센다). 종류는 8자 이하의 낱말 하나다. 이름과 종류 사이는 8px 이상, 카드 간격은 20, 줄 간격은 48이다.
 7. 번호 뒤에 들어가는 이름 길이의 표(한 칸 12·9·8, 두 칸 45·36·30, 시퀀스 30·24·20)와 세로 네 줄 라벨의 60px는 실제 탭에서 잰 값으로 정했다.
 8. 비동기 화살표에 붙는 자유 설명 문장의 자리는 정하지 않았다(12-10에도 묻지 않은 것). 지금 규격으로는 낱말로 줄이거나 그림 아래 노트에 적게 된다.
 
@@ -71,6 +71,8 @@ Claude Code 2.1.346, `claude -p --model opus`(실제 `claude-opus-5-5`)로 실�
 
 [GitHub 검사](https://github.com/LeeJuOh/excalidraw-architect/actions/runs/49086082960/job/150991714094)에서 460px 카드에 영문 소문자 45자를 넣으면 이름과 종류 사이가 7px였다. 번호와 이름의 시작점을 왼쪽 가장자리에서 12px 대신 8px로 옮겼다. macOS의 Chromium에서 같은 간격이 9.69px에서 13.69px로 늘었다. 세 그림을 다시 그려 아래 표와 같은 결과를 확인했다.
 
+[다음 검사](https://github.com/LeeJuOh/excalidraw-architect/actions/runs/49088999024/job/151000984125)에서는 소문자 사례를 통과한 뒤 300px 카드의 대문자 24자에서 7px가 나왔다. 글자 수 한도는 유지하고 카드 폭을 310·480·640px로 늘렸다. 가장 작은 카드 두 장은 간격 20px를 포함해 640px에 들어간다. 각 폭에서 소문자, 폭이 넓은 소문자, 대문자, 대소문자 혼합, 한글을 확인했다. macOS의 Chromium에서 15개 사례의 최소 간격은 25.39px였다. 새 폭으로 세 그림을 다시 확인해도 아래 표의 결과는 같았다.
+
 | 그림 | 내용 | 겹침 알림(쓰기, 동기화 뒤 전체) | 번호와 이름이 갈라진 라벨 | 선이 가장 적게 보이는 화살표 | 카드 |
 |---|---|---|---|---|---|
 | two | `refunds` 테이블과 토픽만 | 0, 0 | 0 | 57.2px | 2장, 한 줄 |
@@ -88,7 +90,7 @@ Claude Code 2.1.346, `claude -p --model opus`(실제 `claude-opus-5-5`)로 실�
 - `npm run test:layout`: 새 경우 둘. 세로 화살표의 네 줄 라벨은 아래 행을 60px 내리면 도형 쌍 36개에서 알림이 0건이고, 내리지 않으면 박스보다 높은 도형 사이에서만 알림이 난다. 39자 계약 이름은 한 칸 화살표에서 선을 가리고 두 칸 화살표에서는 알림이 없다.
 - `npm run test:legend`: 새 경우 하나. `async`를 한 줄로 쓰고 전달 성질 낱말, 계약, 넷째 줄 `unknown:`을 단 파선 화살표의 범례는 `async`, `unknown`이다(`see label`이 아니다).
 - 시스템 구조의 비동기 선과 시퀀스의 응답 선 대조. 구조 그림의 비동기는 파선과 `async`이고 범례에 `async`가 실린다(위 검사). 시퀀스의 비동기는 실선과 열린 화살촉이라 범례에 실리지 않고, 응답은 파선과 `return`이라 `see label`도 실리지 않는다(기존 검사 "a dashed return has no entry"). 그림 seq의 범례는 `unknown:`뿐이다.
-- `tests/browser/contract-label.spec.mjs`(새 파일, 4개): 실제 탭에서 표의 길이만큼의 이름이 번호 뒤에 한 줄로 남고 선이 35.24px 이상 보이는지(소문자, 넓은 소문자, 대문자, 대소문자 혼합, 한글 × 한 칸, 세로, 두 칸, 시퀀스 두 형식), 두 배 길이는 갈라지거나 선을 가리는지, 계약 둘과 표시는 두 칸에서만 세 줄인지, 카드 폭별 이름과 종류가 겹치지 않는지(결제 API 카드 `① POST /payments  PaymentRequest`의 300px 겹침과 460px 해소 포함) 본다.
+- `tests/browser/contract-label.spec.mjs`(새 파일, 4개): 실제 탭에서 표의 길이만큼의 이름이 번호 뒤에 한 줄로 남고 선이 35.24px 이상 보이는지(소문자, 넓은 소문자, 대문자, 대소문자 혼합, 한글 × 한 칸, 세로, 두 칸, 시퀀스 두 형식), 두 배 길이는 갈라지거나 선을 가리는지, 계약 둘과 표시는 두 칸에서만 세 줄인지, 카드 폭별 이름과 종류가 겹치지 않는지(결제 API 카드 `① POST /payments  PaymentRequest`의 310px 겹침과 480px 해소 포함) 본다.
 - 최종 제품·검사 커밋 `bb59982`에서 로컬로 통과한 검사: `npm run type-check`, `npm run type-check:frontend`, `npm run build`, `npm test`(17개 항목 전부 통과), `npx playwright test tests/browser/contract-label.spec.mjs`(4개 통과).
 - 직전 전체 Playwright 통과 커밋 `1c7a27b`: `npm run type-check`, `npm run type-check:frontend`, `npm run build`, `npm test`, `npx playwright test` 94개 전체 통과(`evidence/12D-runs-local/ci-1c7a27b1.txt`).
 - 중단된 로컬 전체 검사 `af2dece`: `type-check` 둘과 `build`는 통과했으나 `npm test` 실행 중 세션 종료로 중단됐다(`Terminated: 15`, `evidence/12D-runs-local/ci-af2decef.txt`). 이후 `bb59982`에서 `npm test` 전체와 영향받은 브라우저 검사를 다시 통과했고, 전체 Playwright 스위트는 GitHub CI에서도 확인한다.
