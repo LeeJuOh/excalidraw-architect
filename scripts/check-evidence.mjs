@@ -795,6 +795,22 @@ function aProjectFolderInsideTheRepositoryReadsItsOwnFiles() {
   assert.deepEqual(reasonFor('top.ts', 'payment.charge(top)'), ['the file is not in that commit']);
   assert.deepEqual(reasonFor('src/restore.ts', RESTORE_WITH_REPLACE), ['the file is not in that commit']);
   assert.deepEqual(reasonFor(':(top)top.ts', 'payment.charge(top)'), ['the file is not in that commit']);
+
+  // The folder's own name may be kept composed in the commit and apart on the disk.
+  const nested = join(sandbox, 'nested');
+  const root = join(nested, '주문'.normalize('NFD'));
+  fs.mkdirSync(join(root, 'src'), { recursive: true });
+  fs.writeFileSync(join(root, 'src', 'order.ts'), 'payment.charge(order.total);\n');
+  const inNested = (...args) => {
+    const result = spawnSync('git', args, { cwd: nested, env: gitEnv, encoding: 'utf-8' });
+    assert.equal(result.status, 0, `git ${args.join(' ')} failed: ${result.stderr}`);
+    return result.stdout.trim();
+  };
+  inNested('init', '--quiet', '-b', 'main');
+  inNested('add', '-A');
+  inNested('commit', '--quiet', '-m', 'a folder with a Korean name');
+  const evidence = at(inNested('rev-parse', 'HEAD'), 'payment.charge(order.total)', 'src/order.ts');
+  assert.deepEqual(findEvidenceProblems([{ id: 'a', type: 'arrow', evidence }], root), []);
 }
 
 async function withoutARepositoryACommitCannotBeChecked() {

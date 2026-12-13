@@ -224,35 +224,45 @@ class CommitFiles {
   // The commit's entry for the path, spelled exactly as given. A name with a
   // letter that can be kept composed or apart (한, é) may be kept the other
   // way than it was written, and a disk on macOS answers to both. Such a path
-  // is then followed one name at a time: in each folder the name as written
-  // wins, else the only name that differs from it in composition alone.
+  // is then followed from the top of the repository one name at a time: in
+  // each folder the name as written wins, else the only name that differs
+  // from it in composition alone. The project root's own folders are part of
+  // that path when the root is a folder inside the repository.
   private find(hash: string, names: string[]): Read<TreeEntry | undefined> {
     const whole = names.join('/');
-    const exact = this.list(hash, whole);
+    // `./` reads the path under the project root, and keeps a leading `:`
+    // from meaning the repository's top.
+    const exact = this.list(hash, { underRoot: `./${whole}` });
     if (!('ok' in exact)) return exact;
     const asWritten = exact.ok.find(entry => entry.name === whole);
-    if (asWritten || (whole.normalize('NFC') === whole && whole.normalize('NFD') === whole)) return { ok: asWritten };
+    const oneSpelling = (text: string): boolean => text.normalize('NFC') === text && text.normalize('NFD') === text;
+    if (asWritten || (oneSpelling(whole) && oneSpelling(this.root))) return { ok: asWritten };
 
+    const above = this.git(['rev-parse', '--show-prefix']);
+    if (!('ok' in above)) return above;
+    const fromTop = [...above.ok.trim().split('/').filter(Boolean), ...names];
     let folder = '';
-    for (const [at, name] of names.entries()) {
-      const inside = this.list(hash, folder);
+    for (const [at, name] of fromTop.entries()) {
+      const inside = this.list(hash, { fromTop: folder });
       if (!('ok' in inside)) return inside;
       const alike = inside.ok.filter(entry => entry.name.slice(folder.length).normalize('NFC') === name.normalize('NFC'));
       const entry = alike.find(found => found.name === folder + name) ?? (alike.length === 1 ? alike[0] : undefined);
-      if (!entry || at === names.length - 1) return { ok: entry };
+      if (!entry || at === fromTop.length - 1) return { ok: entry };
       if (entry.type !== 'tree') return { ok: undefined };
       folder = `${entry.name}/`;
     }
     return { ok: undefined };
   }
 
-  // What the commit has at a path, or in a folder when the path ends in `/` or is empty.
-  private list(hash: string, pathInProject: string): Read<TreeEntry[]> {
+  // What the commit has at a path, or in a folder when the path ends in `/`.
+  // Without a path, what it has at the top of the repository.
+  private list(hash: string, where: { underRoot: string } | { fromTop: string }): Read<TreeEntry[]> {
+    const paths = 'underRoot' in where
+      ? ['--', where.underRoot]
+      : ['--full-tree', ...(where.fromTop === '' ? [] : ['--', where.fromTop])];
     // Git on macOS composes the letters of a path it is given, so it would
-    // never find a name the commit keeps apart. `./` reads the path under the
-    // project root also when the root is a folder inside the repository, and
-    // keeps a leading `:` from meaning the repository's top.
-    const listed = this.git(['-c', 'core.precomposeunicode=false', 'ls-tree', '-z', hash, '--', `./${pathInProject}`]);
+    // never find a name the commit keeps apart.
+    const listed = this.git(['-c', 'core.precomposeunicode=false', 'ls-tree', '-z', hash, ...paths]);
     if (!('ok' in listed)) return listed;
     // "<mode> <type> <object>\t<name>\0"
     return {
