@@ -113,7 +113,7 @@ try {
   const commitsStored = of('branch', 'commit').every(r => r.storedWithCommit === ARROWS);
   const slower = median(ms('branch', 'current')) > Math.max(...ms('main', 'current'));
   const summary = [
-    `main ${spawnSync('git', ['-C', mainDir, 'rev-parse', '--short', 'HEAD'], { encoding: 'utf-8' }).stdout.trim() || '(archive)'}, branch ${spawnSync('git', ['-C', branchDir, 'rev-parse', '--short', 'HEAD'], { encoding: 'utf-8' }).stdout.trim()}, node ${process.version}`,
+    `main build ${path.basename(mainDir)}, branch build ${path.basename(branchDir)}, node ${process.version}`,
     `current file: main ${describe(ms('main', 'current'))}; branch ${describe(ms('branch', 'current'))}; ${slower ? 'FAIL' : 'pass'}`,
     `commit named (branch only): ${describe(ms('branch', 'commit'))}; ${commitsStored ? 'every arrow stored with its commit' : 'FAIL: an arrow lost its commit'}`,
     `stored arrows per run: ${rows.map(r => r.storedArrows).join(', ')}; ${allStored ? 'pass' : 'FAIL'}`
