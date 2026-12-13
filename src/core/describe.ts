@@ -1,14 +1,17 @@
 import { ServerElement } from '../types.js';
-import type { Evidence } from './evidence.js';
+import { EVIDENCE_TAGS, type Evidence } from './evidence.js';
 import { legendOf, meaningsOf } from './legend.js';
 import { decorationOf, partColors, partOf } from './parts.js';
 
-// A restore or an import keeps evidence of any shape. Only text fields are
-// laid out; anything else is shown as stored.
+// A restore or an import keeps evidence of any shape. Only a known tag, a text
+// path and quote and a commit of hex digits are laid out on one line; anything
+// else is shown as stored, so it cannot be read as something it is not.
 function isShapedEvidence(evidence: unknown): evidence is Evidence {
-  if (typeof evidence !== 'object' || evidence === null) return false;
+  if (typeof evidence !== 'object' || evidence === null || Array.isArray(evidence)) return false;
   const { tag, path, quote, commit } = evidence as Record<string, unknown>;
-  return [tag, path, quote, commit].every(field => field === undefined || typeof field === 'string');
+  return EVIDENCE_TAGS.includes(tag as Evidence['tag'])
+    && [path, quote].every(field => field === undefined || typeof field === 'string')
+    && (commit === undefined || (typeof commit === 'string' && /^[0-9a-f]+$/i.test(commit)));
 }
 
 // Build an AI-readable description of the current canvas: element types,
@@ -67,10 +70,11 @@ export function describeScene(sceneElements: ServerElement[]): string {
     }
     if (isShapedEvidence(el.evidence)) {
       const { tag, path, quote, commit } = el.evidence;
-      // The commit comes last, after the quoted text, so a path that holds
-      // " at <hash>" cannot pass for one.
+      // A path with a space, a quote or a line break in it is quoted, so it
+      // cannot pass for a quote, a commit or another element's line.
+      const file = path === undefined || /^[^\s"]+$/.test(path) ? path : JSON.stringify(path);
       const version = commit === undefined ? undefined : `at ${commit}`;
-      parts.push(['evidence:', tag, path, quote === undefined ? undefined : JSON.stringify(quote), version]
+      parts.push(['evidence:', tag, file, quote === undefined ? undefined : JSON.stringify(quote), version]
         .filter(part => part !== undefined).join(' '));
     } else if (el.evidence) {
       // A restore or import keeps evidence of any shape; show it as stored.

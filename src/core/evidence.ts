@@ -183,7 +183,10 @@ class CommitFiles {
     // "<hash> <type> <size>" for each.
     const types = hashes.length === 0 ? { ok: '' } : this.git(['cat-file', '--batch-check'], hashes.join('\n') + '\n');
     if (!('ok' in types)) return { problem: `${CANNOT_CHECK}: ${types.problem}` };
-    const commits = types.ok.split('\n').map(line => line.split(' ')).filter(([, type]) => type === 'commit').map(([hash]) => hash!);
+    // Git cuts digits beyond the length of its hashes, so a hash with more
+    // digits than it has would find the commit; the hash must start with all of them.
+    const commits = types.ok.split('\n').map(line => line.split(' '))
+      .filter(([hash, type]) => type === 'commit' && hash!.startsWith(digits)).map(([hash]) => hash!);
     if (commits.length === 1) return { ok: commits[0]! };
     return {
       problem: commits.length === 0
@@ -203,9 +206,11 @@ class CommitFiles {
   }
 
   private readUncached(hash: string, file: string): Read<string> {
-    // `src/` and `src/.` name a folder; git would list what is in it.
-    const name = path.posix.normalize(file);
-    if (name === '.' || name.endsWith('/')) return { problem: 'path is not a file in that commit' };
+    // A path that ends in `/` or `/.` names a folder, where git would list
+    // what is in it, or nothing at all when it follows a file name.
+    const segments = file.split('/');
+    if (['', '.'].includes(segments.at(-1)!)) return { problem: 'path is not a file in that commit' };
+    const name = segments.filter(segment => segment !== '' && segment !== '.').join('/');
     // `./` reads the path under the project root also when the root is a folder
     // inside the repository, and keeps a leading `:` from meaning the repository's top.
     const listed = this.git(['ls-tree', '-z', hash, '--', `./${name}`]);
@@ -215,7 +220,9 @@ class CommitFiles {
       .map(line => /^(?<mode>\d+) (?<type>\w+) (?<object>[0-9a-f]+)\t(?<name>[^]*)$/.exec(line)?.groups);
     if (entries.length === 0) return { problem: 'the file is not in that commit' };
     const entry = entries[0];
-    if (entries.length > 1 || !entry || entry.name !== name || entry.type !== 'blob') {
+    // Git on macOS matches a name whichever way its letters are composed.
+    const sameName = entry?.name?.normalize('NFC') === name.normalize('NFC');
+    if (entries.length > 1 || !entry || !sameName || entry.type !== 'blob') {
       return { problem: 'path is not a file in that commit' };
     }
     if (entry.mode === '120000') return { problem: 'path is a link in that commit; give the path of the file it points to' };

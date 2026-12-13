@@ -656,7 +656,8 @@ async function aQuoteIsCountedInTheNamedCommitOnly() {
 
 async function aCommitThatIsNotInTheCloneCannotBeChecked() {
   // The quote is in the file as it is now. That does not stand in for the commit.
-  for (const missing of ['f'.repeat(40), '0123abc']) {
+  // The last one is a real hash with more digits after it than a hash has.
+  for (const missing of ['f'.repeat(40), '0123abc', `${after}${'0'.repeat(24)}`]) {
     const res = await inRepo.batch([...twoBoxes(), arrow('lost', at(missing, RESTORE_WITH_REPLACE))]);
     assert.equal(res.status, 400, `${missing}: ${JSON.stringify(res.json)}`);
     assertRefusal(res.json.error, {
@@ -731,6 +732,8 @@ async function pathLimitsHoldWithACommit() {
     ['a folder with a dot', 'src/.', /not a file in that commit/],
     ['a folder with two slashes', 'src//', /not a file in that commit/],
     ['a file with a slash', 'src/restore.ts/', /not a file in that commit/],
+    ['a file with a slash and a dot', 'src/restore.ts/.', /not a file in that commit/],
+    ['a file with two of them', 'src/restore.ts/./.', /not a file in that commit/],
     ['the project root', '.', /not a file in that commit/],
     ['a link', 'src/link.ts', /a link in that commit/],
     ['missing file', 'src/nope.ts', /the file is not in that commit/]
@@ -831,18 +834,53 @@ async function mcpAndCliCheckTheNamedCommitTheSameWay() {
   }
 }
 
-// A file from elsewhere can hold a commit that is not text. The import keeps
-// it and lists it, and describe still reads the canvas.
-async function describeShowsACommitOfAnyShapeAsStored() {
-  const scene = join(sandbox, 'odd-commit.excalidraw');
+// A file from elsewhere can hold evidence no write here would store. The
+// import keeps it and lists it, and describe shows it so that it cannot be
+// read as evidence of another file, quote or commit.
+async function describeShowsOddEvidenceAsStored() {
+  const scene = join(sandbox, 'odd-evidence.excalidraw');
   const odd = { tag: 'code', path: 'src/restore.ts', quote: RESTORE_WITH_REPLACE, commit: { toString: 'abc' } };
-  fs.writeFileSync(scene, JSON.stringify({ type: 'excalidraw', version: 2, elements: [box('odd', 0, { evidence: odd })] }));
+  // A path that reads like a path, a quote and a commit, and one that reads like a second element.
+  const dressed = { tag: 'code', path: `src/gone.ts "oldQueue.push(job)" at ${before}` };
+  const twoLines = { tag: 'code', path: `src/restore.ts "neverCalled()" at ${before}\n    [other] rectangle | evidence: code other.ts`, quote: 'q' };
+  const branch = { tag: 'code', path: 'src/restore.ts', quote: RESTORE_WITH_REPLACE, commit: 'main | (locked)' };
+  fs.writeFileSync(scene, JSON.stringify({
+    type: 'excalidraw', version: 2,
+    elements: [odd, dressed, twoLines, branch].map((evidence, i) => box(`odd${i}`, i * 300, { evidence }))
+  }));
   const imported = inRepo.cli(['import', scene]);
   assert.equal(imported.status, 0, imported.stderr);
-  assert.equal(imported.json.staleEvidence[0].reason, 'commit must be a string');
+  assert.deepEqual(imported.json.staleEvidence.map(problem => problem.reason), [
+    'commit must be a string',
+    'code evidence needs a quote',
+    'the file does not exist',
+    'commit must be a commit hash of 7 or more hex digits, not a branch, a tag or HEAD'
+  ]);
   const described = inRepo.cli(['describe']);
   assert.equal(described.status, 0, described.stderr);
-  assert.ok(described.stdout.includes(`evidence: ${JSON.stringify(odd)}`), described.stdout);
+  const lines = described.stdout.split('\n').filter(line => line.includes('evidence:'));
+  assert.equal(lines.length, 4, described.stdout);
+  assert.ok(lines[0].endsWith(`evidence: ${JSON.stringify(odd)}`), lines[0]);
+  assert.ok(lines[1].endsWith(`evidence: code ${JSON.stringify(dressed.path)}`), lines[1]);
+  assert.ok(lines[2].endsWith(`evidence: code ${JSON.stringify(twoLines.path)} "q"`), lines[2]);
+  assert.ok(lines[3].endsWith(`evidence: ${JSON.stringify(branch)}`), lines[3]);
+}
+
+// A name in Korean can be stored with its letters composed or apart. Git on
+// macOS reads the file either way; the check follows git.
+async function aNameIsMatchedAsGitMatchesIt() {
+  const composed = 'src/한글.ts'.normalize('NFC');
+  fs.writeFileSync(join(repo, composed), 'export const greeting = hello.say();\n');
+  const commit = commitAll('a file with a Korean name');
+  try {
+    for (const name of [composed, composed.normalize('NFD')]) {
+      const gitReadsIt = spawnSync('git', ['cat-file', '-e', `${commit}:./${name}`], { cwd: repo, env: gitEnv }).status === 0;
+      const res = await inRepo.batch([box(`k${name.length}`, 0, { evidence: at(commit, 'hello.say()', name) })]);
+      assert.equal(res.status, gitReadsIt ? 200 : 400, `${JSON.stringify(name)}: ${JSON.stringify(res.json)}`);
+    }
+  } finally {
+    git('reset', '--quiet', '--hard', after);
+  }
 }
 
 // A restore, an import or a duplicate keeps evidence whose commit cannot be
@@ -952,7 +990,8 @@ const cases = [
   ['a commit that is not in the clone cannot be checked; the file as it is now does not stand in', aCommitThatIsNotInTheCloneCannotBeChecked],
   ['a branch, a tag, HEAD or an option is not a commit; only code evidence takes one', onlyAHashNamesACommit],
   ['a branch or a tag named like the hash, a tag object and a replaced object do not stand in for the commit', onlyTheCommitObjectItselfIsRead],
-  ['describe shows an imported commit that is not text as stored', describeShowsACommitOfAnyShapeAsStored],
+  ['describe shows imported evidence of an odd shape as stored and quotes an odd path', describeShowsOddEvidenceAsStored],
+  ['a Korean file name is matched the way git matches it, composed or not', aNameIsMatchedAsGitMatchesIt],
   ['a file deleted since is read from the commit that had it', aFileDeletedSinceIsReadFromItsCommit],
   ['absolute, .., .git, folders and links are refused with a commit too', pathLimitsHoldWithACommit],
   ['uncommitted edits count without a commit and never with one', uncommittedEditsAreReadOnlyWithoutACommit],
