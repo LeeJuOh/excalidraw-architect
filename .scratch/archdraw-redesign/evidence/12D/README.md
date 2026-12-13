@@ -67,7 +67,9 @@ Claude Code 2.1.346, `claude -p --model opus`(실제 `claude-opus-5-5`)로 실�
 
 ## 실제 확인: 경계 사례 그림 (`pictures.mjs`)
 
-호스트 없이 규격의 값대로 그린 세 장이다. 실제 탭(헤드리스 Chromium)에 그리고 동기화한 뒤, 탭이 줄을 나눈 결과와 탭이 잰 글자 크기로 판정한다. `1c7a27b`에서 돌린 결과(`evidence/12D-runs-local/pictures-4/`)이며, 이후 `pictures.mjs`와 세 그림의 요소는 바뀌지 않았다.
+호스트 없이 규격의 값대로 그린 세 장이다. 실제 탭(헤드리스 Chromium)에 그리고 동기화한 뒤, 탭이 줄을 나눈 결과와 탭이 잰 글자 크기로 판정한다. 아래 표는 `1c7a27b`에서 돌린 결과(`evidence/12D-runs-local/pictures-4/`)다.
+
+[GitHub 검사](https://github.com/LeeJuOh/excalidraw-architect/actions/runs/49086082960/job/150991714094)에서 460px 카드에 영문 소문자 45자를 넣으면 이름과 종류 사이가 7px였다. 번호와 이름의 시작점을 왼쪽 가장자리에서 12px 대신 8px로 옮겼다. macOS의 Chromium에서 같은 간격이 9.69px에서 13.69px로 늘었다. 세 그림을 다시 그려 아래 표와 같은 결과를 확인했다.
 
 | 그림 | 내용 | 겹침 알림(쓰기, 동기화 뒤 전체) | 번호와 이름이 갈라진 라벨 | 선이 가장 적게 보이는 화살표 | 카드 |
 |---|---|---|---|---|---|

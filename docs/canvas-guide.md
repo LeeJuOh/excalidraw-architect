@@ -358,7 +358,7 @@ topic, a table, a setting.
   logs.
 
 A one-line card is a `#f1f3f5` box, 300x36, with a black 1px border. Its number
-and name are free text in 14px Comic Shanns that starts 12 in from the left
+and name are free text in 14px Comic Shanns that starts 8 in from the left
 edge and 9 down from the top (`① refunds`), and its kind is free text at the
 same height that starts 72 before the right edge: `API`, `topic`, `table`,
 `config`, or another single word of at most 8 letters, 4 in Korean (`key`,

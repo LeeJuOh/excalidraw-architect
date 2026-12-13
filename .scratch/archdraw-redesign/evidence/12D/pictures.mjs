@@ -76,7 +76,7 @@ function drawing(f, name, origin, colors, build) {
         const group = [`${f}-card-${card.n}`];
         if (card.fields) add({ id: `card-${card.n}-body`, type: 'rectangle', ...at({ x, y }), width, height, backgroundColor: '#ffffff', groupIds: group, ...S });
         add({ id: `card-${card.n}`, type: 'rectangle', ...at({ x, y }), width, height: 36, backgroundColor: '#f1f3f5', groupIds: group, ...S });
-        api.text(`card-${card.n}-name`, x + 12, y + 9, `${card.n} ${card.name}`, { ...MONO, groupIds: group });
+        api.text(`card-${card.n}-name`, x + 8, y + 9, `${card.n} ${card.name}`, { ...MONO, groupIds: group });
         api.text(`card-${card.n}-kind`, x + width - 72, y + 9, card.kind, { ...MONO, groupIds: group });
         (card.fields ?? []).forEach(([value, color], i) =>
           api.text(`card-${card.n}-f${i}`, x + 12, y + 36 + 10 + i * 24, value, { ...MONO, groupIds: group, ...(color ? { strokeColor: color } : {}) }));

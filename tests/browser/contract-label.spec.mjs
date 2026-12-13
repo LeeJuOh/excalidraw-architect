@@ -172,6 +172,7 @@ test('a name twice as long as the guide gives does not fit the same arrow', asyn
 
 test('a card of the width the guide gives keeps its kind clear of the longest name it holds', async ({ page, request }) => {
   const MONO = { fontFamily: 'comic shanns', fontSize: 14, strokeColor: '#1e1e1e' };
+  const nameX = 40 + 8;
   // [card width, letters, a Korean letter counts as two]
   const cases = [[300, 24, 'lowercase'], [460, 45, 'lowercase'], [620, 65, 'lowercase'], [300, 24, 'capitals'], [300, 12, 'korean'], [460, 22, 'korean'], [620, 32, 'korean']];
   const scene = cases.flatMap(([width, letters, kind], i) => {
@@ -179,7 +180,7 @@ test('a card of the width the guide gives keeps its kind clear of the longest na
     const name = (NAMES[kind] + NAMES[kind]).slice(0, letters);
     return [
       { id: `card${i}`, type: 'rectangle', x: 40, y, width, height: 36, backgroundColor: '#f1f3f5', strokeColor: '#1e1e1e', groupIds: [`g${i}`] },
-      { id: `name${i}`, type: 'text', x: 52, y: y + 9, text: `⑥ ${name}`, groupIds: [`g${i}`], ...MONO },
+      { id: `name${i}`, type: 'text', x: nameX, y: y + 9, text: `⑥ ${name}`, groupIds: [`g${i}`], ...MONO },
       // The longest kind word the guide allows: 8 letters.
       { id: `kind${i}`, type: 'text', x: 40 + width - 72, y: y + 9, text: 'endpoint', groupIds: [`g${i}`], ...MONO }
     ];
@@ -192,7 +193,7 @@ test('a card of the width the guide gives keeps its kind clear of the longest na
   for (const [id, y, width] of [['Summary300', 660, 300], ['Summary460', 720, 460]]) {
     scene.push(
       { id: `card${id}`, type: 'rectangle', x: 40, y, width, height: 36, backgroundColor: '#f1f3f5', strokeColor: '#1e1e1e', groupIds: [`g${id}`] },
-      { id: `name${id}`, type: 'text', x: 52, y: y + 9, text: '① POST /payments  PaymentRequest', groupIds: [`g${id}`], ...MONO },
+      { id: `name${id}`, type: 'text', x: nameX, y: y + 9, text: '① POST /payments  PaymentRequest', groupIds: [`g${id}`], ...MONO },
       { id: `kind${id}`, type: 'text', x: 40 + width - 72, y: y + 9, text: 'API', groupIds: [`g${id}`], ...MONO }
     );
   }
@@ -210,6 +211,7 @@ test('a card of the width the guide gives keeps its kind clear of the longest na
   cases.forEach(([width, letters, kind], i) => {
     const name = elements.find(el => el.id === `name${i}`);
     const word = elements.find(el => el.id === `kind${i}`);
+    expect(name.x - 40, 'the number stays inside the card').toBeGreaterThanOrEqual(8);
     expect(word.x - (name.x + name.width), `${letters} ${kind} letters on a ${width} card`).toBeGreaterThanOrEqual(8);
     expect(word.x + word.width, 'the kind stays inside the card').toBeLessThanOrEqual(40 + width - 8);
   });
