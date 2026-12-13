@@ -1,6 +1,15 @@
 import { ServerElement } from '../types.js';
+import type { Evidence } from './evidence.js';
 import { legendOf, meaningsOf } from './legend.js';
 import { decorationOf, partColors, partOf } from './parts.js';
+
+// A restore or an import keeps evidence of any shape. Only text fields are
+// laid out; anything else is shown as stored.
+function isShapedEvidence(evidence: unknown): evidence is Evidence {
+  if (typeof evidence !== 'object' || evidence === null) return false;
+  const { tag, path, quote, commit } = evidence as Record<string, unknown>;
+  return [tag, path, quote, commit].every(field => field === undefined || typeof field === 'string');
+}
 
 // Build an AI-readable description of the current canvas: element types,
 // positions, connections, labels, spatial layout, and bounding box.
@@ -56,10 +65,12 @@ export function describeScene(sceneElements: ServerElement[]): string {
     if (strokeColor && strokeColor !== '#000000') {
       parts.push(`stroke: ${strokeColor}`);
     }
-    if (el.evidence && typeof el.evidence === 'object') {
+    if (isShapedEvidence(el.evidence)) {
       const { tag, path, quote, commit } = el.evidence;
+      // The commit comes last, after the quoted text, so a path that holds
+      // " at <hash>" cannot pass for one.
       const version = commit === undefined ? undefined : `at ${commit}`;
-      parts.push(['evidence:', tag, path, version, quote === undefined ? undefined : JSON.stringify(quote)]
+      parts.push(['evidence:', tag, path, quote === undefined ? undefined : JSON.stringify(quote), version]
         .filter(part => part !== undefined).join(' '));
     } else if (el.evidence) {
       // A restore or import keeps evidence of any shape; show it as stored.

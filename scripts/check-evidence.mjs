@@ -608,8 +608,8 @@ async function removedAndChangedCodeEachPassAtTheirOwnCommit() {
 
   const described = inRepo.cli(['describe']);
   assert.equal(described.status, 0, described.stderr);
-  assert.match(described.stdout, new RegExp(`\\[removed\\] arrow.*evidence: code src/restore\\.ts at ${before} "await clearCanvas\\(\\);`));
-  assert.match(described.stdout, new RegExp(`\\[changed\\] arrow.*evidence: code src/restore\\.ts at ${after} "const restored`));
+  assert.match(described.stdout, new RegExp(`\\[removed\\] arrow.*evidence: code src/restore\\.ts "await clearCanvas\\(\\);.*" at ${before}( \\||$)`, 'm'));
+  assert.match(described.stdout, new RegExp(`\\[changed\\] arrow.*evidence: code src/restore\\.ts "const restored.*" at ${after}( \\||$)`, 'm'));
 
   // The tab sends the scene back without evidence; the server keeps each one's own.
   const fromTab = (await inRepo.all()).map(({ evidence: _evidence, ...element }) => element);
@@ -680,6 +680,32 @@ async function onlyAHashNamesACommit() {
   assert.equal((await inRepo.all()).length, 0);
 }
 
+// The digits name a commit object and nothing else: not a branch or a tag that
+// is called the same, not a tag object, not an object `git replace` swapped in.
+async function onlyTheCommitObjectItselfIsRead() {
+  const refused = async (label, commit, reason) => {
+    const res = await inRepo.batch([...twoBoxes(), arrow('other', at(commit, RESTORE_WITH_REPLACE))]);
+    assert.equal(res.status, 400, `${label}: ${JSON.stringify(res.json)}`);
+    assert.match(res.json.error, reason, label);
+  };
+  const absent = 'deadbeef';
+  const tag = (git('tag', '-a', 'v-after', '-m', 'after', after), git('rev-parse', 'v-after'));
+  git('branch', before.slice(0, 7), after);
+  git('branch', absent, after);
+  git('replace', before, after);
+  try {
+    await refused('a branch named like the start of the hash', before.slice(0, 7), /not in the file at that commit/);
+    await refused('a branch whose name is hex digits', absent, /cannot be checked: commit deadbeef is not in this clone/);
+    await refused('the hash of a tag object', tag, new RegExp(`cannot be checked: commit ${tag} is not in this clone`));
+    await refused('a commit that git replace points elsewhere', before, /not in the file at that commit/);
+    assert.equal((await inRepo.all()).length, 0);
+  } finally {
+    git('replace', '-d', before);
+    git('branch', '-D', before.slice(0, 7), absent);
+    git('tag', '-d', 'v-after');
+  }
+}
+
 async function aFileDeletedSinceIsReadFromItsCommit() {
   const quote = 'oldQueue.push(job)';
   const then = await inRepo.batch([...twoBoxes(), arrow('queue', at(before, quote, 'src/gone.ts'))]);
@@ -701,6 +727,11 @@ async function pathLimitsHoldWithACommit() {
     ['.git', '.git/config', /\.git/],
     ['.git in other case', '.GIT/HEAD', /\.git/],
     ['a folder', 'src', /not a file in that commit/],
+    ['a folder with a slash', 'src/', /not a file in that commit/],
+    ['a folder with a dot', 'src/.', /not a file in that commit/],
+    ['a folder with two slashes', 'src//', /not a file in that commit/],
+    ['a file with a slash', 'src/restore.ts/', /not a file in that commit/],
+    ['the project root', '.', /not a file in that commit/],
     ['a link', 'src/link.ts', /a link in that commit/],
     ['missing file', 'src/nope.ts', /the file is not in that commit/]
   ]) {
@@ -782,7 +813,7 @@ async function mcpAndCliCheckTheNamedCommitTheSameWay() {
     assert.equal(cliCreated.status, 0, cliCreated.stderr);
     assert.deepEqual((await inRepo.get('m1')).evidence, at(after, RESTORE_WITH_REPLACE));
     assert.deepEqual((await inRepo.get('c1')).evidence, at(after, RESTORE_WITH_REPLACE));
-    assert.match(await mcp.callOk('describe_scene'), new RegExp(`\\[m1\\] rectangle.*evidence: code src/restore\\.ts at ${after} `));
+    assert.match(await mcp.callOk('describe_scene'), new RegExp(`\\[m1\\] rectangle.*evidence: code src/restore\\.ts ".*" at ${after}( \\||$)`, 'm'));
 
     const refusal = { file: 'src/restore.ts', quote: RESTORE_WITH_REPLACE, reason: /not in the file at that commit/ };
     const mcpRefused = await mcp.call('batch_create_elements', { elements: [box('m2', 0, { evidence: swapped })] });
@@ -798,6 +829,20 @@ async function mcpAndCliCheckTheNamedCommitTheSameWay() {
   } finally {
     await mcp.kill();
   }
+}
+
+// A file from elsewhere can hold a commit that is not text. The import keeps
+// it and lists it, and describe still reads the canvas.
+async function describeShowsACommitOfAnyShapeAsStored() {
+  const scene = join(sandbox, 'odd-commit.excalidraw');
+  const odd = { tag: 'code', path: 'src/restore.ts', quote: RESTORE_WITH_REPLACE, commit: { toString: 'abc' } };
+  fs.writeFileSync(scene, JSON.stringify({ type: 'excalidraw', version: 2, elements: [box('odd', 0, { evidence: odd })] }));
+  const imported = inRepo.cli(['import', scene]);
+  assert.equal(imported.status, 0, imported.stderr);
+  assert.equal(imported.json.staleEvidence[0].reason, 'commit must be a string');
+  const described = inRepo.cli(['describe']);
+  assert.equal(described.status, 0, described.stderr);
+  assert.ok(described.stdout.includes(`evidence: ${JSON.stringify(odd)}`), described.stdout);
 }
 
 // A restore, an import or a duplicate keeps evidence whose commit cannot be
@@ -906,6 +951,8 @@ const cases = [
   ['a quote twice in the named commit is refused though it is once now', aQuoteIsCountedInTheNamedCommitOnly],
   ['a commit that is not in the clone cannot be checked; the file as it is now does not stand in', aCommitThatIsNotInTheCloneCannotBeChecked],
   ['a branch, a tag, HEAD or an option is not a commit; only code evidence takes one', onlyAHashNamesACommit],
+  ['a branch or a tag named like the hash, a tag object and a replaced object do not stand in for the commit', onlyTheCommitObjectItselfIsRead],
+  ['describe shows an imported commit that is not text as stored', describeShowsACommitOfAnyShapeAsStored],
   ['a file deleted since is read from the commit that had it', aFileDeletedSinceIsReadFromItsCommit],
   ['absolute, .., .git, folders and links are refused with a commit too', pathLimitsHoldWithACommit],
   ['uncommitted edits count without a commit and never with one', uncommittedEditsAreReadOnlyWithoutACommit],

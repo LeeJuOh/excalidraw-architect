@@ -126,7 +126,7 @@ type Read<T> = { ok: T } | { problem: string };
 const CANNOT_CHECK = 'cannot be checked';
 
 // Reads files as a commit has them. One per check, so twenty arrows that cite
-// one file at one commit start git three times, not sixty.
+// one file at one commit start git four times, not eighty.
 class CommitFiles {
   private readonly commits = new Map<string, Read<string>>();
   private readonly files = new Map<string, Read<string>>();
@@ -136,43 +136,60 @@ class CommitFiles {
     // The caller's GIT_DIR or GIT_WORK_TREE would point git at another
     // repository than the project's.
     const env = Object.fromEntries(Object.entries(process.env).filter(([name]) => !name.startsWith('GIT_')));
-    // No pathspec magic in a path, and no download of an object a partial clone left out.
-    this.env = { ...env, GIT_LITERAL_PATHSPECS: '1', GIT_NO_LAZY_FETCH: '1', GIT_OPTIONAL_LOCKS: '0' };
+    this.env = {
+      ...env,
+      // No pathspec magic in a path.
+      GIT_LITERAL_PATHSPECS: '1',
+      // No download of an object a partial clone left out.
+      GIT_NO_LAZY_FETCH: '1',
+      // The objects the hash names, not ones `git replace` put in their place.
+      GIT_NO_REPLACE_OBJECTS: '1',
+      GIT_OPTIONAL_LOCKS: '0'
+    };
   }
 
-  // The problem is the first line git wrote, empty when git only said no.
-  private git(args: string[]): Read<string> {
+  // The problem is the first line git wrote.
+  private git(args: string[], input?: string): Read<string> {
     try {
       const ok = execFileSync('git', args, {
         cwd: this.root, env: this.env, encoding: 'utf-8', maxBuffer: 256 * 1024 * 1024,
-        timeout: 10_000, stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true
+        timeout: 10_000, input, stdio: [input === undefined ? 'ignore' : 'pipe', 'pipe', 'pipe'], windowsHide: true
       });
       return { ok };
     } catch (error) {
       const { code, status, stderr } = error as { code?: string; status?: number | null; stderr?: string };
       if (typeof status !== 'number') return { problem: `git could not be run (${code ?? 'no exit status'})` };
-      return { problem: (stderr ?? '').trim().split('\n')[0] ?? '' };
+      const said = (stderr ?? '').trim().split('\n')[0] || `git ${args[0]} failed`;
+      return { problem: /not a git repository/.test(said) ? 'the project is not a git repository' : said };
     }
   }
 
-  // The full hash of an abbreviated or a full one.
+  // The full hash of the one commit whose hash starts with these digits. Git's
+  // own name lookup is not used: it would take a branch or a tag whose name is
+  // these digits, and would follow a tag object to its commit.
   resolve(commit: string): Read<string> {
     let resolved = this.commits.get(commit);
     if (!resolved) {
-      const found = this.git(['rev-parse', '--verify', '--quiet', '--end-of-options', `${commit}^{commit}`]);
-      if ('ok' in found) resolved = { ok: found.ok.trim() };
-      else if (/not a git repository/.test(found.problem)) {
-        resolved = { problem: `${CANNOT_CHECK}: the project is not a git repository, so it has no commit ${commit}` };
-      } else if (/ambiguous/.test(found.problem)) {
-        resolved = { problem: `${CANNOT_CHECK}: more than one object starts with ${commit}; give the full hash` };
-      } else if (found.problem !== '') {
-        resolved = { problem: `${CANNOT_CHECK}: ${found.problem}` };
-      } else {
-        resolved = { problem: `${CANNOT_CHECK}: commit ${commit} is not in this clone` };
-      }
+      resolved = this.resolveUncached(commit.toLowerCase());
       this.commits.set(commit, resolved);
     }
     return resolved;
+  }
+
+  private resolveUncached(digits: string): Read<string> {
+    const objects = this.git(['rev-parse', `--disambiguate=${digits}`]);
+    if (!('ok' in objects)) return { problem: `${CANNOT_CHECK}: ${objects.problem}` };
+    const hashes = objects.ok.split('\n').filter(Boolean);
+    // "<hash> <type> <size>" for each.
+    const types = hashes.length === 0 ? { ok: '' } : this.git(['cat-file', '--batch-check'], hashes.join('\n') + '\n');
+    if (!('ok' in types)) return { problem: `${CANNOT_CHECK}: ${types.problem}` };
+    const commits = types.ok.split('\n').map(line => line.split(' ')).filter(([, type]) => type === 'commit').map(([hash]) => hash!);
+    if (commits.length === 1) return { ok: commits[0]! };
+    return {
+      problem: commits.length === 0
+        ? `${CANNOT_CHECK}: commit ${digits} is not in this clone`
+        : `${CANNOT_CHECK}: ${commits.length} commits start with ${digits}; give the full hash`
+    };
   }
 
   read(hash: string, file: string): Read<string> {
@@ -185,18 +202,25 @@ class CommitFiles {
     return text;
   }
 
-  // `./` reads the path under the project root also when the root is a folder
-  // inside the repository, and keeps a leading `:` from meaning the repository's top.
   private readUncached(hash: string, file: string): Read<string> {
-    const listed = this.git(['ls-tree', '-z', hash, '--', `./${file}`]);
-    if (!('ok' in listed)) return { problem: `${CANNOT_CHECK}: ${listed.problem || 'git could not list the file'}` };
+    // `src/` and `src/.` name a folder; git would list what is in it.
+    const name = path.posix.normalize(file);
+    if (name === '.' || name.endsWith('/')) return { problem: 'path is not a file in that commit' };
+    // `./` reads the path under the project root also when the root is a folder
+    // inside the repository, and keeps a leading `:` from meaning the repository's top.
+    const listed = this.git(['ls-tree', '-z', hash, '--', `./${name}`]);
+    if (!('ok' in listed)) return { problem: `${CANNOT_CHECK}: ${listed.problem}` };
     // "<mode> <type> <object>\t<name>\0", one entry for a path that names a file.
-    const entry = /^(?<mode>\d+) (?<type>\w+) (?<object>[0-9a-f]+)\t/.exec(listed.ok)?.groups;
-    if (!entry) return { problem: 'the file is not in that commit' };
-    if (entry.type !== 'blob') return { problem: 'path is not a file in that commit' };
+    const entries = listed.ok.split('\0').filter(Boolean)
+      .map(line => /^(?<mode>\d+) (?<type>\w+) (?<object>[0-9a-f]+)\t(?<name>[^]*)$/.exec(line)?.groups);
+    if (entries.length === 0) return { problem: 'the file is not in that commit' };
+    const entry = entries[0];
+    if (entries.length > 1 || !entry || entry.name !== name || entry.type !== 'blob') {
+      return { problem: 'path is not a file in that commit' };
+    }
     if (entry.mode === '120000') return { problem: 'path is a link in that commit; give the path of the file it points to' };
     const blob = this.git(['cat-file', 'blob', entry.object!]);
-    if (!('ok' in blob)) return { problem: `${CANNOT_CHECK}: ${blob.problem || 'git could not read the file'}` };
+    if (!('ok' in blob)) return { problem: `${CANNOT_CHECK}: ${blob.problem}` };
     return blob;
   }
 }

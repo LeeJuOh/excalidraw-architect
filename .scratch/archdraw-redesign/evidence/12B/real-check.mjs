@@ -37,15 +37,18 @@ const bin = path.join(buildDir, 'dist', 'bin.js');
 fs.mkdirSync(work, { recursive: true });
 
 const SETTINGS = JSON.stringify({ enabledPlugins: { 'excalidraw-architect@excalidraw-architect': false } });
-// Shell commands that only read. Git is allowed by subcommand, because
-// `git -c …` or `git config` can run a program, and `sed` is left out, because
-// `sed -i` writes a file.
-const GIT_READS = ['log', 'show', 'diff', 'cat-file', 'merge-base', 'rev-parse', 'ls-tree', 'ls-files', 'status', 'blame', 'grep'];
+// Shell commands that read. Git is allowed by subcommand, because `git -c …`
+// or `git config` can run a program. `sed`, `rg` and `git grep` are left out:
+// `sed -i` writes a file, and `rg --pre` and `git grep -O` run a program; the
+// host has its own Grep. A prefix list cannot make the shell read-only (`git
+// diff --output=<file>` still writes), so the project must be a throwaway
+// clone and the prompt is fixed in this file.
+const GIT_READS = ['log', 'show', 'diff', 'cat-file', 'merge-base', 'rev-parse', 'ls-tree', 'ls-files', 'status', 'blame'];
 const TOOLS = [
   'Read', 'Grep', 'Glob', 'LS', 'Skill', 'ToolSearch', 'Agent',
   'mcp__plugin_excalidraw-architect_archdraw',
   ...GIT_READS.map(sub => `Bash(git ${sub}:*)`),
-  'Bash(ls:*)', 'Bash(cat:*)', 'Bash(rg:*)', 'Bash(grep:*)', 'Bash(head:*)', 'Bash(tail:*)', 'Bash(wc:*)'
+  'Bash(ls:*)', 'Bash(cat:*)', 'Bash(grep:*)', 'Bash(head:*)', 'Bash(tail:*)', 'Bash(wc:*)'
 ];
 
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
