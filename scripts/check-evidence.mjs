@@ -924,6 +924,16 @@ async function aNameIsReadWhenGitReadsIt() {
     }
     // The spelling the commit keeps composed is read on every system.
     assert.deepEqual(reasonsAt(commit, 'hello.say()', names.composed), []);
+
+    // Half of a surrogate pair reaches a program as the replacement
+    // character. It must not read the file that is named with that character.
+    const replacement = `${String.fromCharCode(0xfffd)}.ts`;
+    const halfPair = `${String.fromCharCode(0xd800)}.ts`;
+    const odd = git('commit-tree', '-m', 'a file named with the replacement character',
+      spawnSync('git', ['mktree'], { cwd: repo, env: gitEnv, encoding: 'utf-8', input: `100644 blob ${blob}\t${replacement}\n` }).stdout.trim());
+    git('update-ref', 'refs/heads/names', odd);
+    assert.deepEqual(reasonsAt(odd, 'hello.say()', replacement), []);
+    assert.deepEqual(reasonsAt(odd, 'hello.say()', halfPair), ['the file is not in that commit']);
   } finally {
     git('update-ref', '-d', 'refs/heads/names');
   }

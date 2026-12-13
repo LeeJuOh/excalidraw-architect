@@ -211,6 +211,9 @@ class CommitFiles {
     const segments = file.split('/');
     if (['', '.'].includes(segments.at(-1)!)) return { problem: 'path is not a file in that commit' };
     const name = segments.filter(segment => segment !== '' && segment !== '.').join('/');
+    // Half of a surrogate pair cannot be handed to git: it would arrive as
+    // U+FFFD and name another file than the path that gets stored.
+    if (Buffer.from(name, 'utf-8').toString('utf-8') !== name) return { problem: 'the file is not in that commit' };
     // The name is matched the way git matches it for its own commands, and in
     // no other way: a second rule here could read a file that git would not.
     // `./` reads the path under the project root also when the root is a
