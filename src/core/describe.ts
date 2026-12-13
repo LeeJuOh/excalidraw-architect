@@ -1,6 +1,29 @@
 import { ServerElement } from '../types.js';
+import { EVIDENCE_TAGS, type Evidence } from './evidence.js';
 import { legendOf, meaningsOf } from './legend.js';
 import { decorationOf, partColors, partOf } from './parts.js';
+
+// JSON text on one line: JSON leaves the two Unicode line separators as they are.
+const LINE_SEPARATORS = new RegExp(`[${String.fromCharCode(0x2028, 0x2029)}]`, 'g');
+
+function onOneLine(value: unknown): string {
+  return JSON.stringify(value).replace(LINE_SEPARATORS, separator => `\\u${separator.charCodeAt(0).toString(16)}`);
+}
+
+// A restore or an import keeps evidence of any shape. It is laid out as
+// `<tag> <path> "<quote>" at <commit>` only when each part can be told from
+// the others: a known tag, a path with no space or quote in it, a text quote,
+// and a commit of hex digits on code evidence that has both. Anything else is
+// shown as stored, so it cannot be read as something it is not.
+function isShapedEvidence(evidence: unknown): evidence is Evidence {
+  if (typeof evidence !== 'object' || evidence === null || Array.isArray(evidence)) return false;
+  const { tag, path, quote, commit } = evidence as Record<string, unknown>;
+  return EVIDENCE_TAGS.includes(tag as Evidence['tag'])
+    && (path === undefined || (typeof path === 'string' && /^[^\s"]+$/.test(path)))
+    && (quote === undefined || typeof quote === 'string')
+    && (commit === undefined
+      || (tag === 'code' && path !== undefined && quote !== undefined && typeof commit === 'string' && /^[0-9a-f]+$/i.test(commit)));
+}
 
 // Build an AI-readable description of the current canvas: element types,
 // positions, connections, labels, spatial layout, and bounding box.
@@ -56,13 +79,13 @@ export function describeScene(sceneElements: ServerElement[]): string {
     if (strokeColor && strokeColor !== '#000000') {
       parts.push(`stroke: ${strokeColor}`);
     }
-    if (el.evidence && typeof el.evidence === 'object') {
-      const { tag, path, quote } = el.evidence;
-      parts.push(['evidence:', tag, path, quote === undefined ? undefined : JSON.stringify(quote)]
+    if (isShapedEvidence(el.evidence)) {
+      const { tag, path, quote, commit } = el.evidence;
+      const version = commit === undefined ? undefined : `at ${commit}`;
+      parts.push(['evidence:', tag, path, quote === undefined ? undefined : onOneLine(quote), version]
         .filter(part => part !== undefined).join(' '));
     } else if (el.evidence) {
-      // A restore or import keeps evidence of any shape; show it as stored.
-      parts.push(`evidence: ${JSON.stringify(el.evidence)}`);
+      parts.push(`evidence: ${onOneLine(el.evidence)}`);
     }
     if (el.locked) parts.push('(locked)');
     if (el.groupIds && el.groupIds.length > 0) {
