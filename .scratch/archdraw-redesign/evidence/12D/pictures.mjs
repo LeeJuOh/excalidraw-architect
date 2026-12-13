@@ -31,6 +31,7 @@ const repo = path.resolve(process.argv[2]);
 const out = path.resolve(process.argv[3]);
 fs.mkdirSync(out, { recursive: true });
 const { prepareElement } = await import(pathToFileURL(path.join(repo, 'dist/core/normalize.js')).href);
+const { findLayoutProblems } = await import(pathToFileURL(path.join(repo, 'dist/core/layout-check.js')).href);
 
 const sandbox = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'archdraw-12d-pic-')));
 const port = 38000 + Math.floor(Math.random() * 1000);
@@ -215,8 +216,12 @@ try {
     const labels = all
       .filter(el => el.type === 'text' && el.containerId && byId.get(el.containerId)?.type === 'arrow' && byId.get(el.containerId)?.frameId === name)
       .map(el => ({ arrow: el.containerId, lines: String(el.text).split('\n') }));
-    // A contract number at the end of a line, or alone on one, has lost its name.
-    const parted = labels.filter(l => l.lines.some(line => /[①-⑳]\s*$/.test(line))).map(l => l.arrow);
+    // A written line with a contract number has to be one line in the tab
+    // too, whole: a number with part of its name behind it is parted as well.
+    const written = new Map(DRAWINGS[name].filter(el => el.type === 'arrow').map(el => [el.id, String(el.text).split('\n')]));
+    const parted = labels
+      .filter(l => (written.get(l.arrow) ?? []).some(line => /[①-⑳]/.test(line) && !l.lines.includes(line)))
+      .map(l => l.arrow);
     const cards = all.filter(el => el.frameId === name && /-card-[①-⑳]$/.test(el.id));
     const legend = all.filter(el => el.frameId === name && el.id.includes('~legend'));
     const below = Math.max(...all.filter(el => el.frameId === name && /-card-/.test(el.id)).map(el => el.y + (el.height ?? 0)));
@@ -238,9 +243,9 @@ try {
     await sleep(1200);
     await page.screenshot({ path: path.join(out, `tab-${name}.png`) });
   }
-  // The layout report after the tab laid the labels out, as a later write would get it.
-  const again = await post('/api/elements/batch', { elements: [prepareElement({ id: 'probe', type: 'text', x: -4000, y: -4000, text: 'probe', fontSize: 16 })] });
-  summary.afterSync = { layoutProblems: again.layoutProblems ?? [] };
+  // The server's whole layout check over what the tab synced back: the
+  // sizes and line breaks are the tab's now, not the server's estimate.
+  summary.afterSync = { layoutProblems: findLayoutProblems(all.filter(el => !el.isDeleted)) };
   fs.writeFileSync(path.join(out, 'pictures.json'), JSON.stringify(summary, null, 2) + '\n');
   for (const [name, s] of Object.entries(summary)) {
     console.log(name, JSON.stringify({ layoutProblems: s.layoutProblems, numberPartedFromName: s.numberPartedFromName, cards: s.cards, cardRows: s.cardRows, legend: s.legend, legendBelowCards: s.legendBelowCards }));

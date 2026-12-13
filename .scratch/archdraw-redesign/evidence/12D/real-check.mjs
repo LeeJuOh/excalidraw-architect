@@ -8,6 +8,7 @@
 // template and guide the agent read and their size in bytes.
 //
 //   node real-check.mjs <work dir> <build dir> <plugin dir> <project dir> <prompt id> [model]
+//   node real-check.mjs --reread <work dir> <build dir> <plugin dir>
 //
 // <build dir> holds the dist/bin.js the shim runs (ARCHDRAW_BIN) and the
 // docs/canvas-guide.md that server hands out. <project dir> is the host's
@@ -26,7 +27,15 @@ const PROMPTS = {
 };
 
 const argv = process.argv.slice(2);
-const [work, buildDir, pluginDir, projectArg] = argv.slice(0, 4).map(a => path.resolve(a));
+// --reread <work dir> <build dir> <plugin dir>: read a finished run's
+// transcript again and print what guidance it opened. Calls no model.
+const reread = argv[0] === '--reread';
+if (reread) argv.shift();
+const [work, buildDir, pluginDir, projectArg] = argv.slice(0, 4).map(a => (a === undefined ? a : path.resolve(a)));
+if (reread) {
+  console.log(JSON.stringify({ work, ...readTranscript(path.join(work, 'transcript.jsonl')).guidance }));
+  process.exit(0);
+}
 const promptId = argv[4];
 const model = argv[5] ?? 'opus';
 const prompt = PROMPTS[promptId];
@@ -101,8 +110,9 @@ const code = await exit;
 fs.writeFileSync(path.join(work, 'stderr.txt'), stderr);
 
 // Every guidance document the agent opened, by its path under the skill
-// folder (or `canvas-guide.md`), whichever way it was opened: the Skill tool
-// loads SKILL.md, a Read opens a file, an MCP resource read names guide://…
+// folder (or `canvas-guide.md`), whichever tool opened it: the Skill tool
+// loads SKILL.md, an MCP resource read names guide://…, and a Read, a `cat`
+// or a search names the file's path.
 function guidanceRead(calls) {
   const skillDir = path.join(pluginDir, 'skills', 'archdraw');
   const guide = path.join(buildDir, 'docs', 'canvas-guide.md');
@@ -111,12 +121,10 @@ function guidanceRead(calls) {
     const input = JSON.stringify(c.input ?? {});
     if (c.name === 'Skill' && /archdraw/.test(input)) seen.add('SKILL.md');
     for (const m of input.matchAll(/guide:\/\/([\w./-]+)/g)) seen.add(m[1] === 'canvas' ? 'canvas-guide.md' : m[1]);
-    if (c.name === 'Read' && typeof c.input?.file_path === 'string') {
-      const at = c.input.file_path.indexOf('/skills/archdraw/');
-      if (at !== -1) seen.add(c.input.file_path.slice(at + '/skills/archdraw/'.length));
-      if (c.input.file_path.endsWith('docs/canvas-guide.md')) seen.add('canvas-guide.md');
-    }
-    if (c.name === 'Bash' && /scripts\/archdraw guide\b/.test(c.input?.command ?? '')) seen.add('canvas-guide.md');
+    for (const m of input.matchAll(/\/skills\/archdraw\/([\w./-]+\.md)/g)) seen.add(m[1]);
+    // A path given from inside the skill folder, as `cat references/templates/sequence.md`.
+    for (const m of input.matchAll(/(?<![\w/])(references\/[\w./-]+\.md)/g)) seen.add(m[1]);
+    if (/docs\/canvas-guide\.md/.test(input) || (c.name === 'Bash' && /scripts\/archdraw guide\b/.test(c.input?.command ?? ''))) seen.add('canvas-guide.md');
   }
   const size = name => {
     try { return fs.statSync(name === 'canvas-guide.md' ? guide : path.join(skillDir, name)).size; } catch { return null; }

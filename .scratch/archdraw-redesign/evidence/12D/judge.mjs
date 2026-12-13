@@ -47,9 +47,11 @@ function judge(elements) {
 
     const numbered = new Map();
     for (const text of arrows) for (const line of text) {
-      // The sequence form puts the number after `async · `.
-      const m = line.replace(/^async\s*·\s*/, '').match(NUMBER);
-      if (m) numbered.set(`${m[1]} ${m[2].split(' · ')[0]}`, true);
+      // The sequence form puts the number after `async · `, and two contracts can share a line.
+      for (const part of line.split(' · ')) {
+        const m = part.trim().match(NUMBER);
+        if (m) numbered.set(`${m[1]} ${m[2]}`, true);
+      }
     }
     const cards = [];
     const freeTexts = own.filter(el => el.type === 'text' && !el.containerId);
