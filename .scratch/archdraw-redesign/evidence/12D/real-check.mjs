@@ -122,8 +122,13 @@ function guidanceRead(calls) {
     if (c.name === 'Skill' && /archdraw/.test(input)) seen.add('SKILL.md');
     for (const m of input.matchAll(/guide:\/\/([\w./-]+)/g)) seen.add(m[1] === 'canvas' ? 'canvas-guide.md' : m[1]);
     for (const m of input.matchAll(/\/skills\/archdraw\/([\w./-]+\.md)/g)) seen.add(m[1]);
-    // A path given from inside the skill folder, as `cat references/templates/sequence.md`.
-    for (const m of input.matchAll(/(?<![\w/])(references\/[\w./-]+\.md)/g)) seen.add(m[1]);
+    // A path given from inside the skill folder or through a variable, as
+    // `cat ./references/templates/sequence.md` or `"${CLAUDE_SKILL_DIR}/references/…"`.
+    // Only a file the skill really has counts, so another folder's
+    // `references/` is left out.
+    for (const m of input.matchAll(/(?<!\w)(references\/[\w./-]+\.md)/g)) {
+      if (fs.existsSync(path.join(skillDir, m[1]))) seen.add(m[1]);
+    }
     if (/docs\/canvas-guide\.md/.test(input) || (c.name === 'Bash' && /scripts\/archdraw guide\b/.test(c.input?.command ?? ''))) seen.add('canvas-guide.md');
   }
   const size = name => {

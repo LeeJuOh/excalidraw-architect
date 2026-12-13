@@ -15,9 +15,9 @@
 //   cardRows            rows the cards stand in
 //   cardsNotGrouped     cards whose band and texts share no group
 //   sameNameKinds       names that two cards share, with their kinds
-//   asyncNoNumber       async lines that name a contract with no number (HTTP paths left out)
+//   asyncNoNumber       contracts of an async arrow with no number, on the `async` line or the line after it (HTTP paths left out)
 //   fourLines           arrow labels of four lines or more
-//   numberAlone         arrow labels where a number stands at the end of a line, parted from its name
+//   numberAlone         arrow labels where the tab broke a line that has a contract number, so the number lost its name or part of it
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -43,7 +43,26 @@ function judge(elements) {
     const nodes = own.filter(el => ['rectangle', 'ellipse', 'diamond'].includes(el.type) && !inCard(el))
       .map(el => ({ el, text: labelLines(el) }))
       .filter(({ el, text }) => text.length > 0 && !BADGES.has(text[0]) && !(el.backgroundColor === '#f1f3f5' && el.strokeColor === '#ced4da'));
-    const arrows = own.filter(el => el.type === 'arrow').map(el => labelLines(el)).filter(text => text.length > 0);
+    const arrowEls = own.filter(el => el.type === 'arrow');
+    const arrows = arrowEls.map(el => labelLines(el)).filter(text => text.length > 0);
+    // What the agent wrote, where the tab kept it: a line it wrote with a
+    // number must still be one whole line.
+    const broken = arrowEls.filter(el => {
+      const tab = bound.get(el.id);
+      if (!tab?.originalText) return false;
+      const shown = lines(tab);
+      return String(tab.originalText).split('\n').map(line => line.trim()).some(line => /[①-⑳]/.test(line) && !shown.includes(line));
+    }).map(el => labelLines(el).join(' | '));
+    const HTTP = /(GET|POST|PUT|PATCH|DELETE) \//;
+    const PROPERTY = /^async(\s*·\s*(idempotent|at-least-once|exactly-once|ordered|retry))?$/;
+    const unnumbered = arrows.flatMap(text => text.flatMap((line, i) => {
+      // `async · name` on one line, or `async` (with a property word) and the name on the next.
+      const same = line.match(/^async\s*·\s*(.+)$/);
+      if (same && !PROPERTY.test(line)) return /^[①-⑳]/.test(same[1]) || HTTP.test(same[1]) ? [] : [line];
+      if (!PROPERTY.test(line)) return [];
+      const next = text[i + 1];
+      return next && !/^[①-⑳]/.test(next) && !HTTP.test(next) && !/^(unknown|no test):/.test(next) ? [`${line} | ${next}`] : [];
+    }));
 
     const numbered = new Map();
     for (const text of arrows) for (const line of text) {
@@ -81,9 +100,9 @@ function judge(elements) {
       cardRows: new Set(cards.map(c => Math.round(c.y))).size,
       cardsNotGrouped: cards.filter(c => !c.grouped).map(c => c.n),
       sameNameKinds: Object.fromEntries([...byName].filter(([, list]) => list.length > 1)),
-      asyncNoNumber: arrows.flatMap(text => text.filter(line => /^async\s*·\s*(?![①-⑳])\S/.test(line) && !/^async\s*·\s*(idempotent|at-least-once|exactly-once|ordered|retry)$/.test(line) && !/(GET|POST|PUT|PATCH|DELETE) \//.test(line))),
+      asyncNoNumber: unnumbered,
       fourLines: arrows.filter(text => text.length >= 4).map(text => text.join(' | ')),
-      numberAlone: arrows.filter(text => text.some(line => /[①-⑳]$/.test(line))).map(text => text.join(' | '))
+      numberAlone: [...new Set([...broken, ...arrows.filter(text => text.some(line => /[①-⑳]$/.test(line))).map(text => text.join(' | '))])]
     };
   }
   return out;

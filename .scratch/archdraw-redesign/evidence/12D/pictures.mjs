@@ -127,7 +127,7 @@ const eight = drawing('eight', '환불 처리 구조', { x: 0, y: 900 }, AREAS, 
   d.arrow('save', 'api', 'db', '환불 저장\n③ refunds');
   d.arrow('publish', 'api', 'refunds', '환불 발행\nasync · idempotent\n④ refunds', { strokeStyle: 'dashed' });
   d.arrow('deliver', 'refunds', 'worker', '전달\nasync\n④ refunds', { strokeStyle: 'dashed' });
-  d.arrow('ledger', 'worker', 'ledger', '정산 기록\n⑤ ledger_entries');
+  d.arrow('ledger', 'worker', 'ledger', '정산 기록\n⑤ ledgers');
   d.arrow('settled', 'worker', 'settled', `정산 완료 발행\nasync · at-least-once\n⑥ ${LONG}`, { strokeStyle: 'dashed' });
   d.arrow('enqueue', 'worker', 'jobs', '영수증 작업 적재\nasync\n⑦ receipt-jobs\nunknown: 재시도 횟수', { strokeStyle: 'dashed' });
   d.arrow('take', 'jobs', 'receipts', '전달\nasync\n⑦ receipt-jobs', { strokeStyle: 'dashed' });
@@ -137,7 +137,7 @@ const eight = drawing('eight', '환불 처리 구조', { x: 0, y: 900 }, AREAS, 
     { n: '②', name: 'order:{id}', kind: 'key' },
     { n: '③', name: 'refunds', kind: 'table' },
     { n: '④', name: 'refunds', kind: 'topic' },
-    { n: '⑤', name: 'ledger_entries', kind: 'table' },
+    { n: '⑤', name: 'ledgers', kind: 'table' },
     { n: '⑥', name: LONG, kind: 'topic', wide: true },
     { n: '⑦', name: 'receipt-jobs', kind: 'list' },
     { n: '⑧', name: 'receipts', kind: 'table' }
