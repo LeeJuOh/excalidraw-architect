@@ -871,6 +871,23 @@ async function aContractNumberBeforeAsyncStillSaysAsync() {
   assert.deepEqual(entries(await all(), 'f'), ['async']);
 }
 
+// `async` on a line of its own, with a delivery property word after it, and
+// under it the contract and a fourth line for what was not confirmed: the
+// dashed line still reads as asynchronous, not as "see label".
+async function asyncOnItsOwnLineStillSaysAsync() {
+  await mcp.callOk('batch_create_elements', {
+    elements: [
+      frame('f', 0),
+      box('a', 'f', 40, 'orders\nservice · order-api'),
+      box('b', 'f', 520, 'refund events\ntopic · Kafka'),
+      box('c', 'f', 1000, 'refunds\nworker · refund-worker'),
+      arrow('ab', 'f', 'a', 'b', '환불 발행\nasync · idempotent\n② refunds\nunknown: 재시도 횟수', { strokeStyle: 'dashed' }),
+      arrow('bc', 'f', 'b', 'c', '전달\nasync\n② refunds', { strokeStyle: 'dashed' })
+    ]
+  });
+  assert.deepEqual(entries(await all(), 'f'), ['async', 'unknown']);
+}
+
 // A sequence diagram's response is dashed and says `return`; the word is the
 // legend, so the drawing gets no "see label" row for it.
 async function aDashedReturnHasNoEntry() {
@@ -1157,6 +1174,7 @@ const cases = [
   ['the agent\'s writes refit the legend', theAgentsWritesRefitTheLegend],
   ['duplicate, restore and import keep one legend per drawing', copiesRestoresAndImportsKeepOneLegendPerDrawing],
   ['a contract number before async still says async', aContractNumberBeforeAsyncStillSaysAsync],
+  ['async on its own line, with a property word, still says async', asyncOnItsOwnLineStillSaysAsync],
   ['a dashed arrow labelled with spaces has no entry', aDashedArrowLabelledWithSpacesHasNoEntry],
   ['a dashed return has no entry', aDashedReturnHasNoEntry],
   ['a copy through a file keeps a wrapped mark', aCopyThroughAFileKeepsAWrappedMark],

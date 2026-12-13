@@ -447,6 +447,58 @@ async function aColumnFitsAThreeLineLabel() {
   assert.deepEqual(reported, taller, 'on 220 px rows a shape taller than a box takes the room');
 }
 
+// An asynchronous arrow that could not be confirmed carries four lines. Down
+// a column they hide the line between two shapes taller than a box on the
+// 260 px rows; the 60 px the guide adds to the lower row leaves the line
+// between every pair, a queue part among them.
+async function aColumnFitsAFourLineLabelSixtyLower() {
+  const SHAPES = {
+    box: { type: 'rectangle', height: 60, dy: 0 },
+    queue: { type: 'rectangle', part: 'queue', height: 60, dy: 0 },
+    store: { type: 'rectangle', part: 'cylinder', height: 80, dy: -10 },
+    person: { type: 'ellipse', height: 80, dy: -10 },
+    diamond: { type: 'diamond', height: 100, dy: -20 },
+    repoBox: { type: 'rectangle', height: 80, dy: 0 }
+  };
+  const kinds = Object.keys(SHAPES);
+  const pairs = kinds.flatMap(top => kinds.map(bottom => [top, bottom]));
+  const columns = lower => pairs.flatMap(([top, bottom], i) => {
+    const node = (id, kind, row) => {
+      const { dy, ...shape } = SHAPES[kind];
+      return { id, x: i * 440 + 40, y: row * (260 + lower) + 160 + dy, width: 200, ...shape };
+    };
+    return [node(`t${i}`, top, 0), node(`b${i}`, bottom, 1),
+      { id: `r${i}`, type: 'arrow', x: 0, y: 0, startElementId: `t${i}`, endElementId: `b${i}`, strokeStyle: 'dashed', text: '환불 발행\nasync · idempotent\n② refunds\nunknown: 재시도 횟수' }];
+  });
+  const fits = await create(columns(60));
+  assert.equal(fits.status, 200, JSON.stringify(fits.json).slice(0, 300));
+  assert.deepEqual(fits.json.layoutProblems, [], 'every pair of shapes, the lower row 60 px down');
+
+  await clear();
+  const tight = await create(columns(0));
+  const reported = tight.json.layoutProblems.map(p => `${p.kind} ${p.arrowId}`).sort();
+  assert.ok(reported.length > 0 && reported.every(line => line.startsWith('arrow_label_hides_line ')),
+    `on 260 px rows four lines hide the line between some shapes: ${reported.join(', ')}`);
+  const tall = kind => SHAPES[kind].height > 60;
+  for (const line of reported) {
+    const [top, bottom] = pairs[Number(line.split(' r')[1])];
+    assert.ok(tall(top) && tall(bottom), `only between two shapes taller than a box, got ${top} over ${bottom}`);
+  }
+}
+
+// A contract's number and name stay on one line. A name of 39 letters is wider
+// than an arrow one cell long shows; two columns apart in one row, with the
+// cell between left empty, the same label leaves its line on both sides.
+async function aLongContractNameFitsTwoColumnsApart() {
+  const label = '정산 완료 발행\nasync · at-least-once\n⑥ payments.refund.settlement.completed.v2';
+  const arrow = (id, start, end) => ({ id, type: 'arrow', x: 0, y: 0, startElementId: start, endElementId: end, strokeStyle: 'dashed', text: label });
+  const near = await create([box('a', 40, 160), box('b', 480, 160), arrow('r', 'a', 'b')]);
+  assert.deepEqual(near.json.layoutProblems, [{ kind: 'arrow_label_hides_line', arrowId: 'r' }], 'one cell apart');
+  await clear();
+  const far = await create([box('c', 40, 160), box('d', 920, 160), arrow('w', 'c', 'd')]);
+  assert.deepEqual(far.json.layoutProblems, [], 'two columns apart');
+}
+
 // The visible line is measured along the path, not between the ends. Both
 // arrows end on the label's row 150 px apart, which leaves 24 px of that row
 // on each side of the label; the zigzag runs about 200 px to reach it.
@@ -611,6 +663,8 @@ const cases = [
   ['a write reaches an arrow label that wraps onto it', writeReachesAWrappedArrowLabel],
   ['a label that hides its arrow is reported on the old spacing, not the new', aLabelThatHidesItsArrowIsReported],
   ['down a column, a three-line label fits between any two shapes', aColumnFitsAThreeLineLabel],
+  ['down a column, a four-line label fits with the lower row 60 px down', aColumnFitsAFourLineLabelSixtyLower],
+  ['a long contract name fits an arrow two columns long', aLongContractNameFitsTwoColumnsApart],
   ['the visible line is measured along the path', theLineIsMeasuredAlongThePath],
   ['zero-length, one-point and space-labelled arrows are read', degenerateArrowsAreRead],
   ['a write next to an element the check cannot read answers 200', unreadableElementsDoNotFailWrites],
