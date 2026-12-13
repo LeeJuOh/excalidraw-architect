@@ -19,4 +19,8 @@ versions="$dest/plugins/cache/excalidraw-architect/excalidraw-architect"
 newest=$(ls "$versions" | sort | tail -1)
 rm -rf "$versions/$newest/skills/archdraw"
 cp -R "$skill" "$versions/$newest/skills/archdraw"
+# Codex refreshes an installed plugin from its marketplace when it starts, and
+# that puts the published skill back. A cache it cannot write keeps this one.
+# After a run, compare the folder with <skill folder> again to be sure.
+chmod -R a-w "$versions"
 echo "$dest: archdraw skill of plugin $newest replaced by $skill"

@@ -866,20 +866,27 @@ async function describeShowsOddEvidenceAsStored() {
   assert.ok(lines[3].endsWith(`evidence: ${JSON.stringify(branch)}`), lines[3]);
 }
 
-// A name in Korean can be stored with its letters composed or apart. Git on
-// macOS reads the file either way; the check follows git.
-async function aNameIsMatchedAsGitMatchesIt() {
-  const composed = 'src/한글.ts'.normalize('NFC');
-  fs.writeFileSync(join(repo, composed), 'export const greeting = hello.say();\n');
-  const commit = commitAll('a file with a Korean name');
+// A commit keeps a name in Korean or with an accent with its letters composed
+// or apart, and the agent may write it either way. Both ways find the file,
+// whichever way the commit keeps it.
+async function aNameIsFoundComposedOrApart() {
+  const blob = spawnSync('git', ['hash-object', '-w', '--stdin'], { cwd: repo, env: gitEnv, input: 'export const greeting = hello.say();\n', encoding: 'utf-8' }).stdout.trim();
+  const names = { composed: '한글.ts'.normalize('NFC'), apart: 'café.ts' };
+  const tree = spawnSync('git', ['mktree'], {
+    cwd: repo, env: gitEnv, encoding: 'utf-8',
+    input: `100644 blob ${blob}\t${names.composed}\n100644 blob ${blob}\t${names.apart}\n`
+  }).stdout.trim();
+  const commit = git('commit-tree', tree, '-m', 'names kept composed and apart');
+  git('update-ref', 'refs/heads/names', commit);
   try {
-    for (const name of [composed, composed.normalize('NFD')]) {
-      const gitReadsIt = spawnSync('git', ['cat-file', '-e', `${commit}:./${name}`], { cwd: repo, env: gitEnv }).status === 0;
-      const res = await inRepo.batch([box(`k${name.length}`, 0, { evidence: at(commit, 'hello.say()', name) })]);
-      assert.equal(res.status, gitReadsIt ? 200 : 400, `${JSON.stringify(name)}: ${JSON.stringify(res.json)}`);
+    for (const kept of Object.values(names)) {
+      for (const written of [kept.normalize('NFC'), kept.normalize('NFD')]) {
+        const reasons = findEvidenceProblems([{ id: 'a', type: 'arrow', evidence: at(commit, 'hello.say()', written) }], repo).map(problem => problem.reason);
+        assert.deepEqual(reasons, [], JSON.stringify([kept, written]));
+      }
     }
   } finally {
-    git('reset', '--quiet', '--hard', after);
+    git('update-ref', '-d', 'refs/heads/names');
   }
 }
 
@@ -991,7 +998,7 @@ const cases = [
   ['a branch, a tag, HEAD or an option is not a commit; only code evidence takes one', onlyAHashNamesACommit],
   ['a branch or a tag named like the hash, a tag object and a replaced object do not stand in for the commit', onlyTheCommitObjectItselfIsRead],
   ['describe shows imported evidence of an odd shape as stored and quotes an odd path', describeShowsOddEvidenceAsStored],
-  ['a Korean file name is matched the way git matches it, composed or not', aNameIsMatchedAsGitMatchesIt],
+  ['a file name is found with its letters composed or apart, whichever way the commit keeps it', aNameIsFoundComposedOrApart],
   ['a file deleted since is read from the commit that had it', aFileDeletedSinceIsReadFromItsCommit],
   ['absolute, .., .git, folders and links are refused with a commit too', pathLimitsHoldWithACommit],
   ['uncommitted edits count without a commit and never with one', uncommittedEditsAreReadOnlyWithoutACommit],

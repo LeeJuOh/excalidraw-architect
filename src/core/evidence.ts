@@ -211,20 +211,24 @@ class CommitFiles {
     const segments = file.split('/');
     if (['', '.'].includes(segments.at(-1)!)) return { problem: 'path is not a file in that commit' };
     const name = segments.filter(segment => segment !== '' && segment !== '.').join('/');
+    // A commit keeps a name with its letters composed or apart, and a disk on
+    // macOS answers to both. So the name is asked for as given and in both
+    // forms, and git is kept from composing what it is given: composed, it
+    // would never find a name the commit keeps apart.
+    const spellings = [...new Set([name, name.normalize('NFC'), name.normalize('NFD')])];
     // `./` reads the path under the project root also when the root is a folder
     // inside the repository, and keeps a leading `:` from meaning the repository's top.
-    const listed = this.git(['ls-tree', '-z', hash, '--', `./${name}`]);
+    const listed = this.git([
+      '-c', 'core.precomposeunicode=false', 'ls-tree', '-z', hash, '--', ...spellings.map(spelling => `./${spelling}`)
+    ]);
     if (!('ok' in listed)) return { problem: `${CANNOT_CHECK}: ${listed.problem}` };
-    // "<mode> <type> <object>\t<name>\0", one entry for a path that names a file.
+    // "<mode> <type> <object>\t<name>\0", one entry for each spelling the commit has.
     const entries = listed.ok.split('\0').filter(Boolean)
-      .map(line => /^(?<mode>\d+) (?<type>\w+) (?<object>[0-9a-f]+)\t(?<name>[^]*)$/.exec(line)?.groups);
-    if (entries.length === 0) return { problem: 'the file is not in that commit' };
-    const entry = entries[0];
-    // Git on macOS matches a name whichever way its letters are composed.
-    const sameName = entry?.name?.normalize('NFC') === name.normalize('NFC');
-    if (entries.length > 1 || !entry || !sameName || entry.type !== 'blob') {
-      return { problem: 'path is not a file in that commit' };
-    }
+      .map(line => /^(?<mode>\d+) (?<type>\w+) (?<object>[0-9a-f]+)\t(?<name>[^]*)$/.exec(line)?.groups)
+      .filter(found => found !== undefined && spellings.includes(found.name!));
+    const entry = entries.find(found => found!.name === name) ?? (entries.length === 1 ? entries[0] : undefined);
+    if (!entry) return { problem: 'the file is not in that commit' };
+    if (entry.type !== 'blob') return { problem: 'path is not a file in that commit' };
     if (entry.mode === '120000') return { problem: 'path is a link in that commit; give the path of the file it points to' };
     const blob = this.git(['cat-file', 'blob', entry.object!]);
     if (!('ok' in blob)) return { problem: `${CANNOT_CHECK}: ${blob.problem}` };
