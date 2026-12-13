@@ -180,6 +180,21 @@ and `describe` read them; the user sees only the lines and labels.
   as not confirmed, the way `guide://canvas` says. The server checks only that
   the text is there, never whether it proves the relationship; that judgement
   is yours.
+
+  Without `commit` the server reads the file as it is now, uncommitted edits
+  included; use that for every drawing of the code as it stands. In a drawing
+  of what a change did, add `commit`, a commit hash: the base of the range for
+  code the change removed, the head for code it added or changed. The server
+  then reads only the file as that commit has it, at the path it had there,
+  and stores the full hash. It never falls back to the file as it is now. A
+  quote that is not in the named commit, or is there more than once, is
+  refused like any other. A commit that is not in the clone is refused as one
+  that cannot be checked: fetch it, or drop the `code` evidence, mark the line
+  as not confirmed and say in chat what you could not check. A branch, a tag
+  or `HEAD` is not accepted, because it moves. For a removed call, quote the
+  call itself, not a comment about it, with enough of the lines around it to
+  be that call alone; the same call may live on elsewhere in the file for
+  another purpose.
 - **`design`** — agreed or under discussion, not in the code yet: a migration
   plan, a contract being negotiated, a change proposal. Not checked. Tagged
   `code`, such a line is refused, because the code is not there yet. A
@@ -195,11 +210,14 @@ handling line of code. A dependency inferred from imports alone is not
 confirmed.
 
 **After a restore, import or duplicate.** The result opens with the elements
-whose evidence no longer checks out. For each, search the project for the
-same code. Found — elsewhere, or now in more than one place — correct `path`
-and `quote` so they point at one place, and tell the user what changed. Not
-found — ask the user whether that relationship is gone from the code before
-you change the line.
+whose evidence no longer checks out. For each one without a `commit`, search
+the project for the same code. Found — elsewhere, or now in more than one
+place — correct `path` and `quote` so they point at one place, and tell the
+user what changed. Not found — ask the user whether that relationship is gone
+from the code before you change the line. Evidence with a `commit` says what
+that version had, so do not point it at the code as it is now: when its
+commit cannot be checked, tell the user which lines that leaves unchecked and
+leave them as saved.
 
 ## CLI fallback
 

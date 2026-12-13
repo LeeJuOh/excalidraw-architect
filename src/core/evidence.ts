@@ -1,3 +1,4 @@
+import { execFileSync } from 'child_process';
 import fs from 'fs';
 import path from 'path';
 
@@ -8,12 +9,16 @@ export interface Evidence {
   tag: EvidenceTag;
   path?: string;
   quote?: string;
+  // Code evidence only. Set: the quote is read from the file as that commit
+  // has it. Unset: from the file as it is now, uncommitted edits included.
+  commit?: string;
 }
 
 export interface EvidenceProblem {
   id: string;
   type: string;
   path?: unknown;
+  commit?: unknown;
   quote?: unknown;
   reason: string;
 }
@@ -46,16 +51,27 @@ function hasGitSegment(relative: string): boolean {
   return relative.split(/[\\/]+/).some(segment => segment.toLowerCase() === '.git');
 }
 
+// A hash only. A branch, a tag or HEAD moves, so it would not say which
+// version was read. It is also the only text that reaches a git argument.
+const COMMIT_HASH = /^[0-9a-f]{7,64}$/i;
+
 function shapeProblem(evidence: unknown): string | null {
   if (typeof evidence !== 'object' || evidence === null || Array.isArray(evidence)) {
     return 'evidence must be an object {tag, path, quote}';
   }
-  const { tag, path: file, quote } = evidence as Record<string, unknown>;
+  const { tag, path: file, quote, commit } = evidence as Record<string, unknown>;
   if (!EVIDENCE_TAGS.includes(tag as EvidenceTag)) {
     return `tag must be one of ${EVIDENCE_TAGS.join(', ')}`;
   }
   if (file !== undefined && typeof file !== 'string') return 'path must be a string';
   if (quote !== undefined && typeof quote !== 'string') return 'quote must be a string';
+  if (commit !== undefined) {
+    if (typeof commit !== 'string') return 'commit must be a string';
+    if (tag !== 'code') return 'only code evidence takes a commit';
+    if (!COMMIT_HASH.test(commit)) {
+      return 'commit must be a commit hash of 7 or more hex digits, not a branch, a tag or HEAD';
+    }
+  }
   if (tag === 'code') {
     if (typeof file !== 'string' || file.trim() === '') return 'code evidence needs a path';
     if (typeof quote !== 'string' || stripWhitespace(quote) === '') return 'code evidence needs a quote';
@@ -63,13 +79,25 @@ function shapeProblem(evidence: unknown): string | null {
   return null;
 }
 
-function codeProblem(projectRoot: string, file: string, quote: string): string | null {
+function pathProblem(file: string): string | null {
   if (path.isAbsolute(file) || /^[a-zA-Z]:/.test(file)) {
     return 'path must be relative to the project root';
   }
   if (file.split(/[\\/]+/).includes('..')) return 'path must stay inside the project root';
   if (hasGitSegment(file)) return 'path must not point into .git';
+  return null;
+}
 
+function quoteProblem(text: string, quote: string, where: string): string | null {
+  const count = countOccurrences(stripWhitespace(text), stripWhitespace(quote));
+  if (count === 0) return `the quote is not in the file${where}`;
+  if (count > 1) {
+    return `the quote is in the file ${count} times${where}; narrow it to one place by adding the text right next to it`;
+  }
+  return null;
+}
+
+function currentFileProblem(projectRoot: string, file: string, quote: string): string | null {
   const root = fs.realpathSync(projectRoot);
   let target: string;
   try {
@@ -87,31 +115,185 @@ function codeProblem(projectRoot: string, file: string, quote: string): string |
   } catch {
     return 'the file cannot be read';
   }
-  const count = countOccurrences(stripWhitespace(text), stripWhitespace(quote));
-  if (count === 0) return 'the quote is not in the file';
-  if (count > 1) {
-    return `the quote is in the file ${count} times; narrow it to one place by adding the text right next to it`;
-  }
-  return null;
+  return quoteProblem(text, quote, '');
 }
 
-export function findEvidenceProblems(elements: EvidenceCarrier[], projectRoot: string): EvidenceProblem[] {
+type Read<T> = { ok: T } | { problem: string };
+
+// "cannot be checked" opens every reason where the named version could not be
+// read at all. The file as it is now never stands in for it: the same words
+// in another version would pass for code that the named commit does not have.
+const CANNOT_CHECK = 'cannot be checked';
+
+// Reads files as a commit has them. One per check, so twenty arrows that cite
+// one file at one commit start git four times, not eighty.
+class CommitFiles {
+  private readonly commits = new Map<string, Read<string>>();
+  private readonly files = new Map<string, Read<string>>();
+  private readonly env: NodeJS.ProcessEnv;
+
+  constructor(private readonly root: string) {
+    // The caller's GIT_DIR or GIT_WORK_TREE would point git at another
+    // repository than the project's.
+    const env = Object.fromEntries(Object.entries(process.env).filter(([name]) => !name.startsWith('GIT_')));
+    this.env = {
+      ...env,
+      // No pathspec magic in a path.
+      GIT_LITERAL_PATHSPECS: '1',
+      // No download of an object a partial clone left out.
+      GIT_NO_LAZY_FETCH: '1',
+      // The objects the hash names, not ones `git replace` put in their place.
+      GIT_NO_REPLACE_OBJECTS: '1',
+      GIT_OPTIONAL_LOCKS: '0'
+    };
+  }
+
+  // The problem is the first line git wrote.
+  private git(args: string[], input?: string): Read<string> {
+    try {
+      const ok = execFileSync('git', args, {
+        cwd: this.root, env: this.env, encoding: 'utf-8', maxBuffer: 256 * 1024 * 1024,
+        timeout: 10_000, input, stdio: [input === undefined ? 'ignore' : 'pipe', 'pipe', 'pipe'], windowsHide: true
+      });
+      return { ok };
+    } catch (error) {
+      const { code, status, stderr } = error as { code?: string; status?: number | null; stderr?: string };
+      if (typeof status !== 'number') return { problem: `git could not be run (${code ?? 'no exit status'})` };
+      const said = (stderr ?? '').trim().split('\n')[0] || `git ${args[0]} failed`;
+      return { problem: /not a git repository/.test(said) ? 'the project is not a git repository' : said };
+    }
+  }
+
+  // The full hash of the one commit whose hash starts with these digits. Git's
+  // own name lookup is not used: it would take a branch or a tag whose name is
+  // these digits, and would follow a tag object to its commit.
+  resolve(commit: string): Read<string> {
+    let resolved = this.commits.get(commit);
+    if (!resolved) {
+      resolved = this.resolveUncached(commit.toLowerCase());
+      this.commits.set(commit, resolved);
+    }
+    return resolved;
+  }
+
+  private resolveUncached(digits: string): Read<string> {
+    const objects = this.git(['rev-parse', `--disambiguate=${digits}`]);
+    if (!('ok' in objects)) return { problem: `${CANNOT_CHECK}: ${objects.problem}` };
+    const hashes = objects.ok.split('\n').filter(Boolean);
+    // "<hash> <type> <size>" for each.
+    const types = hashes.length === 0 ? { ok: '' } : this.git(['cat-file', '--batch-check'], hashes.join('\n') + '\n');
+    if (!('ok' in types)) return { problem: `${CANNOT_CHECK}: ${types.problem}` };
+    // Git cuts digits beyond the length of its hashes, so a hash with more
+    // digits than it has would find the commit; the hash must start with all of them.
+    const commits = types.ok.split('\n').map(line => line.split(' '))
+      .filter(([hash, type]) => type === 'commit' && hash!.startsWith(digits)).map(([hash]) => hash!);
+    if (commits.length === 1) return { ok: commits[0]! };
+    return {
+      problem: commits.length === 0
+        ? `${CANNOT_CHECK}: commit ${digits} is not in this clone`
+        : `${CANNOT_CHECK}: ${commits.length} commits start with ${digits}; give the full hash`
+    };
+  }
+
+  read(hash: string, file: string): Read<string> {
+    const key = `${hash}\0${file}`;
+    let text = this.files.get(key);
+    if (!text) {
+      text = this.readUncached(hash, file);
+      this.files.set(key, text);
+    }
+    return text;
+  }
+
+  private readUncached(hash: string, file: string): Read<string> {
+    // A path that ends in `/` or `/.` names a folder, where git would list
+    // what is in it, or nothing at all when it follows a file name.
+    const segments = file.split('/');
+    if (['', '.'].includes(segments.at(-1)!)) return { problem: 'path is not a file in that commit' };
+    const name = segments.filter(segment => segment !== '' && segment !== '.').join('/');
+    // Half of a surrogate pair cannot be handed to git: it would arrive as
+    // U+FFFD and name another file than the path that gets stored.
+    if (Buffer.from(name, 'utf-8').toString('utf-8') !== name) return { problem: 'the file is not in that commit' };
+    // Git finds the name, and no looser rule is added: one that also took a
+    // name spelled another way could read a file that git would not. `./`
+    // reads the path under the project root also when the root is a folder
+    // inside the repository, and keeps a leading `:` from meaning the
+    // repository's top.
+    const listed = this.git(['ls-tree', '-z', hash, '--', `./${name}`]);
+    if (!('ok' in listed)) return { problem: `${CANNOT_CHECK}: ${listed.problem}` };
+    // "<mode> <type> <object>\t<name>\0", one entry for a path that does not end in `/`.
+    const entries = listed.ok.split('\0').filter(Boolean)
+      .map(line => /^(?<mode>\d+) (?<type>\w+) (?<object>[0-9a-f]+)\t(?<name>[^]*)$/.exec(line)?.groups);
+    const entry = entries[0];
+    if (!entry) return { problem: 'the file is not in that commit' };
+    // Git on macOS composes the letters of a name before it looks (한 from ㅎㅏㄴ),
+    // so it can answer with a name spelled another way than the one asked
+    // for, which may even be a second file. Only the spelling the commit
+    // keeps is taken, and that is the path that gets stored.
+    if (entries.length === 1 && entry.name !== name) {
+      return { problem: `the commit spells this path ${JSON.stringify(entry.name)} with other code points; write the path that way` };
+    }
+    if (entries.length > 1 || entry.type !== 'blob') return { problem: 'path is not a file in that commit' };
+    if (entry.mode === '120000') return { problem: 'path is a link in that commit; give the path of the file it points to' };
+    const blob = this.git(['cat-file', 'blob', entry.object!]);
+    if (!('ok' in blob)) return { problem: `${CANNOT_CHECK}: ${blob.problem}` };
+    return blob;
+  }
+}
+
+interface Checked {
+  problem: string | null;
+  // The full hash of the commit the evidence names, however many digits it gave.
+  fullCommit?: string;
+}
+
+function commitFileProblem(files: CommitFiles, file: string, quote: string, commit: string): Checked {
+  const hash = files.resolve(commit);
+  if (!('ok' in hash)) return { problem: hash.problem };
+  const text = files.read(hash.ok, file);
+  if (!('ok' in text)) return { problem: text.problem };
+  return { problem: quoteProblem(text.ok, quote, ' at that commit'), fullCommit: hash.ok };
+}
+
+function check(evidence: Record<string, unknown>, projectRoot: string, files: CommitFiles): Checked {
+  const shape = shapeProblem(evidence);
+  if (shape) return { problem: shape };
+  if (evidence.tag !== 'code') return { problem: null };
+  const { path: file, quote, commit } = evidence as { path: string; quote: string; commit?: string };
+  const outside = pathProblem(file);
+  if (outside) return { problem: outside };
+  if (commit === undefined) return { problem: currentFileProblem(projectRoot, file, quote) };
+  return commitFileProblem(files, file, quote, commit);
+}
+
+function inspect(elements: EvidenceCarrier[], projectRoot: string): { problems: EvidenceProblem[]; fullCommits: Map<EvidenceCarrier, string> } {
   const problems: EvidenceProblem[] = [];
+  const fullCommits = new Map<EvidenceCarrier, string>();
+  const files = new CommitFiles(projectRoot);
   for (const element of elements) {
     if (element.evidence === undefined || element.evidence === null) continue;
     const evidence = element.evidence as Record<string, unknown>;
-    const reason = shapeProblem(evidence) ??
-      (evidence.tag === 'code' ? codeProblem(projectRoot, evidence.path as string, evidence.quote as string) : null);
-    if (reason) {
-      problems.push({ id: element.id, type: element.type, path: evidence.path, quote: evidence.quote, reason });
+    const { problem, fullCommit } = check(evidence, projectRoot, files);
+    if (problem) {
+      problems.push({
+        id: element.id, type: element.type, path: evidence.path, commit: evidence.commit, quote: evidence.quote,
+        reason: problem
+      });
+    } else if (fullCommit !== undefined) {
+      fullCommits.set(element, fullCommit);
     }
   }
-  return problems;
+  return { problems, fullCommits };
+}
+
+export function findEvidenceProblems(elements: EvidenceCarrier[], projectRoot: string): EvidenceProblem[] {
+  return inspect(elements, projectRoot).problems;
 }
 
 function describeProblem(problem: EvidenceProblem): string {
   const parts = [`${problem.type} ${problem.id}`];
   if (problem.path !== undefined) parts.push(`path ${JSON.stringify(problem.path)}`);
+  if (problem.commit !== undefined) parts.push(`commit ${JSON.stringify(problem.commit)}`);
   if (problem.quote !== undefined) parts.push(`quote ${JSON.stringify(problem.quote)}`);
   return `- ${parts.join(', ')}: ${problem.reason}`;
 }
@@ -124,14 +306,27 @@ export function describeStaleEvidence(problems: EvidenceProblem[]): string {
   ].join('\n') + '\n\n';
 }
 
+// Refuses the write when any evidence is wrong. Evidence that passes with an
+// abbreviated commit gets the full hash, which stays one commit as the
+// repository grows.
 export function assertEvidence(elements: EvidenceCarrier[], projectRoot: string): void {
-  const problems = findEvidenceProblems(elements, projectRoot);
-  if (problems.length === 0) return;
+  const { problems, fullCommits } = inspect(elements, projectRoot);
+  if (problems.length === 0) {
+    for (const [element, commit] of fullCommits) {
+      element.evidence = { ...(element.evidence as Evidence), commit };
+    }
+    return;
+  }
+  const named = problems.some(problem => problem.commit !== undefined);
   throw new Error([
     `Evidence check failed for ${problems.length} element(s); nothing was created or changed.`,
     ...problems.map(describeProblem),
     'Fix each one in one of two ways: correct the quote so it is code text that appears exactly once in that file, ' +
     'or, if you cannot confirm the relationship in code, remove the code evidence, keep the line solid, ' +
-    'and end its label with the line "unknown: <what you could not confirm>".'
+    'and end its label with the line "unknown: <what you could not confirm>".',
+    ...(named ? [
+      'Evidence with a commit is read only from the file as that commit has it, never from the file as it is now. ' +
+      'Code a change removed is in the commit before the change, and code it added or changed is in the commit after it.'
+    ] : [])
   ].join('\n'));
 }
