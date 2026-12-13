@@ -279,7 +279,7 @@ A judgment badge points the reader at something they must judge.
 
   | Arrow | Lowercase letters | Capitals | Korean letters |
   |---|---|---|---|
-  | One cell long, or down a column | 18 | 12 | 9 |
+  | One cell long, or down a column | 15 | 11 | 9 |
   | Two columns apart in one row | 55 | 40 | 30 |
   | A sequence message between neighbouring lifelines | 36 | 28 | 20 |
 
