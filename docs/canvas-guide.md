@@ -343,7 +343,8 @@ and name are free text in 14px Comic Shanns that starts 12 in from the left
 edge and 9 down from the top (`① refunds`), and its kind is free text at the
 same height that starts 72 before the right edge: `API`, `topic`, `table`,
 `config`, or the short word that fits. A name longer than about 25 letters
-gets a card 460 wide. Never shorten a name to fit a card.
+gets a card 460 wide. Never shorten a name to fit a card. The box and its two
+texts share one `groupIds` entry, so a drag moves the card whole.
 
 The cards stand under the diagram in number order, left to right, 20 apart,
 the first at the diagram's left edge. Every card shows, however many there
@@ -355,7 +356,7 @@ card is the band across its top; a short type summary may follow the name.
 Below the band come the sections `REQUEST` and `RESPONSE 200`, one field per
 row, in Comic Shanns. A field row starts with its change sign and takes its
 color. The card keeps its place in the order, and the row after it starts
-under it. Give all of a card's elements one `groupIds` entry.
+under it. All of its elements share the card's `groupIds` entry.
 
 A table or a setting is a table card. A row reads change sign, key chip (`PK`,
 `FK`, `UQ`), name, type; `type?` allows NULL. Fold the unchanged columns into
