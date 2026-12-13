@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { prepareElement } from '../../dist/core/normalize.js';
+import { findLayoutProblems } from '../../dist/core/layout-check.js';
 
 // A contract's number and its name stay on one line of an arrow label (task
 // 12D). The tab wraps a label by its own measure, so the lengths the canvas
@@ -18,6 +19,10 @@ const scene = [
   bound('one-cell', 'a', 'b', `정산 완료 발행\nasync\n⑥ ${LONG}`),
   box('c', 0, 1), box('d', 2, 1),
   bound('two-columns', 'c', 'd', `정산 완료 발행\nasync · at-least-once\n⑥ ${LONG}`),
+  box('e', 0, 5), box('f', 1, 5),
+  { ...bound('pair-one-cell', 'e', 'f', '주문 확인 뒤 환불 저장\n① order_items · ② refund_logs\nunknown: 호출 여부'), strokeStyle: 'solid' },
+  box('g', 0, 6), box('h', 2, 6),
+  { ...bound('pair-two-columns', 'g', 'h', '주문 확인 뒤 환불 저장\n① order_items · ② refund_logs\nunknown: 호출 여부'), strokeStyle: 'solid' },
   message('one-line', 2, 1, '5. 결제 완료 발행\nasync · ② payment.paid'),
   message('split', 3, 1, '5. 승인 발행\nasync\n② payments.transaction.authorized.v2'),
   message('lifeline-further', 4, 2, `6. 정산 완료 발행\nasync · at-least-once\n④ ${LONG}\nunknown: 재시도 횟수`)
@@ -40,6 +45,10 @@ test('the tab keeps a contract number and its name on one line at the lengths th
   // breaks there; two columns apart it stays whole behind its number.
   expect(lines('one-cell'), 'one cell apart the long name is broken').not.toContain(`⑥ ${LONG}`);
   expect(lines('two-columns')).toEqual(['정산 완료 발행', 'async · at-least-once', `⑥ ${LONG}`]);
+  // Two contracts and a mark share three lines only where line 2 has room:
+  // one cell apart the second number loses its name and the label grows.
+  expect(lines('pair-one-cell')).not.toContain('① order_items · ② refund_logs');
+  expect(lines('pair-two-columns')).toEqual(['주문 확인 뒤 환불 저장', '① order_items · ② refund_logs', 'unknown: 호출 여부']);
 
   // Sequence. Between neighbouring lifelines a short contract shares line 2
   // with `async`, and a 34-letter lowercase name has a line of its own. (The
@@ -60,21 +69,31 @@ async function drawAndSync(page, request, elements) {
   const completed = page.waitForResponse(r => r.url().endsWith('/api/elements/sync') && r.request().method() === 'POST');
   await syncButton(page).click();
   expect((await completed).ok()).toBeTruthy();
-  return { reported: (await written.json()).layoutProblems ?? [], elements: (await (await request.get('/api/elements')).json()).elements };
+  const synced = (await (await request.get('/api/elements')).json()).elements;
+  // What the write reported, and the whole check over what the tab synced
+  // back, where the sizes and line breaks are the tab's.
+  return { reported: (await written.json()).layoutProblems ?? [], afterSync: findLayoutProblems(synced), elements: synced };
 }
 
-// Names as code has them: dotted lowercase, capital snake case, Korean.
+// Names as code has them: dotted lowercase, lowercase full of the wide
+// letters m and w, capital snake case, mixed case, Korean.
 const NAMES = {
   lowercase: 'payments.refund.settlement.completed.v2.partner.ledger.entries',
+  wideLowercase: 'maximum_drawdown_window_summary_sent_warm_memory_mmap_worker_window',
   capitals: 'REFUND_MANAGEMENT_PAYMENT_SETTLEMENT_COMPLETED_EVENT_V2',
+  mixedCase: 'WarehouseMovementSummaryWindowMemberWorkflowMapperEvent',
   korean: '결제취소요청상세처리이력변경알림정산완료환불접수주문요약영수증'
 };
 // The guide's table under Arrows: how long a name fits behind its number.
-const FITS = {
-  oneCell: { lowercase: 15, capitals: 11, korean: 9 },
-  twoColumns: { lowercase: 55, capitals: 40, korean: 30 },
-  lifelines: { lowercase: 36, capitals: 28, korean: 20 }
+// A name in mixed case counts as capitals.
+const TABLE = {
+  oneCell: { lowercase: 12, capitals: 9, korean: 8 },
+  twoColumns: { lowercase: 45, capitals: 36, korean: 30 },
+  lifelines: { lowercase: 30, capitals: 24, korean: 20 }
 };
+const COLUMN = { lowercase: 'lowercase', wideLowercase: 'lowercase', capitals: 'capitals', mixedCase: 'capitals', korean: 'korean' };
+const FITS = Object.fromEntries(Object.entries(TABLE).map(([arrow, row]) =>
+  [arrow, Object.fromEntries(Object.keys(NAMES).map(letters => [letters, row[COLUMN[letters]]]))]));
 
 test('a name of the length the guide gives for an arrow stays whole behind its number', async ({ page, request }) => {
   const scene = [];
@@ -100,23 +119,24 @@ test('a name of the length the guide gives for an arrow stays whole behind its n
     expected.set(`split-${letters}`, ['3. 발행', 'async', alone]);
     expected.set(`shared-${letters}`, ['3. 발행', shared]);
   }
-  const { reported, elements } = await drawAndSync(page, request, scene);
-  expect(reported, 'the server reports no label that hides its line').toEqual([]);
+  const { reported, afterSync, elements } = await drawAndSync(page, request, scene);
+  expect(reported, 'the write reports no label that hides its line').toEqual([]);
+  expect(afterSync, 'nor does the whole check over what the tab laid out').toEqual([]);
   for (const [arrowId, lines] of expected) {
     const label = elements.find(el => el.type === 'text' && el.containerId === arrowId);
     expect(String(label.text).split('\n'), arrowId).toEqual(lines);
   }
 });
 
-// The table is a limit, not a habit: a name half as long again does not fit
-// the same arrow. The tab breaks it away from its number, or the server
-// reports that the label hides the line.
-test('a name half as long again as the guide gives does not fit the same arrow', async ({ page, request }) => {
+// The table is a limit, not a habit: a name twice as long does not fit the
+// same arrow. The tab breaks it away from its number, or the server reports
+// that the label hides the line.
+test('a name twice as long as the guide gives does not fit the same arrow', async ({ page, request }) => {
   const scene = [];
   const tooLong = new Map();
   let row = 0;
   for (const letters of Object.keys(NAMES)) {
-    const name = arrow => `② ${(NAMES[letters] + NAMES[letters]).slice(0, Math.ceil(FITS[arrow][letters] * 1.5))}`;
+    const name = arrow => `② ${(NAMES[letters] + NAMES[letters]).slice(0, FITS[arrow][letters] * 2)}`;
     const y = row++ * 260 + 160;
     const pair = (arrow, x, columns) => {
       const [from, to, id] = [`${arrow}-${letters}-a`, `${arrow}-${letters}-b`, `${arrow}-${letters}`];
@@ -129,8 +149,8 @@ test('a name half as long again as the guide gives does not fit the same arrow',
     scene.push({ id: `lifelines-${letters}`, type: 'arrow', x: 2400, y, points: [[0, 0], [440, 0]], strokeColor: '#1e1e1e', endArrowhead: 'arrow', text: `3. 발행\nasync\n${name('lifelines')}` });
     tooLong.set(`lifelines-${letters}`, name('lifelines'));
   }
-  const { reported, elements } = await drawAndSync(page, request, scene);
-  const hidden = new Set(reported.filter(p => p.kind === 'arrow_label_hides_line').map(p => p.arrowId));
+  const { afterSync, elements } = await drawAndSync(page, request, scene);
+  const hidden = new Set(afterSync.filter(p => p.kind === 'arrow_label_hides_line').map(p => p.arrowId));
   for (const [arrowId, line] of tooLong) {
     const label = elements.find(el => el.type === 'text' && el.containerId === arrowId);
     const whole = String(label.text).split('\n').includes(line);

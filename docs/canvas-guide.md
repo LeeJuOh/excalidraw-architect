@@ -115,7 +115,7 @@ card — and for the badge reasons.
   label has at most three lines, so on an arrow the mark takes the place of
   the explanation line. An asynchronous arrow is the one exception: its three
   lines are taken, so what you could not confirm about it is a fourth line
-  (`unknown: 재시도 횟수`), and the arrow stays dashed.
+  (`unknown: 재시도 횟수`), and the arrow keeps its line.
 - Only when the work spans repositories does a box get a third line,
   `repo · <name>`. Then every box in that diagram is 200x80.
 
@@ -279,12 +279,15 @@ A judgment badge points the reader at something they must judge.
 
   | Arrow | Lowercase letters | Capitals | Korean letters |
   |---|---|---|---|
-  | One cell long, or down a column | 15 | 11 | 9 |
-  | Two columns apart in one row | 55 | 40 | 30 |
-  | A sequence message between neighbouring lifelines | 36 | 28 | 20 |
+  | One cell long, or down a column | 12 | 9 | 8 |
+  | Two columns apart in one row | 45 | 36 | 30 |
+  | A sequence message between neighbouring lifelines | 30 | 24 | 20 |
 
-  A name longer than the second row takes one more column. When the picture
-  still shows a number alone at the end of a line, move the far box one
+  Count a name in mixed case as capitals. A name longer than the second row
+  takes one more column. The lengths are for ordinary names, and wide
+  letters such as `m` and `w` take more room, so the write's report and the
+  picture decide: when the report says a label hides its line, or the
+  picture shows a number alone at the end of a line, move the far box one
   column further.
 
 ### Line notation
@@ -314,7 +317,7 @@ something; what you ran or read in the code carries no mark.
 | Mark | When | Where |
 |---|---|---|
 | `unknown: <what>` | A relationship you could not confirm in code | last line of that arrow's label; the line stays solid |
-| `unknown: <what>` | A fact about a confirmed relationship that you could not confirm, such as how often a publish is retried | last line of that arrow's label; the line stays as it is, dashed when the arrow is asynchronous |
+| `unknown: <what>` | A fact about a confirmed relationship that you could not confirm, such as how often a publish is retried | last line of that arrow's label; the arrow keeps the line it has: dashed for an asynchronous arrow, the message's own line in a sequence |
 | `example: <situation>` | A diagram with made-up values | the info line. A structure diagram never holds made-up values: draw the example as its own diagram |
 | `no test: <what>` | The user asked whether tests cover it, and the diagram shows implemented behavior | last line of the label of the transition or branch with no test |
 | `proposed` | A design not in the code yet | the info line |
@@ -336,17 +339,18 @@ topic, a table, a setting.
   response fields. An HTTP API gets its number and its card then. Every other
   card stays one line.
 - A contract has one number in a drawing: every arrow that uses it says the
-  same number. Number the contracts from `①` in the order the arrows are
-  read. A card stands only for a number on this drawing's arrows. Drawings
-  that go together (a zoom-in, the next phase of a sequence, a structure and
-  its sequence) keep one number for one contract: the later drawing takes
-  the numbers the earlier one gave and counts on from its highest.
+  same number and the same name as its card, letter for letter. Number the
+  contracts from `①` in the order the arrows are read. A card stands only
+  for a number on this drawing's arrows. Drawings that go together (a
+  zoom-in, the next phase of a sequence, a structure and its sequence) keep
+  one number for one contract: the later drawing takes the numbers the
+  earlier one gave and counts on from its highest.
 - An arrow that uses two contracts gives each a line of its own, the second
   in place of the explanation line:
   `"주문 확인 뒤 환불 저장\n① orders\n② refunds"`. When that arrow needs
-  `unknown:` or `no test:` as well, the two contracts share line 2
-  (`① orders · ② refunds`) and the mark is line 3. An asynchronous arrow
-  names one contract.
+  `unknown:` or `no test:` as well, put its two boxes two columns apart in
+  one row: there the two contracts share line 2 (`① orders · ② refunds`)
+  and the mark is line 3. An asynchronous arrow names one contract.
 - A field shows its type. Add a value only where the type alone cannot decide
   it — a unit, the allowed values — and only a value found in code, tests or
   logs.
