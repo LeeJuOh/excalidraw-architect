@@ -1,0 +1,108 @@
+{
+  "build": "/private/tmp/claude-501/-Users-leejuo--t3-worktrees-excalidraw-architect-feat-12b-revision-evide-d72e4cd437950a38/5d3e9c2d-3645-484b-85a2-f81efae44fff/scratchpad/base",
+  "projectHead": "06bba7f",
+  "rows": [
+    {
+      "case": "before lines, no commit",
+      "status": 400,
+      "stored": 0,
+      "storedCommits": [],
+      "error": "Evidence check failed for 1 element(s); nothing was created or changed.\n- arrow removed, path \"src/core/mcp-dispatch.ts\", quote \"await clearCanvas();\\n        const restored = await batchCreateElementsOnCanvas(snapshot.elements, { copy: true });\": the quote is not in the file\nFix each one in one of two ways: correct the quote so it is code text that appears exactly once in that file, or, if you cannot confirm the relationship in code, remove the code evidence, keep the line solid, and end its label with the line \"unknown: <what you could not confirm>\"."
+    },
+    {
+      "case": "after line, no commit",
+      "status": 200,
+      "stored": 3,
+      "storedCommits": [
+        "none"
+      ]
+    },
+    {
+      "case": "clearCanvas() alone, no commit",
+      "status": 200,
+      "stored": 3,
+      "storedCommits": [
+        "none"
+      ]
+    },
+    {
+      "case": "before lines at 7ee673f",
+      "status": 400,
+      "stored": 0,
+      "storedCommits": [],
+      "error": "Evidence check failed for 1 element(s); nothing was created or changed.\n- arrow removed, path \"src/core/mcp-dispatch.ts\", quote \"await clearCanvas();\\n        const restored = await batchCreateElementsOnCanvas(snapshot.elements, { copy: true });\": the quote is not in the file\nFix each one in one of two ways: correct the quote so it is code text that appears exactly once in that file, or, if you cannot confirm the relationship in code, remove the code evidence, keep the line solid, and end its label with the line \"unknown: <what you could not confirm>\"."
+    },
+    {
+      "case": "after line at 06bba7f",
+      "status": 200,
+      "stored": 3,
+      "storedCommits": [
+        "06bba7f"
+      ]
+    },
+    {
+      "case": "before lines at 06bba7f (swapped)",
+      "status": 400,
+      "stored": 0,
+      "storedCommits": [],
+      "error": "Evidence check failed for 1 element(s); nothing was created or changed.\n- arrow removed, path \"src/core/mcp-dispatch.ts\", quote \"await clearCanvas();\\n        const restored = await batchCreateElementsOnCanvas(snapshot.elements, { copy: true });\": the quote is not in the file\nFix each one in one of two ways: correct the quote so it is code text that appears exactly once in that file, or, if you cannot confirm the relationship in code, remove the code evidence, keep the line solid, and end its label with the line \"unknown: <what you could not confirm>\"."
+    },
+    {
+      "case": "after line at 7ee673f (swapped)",
+      "status": 200,
+      "stored": 3,
+      "storedCommits": [
+        "7ee673f"
+      ]
+    },
+    {
+      "case": "both swapped, one write",
+      "status": 400,
+      "stored": 0,
+      "storedCommits": [],
+      "error": "Evidence check failed for 1 element(s); nothing was created or changed.\n- arrow removed, path \"src/core/mcp-dispatch.ts\", quote \"await clearCanvas();\\n        const restored = await batchCreateElementsOnCanvas(snapshot.elements, { copy: true });\": the quote is not in the file\nFix each one in one of two ways: correct the quote so it is code text that appears exactly once in that file, or, if you cannot confirm the relationship in code, remove the code evidence, keep the line solid, and end its label with the line \"unknown: <what you could not confirm>\"."
+    },
+    {
+      "case": "clearCanvas() alone at 7ee673f",
+      "status": 200,
+      "stored": 3,
+      "storedCommits": [
+        "7ee673f"
+      ]
+    },
+    {
+      "case": "clearCanvas() alone at 06bba7f",
+      "status": 200,
+      "stored": 3,
+      "storedCommits": [
+        "06bba7f"
+      ]
+    },
+    {
+      "case": "before lines at a commit that is not in the clone",
+      "status": 400,
+      "stored": 0,
+      "storedCommits": [],
+      "error": "Evidence check failed for 1 element(s); nothing was created or changed.\n- arrow removed, path \"src/core/mcp-dispatch.ts\", quote \"await clearCanvas();\\n        const restored = await batchCreateElementsOnCanvas(snapshot.elements, { copy: true });\": the quote is not in the file\nFix each one in one of two ways: correct the quote so it is code text that appears exactly once in that file, or, if you cannot confirm the relationship in code, remove the code evidence, keep the line solid, and end its label with the line \"unknown: <what you could not confirm>\"."
+    },
+    {
+      "case": "before lines at HEAD (a name, not a hash)",
+      "status": 400,
+      "stored": 0,
+      "storedCommits": [],
+      "error": "Evidence check failed for 1 element(s); nothing was created or changed.\n- arrow removed, path \"src/core/mcp-dispatch.ts\", quote \"await clearCanvas();\\n        const restored = await batchCreateElementsOnCanvas(snapshot.elements, { copy: true });\": the quote is not in the file\nFix each one in one of two ways: correct the quote so it is code text that appears exactly once in that file, or, if you cannot confirm the relationship in code, remove the code evidence, keep the line solid, and end its label with the line \"unknown: <what you could not confirm>\"."
+    },
+    {
+      "case": "both, each at its own commit, one write",
+      "status": 400,
+      "stored": 0,
+      "storedCommits": [],
+      "error": "Evidence check failed for 1 element(s); nothing was created or changed.\n- arrow removed, path \"src/core/mcp-dispatch.ts\", quote \"await clearCanvas();\\n        const restored = await batchCreateElementsOnCanvas(snapshot.elements, { copy: true });\": the quote is not in the file\nFix each one in one of two ways: correct the quote so it is code text that appears exactly once in that file, or, if you cannot confirm the relationship in code, remove the code evidence, keep the line solid, and end its label with the line \"unknown: <what you could not confirm>\"."
+    }
+  ],
+  "describeAfterWrite": [],
+  "savedWith": "export",
+  "importStatus": 1,
+  "importStale": "",
+  "describeAfterReopen": []
+}
