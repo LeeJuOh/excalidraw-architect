@@ -31,7 +31,7 @@ function judge(elements) {
   const out = {};
   const frames = elements.filter(el => el.type === 'frame');
   // The tab stores a label as a text bound to its element; the server stores it on the element.
-  const bound = new Map(elements.filter(el => el.type === 'text' && el.containerId).map(el => [el.containerId, el]));
+  const bound = new Map(elements.filter(el => el.type === 'text' && el.containerId && !el.isDeleted).map(el => [el.containerId, el]));
   const labelLines = el => (bound.has(el.id) ? lines(bound.get(el.id)) : lines(el));
   for (const frame of frames) {
     const own = elements.filter(el => el.frameId === frame.id && !isLegend(el) && !el.isDeleted);
@@ -44,6 +44,8 @@ function judge(elements) {
       .map(el => ({ el, text: labelLines(el) }))
       .filter(({ el, text }) => text.length > 0 && !BADGES.has(text[0]) && !(el.backgroundColor === '#f1f3f5' && el.strokeColor === '#ced4da'));
     const arrowEls = own.filter(el => el.type === 'arrow');
+    // Numbers are read from what the agent wrote, so a name the tab broke is still whole here.
+    const writtenLines = el => (bound.get(el.id)?.originalText ? String(bound.get(el.id).originalText).split('\n').map(line => line.trim()).filter(Boolean) : labelLines(el));
     const arrows = arrowEls.map(el => labelLines(el)).filter(text => text.length > 0);
     // What the agent wrote, where the tab kept it: a line it wrote with a
     // number must still be one whole line.
@@ -54,18 +56,23 @@ function judge(elements) {
       return String(tab.originalText).split('\n').map(line => line.trim()).some(line => /[①-⑳]/.test(line) && !shown.includes(line));
     }).map(el => labelLines(el).join(' | '));
     const HTTP = /(GET|POST|PUT|PATCH|DELETE) \//;
-    const PROPERTY = /^async(\s*·\s*(idempotent|at-least-once|exactly-once|ordered|retry))?$/;
-    const unnumbered = arrows.flatMap(text => text.flatMap((line, i) => {
-      // `async · name` on one line, or `async` (with a property word) and the name on the next.
-      const same = line.match(/^async\s*·\s*(.+)$/);
-      if (same && !PROPERTY.test(line)) return /^[①-⑳]/.test(same[1]) || HTTP.test(same[1]) ? [] : [line];
-      if (!PROPERTY.test(line)) return [];
+    const names = line => /^[①-⑳]/.test(line) || HTTP.test(line);
+    const mark = line => /^(unknown|no test):/.test(line);
+    const unnumbered = arrowEls.map(writtenLines).flatMap(text => text.flatMap((line, i) => {
+      const same = line.match(/^async(?:\s*·\s*(.+))?$/);
+      if (!same) return [];
       const next = text[i + 1];
-      return next && !/^[①-⑳]/.test(next) && !HTTP.test(next) && !/^(unknown|no test):/.test(next) ? [`${line} | ${next}`] : [];
+      // `async · ② name` or `async · POST /x`: the contract is on this line.
+      if (same[1] && names(same[1])) return [];
+      // `async` or `async · word` with the contract on the next line: the word is a delivery property.
+      if (next && names(next)) return [];
+      // Otherwise a contract stands here with no number: after `async ·`, or on the next line.
+      if (same[1] && (!next || mark(next))) return [line];
+      return next && !mark(next) ? [`${line} | ${next}`] : [];
     }));
 
     const numbered = new Map();
-    for (const text of arrows) for (const line of text) {
+    for (const text of arrowEls.map(writtenLines)) for (const line of text) {
       // The sequence form puts the number after `async · `, and two contracts can share a line.
       for (const part of line.split(' · ')) {
         const m = part.trim().match(NUMBER);
@@ -96,7 +103,7 @@ function judge(elements) {
       numbered: [...numbered.keys()].sort(),
       cards: cards.map(c => `${c.n} ${c.name} ${c.kind}${c.fields > 0 ? ` (+${c.fields} rows)` : ''}`),
       numberWithoutCard: [...numbered.keys()].filter(key => !cardKeys.has(key)),
-      cardWithoutArrow: cards.filter(c => ![...numbered.keys()].some(key => key.startsWith(c.n))).map(c => `${c.n} ${c.name}`),
+      cardWithoutArrow: cards.filter(c => !numbered.has(`${c.n} ${c.name}`)).map(c => `${c.n} ${c.name}`),
       cardRows: new Set(cards.map(c => Math.round(c.y))).size,
       cardsNotGrouped: cards.filter(c => !c.grouped).map(c => c.n),
       sameNameKinds: Object.fromEntries([...byName].filter(([, list]) => list.length > 1)),

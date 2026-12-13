@@ -223,11 +223,32 @@ try {
       .filter(l => (written.get(l.arrow) ?? []).some(line => /[①-⑳]/.test(line) && !l.lines.includes(line)))
       .map(l => l.arrow);
     const cards = all.filter(el => el.frameId === name && /-card-[①-⑳]$/.test(el.id));
+    // The line an arrow shows beside its label, from the tab's own label
+    // size: the server's check lays the label out again from its estimate.
+    // The arrows here are straight and level or upright. 35.24 is the
+    // server's threshold and 5 the padding the label masks.
+    const lineShown = all
+      .filter(el => el.type === 'text' && el.containerId && byId.get(el.containerId)?.type === 'arrow' && byId.get(el.containerId)?.frameId === name)
+      .map(label => {
+        const arrow = byId.get(label.containerId);
+        const [dx, dy] = arrow.points.at(-1);
+        const level = Math.abs(dx) >= Math.abs(dy);
+        return { arrow: arrow.id, px: Math.round(((level ? Math.abs(dx) - label.width : Math.abs(dy) - label.height) / 2 - 5) * 10) / 10 };
+      });
+    // A card's kind stands clear of its name and inside the band, by the tab's text widths.
+    const cardText = cards.map(band => {
+      const cardName = byId.get(`${band.id}-name`);
+      const kind = byId.get(`${band.id}-kind`);
+      return { card: band.id, gap: Math.round(kind.x - (cardName.x + cardName.width)), kindInside: Math.round(band.x + band.width - (kind.x + kind.width)) };
+    });
     const legend = all.filter(el => el.frameId === name && el.id.includes('~legend'));
     const below = Math.max(...all.filter(el => el.frameId === name && /-card-/.test(el.id)).map(el => el.y + (el.height ?? 0)));
     Object.assign(summary[name], {
       arrowLabels: labels,
       numberPartedFromName: parted,
+      leastLineShown: Math.min(...lineShown.map(l => l.px)),
+      lineShownTooShort: lineShown.filter(l => l.px < 35.24),
+      cardNameCoversKind: cardText.filter(c => c.gap < 8 || c.kindInside < 8).map(c => c.card),
       cards: cards.length,
       cardRows: [...new Set(cards.map(el => el.y))].length,
       legend: legend.filter(el => el.type === 'text').map(el => el.text),
@@ -248,7 +269,7 @@ try {
   summary.afterSync = { layoutProblems: findLayoutProblems(all.filter(el => !el.isDeleted)) };
   fs.writeFileSync(path.join(out, 'pictures.json'), JSON.stringify(summary, null, 2) + '\n');
   for (const [name, s] of Object.entries(summary)) {
-    console.log(name, JSON.stringify({ layoutProblems: s.layoutProblems, numberPartedFromName: s.numberPartedFromName, cards: s.cards, cardRows: s.cardRows, legend: s.legend, legendBelowCards: s.legendBelowCards }));
+    console.log(name, JSON.stringify({ layoutProblems: s.layoutProblems, numberPartedFromName: s.numberPartedFromName, leastLineShown: s.leastLineShown, lineShownTooShort: s.lineShownTooShort, cardNameCoversKind: s.cardNameCoversKind, cards: s.cards, cardRows: s.cardRows, legend: s.legend, legendBelowCards: s.legendBelowCards }));
   }
 } finally {
   await browser?.close();

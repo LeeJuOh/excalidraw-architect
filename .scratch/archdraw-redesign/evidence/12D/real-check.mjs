@@ -110,26 +110,33 @@ const code = await exit;
 fs.writeFileSync(path.join(work, 'stderr.txt'), stderr);
 
 // Every guidance document the agent opened, by its path under the skill
-// folder (or `canvas-guide.md`), whichever tool opened it: the Skill tool
-// loads SKILL.md, an MCP resource read names guide://…, and a Read, a `cat`
-// or a search names the file's path.
+// folder (or `canvas-guide.md`). Only a call that reads counts: the Skill
+// tool loads SKILL.md, an MCP resource read names guide://…, a Read names the
+// file, and a shell command that prints a file (`cat`, `head`, `sed`, `rg`,
+// …) names its path. A drawing whose label mentions a path, or an `ls`, read
+// nothing.
 function guidanceRead(calls) {
+  const PRINTS = /(^|[\s;&|(])(cat|head|tail|sed|awk|rg|grep|less|more|nl|bat)\s/;
   const skillDir = path.join(pluginDir, 'skills', 'archdraw');
   const guide = path.join(buildDir, 'docs', 'canvas-guide.md');
   const seen = new Set();
   for (const c of calls) {
     const input = JSON.stringify(c.input ?? {});
     if (c.name === 'Skill' && /archdraw/.test(input)) seen.add('SKILL.md');
-    for (const m of input.matchAll(/guide:\/\/([\w./-]+)/g)) seen.add(m[1] === 'canvas' ? 'canvas-guide.md' : m[1]);
-    for (const m of input.matchAll(/\/skills\/archdraw\/([\w./-]+\.md)/g)) seen.add(m[1]);
+    const resource = /get_resource|ReadMcpResource/.test(c.name);
+    const shell = c.name === 'Bash' ? String(c.input?.command ?? '') : '';
+    if (resource) for (const m of input.matchAll(/guide:\/\/([\w./-]+)/g)) seen.add(m[1] === 'canvas' ? 'canvas-guide.md' : m[1]);
+    if (shell && /scripts\/archdraw guide\b/.test(shell)) seen.add('canvas-guide.md');
+    const text = c.name === 'Read' ? String(c.input?.file_path ?? '') : (PRINTS.test(shell) ? shell : '');
+    if (!text) continue;
+    for (const m of text.matchAll(/\/skills\/archdraw\/([\w./-]+\.md)/g)) seen.add(m[1]);
     // A path given from inside the skill folder or through a variable, as
     // `cat ./references/templates/sequence.md` or `"${CLAUDE_SKILL_DIR}/references/…"`.
-    // Only a file the skill really has counts, so another folder's
-    // `references/` is left out.
-    for (const m of input.matchAll(/(?<!\w)(references\/[\w./-]+\.md)/g)) {
+    // Only a file the skill really has counts.
+    for (const m of text.matchAll(/(?<!\w)(references\/[\w./-]+\.md)/g)) {
       if (fs.existsSync(path.join(skillDir, m[1]))) seen.add(m[1]);
     }
-    if (/docs\/canvas-guide\.md/.test(input) || (c.name === 'Bash' && /scripts\/archdraw guide\b/.test(c.input?.command ?? ''))) seen.add('canvas-guide.md');
+    if (/docs\/canvas-guide\.md/.test(text)) seen.add('canvas-guide.md');
   }
   const size = name => {
     try { return fs.statSync(name === 'canvas-guide.md' ? guide : path.join(skillDir, name)).size; } catch { return null; }
