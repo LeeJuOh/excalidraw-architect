@@ -373,7 +373,8 @@ are: when the next card would pass the diagram's right edge, start a new row
 48 lower. Never split a diagram or fold cards because there are many.
 
 A card with fields is a white box with a black 1px border, and the one-line
-card is the band across its top; a short type summary may follow the name.
+card is the band across its top. The name stays as the arrow says it, and a
+short type summary may stand after it (`① POST /payments  PaymentRequest`).
 Below the band come the sections `REQUEST` and `RESPONSE 200`, one field per
 row, in Comic Shanns. A field row starts with its change sign and takes its
 color. The card keeps its place in the order, and the row after it starts
