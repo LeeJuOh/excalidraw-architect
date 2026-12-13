@@ -363,9 +363,10 @@ edge and 9 down from the top (`① refunds`), and its kind is free text at the
 same height that starts 72 before the right edge: `API`, `topic`, `table`,
 `config`, or another single word of at most 8 letters, 4 in Korean (`key`,
 `gRPC`). Never shorten a name to fit a card:
-a card 300 wide holds a name of up to 24 letters, one 460 wide up to 45, one
-620 wide up to 65, and a Korean letter counts as two. The box and its two
-texts share one `groupIds` entry, so a drag moves the card whole.
+a card 300 wide holds a name and any type summary after it up to 24 letters,
+one 460 wide up to 45, one 620 wide up to 65, and a Korean letter counts as
+two. The box and its two texts share one `groupIds` entry, so a drag moves the
+card whole.
 
 The cards stand under the diagram in number order, left to right, 20 apart,
 the first at the diagram's left edge. Every card shows, however many there

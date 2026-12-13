@@ -187,9 +187,26 @@ test('a card of the width the guide gives keeps its kind clear of the longest na
   // The longest kind word in Korean: 4 letters.
   scene.push({ id: 'cardK', type: 'rectangle', x: 40, y: 600, width: 300, height: 36, backgroundColor: '#f1f3f5', strokeColor: '#1e1e1e', groupIds: ['gK'] },
     { id: 'kindK', type: 'text', x: 40 + 300 - 72, y: 609, text: '메시지큐', groupIds: ['gK'], ...MONO });
+  // The guide's field-card band example: `POST /payments  PaymentRequest` is
+  // 30 letters with its type summary, so 300 overlaps `API` and 460 clears it.
+  for (const [id, y, width] of [['Summary300', 660, 300], ['Summary460', 720, 460]]) {
+    scene.push(
+      { id: `card${id}`, type: 'rectangle', x: 40, y, width, height: 36, backgroundColor: '#f1f3f5', strokeColor: '#1e1e1e', groupIds: [`g${id}`] },
+      { id: `name${id}`, type: 'text', x: 52, y: y + 9, text: '① POST /payments  PaymentRequest', groupIds: [`g${id}`], ...MONO },
+      { id: `kind${id}`, type: 'text', x: 40 + width - 72, y: y + 9, text: 'API', groupIds: [`g${id}`], ...MONO }
+    );
+  }
   const { elements } = await drawAndSync(page, request, scene);
   const korean = elements.find(el => el.id === 'kindK');
   expect(korean.x + korean.width, 'a Korean kind word stays inside the card').toBeLessThanOrEqual(40 + 300 - 8);
+  const gap = id => {
+    const name = elements.find(el => el.id === `name${id}`);
+    const word = elements.find(el => el.id === `kind${id}`);
+    return { gap: word.x - (name.x + name.width), right: word.x + word.width };
+  };
+  expect(gap('Summary300').gap, 'a 300 card overlaps the guide type-summary example').toBeLessThan(0);
+  expect(gap('Summary460').gap, 'a 460 card clears the guide type-summary example').toBeGreaterThanOrEqual(8);
+  expect(gap('Summary460').right, 'API stays inside the 460 card').toBeLessThanOrEqual(40 + 460 - 8);
   cases.forEach(([width, letters, kind], i) => {
     const name = elements.find(el => el.id === `name${i}`);
     const word = elements.find(el => el.id === `kind${i}`);
