@@ -214,18 +214,25 @@ class CommitFiles {
     // Half of a surrogate pair cannot be handed to git: it would arrive as
     // U+FFFD and name another file than the path that gets stored.
     if (Buffer.from(name, 'utf-8').toString('utf-8') !== name) return { problem: 'the file is not in that commit' };
-    // The name is matched the way git matches it for its own commands, and in
-    // no other way: a second rule here could read a file that git would not.
-    // `./` reads the path under the project root also when the root is a
-    // folder inside the repository, and keeps a leading `:` from meaning the
+    // Git finds the name, and no looser rule is added: one that also took a
+    // name spelled another way could read a file that git would not. `./`
+    // reads the path under the project root also when the root is a folder
+    // inside the repository, and keeps a leading `:` from meaning the
     // repository's top.
     const listed = this.git(['ls-tree', '-z', hash, '--', `./${name}`]);
     if (!('ok' in listed)) return { problem: `${CANNOT_CHECK}: ${listed.problem}` };
     // "<mode> <type> <object>\t<name>\0", one entry for a path that does not end in `/`.
     const entries = listed.ok.split('\0').filter(Boolean)
-      .map(line => /^(?<mode>\d+) (?<type>\w+) (?<object>[0-9a-f]+)\t/.exec(line)?.groups);
+      .map(line => /^(?<mode>\d+) (?<type>\w+) (?<object>[0-9a-f]+)\t(?<name>[^]*)$/.exec(line)?.groups);
     const entry = entries[0];
     if (!entry) return { problem: 'the file is not in that commit' };
+    // Git on macOS composes the letters of a name before it looks (한 from ㅎㅏㄴ),
+    // so it can answer with a name spelled another way than the one asked
+    // for, which may even be a second file. Only the spelling the commit
+    // keeps is taken, and that is the path that gets stored.
+    if (entries.length === 1 && entry.name !== name) {
+      return { problem: `the commit spells this path ${JSON.stringify(entry.name)} with other code points; write the path that way` };
+    }
     if (entries.length > 1 || entry.type !== 'blob') return { problem: 'path is not a file in that commit' };
     if (entry.mode === '120000') return { problem: 'path is a link in that commit; give the path of the file it points to' };
     const blob = this.git(['cat-file', 'blob', entry.object!]);

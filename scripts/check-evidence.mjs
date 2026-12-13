@@ -895,9 +895,10 @@ async function describeShowsOddEvidenceAsStored() {
 }
 
 // A commit keeps a name in Korean or with an accent with its letters composed
-// or apart. The check reads such a path exactly when git itself reads it:
-// git on macOS composes the letters it is given, git on Linux does not.
-async function aNameIsReadWhenGitReadsIt() {
+// or apart. Git finds the file, and git on macOS composes the letters it is
+// given first, so it can find a name spelled another way. The check takes a
+// path only when the entry git finds is spelled exactly as the path is.
+async function aNameIsReadOnlyAsTheCommitSpellsIt() {
   const blob = spawnSync('git', ['hash-object', '-w', '--stdin'], { cwd: repo, env: gitEnv, input: 'export const greeting = hello.say();\n', encoding: 'utf-8' }).stdout.trim();
   const names = { composed: '한글.ts'.normalize('NFC'), apart: 'café.ts'.normalize('NFD') };
   const tree = spawnSync('git', ['mktree'], {
@@ -908,22 +909,41 @@ async function aNameIsReadWhenGitReadsIt() {
   git('update-ref', 'refs/heads/names', commit);
   const reasonsAt = (hash, quote, written) =>
     findEvidenceProblems([{ id: 'a', type: 'arrow', evidence: at(hash, quote, written) }], repo).map(problem => problem.reason);
-  // What git itself reads at that path in that commit, or null.
-  const gitReads = (hash, written) => {
-    const shown = spawnSync('git', ['cat-file', 'blob', `${hash}:./${written}`], { cwd: repo, env: gitEnv, encoding: 'utf-8' });
-    return shown.status === 0 ? shown.stdout : null;
+  // What the check must say, from git alone: the entry git finds for the
+  // path must be spelled as the path is, and its text must hold the quote.
+  const expectedAt = (hash, quote, written) => {
+    const listed = spawnSync('git', ['ls-tree', '-z', hash, '--', `./${written}`], { cwd: repo, env: gitEnv, encoding: 'utf-8' }).stdout;
+    if (listed === '') return /^the file is not in that commit$/;
+    const [entry, name] = listed.replace(/\0$/, '').split('\t');
+    if (name !== written) return /^the commit spells this path /;
+    const text = spawnSync('git', ['cat-file', 'blob', entry.split(' ')[2]], { cwd: repo, env: gitEnv, encoding: 'utf-8' }).stdout;
+    return text.includes(quote) ? null : /^the quote is not in the file at that commit$/;
   };
   const followsGit = (hash, quote, written) => {
-    const text = gitReads(hash, written);
-    const expected = text === null ? ['the file is not in that commit'] : text.includes(quote) ? [] : ['the quote is not in the file at that commit'];
-    assert.deepEqual(reasonsAt(hash, quote, written), expected, JSON.stringify([written, quote]));
+    const expected = expectedAt(hash, quote, written);
+    const reasons = reasonsAt(hash, quote, written);
+    if (expected === null) return assert.deepEqual(reasons, [], JSON.stringify([written, quote]));
+    assert.equal(reasons.length, 1, JSON.stringify([written, quote]));
+    assert.match(reasons[0], expected, JSON.stringify([written, quote]));
   };
   try {
     for (const kept of Object.values(names)) {
       for (const written of [kept.normalize('NFC'), kept.normalize('NFD')]) followsGit(commit, 'hello.say()', written);
     }
-    // The spelling the commit keeps composed is read on every system.
+    // The spelling the commit keeps composed is read on every system, and
+    // the other spelling of it never is: the refusal names the commit's own.
     assert.deepEqual(reasonsAt(commit, 'hello.say()', names.composed), []);
+    assert.notDeepEqual(reasonsAt(commit, 'hello.say()', names.composed.normalize('NFD')), []);
+
+    // Two files whose names differ in composition alone: neither passes with the other's text.
+    const otherText = spawnSync('git', ['hash-object', '-w', '--stdin'], { cwd: repo, env: gitEnv, input: 'export const other = other.run();\n', encoding: 'utf-8' }).stdout.trim();
+    const [fileComposed, fileApart] = [names.composed, names.composed.normalize('NFD')];
+    const twoFiles = git('commit-tree', '-m', 'two files of one name',
+      spawnSync('git', ['mktree'], { cwd: repo, env: gitEnv, encoding: 'utf-8', input: `100644 blob ${blob}\t${fileComposed}\n100644 blob ${otherText}\t${fileApart}\n` }).stdout.trim());
+    git('update-ref', 'refs/heads/names', twoFiles);
+    assert.deepEqual(reasonsAt(twoFiles, 'hello.say()', fileComposed), []);
+    assert.notDeepEqual(reasonsAt(twoFiles, 'other.run()', fileComposed), []);
+    assert.notDeepEqual(reasonsAt(twoFiles, 'hello.say()', fileApart), []);
 
     // Half of a surrogate pair reaches a program as the replacement
     // character. It must not read the file that is named with that character.
@@ -1078,7 +1098,7 @@ const cases = [
   ['a branch, a tag, HEAD or an option is not a commit; only code evidence takes one', onlyAHashNamesACommit],
   ['a branch or a tag named like the hash, a tag object and a replaced object do not stand in for the commit', onlyTheCommitObjectItselfIsRead],
   ['describe shows imported evidence of an odd shape as stored and quotes an odd path', describeShowsOddEvidenceAsStored],
-  ['a file name with letters composed or apart is read exactly when git reads it, and never from a folder of the other spelling', aNameIsReadWhenGitReadsIt],
+  ['a file name with letters composed or apart is read only in the spelling the commit keeps, never from a file or folder of the other spelling', aNameIsReadOnlyAsTheCommitSpellsIt],
   ['a file deleted since is read from the commit that had it', aFileDeletedSinceIsReadFromItsCommit],
   ['absolute, .., .git, folders and links are refused with a commit too', pathLimitsHoldWithACommit],
   ['uncommitted edits count without a commit and never with one', uncommittedEditsAreReadOnlyWithoutACommit],
