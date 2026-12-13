@@ -10,6 +10,9 @@ What is there, and how is it connected?
   services.
 - Every external system the drawn services reach.
 - Every store they read or write, with the arrows to it.
+- The job each box does in this system, on its second line.
+- Every table and topic an arrow reads, writes, publishes or delivers, by
+  number on the arrow and by card under the drawing.
 - One boundary around our system, its name at the top left.
 - Inside it, one group per domain — the range where one business vocabulary
   holds. Leave the groups out when there is one domain or the code cannot
@@ -17,6 +20,10 @@ What is there, and how is it connected?
 
 ## Notation only this kind uses
 
+- Name each box and each contract as `guide://canvas` says under "Labels"
+  and "Contracts". A box's second line says its role here, so one product
+  that does two jobs is two boxes. A table and a topic with one name are two
+  numbers and two cards. An HTTP API that did not change has no card.
 - Arrows point where a request or a message goes. A queue's arrow to its
   consumer points at the consumer too and says it delivers. Draw no
   responses.
@@ -49,14 +56,19 @@ apart, do not fold.
 How is an order paid?
 Orders call payments and wait; shipping hears about payment through a queue.
 
-[Customer]──place order──▶┌ shop ──────────────────────────────────────┐
-                          │ ┌ Order ─────────┐ upstream ┌ Payment ────┐ │
-                          │ │ Order API ─────┼─ OHS ───▶│ Payment API │─┼─▶ [PG (external)]
-                          │ │   │ write      │downstream│   │ publish │ │
-                          │ │ (Orders DB)    │          │ |paid queue|│ │
-                          │ └────────────────┘          └───┼─────────┘ │
-                          │ ┌ Shipping ─────────┐  deliver  │           │
-                          │ │ Shipping worker ◀─┼───────────┘           │
-                          │ └───────────────────┘                       │
-                          └─────────────────────────────────────────────┘
+[Customer]──place order──▶┌ shop ────────────────────────────────────────────┐
+           POST /orders   │ ┌ Order ───────────┐ upstream ┌ Payment ───────┐ │  approve
+                          │ │ Order API ───────┼─ OHS ───▶│ Payment API ───┼─┼─▶ [PG]
+                          │ │   │ save order   │downstream│   │ publish    │ │
+                          │ │   │ ① orders     │          │   │ async      │ │
+                          │ │   ▼              │          │   │ ② paid     │ │
+                          │ │ (Orders DB)      │          │   ▼            │ │
+                          │ └──────────────────┘          │ |paid events|  │ │
+                          │ ┌ Shipping ─────────┐ deliver └───┼────────────┘ │
+                          │ │ Shipping worker ◀─┼─ async ─────┘              │
+                          │ └───────────────────┘  ② paid                    │
+                          └──────────────────────────────────────────────────┘
+second lines: Order API "service · order-api" · Orders DB "DB · PostgreSQL"
+              paid events "queue · Kafka" · PG "external"
+cards: [① orders   table] [② paid   topic]
 ```
