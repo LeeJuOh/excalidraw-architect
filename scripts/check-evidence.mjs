@@ -895,9 +895,9 @@ async function describeShowsOddEvidenceAsStored() {
 }
 
 // A commit keeps a name in Korean or with an accent with its letters composed
-// or apart, and the agent may write it either way. Both ways find the file,
-// whichever way the commit keeps it.
-async function aNameIsFoundComposedOrApart() {
+// or apart. The check reads such a path exactly when git itself reads it:
+// git on macOS composes the letters it is given, git on Linux does not.
+async function aNameIsReadWhenGitReadsIt() {
   const blob = spawnSync('git', ['hash-object', '-w', '--stdin'], { cwd: repo, env: gitEnv, input: 'export const greeting = hello.say();\n', encoding: 'utf-8' }).stdout.trim();
   const names = { composed: '한글.ts'.normalize('NFC'), apart: 'café.ts'.normalize('NFD') };
   const tree = spawnSync('git', ['mktree'], {
@@ -908,19 +908,29 @@ async function aNameIsFoundComposedOrApart() {
   git('update-ref', 'refs/heads/names', commit);
   const reasonsAt = (hash, quote, written) =>
     findEvidenceProblems([{ id: 'a', type: 'arrow', evidence: at(hash, quote, written) }], repo).map(problem => problem.reason);
+  // What git itself reads at that path in that commit, or null.
+  const gitReads = (hash, written) => {
+    const shown = spawnSync('git', ['cat-file', 'blob', `${hash}:./${written}`], { cwd: repo, env: gitEnv, encoding: 'utf-8' });
+    return shown.status === 0 ? shown.stdout : null;
+  };
+  const followsGit = (hash, quote, written) => {
+    const text = gitReads(hash, written);
+    const expected = text === null ? ['the file is not in that commit'] : text.includes(quote) ? [] : ['the quote is not in the file at that commit'];
+    assert.deepEqual(reasonsAt(hash, quote, written), expected, JSON.stringify([written, quote]));
+  };
   try {
     for (const kept of Object.values(names)) {
-      for (const written of [kept.normalize('NFC'), kept.normalize('NFD')]) {
-        assert.deepEqual(reasonsAt(commit, 'hello.say()', written), [], JSON.stringify([kept, written]));
-      }
+      for (const written of [kept.normalize('NFC'), kept.normalize('NFD')]) followsGit(commit, 'hello.say()', written);
     }
+    // The spelling the commit keeps composed is read on every system.
+    assert.deepEqual(reasonsAt(commit, 'hello.say()', names.composed), []);
   } finally {
     git('update-ref', '-d', 'refs/heads/names');
   }
 
   // Two folders whose names differ in composition alone are two folders. The
-  // one written is the one read, also when it is a link and has no file inside,
-  // and a file kept apart in a folder kept composed is found.
+  // file in one is never read for a path that git takes to the other, also
+  // when that other is a link and has no file inside.
   const object = (command, input) => spawnSync('git', command, { cwd: repo, env: gitEnv, input, encoding: 'utf-8' }).stdout.trim();
   const other = object(['hash-object', '-w', '--stdin'], 'export const other = other.run();\n');
   const linkText = object(['hash-object', '-w', '--stdin'], 'elsewhere');
@@ -936,9 +946,14 @@ async function aNameIsFoundComposedOrApart() {
   git('update-ref', 'refs/heads/names2', mixed);
   try {
     assert.deepEqual(reasonsAt(twoFolders, 'other.run()', `${folderComposed}/a.ts`), ['the file is not in that commit']);
-    assert.deepEqual(reasonsAt(twoFolders, 'other.run()', `${folderApart}/a.ts`), []);
-    assert.deepEqual(reasonsAt(mixed, 'hello.say()', `${folderComposed}/café.ts`.normalize('NFC')), []);
     assert.deepEqual(reasonsAt(mixed, 'other.run()', `${folderComposed}/a.ts`), ['the file is not in that commit']);
+    for (const hash of [twoFolders, mixed]) {
+      for (const folder of [folderComposed, folderApart]) {
+        for (const file of ['a.ts', 'café.ts'.normalize('NFC'), fileApart]) {
+          for (const quote of ['other.run()', 'hello.say()']) followsGit(hash, quote, `${folder}/${file}`);
+        }
+      }
+    }
   } finally {
     git('update-ref', '-d', 'refs/heads/names');
     git('update-ref', '-d', 'refs/heads/names2');
@@ -1053,7 +1068,7 @@ const cases = [
   ['a branch, a tag, HEAD or an option is not a commit; only code evidence takes one', onlyAHashNamesACommit],
   ['a branch or a tag named like the hash, a tag object and a replaced object do not stand in for the commit', onlyTheCommitObjectItselfIsRead],
   ['describe shows imported evidence of an odd shape as stored and quotes an odd path', describeShowsOddEvidenceAsStored],
-  ['a file name is found with its letters composed or apart, whichever way the commit keeps it', aNameIsFoundComposedOrApart],
+  ['a file name with letters composed or apart is read exactly when git reads it, and never from a folder of the other spelling', aNameIsReadWhenGitReadsIt],
   ['a file deleted since is read from the commit that had it', aFileDeletedSinceIsReadFromItsCommit],
   ['absolute, .., .git, folders and links are refused with a commit too', pathLimitsHoldWithACommit],
   ['uncommitted edits count without a commit and never with one', uncommittedEditsAreReadOnlyWithoutACommit],
