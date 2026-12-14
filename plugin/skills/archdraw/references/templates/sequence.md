@@ -19,9 +19,10 @@ Who calls whom, and in what order?
 ## Notation only this kind uses
 
 - Draw it as the **Sequence** entry under "Notation per diagram kind" in
-  `guide://canvas` says: what a participant's box holds, how the three kinds
-  of message look, where a contract's number goes on an asynchronous
-  message, which responses to draw, and how a branch or a loop is framed.
+  `guide://canvas` says: what a participant's box holds, how to reuse a
+  lifeline across calls, how the three kinds of message look,
+  where a contract's number goes on an asynchronous message, which responses
+  to draw, and how a branch or a loop is framed.
 - Which contracts get a number and a card is under "Contracts" there. The
   number and the name of a contract stay on one line of the message.
 - When the user asks how it behaves, number the messages (guide, "Step
