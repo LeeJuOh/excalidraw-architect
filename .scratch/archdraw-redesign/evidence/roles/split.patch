@@ -1,0 +1,53 @@
+diff --git a/README.md b/README.md
+index 5231f5b..666d1f6 100644
+--- a/README.md
++++ b/README.md
+@@ -3,4 +3,4 @@
+ Takes refund requests for paid orders and settles them with the payment gateway.
+
+ Four processes: `refund-api`, `refund-worker`, `receipt-worker`, `notification-worker`.
+-They share one PostgreSQL database, one Kafka cluster and one Redis.
++They share one PostgreSQL database and one Kafka cluster.
+diff --git a/compose.yaml b/compose.yaml
+new file mode 100644
+index 0000000..ee637a5
+--- /dev/null
++++ b/compose.yaml
+@@ -0,0 +1,5 @@
++services:
++  order-cache:
++    image: redis:7
++  receipt-jobs:
++    image: redis:7
+diff --git a/src/lib/order-summary-cache.js b/src/lib/order-summary-cache.js
+index adeb08a..af90a64 100644
+--- a/src/lib/order-summary-cache.js
++++ b/src/lib/order-summary-cache.js
+@@ -1,5 +1,5 @@
+ import { db } from './db.js';
+-import { redis } from './redis.js';
++import { cache as redis } from './redis.js';
+
+ const TTL_SECONDS = 300;
+ const key = orderId => `order-summary:${orderId}`;
+diff --git a/src/lib/receipt-jobs.js b/src/lib/receipt-jobs.js
+index aaa2d26..2daac0c 100644
+--- a/src/lib/receipt-jobs.js
++++ b/src/lib/receipt-jobs.js
+@@ -1,4 +1,4 @@
+-import { redis } from './redis.js';
++import { receipts as redis } from './redis.js';
+
+ const LIST = 'receipt-jobs';
+
+diff --git a/src/lib/redis.js b/src/lib/redis.js
+index ffa9364..cb6b518 100644
+--- a/src/lib/redis.js
++++ b/src/lib/redis.js
+@@ -1,4 +1,4 @@
+ import Redis from 'ioredis';
+
+-// One Redis for the whole system. Callers pick the keys.
+-export const redis = new Redis(process.env.REDIS_URL);
++export const cache = new Redis('redis://order-cache:6379');
++export const receipts = new Redis('redis://receipt-jobs:6379');

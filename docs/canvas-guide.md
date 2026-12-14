@@ -89,13 +89,25 @@ card — and for the badge reasons.
   `role · technology or code name`: `service · order-api`, `DB · PostgreSQL`,
   `worker · refund-worker`, or just `external`. The role is the job the thing
   does in this system, in the word that fits it; there is no fixed list of
-  roles. One technology that does two jobs is two boxes, each named for its
-  job: a Redis that keeps looked-up orders for a while is `cache · Redis`,
-  and the same Redis holding jobs for a worker is `queue · Redis`. Every box
-  of a system structure and every participant of a sequence has this line,
-  also when its name or its shape already tells the role. Outside a box, a
-  code name goes in parentheses after the display name:
+  roles. Every box of a system structure and every participant of a sequence
+  has this line, also when its name or its shape already tells the role.
+  Outside a box, a code name goes in parentheses after the display name:
   `주문 알림 (OrderEventPublisher)`.
+- **System structure.** Draw each service once. Label its arrows with the
+  operations. Two bound arrows between the same boxes overlap. For two
+  synchronous calls from the same caller to the same service, use one
+  arrow with both contracts (see Contracts):
+  `"주문 생성·취소\nPOST /orders\nDELETE /orders/:id"`.
+  - When separate roles of a shared resource have different connections,
+    enclose the role boxes in one group named for the resource (see Groups).
+    For a single Redis used as both cache and queue, put `cache · Redis`
+    and `queue · Redis` inside `공유 Redis`. Bind each arrow to the role it
+    uses. The group name makes the sharing visible without a note.
+  - For separate resources using the same technology, put each resource's
+    own deployment or code name on line 2, e.g. `cache · session-redis`
+    and `queue · jobs-redis`. A role or a queue key alone cannot identify
+    the server. If the evidence leaves sharing unclear, keep the roles
+    separate and say in the notes that sharing is unconfirmed.
 - **Arrow.** Line 1 says what the call does (`결제 요청`). Line 2 is the
   contract: the name alone for an HTTP API (`POST /payments`), the number and
   the name for a contract that has a card (`① orders`, see Contracts). What
@@ -394,7 +406,7 @@ whatever the store. Never put the DDL or the entity code on the canvas.
 A group is a `#f1f3f5` rounded box (`roundness: { "type": 3 }`) with a
 `#ced4da` border, drawn behind its members; its name is 14px `#868e96` text
 inside its top-left corner. What a group means depends on the kind of diagram:
-a domain, a layer, a zone, a system boundary, a lane.
+a domain, a layer, a zone, a system boundary, a lane, or a shared resource.
 
 ## Step numbers
 
@@ -434,10 +446,11 @@ continue on a second row in the same place.
 
 - **Sequence.** UML notation, all in black. A participant stands at the top
   of its lifeline in the shape of its kind, with the two lines of any box:
-  its name, then `role · technology or code name`. A call the sender waits on
-  is a
-  solid line with a filled arrowhead (`endArrowhead: "triangle"`) and no kind
-  word. An asynchronous message is a solid line with an open arrowhead and
+  its name, then `role · technology or code name`. Reuse the participant's
+  lifeline for every call to it, even when its role changes. Keep each
+  message in its own time slot. A call the sender waits on is a solid line
+  with a filled arrowhead (`endArrowhead: "triangle"`) and no kind word.
+  An asynchronous message is a solid line with an open arrowhead and
   `async` before its contract on line 2: `async · ② payment.paid` when the
   contract has a card (the number, then the name), `async · POST /notify`
   when it has none. When the contract's name is within 8 letters of what the

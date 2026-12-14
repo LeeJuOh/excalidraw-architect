@@ -21,10 +21,11 @@ What is there, and how is it connected?
 ## Notation only this kind uses
 
 - Name each box and each contract as `guide://canvas` says under "Labels"
-  and "Contracts". A box's second line says its role here, so one product
-  that does two jobs is two boxes. A table and a topic with one name are two
-  numbers and two cards. An HTTP API that did not change has no card,
-  unless its contract has to be stated as "Contracts" says.
+  and "Contracts". Follow "System structure" under "Labels" for repeated
+  calls to one service and for roles that share a resource.
+  A table and a topic with one name are two numbers and two cards. An HTTP
+  API that did not change has no card, unless its contract has to be stated
+  as "Contracts" says.
 - Arrows point where a request or a message goes. A queue's arrow to its
   consumer points at the consumer too and says it delivers. Draw no
   responses.

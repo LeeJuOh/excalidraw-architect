@@ -23,7 +23,9 @@ import { chromium } from '@playwright/test';
 const PROMPTS = {
   // One kind each, named in the request, so the run reads one template.
   structure: '환불 요청이 어떤 구성요소를 거쳐 처리되는지 시스템 구조 그림으로 그려 줘',
-  sequence: '환불 요청 한 건이 접수부터 정산 알림까지 어떤 순서로 처리되는지 시퀀스 그림으로 그려 줘'
+  sequence: '환불 요청 한 건이 접수부터 정산 알림까지 어떤 순서로 처리되는지 시퀀스 그림으로 그려 줘',
+  orders: '주문 생성과 취소에 어떤 구성요소들이 관여하는지 시스템 구조 그림으로 그려 줘',
+  cancel: '사용자가 주문을 생성한 뒤 취소하면 알림이 나갈 때까지 어떤 순서로 처리되는지 시퀀스 그림으로 그려 줘'
 };
 
 const argv = process.argv.slice(2);
