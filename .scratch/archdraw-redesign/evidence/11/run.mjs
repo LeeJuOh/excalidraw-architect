@@ -3,14 +3,14 @@
 //
 //   node run.mjs <new|base|tools> <prompt id>
 //
-// new   = the skill at 9c4c302, invoked with /excalidraw-architect:archdraw
+// new   = the skill at NEW_COMMIT, invoked with /excalidraw-architect:archdraw
 // base  = the skill at 8274439 (before task 08), invoked the same way
 // tools = no skill: the MCP server only, with the skill files emptied
 //
 // Each way gets its own copy of the plugin and of the server, so the server's
 // guide://references/* resources and its MCP prompt carry that way's skill and
-// no other. All three use the same build (src and frontend did not change
-// between 8274439 and 9c4c302). The installed plugin is off in every run.
+// no other. Run npm run build at NEW_COMMIT before drawing. All three use
+// that server build. The installed plugin is off in every run.
 //
 // The host reads the target repo (Read, Grep, Glob, read-only git) and draws on
 // a canvas session this script starts. Results go to
@@ -29,7 +29,7 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const repo = path.resolve(here, '../../../..');
 const references = path.resolve(repo, '../references');
 const work = path.join(os.tmpdir(), 'archdraw-work');
-const NEW_COMMIT = '9c4c302';
+const NEW_COMMIT = 'f93069c6';
 const BASE_COMMIT = '8274439';
 const TIMEOUT_MS = Number(process.env.RUN_TIMEOUT_MS ?? 30 * 60 * 1000);
 
@@ -40,6 +40,11 @@ const request = prompts[id];
 if (!request) throw new Error(`no prompt ${id}`);
 
 const git = (args, opts = {}) => execFileSync('git', ['-C', repo, ...args], { encoding: 'utf8', ...opts });
+const resolveCommit = ref => git(['rev-parse', '--verify', ref + '^{commit}']).trim();
+const serverCommit = resolveCommit(NEW_COMMIT);
+const guideCommit = way === 'base' ? resolveCommit(BASE_COMMIT) : serverCommit;
+const skillCommit = way === 'tools' ? null : guideCommit;
+git(['diff', '--exit-code', '--quiet', serverCommit, '--', 'src', 'frontend', 'package.json', 'package-lock.json', 'tsconfig.json', 'vite.config.ts']);
 const extract = (commit, paths, dest) => {
   fs.mkdirSync(dest, { recursive: true });
   execFileSync('sh', ['-c', `git -C "${repo}" archive ${commit} ${paths.join(' ')} | tar -x -C "${dest}"`]);
@@ -49,9 +54,9 @@ const extract = (commit, paths, dest) => {
 // .scratch (plans, the requests, old drawings) and without the wiki links.
 function targetRepo() {
   if (request.repo === '@export') {
-    const dest = path.join(work, 'src', 'excalidraw-architect');
+    const dest = path.join(work, slot, 'src', 'excalidraw-architect');
     fs.rmSync(dest, { recursive: true, force: true });
-    extract(NEW_COMMIT, [], dest);
+    extract(resolveCommit(request.commit), [], dest);
     for (const p of ['.scratch', 'wiki', 'raw-articles', 'references']) fs.rmSync(path.join(dest, p), { recursive: true, force: true });
     return dest;
   }
@@ -72,12 +77,12 @@ function serverRoot() {
   fs.copyFileSync(path.join(repo, 'package.json'), path.join(root, 'package.json'));
   fs.symlinkSync(path.join(repo, 'node_modules'), path.join(root, 'node_modules'));
   if (way === 'tools') {
-    extract(NEW_COMMIT, ['docs/canvas-guide.md'], root);
+    extract(guideCommit, ['docs/canvas-guide.md'], root);
     const skill = path.join(root, 'plugin', 'skills', 'archdraw');
     fs.mkdirSync(path.join(skill, 'references'), { recursive: true });
     fs.writeFileSync(path.join(skill, 'SKILL.md'), '---\nname: archdraw\ndescription: Canvas drawing.\n---\n');
   } else {
-    extract(way === 'new' ? NEW_COMMIT : BASE_COMMIT, ['docs/canvas-guide.md', 'plugin/skills/archdraw'], root);
+    extract(guideCommit, ['docs/canvas-guide.md', 'plugin/skills/archdraw'], root);
   }
   return root;
 }
@@ -85,7 +90,7 @@ function serverRoot() {
 function pluginDir() {
   const dest = path.join(work, slot, 'pkg');
   fs.rmSync(dest, { recursive: true, force: true });
-  extract(way === 'new' ? NEW_COMMIT : BASE_COMMIT, ['plugin'], dest);
+  extract(skillCommit, ['plugin'], dest);
   return path.join(dest, 'plugin');
 }
 
@@ -231,6 +236,8 @@ const otherSlots = new RegExp(`archdraw-work/[${'abc'.replace(slot, '')}]/`);
 const offLimits = [...opened.files, ...opened.bash].filter(f => /\.scratch|11-runs-local/.test(f) || otherSlots.test(f));
 const checks = {
   way, prompt: id, attempt, model, exit: code, seconds, cwd,
+  targetCommit: request.repo === '@export' ? resolveCommit(request.commit) : request.commit,
+  serverCommit, guideCommit, skillCommit,
   skillTextInjected: skillText,
   skillFilesRead: skillFiles,
   resourcesRead: opened.resources,
