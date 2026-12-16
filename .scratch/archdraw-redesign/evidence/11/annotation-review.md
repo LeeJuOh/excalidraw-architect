@@ -21,11 +21,11 @@
 | Visual Explainer `9d5f880b` | README.md 11, plugins/visual-explainer/SKILL.md 44, references/style-guide.md 20은 개요를 먼저 보여 주고 원자료를 펼쳐 보도록 권하는 작성 지침이다. |
 | [Thariq Shihipar의 글](https://thariqs.github.io/html-effectiveness/) | 로컬 원문 `raw-articles/The unreasonable effectiveness of HTML.md` 45–61, 139–145, 169–173에서 변경 동기를 먼저 설명하는 사례와 단계를 눌러 세부 동작을 읽는 사례를 확인했다. 효과를 검증한 실험은 아니다. |
 
-## 그림 12종 공통 결정과 남은 질문
+## 그림 12종 공통 결정
 
 1. 변경 표시는 박스와 화살표 모두 배지로 통일한다. 화살표에서는 바뀐 동작의 이름 바로 위에 붙인다. 라벨 없는 가로 화살표에서는 선 가운데 위에 붙인다. 이동과 크기 변경 때는 캔버스가 배지 위치를 맞춘다. 사용자가 박스 간격을 좁혀 배지가 박스와 겹치면 배지만 위로 올린다.
 
-2. 하단 일반 설명은 기본 0줄이다. 생략하면 판단이 달라지는 내용만 남긴다. 변경 이유는 제목 아래 한 문장으로 쓴다. 이미 그림이나 계약 카드에서 읽히는 사실은 반복하지 않는다. 위험 근거 한 줄은 배지 가까이에 항상 보인다. 상세 근거는 기본으로 접고 필요할 때 펼친다. 이미지에 상세 근거를 포함할지는 미정이다.
+2. 하단 일반 설명은 기본 0줄이다. 생략하면 판단이 달라지는 내용만 남긴다. 변경 이유는 제목 아래 한 문장으로 쓴다. 이미 그림이나 계약 카드에서 읽히는 사실은 반복하지 않는다. 위험 근거 한 줄은 배지 가까이에 항상 보인다. 상세 근거는 캔버스에서만 펼쳐 본다. 기본은 접힌 상태다.
 
 dev.fast Whiteboard의 `packages/review/instructions/authoring.md` 50–53행은 연속 산문을 세 문장으로 제한하고 불필요한 절은 생략한다. PR Lens의 `packages/agent-skill/manual.md` 205행은 변경 이유를 한 문장으로 쓰고 설명 한 문단이 필요하면 그림을 재구성한다. Archify의 `archify/references/authoring-contract.md` 11–13행은 연결의 의미가 사라질 때는 글을 보존한다. 일반 설명 0줄은 사용자와 정한 기본값이다. 효과는 아직 검증하지 않았다.
 
@@ -73,10 +73,11 @@ dev.fast Whiteboard의 `packages/review/instructions/authoring.md` 50–53행은
 
 ## 공유 이미지에 남길 근거
 
-**12월 17일 중단 지점.** 사용자는 이해를 위한 그림에 근거가 많아지면 읽기 어려워진다고 지적하고, 개발 전 과정에서 쓰는 archdraw가 PR 용도를 어디까지 고려해야 하는지 물었다. [처음 정한 목적과 범위](../../research.md#L7)부터 다시 논의한다. PR 전용 규칙을 둘지, 상세 근거를 포함하는 이미지 옵션을 둘지 모두 미정이다. 캔버스에서 상세 근거를 접고 펼치는 결정은 유지한다.
+**12월 17일 사용자 결정.** [개발 전 과정에서 빠르게 이해한다는 목적](../../research.md#L7)에 맞춰 PR에도 같은 그림을 쓴다. PR 전용 표기는 두지 않는다. 리뷰에 필요한 추가 설명은 PR 본문에 쓴다. 공유 이미지에는 위험의 핵심 한 줄만 남긴다. 캔버스에서 근거를 펼친 상태라도 상세 근거와 조작 버튼은 이미지에 넣지 않는다. 상세판 옵션은 두지 않는다.
 
 - [Anthropic 플레이북 위키](../../../../wiki/summaries/anthropic-ai-native-sdlc-playbook.md)와 [원문](../../../../raw-articles/The%20AI-Native%20SDLC%20playbook%20%20Claude%20by%20Anthropic.md) 17, 25, 59–63행은 계획부터 운영까지 각 단계에서 사람이 검토하는 자료가 달라진다고 설명한다.
 - [PR Lens 위키](../../../../wiki/summaries/pr-lens.md)와 로컬 `d94e0b07`의 `README.md:13-15,40-46`은 PR 안에서 변경 그림을 읽는 방식을 소개한다. Archify `e3784882`의 `README.md:291`은 설계와 PR 리뷰에 같은 변경 비교 기능을 소개한다. 두 사례는 문서로 확인했다.
+- [Visual Explainer 위키](../../../../wiki/summaries/visual-explainer.md)와 로컬 `9d5f880b7`의 `plugins/visual-explainer/SKILL.md:28-30`, `plugins/visual-explainer/commands/diff-review.md:8-21`을 대조했다. 지침은 그림 하나에 요점 하나를 담고, 변경 리뷰에서는 동작 전후 그림과 위험 표를 별도로 제시한다. 실행 검증은 하지 않았다.
 
 12월 17일 회원 탈퇴 예시를 두 장의 PNG로 내보냈다. 두 안 모두 대상과 복구 불가 문장을 남기고 조작 버튼을 제외했다. 한 안에만 실행 조건, 삭제 대상, 복구할 수 없는 이유와 가상의 코드 위치를 넣었다. 별도 프레임으로 만든 예시이며 실제 접기 상태와 내보내기의 연동은 검증하지 않았다.
 
