@@ -16,25 +16,24 @@ draw a new diagram on empty canvas, give each node a (column, row) cell and
 place it with `x = column * 440 + 40`, `y = row * 260 + 160`, measured from that
 diagram's own top-left origin — one node per cell, one flow direction per
 diagram. The rows above the first cell hold a title (`x = 40`, `y = 40`) and,
-under it, a one-sentence gist that states the point of the diagram. Set
+under it, a one-sentence gist. For a change, say why it is needed. Set
 `fillStyle: "solid"` on every filled shape and keep body text at 16px or larger.
 A store is a rectangle with `part: "cylinder"`, 200x80 with its `y` 10 less
 than the boxes in its row so arrows stay level; a queue is a box with
 `part: "queue"`.
 
-Place elements once. Do not do arithmetic in prose, do not re-inspect and nudge
-coordinates after placing, and do not align or distribute a fresh diagram to
-tidy it up. When you add to a diagram that already exists, drop the formula and
-put the new element beside its neighbour at the same gaps; the user may have
-moved things, and their placement wins.
+Place elements once. Skip arithmetic in prose, coordinate nudges and
+automatic alignment or distribution. In an existing diagram, respect the
+user's placement. Match the gaps beside the new element's neighbour.
 
 A box or an arrow carries its words in its own label: what it is or does,
 then its role and technology or its contract —
 `"주문 알림\nservice · order-api"`, `"결제 요청\nPOST /payments"`. A separate
 text element stays behind when the user moves the box.
 
-Text is black; fills mean what the frame's `colors` say; a changed box gets
-a corner badge. Dashed means asynchronous:
+Set `risk` on a box or arrow to keep a fact beside its risk badge.
+Leave room for both. Text is black. Fills follow the frame's `colors`.
+Changed boxes have a corner badge. Dashed means asynchronous:
 the sender does not wait for a reply, and the label says `async`. A sequence
 diagram follows UML instead. A
 relationship you could not confirm in code stays solid, and its label gets the
@@ -44,8 +43,7 @@ draw one.
 Draw in this order: shapes with their labels, then arrows bound to them, then
 standalone annotations.
 
-The full guide — palette, sizing, marks, notation per diagram kind — is the
-resource `guide://canvas`.
+For colors, sizes, marks and notation, see `guide://canvas`.
 <!-- instructions:end -->
 
 ## Placing a new diagram
@@ -60,8 +58,8 @@ A diagram reads from top to bottom:
    drawn from (`2026-12-04 · 3f1f574`), then `example: <situation>` or
    `proposed` when either applies, joined by ` · `.
 3. The diagram itself.
-4. Below it, the gain and loss lines of an alternative first, then the badge
-   reasons, then the notes, then the contract cards.
+4. Below it, the gain and loss lines of an alternative, the reasons for
+   `AGENT` and `DEFECT`, any essential notes, then the contract cards.
 5. At the bottom, under a thin line, the legend.
 
 A box keeps its size whatever the label says. Do not size a box to its name —
@@ -79,11 +77,10 @@ under the limit.
 
 ## Labels
 
-Everything that has to stay with a box or an arrow goes in that element's
-label. A label is one text element, so its lines share one font and one color.
-Free text is for what belongs to no single element — the title, the gist, the
-info line, the gain and loss lines, the notes, the legend, the inside of a
-card — and for the badge reasons.
+Keep the name, role, contract and step explanation in the element's label.
+Its lines share one font and one color. Use `risk` for the risk sentence.
+Use free text for the title, gist, info line, gain and loss lines, notes,
+card contents and reasons for `AGENT` and `DEFECT`.
 
 - **Box.** Line 1 is a display name that says what the thing does. Line 2 is
   `role · technology or code name`: `service · order-api`, `DB · PostgreSQL`,
@@ -173,7 +170,7 @@ A box has a black 1px border and black text (`#1e1e1e`), whatever its fill,
 its change or its badge, and whether it is a success or a failure path; so do
 the words of a badge and of an arrow. Color goes only on a box's fill, on a
 badge's border and fill, on a changed arrow's line, on a badge's reason line
-under the diagram and on a changed field row of a card. To make one thing
+and on a changed field row of a card. To make one thing
 stand out, use a thicker line (`strokeWidth: 2`), not a color.
 
 | Use | Value |
@@ -265,14 +262,18 @@ A judgment badge points the reader at something they must judge.
 
 - A badge is a 72x30 box with the badge as its 14px label, the word alone
   (`RISK`), in black.
-- It sits on the top-right corner of the element it marks, with its bottom
-  edge on the element's top edge and its right edge on the element's right
-  edge, and shares a `groupIds` entry with that element so a drag moves both.
-- Each badge gets one line of reason under the diagram, 14px, in the badge's
-  stroke color: the badge word, the display name of the element it marks, a
-  colon, then a fact the code shows (`RISK  환불 처리: 환불은 되돌릴 수 없다`).
-  Never write the reason next to the badge: it covers the labels of the
-  arrows that arrive there.
+- For `RISK`, set `risk` on the box or arrow to one fact you verified in code.
+  State the consequence, for example `"risk": "기존 카드 값은 복구할 수 없습니다"`.
+  The canvas draws the badge and the 14px sentence together. Both follow the
+  target, even when it also has a change badge. Leave space above the top-right
+  corner and to the right of the badge. The sentence can also go above or to
+  the left. If the canvas reports `risk_badge_overlap`, make room inside the
+  frame or shorten the sentence. Keep the consequence visible. Do not draw
+  another badge or repeat the sentence below the diagram.
+- For `AGENT` and `DEFECT`, align the badge's bottom-right corner with the
+  target's top-right corner. Give both the same `groupIds` entry. Below the
+  diagram, write the badge word, target name and a fact from the code on one
+  line in the badge's stroke color at 14px.
 - At most three judgment badges on the diagram; change badges do not count.
   Badges past three go under the reason
   lines, under a heading "others", with their kind and where they are. A
@@ -423,9 +424,11 @@ a domain, a layer, a zone, a system boundary, a lane, or a shared resource.
 ## Step numbers
 
 When the user asks how something behaves, number the arrows (`1. 결제 요청`).
-What explains one step goes on that arrow's label, as its third line. The
-notes under the diagram hold only what belongs to no single arrow, such as
-where a transaction begins and ends, one line each. A diagram that only
+Explain a single step on its arrow as specified under Labels. Omit general
+notes by default. Add one line only if leaving it out would change the
+reader's judgment, such as the scope of a transaction across steps. Never
+repeat the gist, diagram or contract cards. Put extra review context in
+the pull request body. A diagram that only
 answers what the structure is has no step numbers. A step number is `1.`; a
 contract number is `①`.
 
@@ -545,5 +548,6 @@ continue on a second row in the same place.
 ## Drawing order
 
 Groups go before the shapes they hold. The standalone annotations are the
-title, the gist, the info line, the gain and loss lines, the badge reasons,
-the notes, the cards and the legend.
+title, the gist, the info line, the gain and loss lines, the reasons for
+`AGENT` and `DEFECT`, any essential notes and the cards. The canvas adds
+the risk sentences and the legend.
