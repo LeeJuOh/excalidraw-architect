@@ -5,6 +5,7 @@
 // draws it and it follows what the user deletes or adds. Pure: it reads only
 // the elements it is given.
 
+import { annotationOf } from './annotations.js';
 import { defaultLabelFontSize, normalizeFontFamily, type ServerElement } from '../types.js';
 import { absolutePoints, isCurved, labelAnchor, type Point } from './arrow-path.js';
 import { fitFrame, FRAME_MARGIN } from './frames.js';
@@ -66,8 +67,6 @@ const badge = (word: string) => (lines: readonly string[]): boolean =>
 
 // The marks in legend order. To add a mark, add a row.
 const MARKS: readonly Mark[] = [
-  // "| Added | `#2f9e44` | `#d3f9d8` | `NEW` | `+` |": a box's badge holds the word alone, an
-  // arrow's label ends its first line with it, and so did a box's label before badges.
   { kind: 'new', words: 'added', on: DRAWN, hint: 'NEW', finds: ends('NEW'),
     sample: { shape: 'box', strokeColor: '#2f9e44', backgroundColor: '#d3f9d8' } },
   // "| Changed | `#1971c2` | `#d0ebff` | `CHANGED` | `~` |"
@@ -326,6 +325,12 @@ interface Drawing {
   legend: ServerElement[];
 }
 
+function showsDashes(el: ServerElement): boolean {
+  if (el.strokeStyle !== 'dashed') return false;
+  const change = el.customData?.archdraw?.change;
+  return change !== 'REMOVED' && !(Array.isArray(change) && change.length && change.every(item => item?.kind === 'REMOVED'));
+}
+
 // One pass over the elements, by drawing. A label belongs to its box's
 // drawing and is read as the box's words. A box covers its own label; the
 // label of an arrow or a line hangs below it and can set the bottom. A
@@ -354,6 +359,10 @@ function readDrawings(elements: Iterable<ServerElement>, get: Lookup, scope?: Re
       if (frameId ? !scope.has(frameId) : el.type !== 'frame') continue;
     }
     if (el.isDeleted) continue;
+    if (annotationOf(el) !== undefined) {
+      if (read(el.frameId) && el.type === 'text') drawing(el.frameId).marks |= marksOf('shape', false, el.text);
+      continue;
+    }
     const owner = legendOf(el);
     if (owner !== undefined) {
       const at = read(owner) ? owner : read(el.frameId) ? el.frameId : undefined;
@@ -369,7 +378,7 @@ function readDrawings(elements: Iterable<ServerElement>, get: Lookup, scope?: Re
       if (box && !box.isDeleted && legendOf(box) === undefined) {
         if (read(box.frameId)) {
           const own = drawing(box.frameId);
-          own.marks |= marksOf(carrierOf(box.type), box.strokeStyle === 'dashed', el.originalText ?? el.text);
+          own.marks |= marksOf(carrierOf(box.type), showsDashes(box), el.originalText ?? el.text);
           if (isLine(box.type) && Array.isArray(box.points) && box.points.length > 0) {
             const bottom = labelBottom(box, absolutePoints(box), textHeight(el));
             if (bottom > own.bottom) own.bottom = bottom;
@@ -390,7 +399,7 @@ function readDrawings(elements: Iterable<ServerElement>, get: Lookup, scope?: Re
       if (typeof fill === 'string') own.fills.add(fill);
     }
     const words = el.type === 'text' ? el.originalText ?? el.text : el.label?.text;
-    if (words) own.marks |= marksOf(carrierOf(el.type), el.strokeStyle === 'dashed', words);
+    if (words) own.marks |= marksOf(carrierOf(el.type), showsDashes(el), words);
   }
   return drawings;
 }

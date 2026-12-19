@@ -1148,7 +1148,200 @@ async function aLabelGoesWithItsBoxIntoAnotherDrawing() {
   assert.deepEqual(legend(elements, 'B'), [], 'B lists no mark its boxes lost');
 }
 
+async function changeBadgesCheckTheRoutedArrowBeforeWriting() {
+  const edge = (id, end) => ({
+    id, type: 'arrow', x: 0, y: 0, start: { id: 'a' }, end: { id: end }, points: [[0, 0], [100, 0]]
+  });
+  await mcp.callOk('batch_create_elements', { elements: [
+    box('a', null, 40, '주문', { y: 0 }), frame('f', 360), box('b', 'f', 480, '결제', { y: 0 }),
+    arrow('ab', null, 'a', 'b')
+  ] });
+  const before = await all();
+  const apply = patch => api('POST', '/api/elements/apply', patch);
+  for (const patch of [
+    { create: [edge('ac', 'c'), box('c', null, 900, '저장소')], update: [{ id: 'ac', change: 'NEW' }] },
+    { create: [{ id: 'g', type: 'frame', x: 800, y: 0 }, box('c', 'g', 900, '저장소', { y: 0 }), edge('ac', 'c')],
+      update: [{ id: 'g', y: 0 }, { id: 'ac', change: 'NEW' }] },
+    { update: [{ id: 'b', y: 160 }, { id: 'ab', change: 'NEW' }] },
+    { update: [{ id: 'b', y: -80 }, { id: 'f', y: 80 }, { id: 'ab', change: 'NEW' }] },
+    { update: [{ id: 'f', y: 160 }, { id: 'ab', change: 'NEW' }] }
+  ]) {
+    const refused = await apply(patch);
+    assert.equal(refused.status, 400, JSON.stringify(refused.json));
+    assert.match(refused.json.error, /horizontal/);
+    assert.deepEqual(await all(), before, 'a refused change leaves no new elements or moved endpoints');
+  }
+  await mcp.callOk('update_element', { id: 'ab', change: 'NEW' });
+  await mcp.callOk('update_element', { id: 'ab', change: null });
+  await mcp.callOk('update_element', { id: 'b', y: 160 });
+  const aligned = await apply({ update: [{ id: 'b', y: 0 }, { id: 'ab', change: 'NEW' }] });
+  assert.equal(aligned.status, 200, JSON.stringify(aligned.json));
+  assert.ok((await all()).some(el => el.customData?.archdraw?.annotationOf === 'ab'));
+}
+
+async function changeBadgesCannotBeForgedOrBound() {
+  await mcp.callOk('create_element', box('a', null, 40, '주문'));
+  const before = await all();
+  const mark = { customData: { archdraw: { annotationOf: 'a' } } };
+  const changed = box('b', null, 480, '결제', { change: 'NEW' });
+  for (const [method, suffix, body] of [
+    ['PUT', '/a', mark],
+    ['POST', '', { ...changed, ...mark }],
+    ['POST', '/apply', { create: [changed], update: [{ id: 'a', ...mark }] }],
+    ['POST', '/batch', { elements: [changed, { id: 'ab', type: 'arrow', x: 0, y: 0, end: { id: 'b~change~0' } }] }],
+    ['POST', '/apply', { create: [changed], update: [{ id: 'a', containerId: 'b~change~0~text' }] }],
+    ['POST', '/apply', { create: [changed], update: [{ id: 'a', boundElements: [{ id: 'b~change~0~text', type: 'text' }] }] }],
+    ['POST', '/apply', { create: [changed], update: [{ id: 'a', frameId: 'b~change~0' }] }]
+  ]) {
+    const refused = await api(method, '/api/elements' + suffix, body);
+    assert.equal(refused.status, 400, JSON.stringify(refused.json));
+    assert.match(refused.json.error, /change badge/);
+    assert.deepEqual(await all(), before);
+  }
+}
+
+async function ordinaryIdsCanStillBeBound() {
+  const id = 'a~change~0';
+  await mcp.callOk('batch_create_elements', { elements: [
+    box('a', null, 40, '주문', { change: 'NEW' }), box(id, null, 480, '결제'), arrow('ab', null, 'a', id)
+  ] });
+  await mcp.callOk('create_element', arrow('ba', null, id, 'a'));
+  const elements = await all();
+  assert.equal(elements.find(el => el.id === id).label.text, '결제');
+  assert.equal(elements.find(el => el.id === 'ab').end.id, id);
+  assert.equal(elements.find(el => el.id === 'ba').start.id, id);
+}
+
+async function changeBadgesUseTheRenamedBoundLabel() {
+  await sync([
+    { id: 'calls', type: 'arrow', x: 100, y: 200, points: [[0, 0], [420, 0]], boundElements: [{ type: 'text', id: 'label' }] },
+    { id: 'label', type: 'text', x: 220, y: 180, text: '결제 요청', originalText: '결제 요청', containerId: 'calls' }
+  ], []);
+  const patch = name => JSON.stringify({ update: [
+    { id: 'label', text: '결제 취소' }, { id: 'calls', change: [{ name, kind: 'NEW' }] }
+  ] });
+  const args = ['apply', '--session', session, '-'];
+  const before = await all();
+  const refused = spawnSync(process.execPath, [binPath, ...args], {
+    cwd: elsewhere, env: baseEnv, encoding: 'utf-8', input: patch('결제 요청')
+  });
+  assert.equal(refused.status, 1, refused.stdout);
+  assert.match(refused.stderr, /결제 요청/);
+  assert.deepEqual(await all(), before, 'a badge naming the old operation must not store the rename');
+
+  cliOk(args, patch('결제 취소'));
+  const els = await all();
+  assert.equal(els.find(el => el.id === 'label').originalText, '결제 취소');
+  assert.deepEqual(els.find(el => el.id === 'calls').customData.archdraw.change, [{ name: '결제 취소', kind: 'NEW' }]);
+  assert.equal(els.filter(el => el.type === 'rectangle' && el.customData?.archdraw?.annotationOf === 'calls').length, 1);
+}
+
+async function changeBadgesRejectDirectMetadata() {
+  const operation = { name: '결제 요청', kind: 'NEW' };
+  const raw = { customData: { archdraw: { change: [operation, operation] } } };
+  const calls = { id: 'calls', type: 'arrow', x: 100, y: 200, points: [[0, 0], [420, 0]], label: { text: operation.name } };
+  await mcp.callOk('create_element', { ...calls, id: 'existing', text: operation.name });
+  const before = await all();
+  for (const [method, suffix, body] of [
+    ['POST', '', { ...calls, ...raw }],
+    ['POST', '/batch', { elements: [{ ...calls, ...raw }] }],
+    ['POST', '/apply', { create: [{ ...calls, ...raw }] }],
+    ['PUT', '/existing', raw],
+    ['POST', '/apply', { create: [calls], update: [{ id: 'existing', ...raw }] }]
+  ]) {
+    const refused = await api(method, '/api/elements' + suffix, body);
+    assert.equal(refused.status, 400, JSON.stringify(refused.json));
+    assert.match(refused.json.error, /customData\.archdraw\.change/);
+    assert.deepEqual(await all(), before);
+  }
+}
+
+async function duplicatingAnOperationKeepsOneLabelOnEachArrow() {
+  const text = '주문 생성 · 주문 취소\nPOST /orders';
+  await sync([
+    { id: 'calls', type: 'arrow', x: 100, y: 200, points: [[0, 0], [420, 0]],
+      boundElements: [{ type: 'text', id: 'label' }],
+      customData: { archdraw: { change: [{ name: '주문 취소', kind: 'NEW' }] } } },
+    { id: 'label', type: 'text', x: 220, y: 180, text, originalText: text, containerId: 'calls' }
+  ], []);
+  await mcp.callOk('duplicate_elements', { elementIds: ['label', 'calls'], offsetX: 0, offsetY: 180 });
+  const els = await all();
+  assert.deepEqual(els.filter(el => el.containerId === 'calls').map(el => el.id), ['label']);
+  const copy = els.find(el => el.type === 'arrow' && el.id !== 'calls');
+  assert.equal(copy.label.text, text);
+  for (const id of ['calls', copy.id]) {
+    assert.equal(els.filter(el => el.type === 'rectangle' && el.customData?.archdraw?.annotationOf === id).length, 1);
+  }
+}
+
+async function operationBadgesFollowTheirTarget() {
+  const labels = '주문 생성 · 주문 취소\nPOST /orders\nDELETE /orders/:id';
+  const cancel = { name: '주문 취소', kind: 'NEW' };
+  const create = { name: '주문 생성', kind: 'REMOVED' };
+  const badges = (els, id) => els.filter(el => el.type === 'rectangle' && el.customData?.archdraw?.annotationOf === id);
+  await mcp.callOk('batch_create_elements', { elements: [
+    frame('f', 0), box('api', 'f', 40, '주문 API'),
+    box('db', 'f', 550, '주문 저장소', { part: 'cylinder', height: 80, change: 'CHANGED' }),
+    arrow('a', 'f', 'api', 'db', labels, { change: [cancel] })
+  ] });
+  let els = await all();
+  assert.deepEqual(entries(els, 'f'), ['new', 'changed']);
+  assert.equal(badges(els, 'a').length, 1);
+  assert.equal(badges(els, 'db').length, 1);
+  assert.equal(els.find(el => el.id === 'db').customData.archdraw.part, 'cylinder');
+  assert.equal(els.find(el => el.id === 'a').label.text, labels);
+  assert.match(await mcp.callOk('describe_scene', {}), /"name":"주문 취소"/);
+  await mcp.callOk('update_element', { id: 'a', change: [create, cancel] });
+  els = await all();
+  assert.equal(badges(els, 'a').length, 2);
+  assert.deepEqual(entries(els, 'f'), ['new', 'changed', 'removed']);
+  for (const bad of [
+    { change: [cancel, cancel] }, { change: [cancel], text: '주문 취소 · 주문 취소' },
+    { change: [{ name: 'POST /orders', kind: 'NEW' }] }, { change: 'NEW' }
+  ]) {
+    assert.equal((await mcp.call('update_element', { id: 'a', ...bad })).isError, true);
+    assert.deepEqual(await all(), els);
+  }
+  const rejected = await api('POST', '/api/elements/apply', {
+    create: [box('skip', 'f', 80, 'skip')], update: [{ id: 'a', change: [{ name: 'missing', kind: 'NEW' }] }]
+  });
+  assert.equal(rejected.status, 400);
+  assert.deepEqual(await all(), els);
+  await mcp.callOk('snapshot_scene', { name: 'badges' });
+  await clear();
+  await mcp.callOk('restore_snapshot', { name: 'badges' });
+  assert.equal(badges(await all(), 'a').length, 2);
+  await mcp.callOk('export_scene', { filePath: 'badges.excalidraw' });
+  await mcp.callOk('import_scene', { filePath: 'badges.excalidraw' });
+  els = await all();
+  const copy = els.find(el => el.type === 'frame' && el.id !== 'f');
+  const copiedArrow = els.find(el => el.type === 'arrow' && el.frameId === copy.id);
+  assert.equal(badges(els, copiedArrow.id).length, 2);
+  assert.equal(badges(els, 'a').length, 2);
+  assert.deepEqual(entries(els, copy.id), ['new', 'changed', 'removed']);
+  await mcp.callOk('update_element', { id: 'a', change: null });
+  await mcp.callOk('update_element', { id: 'db', change: null });
+  els = await all();
+  assert.equal(els.find(el => el.id === 'db').customData.archdraw.part, 'cylinder');
+  assert.equal(badges(els, 'a').length + badges(els, 'db').length, 0);
+  assert.deepEqual(entries(els, 'f'), []);
+  await mcp.callOk('create_element', box('loose', null, 40, '단계', { y: 540, change: 'NEW' }));
+  await mcp.callOk('duplicate_elements', { elementIds: ['loose'], offsetX: 300, offsetY: 0 });
+  await mcp.callOk('delete_element', { id: 'loose' });
+  els = await all();
+  const duplicate = els.find(el => el.label?.text === '단계');
+  assert.equal(badges(els, duplicate.id).length, 1);
+  assert.equal(badges(els, 'loose').length, 0);
+}
+
 const cases = [
+  ['change badges use the renamed bound label in apply', changeBadgesUseTheRenamedBoundLabel],
+  ['change badges reject direct metadata', changeBadgesRejectDirectMetadata],
+  ['change badges check the routed arrow before writing', changeBadgesCheckTheRoutedArrowBeforeWriting],
+  ['change badges cannot be forged or bound', changeBadgesCannotBeForgedOrBound],
+  ['ordinary ids resembling change badges can still be bound', ordinaryIdsCanStillBeBound],
+  ['operation badges follow their target through edits, copies and files', operationBadgesFollowTheirTarget],
+  ['duplicating an operation with its label keeps one label on each arrow', duplicatingAnOperationKeepsOneLabelOnEachArrow],
   ['a drawing\'s legend lists the fills it gives a meaning, only while a box uses them', aDrawingsLegendListsTheFillsItGivesAMeaningOnlyWhileUsed],
   ['changing what a fill means rewrites its entry', changingWhatAFillMeansRewritesItsEntry],
   ['deleting the last box of a fill drops its entry', deletingTheLastBoxOfAFillDropsItsEntry],

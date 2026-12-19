@@ -1,5 +1,6 @@
 import { convertToExcalidrawElements, newElementWith, restoreElements } from '@excalidraw/excalidraw'
 import type { ExcalidrawElement } from '@excalidraw/excalidraw/element/types'
+import { planAnnotations } from '../../../src/core/annotations'
 import { BODY_HIT_FILL, partOf, planIsEmpty, planParts, tabBodyFill, type Decoration } from '../../../src/core/parts'
 
 export interface ServerElement {
@@ -443,7 +444,7 @@ const newLine = ({ id, ...fields }: Decoration, existing: ExcalidrawElement | un
 // null when nothing changes. A line the plan names goes right under a
 // cylinder body or right over a queue body; the scene repairs its index. A
 // cylinder body's fill follows the fill its line shows (tabBodyFill).
-export const fitParts = (scene: readonly ExcalidrawElement[]): ExcalidrawElement[] | null => {
+const fitParts = (scene: readonly ExcalidrawElement[]): ExcalidrawElement[] | null => {
   const plan = planParts(scene)
   const fills = new Map<string, string>()
   for (const el of scene) {
@@ -471,4 +472,26 @@ export const fitParts = (scene: readonly ExcalidrawElement[]): ExcalidrawElement
     if (!added) return [next]
     return added.below ? [added.line, next] : [next, added.line]
   })
+}
+
+export const fitDerived = (scene: readonly ExcalidrawElement[]): ExcalidrawElement[] | null => {
+  const parts = fitParts(scene)
+  const current = parts ?? scene
+  const plan = planAnnotations(current)
+  if (!plan.remove.length && !plan.elements.length) return parts
+
+  const updates = new Map(plan.elements.map(el => [el.id, el]))
+  const remove = new Set(plan.remove)
+  const fitted = current.map(el => {
+    if (remove.has(el.id)) return newElementWith(el, { isDeleted: true })
+    const update = updates.get(el.id)
+    if (!update) return el
+    updates.delete(el.id)
+    return newElementWith(el, { ...update, isDeleted: false } as Update)
+  })
+  if (updates.size) {
+    const added = convertToExcalidrawElements([...updates.values()] as Parameters<typeof convertToExcalidrawElements>[0], { regenerateIds: false })
+    for (const el of added) fitted.push({ ...el, ...updates.get(el.id), index: null } as ExcalidrawElement)
+  }
+  return fitted
 }

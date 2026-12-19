@@ -30,6 +30,13 @@ export function onCubic([a, b, c, d]: Cubic, t: number): Point {
   return [at(0), at(1)];
 }
 
+export function pathSegments(points: Point[], curved: boolean): Point[] {
+  if (!curved) return points;
+  const line = [points[0]!];
+  for (const seg of curveSegments(points)) for (let i = 1; i <= 12; i++) line.push(onCubic(seg, i / 12));
+  return line;
+}
+
 function cubicMidpoint(seg: Cubic): Point {
   const N = 40;
   const samples: Array<[number, Point]> = [[0, seg[0]]];

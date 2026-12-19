@@ -10,7 +10,7 @@ import {
 import type { ExcalidrawElement } from '@excalidraw/excalidraw/element/types'
 import type { ExcalidrawImperativeAPI } from '@excalidraw/excalidraw/types'
 import { convertMermaidToExcalidraw, DEFAULT_MERMAID_CONFIG } from './utils/mermaidConverter'
-import { cleanElementForExcalidraw, prepareServerScene, assertScenePreserved, withLabelFrameIds, withoutBodyHitFill, withDeletedFrames, withoutDeletedFrames, mergeServerElement, fitParts } from './utils/scene'
+import { cleanElementForExcalidraw, prepareServerScene, assertScenePreserved, withLabelFrameIds, withoutBodyHitFill, withDeletedFrames, withoutDeletedFrames, mergeServerElement, fitDerived } from './utils/scene'
 import type { ServerElement } from './utils/scene'
 import { loadSceneFonts } from './utils/fonts'
 import type { MermaidConfig } from '@excalidraw/mermaid-to-excalidraw'
@@ -223,7 +223,7 @@ function App(): JSX.Element {
     const converted = prepareServerScene(incoming)
     // The conversion grows a body to fit a label the server cannot measure,
     // and a line the server adds arrives after the tab's elements.
-    const prepared = fitParts(converted) ?? converted
+    const prepared = fitDerived(converted) ?? converted
     const previous = api.getSceneElementsIncludingDeleted()
     try {
       if (files) api.addFiles(Object.values(files) as Parameters<typeof api.addFiles>[0])
@@ -941,10 +941,7 @@ function App(): JSX.Element {
               if (userChangedIdsRef.current.size === 0) return
               if (edited && suppressAutoSyncCountRef.current > 0) heldSyncRef.current = true
               scheduleAutoSync()
-              // applyServerScene fits a server scene's parts. A user edit is
-              // fitted here, after the sync above is scheduled, and the fit
-              // itself schedules none.
-              const fitted = fitParts(api.getSceneElementsIncludingDeleted())
+              const fitted = fitDerived(api.getSceneElementsIncludingDeleted())
               if (fitted) applyOwnFit(api, fitted)
             }}
             onLinkOpen={(element, event) => {

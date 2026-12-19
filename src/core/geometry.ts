@@ -1,5 +1,6 @@
+import { annotationOf } from './annotations.js';
 import logger from '../utils/logger.js';
-import { generateId, ServerElement } from '../types.js';
+import { generateId, normalizeFontFamily, ServerElement } from '../types.js';
 import {
   getElementFromCanvas,
   applyChangesOnCanvas,
@@ -223,14 +224,28 @@ export async function duplicateElements(
   offsetY: number;
 }> {
   const duplicates: ServerElement[] = [];
+  const originals = new Map((await existingElements(elementIds)).map(el => [el.id, el]));
   for (const id of elementIds) {
-    const original = await getElementFromCanvas(id);
+    const original = originals.get(id);
     if (!original) {
       logger.warn(`Element ${id} not found, skipping duplicate`);
       continue;
     }
 
-    const { createdAt, updatedAt, version, syncedAt, source, syncTimestamp, ...rest } = original as any;
+    if (annotationOf(original) !== undefined) continue;
+    if (original.containerId && originals.get(original.containerId)?.customData?.archdraw?.change) continue;
+    const { createdAt, updatedAt, version, syncedAt, source, syncTimestamp, ...rest } = original;
+    if (original.customData?.archdraw?.change && !original.label) {
+      const ref = original.boundElements?.find(binding => binding.type === 'text');
+      const label = ref && (originals.get(ref.id) ?? await getElementFromCanvas(ref.id));
+      if (label?.containerId === original.id) {
+        rest.label = {
+          text: label.originalText ?? label.text ?? '',
+          fontFamily: normalizeFontFamily(label.fontFamily), fontSize: label.fontSize, strokeColor: label.strokeColor
+        };
+        rest.boundElements = original.boundElements?.filter(binding => binding.type !== 'text');
+      }
+    }
     const duplicate: ServerElement = {
       ...rest,
       id: generateId(),

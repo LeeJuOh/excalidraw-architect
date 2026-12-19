@@ -56,6 +56,8 @@ import {
 } from './core/frames.js';
 import { recordSave, recordSnapshot, saveStateReport } from './core/save-state.js';
 import { assertEvidence, findEvidenceProblems } from './core/evidence.js';
+import { annotationOf, isAnnotationId, isHorizontal, planAnnotations } from './core/annotations.js';
+import { ChangeSchema, withChange } from './core/normalize.js';
 import { layoutProblemsFor } from './core/layout-check.js';
 import { DrawingRevisions, Revisions, changedDrawings, frameOf, ownersOf, recordsOf } from './core/drawing-revisions.js';
 import { BODY_HIT_FILL, partOf, planIsEmpty, planParts, withNamedColors } from './core/parts.js';
@@ -195,7 +197,7 @@ const LabelSchema = z.object({
   strokeColor: z.string().optional()
 });
 
-const CreateElementSchema = z.object({
+const CopiedElementSchema = z.object({
   id: z.string().optional(), // Allow passing ID for MCP sync
   type: z.enum(Object.values(EXCALIDRAW_ELEMENT_TYPES) as [ExcalidrawElementType, ...ExcalidrawElementType[]]),
   x: z.number(),
@@ -225,6 +227,7 @@ const CreateElementSchema = z.object({
   groupIds: z.array(z.string()).optional(),
   frameId: z.string().nullable().optional(),
   name: z.string().nullable().optional(),
+  change: ChangeSchema,
   // A frame's: what each fill means in the drawing (parseColorMeanings).
   colors: z.unknown().optional(),
   locked: z.boolean().optional(),
@@ -262,6 +265,11 @@ const CreateElementSchema = z.object({
   scale: z.tuple([z.number(), z.number()]).optional(),
 }).passthrough();
 
+const noStoredChange = (input: Record<string, unknown>) =>
+  (input.customData as ServerElement['customData'])?.archdraw?.change === undefined;
+const changeInputError = 'Set change on the target instead of customData.archdraw.change';
+const CreateElementSchema = CopiedElementSchema.refine(noStoredChange, changeInputError);
+
 const UpdateElementSchema = z.object({
   id: z.string(),
   type: z.enum(Object.values(EXCALIDRAW_ELEMENT_TYPES) as [ExcalidrawElementType, ...ExcalidrawElementType[]]).optional(),
@@ -294,6 +302,7 @@ const UpdateElementSchema = z.object({
   groupIds: z.array(z.string()).optional(),
   frameId: z.string().nullable().optional(),
   name: z.string().nullable().optional(),
+  change: ChangeSchema,
   colors: z.unknown().optional(),
   locked: z.boolean().optional(),
   roundness: z.object({ type: z.number(), value: z.number().optional() }).nullable().optional(),
@@ -330,7 +339,7 @@ const UpdateElementSchema = z.object({
   fileId: z.string().optional(),
   status: z.string().optional(),
   scale: z.tuple([z.number(), z.number()]).optional(),
-}).passthrough();
+}).passthrough().refine(noStoredChange, changeInputError);
 
 const drawingRevisions = new DrawingRevisions();
 const BaseRevisionsSchema = z.record(z.number()).optional();
@@ -374,10 +383,9 @@ function refuseStaleWrite(res: Response, base: Revisions | undefined, touched: S
   return true;
 }
 
-// The elements a written element names: the box it labels and the
-// elements its ends are bound to, in any of the forms a write carries.
-function namedIds(el: { [key: string]: any }): string[] {
-  return [el.containerId, el.startElementId, el.endElementId, el.start?.id, el.end?.id, el.startBinding?.elementId, el.endBinding?.elementId]
+function referencedElementIds(el: { [key: string]: any }): string[] {
+  return [el.frameId, el.containerId, el.startElementId, el.endElementId, el.start?.id, el.end?.id,
+    el.startBinding?.elementId, el.endBinding?.elementId, ...(el.boundElements ?? []).map(({ id }: { id: string }) => id)]
     .filter((id): id is string => typeof id === 'string');
 }
 
@@ -391,7 +399,28 @@ interface ElementWrite {
 // draws it again over any change. A write aimed at a legend element would be
 // undone, or would put a mark in the legend that the drawing does not have.
 // Every write route refuses it here, before anything is stored. Answers 400.
-function refuseLegendWrite(res: Response, write: ElementWrite): boolean {
+function refuseDerivedWrite(res: Response, write: ElementWrite): boolean {
+  const targets = [...(write.created ?? []), ...(write.updates ?? []).map(u => u.updates)];
+  const marked = targets.find(el => annotationOf(el as Pick<ServerElement, 'customData'>) !== undefined);
+  if (marked) {
+    res.status(400).json({ success: false, error: `${marked.id} cannot be marked as a change badge. Set change on the target instead.` });
+    return true;
+  }
+  const createdIds = new Set(write.created?.map(el => el.id));
+  const ids = [...(write.deleteIds ?? []), ...(write.updates ?? []).map(u => u.id),
+    ...createdIds, ...targets.flatMap(referencedElementIds)];
+  for (const id of ids) {
+    const el = elements.get(id);
+    const owner = el && annotationOf(el);
+    if (owner !== undefined) {
+      res.status(400).json({ success: false, error: `${id} is a change badge. Update change on ${owner} instead.` });
+      return true;
+    }
+    if (!el && !createdIds.has(id) && isAnnotationId(id)) {
+      res.status(400).json({ success: false, error: `${id} is a change badge id. Refer to its target instead.` });
+      return true;
+    }
+  }
   const problem = legendWriteProblem(write);
   if (!problem) return false;
   res.status(400).json({
@@ -407,7 +436,7 @@ function legendWriteProblem({ created = [], updates = [], deleteIds = [] }: Elem
     const el = elements.get(id);
     return el !== undefined && legendOf(el) !== undefined;
   };
-  const named = (el: object): string | undefined => namedIds(el).find(isLegend);
+  const named = (el: object): string | undefined => referencedElementIds(el).find(isLegend);
   for (const id of deleteIds) if (isLegend(id)) return `${id} is part of a legend`;
   for (const { id, body } of updates) {
     if (isLegend(id)) return `${id} is part of a legend`;
@@ -429,7 +458,7 @@ function legendWriteProblem({ created = [], updates = [], deleteIds = [] }: Elem
 // legend element in it is left out, also one that lost its frame or its
 // legend mark (it keeps a legend id). A frame is never a legend element. One
 // copied in a copy without a frame, as a duplicate, is kept for
-// refuseLegendWrite to refuse.
+// refuseDerivedWrite to refuse.
 function withoutCopiedLegends(created: ServerElement[]): ServerElement[] {
   if (!created.some(el => el.type === 'frame')) return created;
   return created.filter(el => el.type === 'frame' || (legendOf(el) === undefined && !isLegendId(el.id)));
@@ -471,7 +500,7 @@ app.post('/api/elements', (req: Request, res: Response) => {
     logger.info('Creating element via API', { type: params.type });
 
     const element = buildCreatedElement(params);
-    if (refuseLegendWrite(res, { created: [element] })) return;
+    if (refuseDerivedWrite(res, { created: [element] })) return;
     const touched = framesOfCreated([element]);
     if (refuseStaleWrite(res, base, touched)) return;
     const { grownFrames, derived } = storeCreatedElements([element]);
@@ -533,7 +562,7 @@ app.put('/api/elements/:id', (req: Request, res: Response) => {
         error: `Element with ID ${id} not found`
       });
     }
-    if (refuseLegendWrite(res, { updates: [update] })) return;
+    if (refuseDerivedWrite(res, { updates: [update] })) return;
     const touched = framesOfUpdate(existingElement, update);
     if (refuseStaleWrite(res, base, touched)) return;
 
@@ -555,6 +584,27 @@ app.put('/api/elements/:id', (req: Request, res: Response) => {
   }
 });
 
+function syncOriginalText(existingElement: ServerElement, updatedElement: ServerElement, updates: ElementUpdate['updates']): void {
+  if (updatedElement.type !== 'text' || updates.text === undefined || updates.originalText !== undefined) return;
+  const incomingText = updates.text;
+  const existingText = typeof existingElement.text === 'string' ? existingElement.text : '';
+  const existingOriginalText = typeof existingElement.originalText === 'string'
+    ? existingElement.originalText
+    : '';
+  const existingOriginalHasBr = /<\s*b\s*r\s*\/?\s*>/i.test(existingOriginalText);
+  const normalizedExistingText = normalizeLineBreakMarkup(existingText);
+  const normalizedExistingOriginalText = normalizeLineBreakMarkup(existingOriginalText);
+
+  // Handle common cleanup flow: caller normalizes the rendered text value.
+  // In this case, prefer normalized originalText so words aren't split by stale wraps.
+  if (existingOriginalHasBr && incomingText === normalizedExistingText && normalizedExistingOriginalText) {
+    updatedElement.text = normalizedExistingOriginalText;
+    updatedElement.originalText = normalizedExistingOriginalText;
+  } else {
+    updatedElement.originalText = incomingText;
+  }
+}
+
 // Stores an update and announces it, with the frame members and arrows it
 // moved. Returns the stored element, if fitting kept it, and the ids of the
 // elements it moved.
@@ -564,7 +614,7 @@ function writeUpdate(existingElement: ServerElement, { id, body, updates }: Elem
     throw new Error(`${id} is a ${part}, drawn on a rectangle; delete the element and create it again to change its type`);
   }
   // An update never changes an element's id: the store keys it by that id.
-  const { label: labelUpdate, colors, id: _id, ...otherUpdates } = updates;
+  const { label: labelUpdate, change, colors, id: _id, ...otherUpdates } = updates;
   const touches = (keys: string[]): boolean =>
     keys.some(key => Object.prototype.hasOwnProperty.call(body, key));
   const updatedElement: ServerElement = withNamedColors({
@@ -589,26 +639,21 @@ function writeUpdate(existingElement: ServerElement, { id, body, updates }: Elem
     const label = mergeLabel(updatedElement, existingElement.label ?? storedLabelOf(existingElement), labelChange);
     if (label) updatedElement.label = label;
   }
+  if (change !== undefined) {
+    updatedElement.customData = withChange(updatedElement, change, updatedElement.label?.text ?? storedLabelOf(existingElement)?.text);
+    assertHorizontalChange(updatedElement);
+  }
   const labelChanged = Boolean(labelChange && updatedElement.label);
   if (touches(['frameId']) || updatedElement.type === 'frame') {
     assertFrameMembership([updatedElement], elements);
   }
   if (touches(['evidence'])) assertEvidence([updatedElement], PROJECT_ROOT!);
 
-  const movedMembers: ServerElement[] = [];
-  if (updatedElement.type === 'frame') {
+  if (updatedElement.type === 'frame' && touches(['width', 'height'])) {
     const members = frameMembers(id, elements);
-    if (touches(['width', 'height'])) {
-      // The legend is laid out again for the new size.
-      clampFrameSize(updatedElement, members.filter(el => legendOf(el) === undefined));
-      assertFramesHaveContent([updatedElement, ...members]);
-    }
-    const dx = updatedElement.x - existingElement.x;
-    const dy = updatedElement.y - existingElement.y;
-    if (dx !== 0 || dy !== 0) {
-      moveFrameMembers(members, dx, dy, updatedElement.updatedAt!);
-      movedMembers.push(...members);
-    }
+    // The legend is laid out again for the new size.
+    clampFrameSize(updatedElement, members.filter(el => legendOf(el) === undefined));
+    assertFramesHaveContent([updatedElement, ...members]);
   }
 
   // A browser-measured size belongs to the old text; without it the frame
@@ -641,43 +686,10 @@ function writeUpdate(existingElement: ServerElement, { id, body, updates }: Elem
     }
   }
 
-  // Keep Excalidraw text source in sync when clients update text via REST.
-  // If originalText lags behind text, rendered wrapping/position can drift.
-  const hasTextUpdate = Object.prototype.hasOwnProperty.call(body, 'text');
-  const hasOriginalTextUpdate = Object.prototype.hasOwnProperty.call(body, 'originalText');
-  if (updatedElement.type === EXCALIDRAW_ELEMENT_TYPES.TEXT && hasTextUpdate && !hasOriginalTextUpdate) {
-    const incomingText = updates.text ?? '';
-    const existingText = typeof existingElement.text === 'string' ? existingElement.text : '';
-    const existingOriginalText = typeof existingElement.originalText === 'string'
-      ? existingElement.originalText
-      : '';
-    const existingOriginalHasBr = /<\s*b\s*r\s*\/?\s*>/i.test(existingOriginalText);
-    const normalizedExistingText = normalizeLineBreakMarkup(existingText);
-    const normalizedExistingOriginalText = normalizeLineBreakMarkup(existingOriginalText);
-
-    // Handle common cleanup flow: caller normalizes the rendered text value.
-    // In this case, prefer normalized originalText so words aren't split by stale wraps.
-    if (existingOriginalHasBr && incomingText === normalizedExistingText && normalizedExistingOriginalText) {
-      updatedElement.text = normalizedExistingOriginalText;
-      updatedElement.originalText = normalizedExistingOriginalText;
-    } else {
-      updatedElement.originalText = incomingText;
-    }
-  }
-
+  syncOriginalText(existingElement, updatedElement, updates);
   elements.set(id, updatedElement);
 
-  // Moving/resizing a shape must drag its bound arrows along
-  const geometryChanged = touches(['x', 'y', 'width', 'height']);
-  const moved = new Map<string, ServerElement>(movedMembers.map(el => [el.id, el]));
-  if (geometryChanged && updatedElement.type !== 'arrow' && updatedElement.type !== 'line') {
-    for (const movedId of [id, ...movedMembers.map(el => el.id)]) {
-      for (const arrow of rerouteBoundArrows(movedId)) moved.set(arrow.id, arrow);
-    }
-  }
-  const resized = [...moved.values()];
-  if (updatedElement.type !== 'frame' && touches(FRAME_FIT_KEYS)) resized.push(updatedElement);
-  const grown = growFramesOf(resized);
+  const { moved, grown } = fitAfterUpdate(elements, existingElement, updatedElement, updates);
 
   // After everything the update moved, so a legend sits under the drawing as
   // it now is. Fitting may also move a cylinder body's colours onto its line.
@@ -754,7 +766,7 @@ app.delete('/api/elements/:id', (req: Request, res: Response) => {
         error: `Element with ID ${id} not found`
       });
     }
-    if (refuseLegendWrite(res, { deleteIds: [id] })) return;
+    if (refuseDerivedWrite(res, { deleteIds: [id] })) return;
     const touched = framesOf([target]);
     if (refuseStaleWrite(res, base, touched)) return;
 
@@ -938,18 +950,17 @@ function computeEdgePoint(
 }
 
 // Helper: resolve arrow bindings in a batch
-function resolveArrowBindings(batchElements: ServerElement[]): void {
-  const batchMap = new Map<string, ServerElement>();
-  batchElements.forEach(el => batchMap.set(el.id, el));
-
+function resolveArrowBindings(
+  batchElements: ServerElement[],
+  batchMap = new Map(batchElements.map(el => [el.id, el]))
+): void {
   // Also check existing elements for cross-batch references, without copying
   // the whole store on every write
   const elementMap = { get: (id: string) => batchMap.get(id) ?? elements.get(id) };
 
   for (const el of batchElements) {
     if (el.type !== 'arrow' && el.type !== 'line') continue;
-    const startRef = (el as any).start as { id: string } | undefined;
-    const endRef = (el as any).end as { id: string } | undefined;
+    const { start: startRef, end: endRef } = el;
 
     if (!startRef && !endRef) continue;
 
@@ -1004,14 +1015,12 @@ function resolveArrowBindings(batchElements: ServerElement[]): void {
 // visual connection follows the shape — bindings are otherwise only resolved
 // at creation time, which left arrows floating at stale coordinates when
 // update/align/distribute moved their endpoints. Returns the re-routed arrows.
-function rerouteBoundArrows(movedId: string): ServerElement[] {
+function rerouteBoundArrows(movedId: string, store: Map<string, ServerElement>): ServerElement[] {
   const rerouted: ServerElement[] = [];
-  elements.forEach(el => {
+  store.forEach(el => {
     if (el.type !== 'arrow' && el.type !== 'line') return;
-    const startRef = (el as any).start as { id: string } | undefined;
-    const endRef = (el as any).end as { id: string } | undefined;
-    if (startRef?.id !== movedId && endRef?.id !== movedId) return;
-    resolveArrowBindings([el]);
+    if (el.start?.id !== movedId && el.end?.id !== movedId) return;
+    resolveArrowBindings([el], store);
     el.updatedAt = new Date().toISOString();
     el.version = (el.version || 0) + 1;
     rerouted.push(el);
@@ -1019,7 +1028,29 @@ function rerouteBoundArrows(movedId: string): ServerElement[] {
   return rerouted;
 }
 
-function buildCreatedElement({ colors, ...params }: z.infer<typeof CreateElementSchema>): ServerElement {
+function fitAfterUpdate(
+  store: Map<string, ServerElement>, before: ServerElement, after: ServerElement, update: ElementUpdate['updates']
+) {
+  const moved = new Map<string, ServerElement>();
+  const dx = after.x - before.x;
+  const dy = after.y - before.y;
+  if (after.type === 'frame' && (dx || dy)) {
+    const members = frameMembers(after.id, store);
+    moveFrameMembers(members, dx, dy, after.updatedAt!);
+    for (const el of members) moved.set(el.id, el);
+  }
+  const geometryChanged = ['x', 'y', 'width', 'height'].some(key => key in update);
+  if (geometryChanged && after.type !== 'arrow' && after.type !== 'line') {
+    for (const id of [after.id, ...moved.keys()]) {
+      for (const arrow of rerouteBoundArrows(id, store)) moved.set(arrow.id, arrow);
+    }
+  }
+  const resized = [...moved.values()];
+  if (after.type !== 'frame' && FRAME_FIT_KEYS.some(key => key in update)) resized.push(after);
+  return { moved, grown: growFramesOf(resized, store) };
+}
+
+function buildCreatedElement({ change, colors, ...params }: z.infer<typeof CreateElementSchema>): ServerElement {
   const element = {
     id: params.id || generateId(),
     ...(params.type === 'frame' ? { name: null } : {}),
@@ -1033,6 +1064,7 @@ function buildCreatedElement({ colors, ...params }: z.infer<typeof CreateElement
     version: 1
   } as ServerElement;
   if (element.label && element.label.strokeColor === undefined) delete element.label.strokeColor;
+  if (change !== undefined) element.customData = withChange(element, change, element.label?.text);
   if (colors !== undefined) element.customData = withColorMeanings(element, colors);
   return element;
 }
@@ -1048,6 +1080,13 @@ function withColorMeanings(element: ServerElement, input: unknown): ServerElemen
   return { ...element.customData, archdraw: colors ? { ...archdraw, colors } : archdraw };
 }
 
+function assertHorizontalChange(el: ServerElement): void {
+  if (el.type !== 'arrow' || typeof el.customData?.archdraw?.change !== 'string') return;
+  if (!Array.isArray(el.points) || !isHorizontal(el.points)) {
+    throw new Error(`${el.id}: an unlabelled change arrow must be horizontal`);
+  }
+}
+
 // Validates frame membership and evidence before anything is stored, so a bad
 // request creates nothing. Returns the existing frames that grew to fit new
 // children, and what fitting the parts and legends changed.
@@ -1061,13 +1100,18 @@ function storeCreatedElements(
   const touched = framesOfCreated(created);
   // Resolve arrow bindings (computes positions, startBinding, endBinding, boundElements)
   resolveArrowBindings(created);
+  if (!options.copy) created.forEach(assertHorizontalChange);
   created.forEach(el => elements.set(el.id, el));
+  const grownFrames = fitAfterCreate(elements, created);
+  return { grownFrames, derived: fitDerived(touched) };
+}
+
+function fitAfterCreate(store: Map<string, ServerElement>, created: ServerElement[]): ServerElement[] {
   for (const frame of created) {
-    if (frame.type === 'frame') fitFrame(frame, frameMembers(frame.id, elements));
+    if (frame.type === 'frame') fitFrame(frame, frameMembers(frame.id, store));
   }
   const createdIds = new Set(created.map(el => el.id));
-  const grownFrames = growFramesOf(created).filter(frame => !createdIds.has(frame.id));
-  return { grownFrames, derived: fitDerived(touched) };
+  return growFramesOf(created, store).filter(frame => !createdIds.has(frame.id));
 }
 
 // The drawings new elements touch: their own and those of any elements they replace.
@@ -1092,11 +1136,11 @@ const FRAME_FIT_KEYS = ['x', 'y', 'width', 'height', 'points', 'frameId', 'text'
 // Grows the frames of the given children until they fit. Returns the frames
 // that changed. A legend element is not a child here: fitting the legends
 // grows a frame for the legend laid out at the frame's size.
-function growFramesOf(children: ServerElement[]): ServerElement[] {
+function growFramesOf(children: ServerElement[], store: Map<string, ServerElement>): ServerElement[] {
   const frameIds = new Set(children.map(el => el.frameId).filter((fid): fid is string => !!fid));
   const grown: ServerElement[] = [];
   for (const frameId of frameIds) {
-    const frame = elements.get(frameId);
+    const frame = store.get(frameId);
     if (frame?.type !== 'frame') continue;
     if (fitFrame(frame, children.filter(el => el.frameId === frameId && legendOf(el) === undefined))) {
       frame.updatedAt = new Date().toISOString();
@@ -1112,8 +1156,8 @@ type LabelUpdate = Partial<z.infer<typeof LabelSchema>>;
 
 // After a browser sync a box has no `label`; its label is a bound text.
 // A label colour that differs from the box (a note's dark text) is kept.
-function storedLabelOf(container: ServerElement): Label | undefined {
-  const text = [...elements.values()].find(el => el.type === 'text' && el.containerId === container.id);
+function storedLabelOf(container: ServerElement, store = elements): Label | undefined {
+  const text = [...store.values()].find(el => el.type === 'text' && el.containerId === container.id);
   if (!text) return undefined;
   return {
     text: text.originalText ?? text.text ?? '',
@@ -1182,8 +1226,15 @@ const noChange = (): DerivedChange => ({ added: new Set(), changed: [], removed:
 function fitDerived(scope: ReadonlySet<string>): DerivedChange {
   const change = noChange();
   fitParts(change);
+  fitAnnotations(change);
   fitLegends(change, scope);
   return change;
+}
+
+function fitAnnotations(change: DerivedChange): string[] {
+  const plan = planAnnotations(elements.values());
+  if (plan.remove.length || plan.elements.length) applyDerived(plan, change);
+  return plan.problems;
 }
 
 // Draws each drawing's legend (core/legend.ts): new legend elements go last,
@@ -1191,6 +1242,15 @@ function fitDerived(scope: ReadonlySet<string>): DerivedChange {
 function fitLegends(change: DerivedChange, scope?: ReadonlySet<string>): void {
   const plan = planLegends(elements, scope);
   if (legendPlanIsEmpty(plan)) return;
+  applyDerived(plan, change);
+  for (const [id, geometry] of plan.frames) {
+    const frame = elements.get(id)!;
+    Object.assign(frame, geometry, { updatedAt: new Date().toISOString(), version: (frame.version || 0) + 1 });
+    change.changed.push(frame);
+  }
+}
+
+function applyDerived(plan: { remove: string[]; elements: ServerElement[] }, change: DerivedChange): void {
   const at = new Date().toISOString();
   for (const id of plan.remove) {
     if (elements.delete(id)) change.removed.push(id);
@@ -1201,11 +1261,6 @@ function fitLegends(change: DerivedChange, scope?: ReadonlySet<string>): void {
     elements.set(el.id, next);
     if (existing) change.changed.push(next);
     else change.added.add(el.id);
-  }
-  for (const [id, geometry] of plan.frames) {
-    const frame = elements.get(id)!;
-    Object.assign(frame, geometry, { updatedAt: at, version: (frame.version || 0) + 1 });
-    change.changed.push(frame);
   }
 }
 
@@ -1297,10 +1352,11 @@ app.post('/api/elements/batch', (req: Request, res: Response) => {
       });
     }
 
+    const schema = copy === true ? CopiedElementSchema : CreateElementSchema;
     const parsed: ServerElement[] = elementsToCreate
-      .map(elementData => buildCreatedElement(CreateElementSchema.parse(elementData)));
-    const createdElements = copy === true ? withoutCopiedLegends(parsed) : parsed;
-    if (refuseLegendWrite(res, { created: createdElements })) return;
+      .map(elementData => buildCreatedElement(schema.parse(elementData)));
+    const createdElements = copy === true ? withoutCopiedLegends(parsed.filter(el => !annotationOf(el))) : parsed;
+    if (refuseDerivedWrite(res, { created: createdElements })) return;
     const touched = framesOfCreated(createdElements);
     if (refuseStaleWrite(res, base, touched)) return;
     const staleEvidence = copy === true ? findEvidenceProblems(createdElements, PROJECT_ROOT!) : [];
@@ -1348,7 +1404,7 @@ app.post('/api/elements/apply', (req: Request, res: Response) => {
       return { id: parsed.id, body, updates: parsed };
     });
     const deleteIds = z.array(z.string()).parse(remove);
-    if (refuseLegendWrite(res, { created, updates, deleteIds })) return;
+    if (refuseDerivedWrite(res, { created, updates, deleteIds })) return;
 
     const createdById = new Map(created.map(el => [el.id, el]));
     const target = (id: string): ServerElement | undefined => createdById.get(id) ?? elements.get(id);
@@ -1367,12 +1423,30 @@ app.post('/api/elements/apply', (req: Request, res: Response) => {
         error: `Element with ID ${missing} not found`
       });
     }
-    // Before anything is stored, so a wrong map refuses all of the write. Each
-    // element is checked as the updates before it leave its type.
-    const typed = new Map<string, ServerElement>();
+    const needsHorizontalArrowCheck = updates.some(u => typeof u.updates.change === 'string');
+    const preview = new Map<string, ServerElement>();
+    if (needsHorizontalArrowCheck) {
+      for (const [id, el] of elements) preview.set(id, { ...el });
+      const copies = created.map(el => ({ ...el }));
+      for (const el of copies) preview.set(el.id, el);
+      resolveArrowBindings(copies, preview);
+      fitAfterCreate(preview, copies);
+    } else if (updates.some(u => u.updates.label || u.updates.change !== undefined)) {
+      for (const [id, el] of elements) preview.set(id, el);
+      for (const el of created) preview.set(el.id, el);
+    }
     for (const u of updates) {
-      const el = { ...(typed.get(u.id) ?? target(u.id)!), ...(u.updates.type ? { type: u.updates.type } : {}) };
-      typed.set(u.id, el);
+      const previous = preview.get(u.id) ?? target(u.id)!;
+      const { label, change, ...fields } = u.updates;
+      const el = { ...previous, ...fields } as ServerElement;
+      syncOriginalText(previous, el, u.updates);
+      if (label) el.label = mergeLabel(el, previous.label ?? storedLabelOf(previous, preview), label);
+      if (change !== undefined) {
+        el.customData = withChange(el, change, el.label?.text ?? storedLabelOf(el, preview)?.text);
+        assertHorizontalChange(el);
+      }
+      preview.set(u.id, el);
+      if (needsHorizontalArrowCheck) fitAfterUpdate(preview, previous, el, u.updates);
       if (Object.prototype.hasOwnProperty.call(u.body, 'colors')) withColorMeanings(el, u.updates.colors);
     }
 
@@ -1533,6 +1607,7 @@ app.post('/api/elements/sync', (req: Request, res: Response) => {
     // neither is a legend nor the size its frame grows to.
     const derived = noChange();
     fitParts(derived);
+    const badgeProblems = fitAnnotations(derived);
     const userFrames = userRecordsBefore && changedDrawings(userRecordsBefore, recordsOf(elements, userOwners!));
     fitLegends(derived);
     drawingRevisions.afterSync(elements, userFrames);
@@ -1556,7 +1631,8 @@ app.post('/api/elements/sync', (req: Request, res: Response) => {
       count: successCount,
       syncedAt: new Date().toISOString(),
       beforeCount,
-      afterCount: elements.size
+      afterCount: elements.size,
+      layoutProblems: badgeProblems.map(id => ({ kind: 'change_badge_overlap', id }))
     });
 
   } catch (error) {

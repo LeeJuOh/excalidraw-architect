@@ -1,7 +1,20 @@
 import type { Tool } from '@modelcontextprotocol/server';
-import { EXCALIDRAW_ELEMENT_TYPES } from '../types.js';
+import { CHANGE_KINDS, EXCALIDRAW_ELEMENT_TYPES } from '../types.js';
 import { EVIDENCE_TAGS } from './evidence.js';
 import { PART_KINDS } from './parts.js';
+
+const changeKind = { type: 'string', enum: [...CHANGE_KINDS] };
+const changeProperty: NonNullable<Tool['inputSchema']['properties']>[string] = {
+  description: 'Change badges. Give one kind for a box or an unlabelled horizontal arrow. For a labelled arrow list only the changed operations, each with its full, unique name from line 1 (without the step number) and kind. Keep contracts on the following lines. null clears the badges.',
+  oneOf: [
+    changeKind,
+    { type: 'array', minItems: 1, items: {
+      type: 'object', required: ['name', 'kind'], additionalProperties: false,
+      properties: { name: { type: 'string', minLength: 1 }, kind: changeKind }
+    } },
+    { type: 'null' }
+  ]
+};
 
 const partProperty = {
   type: 'string',
@@ -95,6 +108,7 @@ export const tools: Tool[] = [
         fontFamily: { type: ['string', 'number'], description: 'Font family: nunito (6, the default) or comic shanns/comic (8, monospace, for code and contracts). Also excalifont (5), lilita (7), or a numeric ID. Do not use virgil (1), helvetica (2) or cascadia (3): Excalidraw marks them old. On a box or an arrow it applies to the label.' },
         frameId: { type: ['string', 'null'], description: 'ID of the frame (drawing) this element belongs to. The frame must exist or be in the same batch. null takes the element out of its frame.' },
         name: { type: 'string', description: 'For frames: the drawing title shown on the frame' },
+        change: changeProperty,
         colors: colorsProperty,
         link: { type: ['string', 'null'], description: 'Link opened from the element. "?element=<frame id>" points at another drawing and moves the canvas to it on click. null removes the link.' },
         evidence: evidenceProperty,
@@ -133,6 +147,7 @@ export const tools: Tool[] = [
         fontFamily: { type: ['string', 'number'], description: 'Font family: nunito (6, the default) or comic shanns/comic (8, monospace, for code and contracts). Also excalifont (5), lilita (7), or a numeric ID. Do not use virgil (1), helvetica (2) or cascadia (3): Excalidraw marks them old. On a box or an arrow it applies to the label.' },
         frameId: { type: ['string', 'null'], description: 'ID of the frame (drawing) this element belongs to. The frame must exist or be in the same batch. null takes the element out of its frame.' },
         name: { type: 'string', description: 'For frames: the drawing title shown on the frame' },
+        change: changeProperty,
         colors: colorsProperty,
         link: { type: ['string', 'null'], description: 'Link opened from the element. "?element=<frame id>" points at another drawing and moves the canvas to it on click. null removes the link.' },
         evidence: evidenceProperty
@@ -347,6 +362,7 @@ export const tools: Tool[] = [
               fontFamily: { type: ['string', 'number'], description: 'Font family: nunito (6, the default) or comic shanns/comic (8, monospace, for code and contracts). Also excalifont (5), lilita (7), or a numeric ID. Do not use virgil (1), helvetica (2) or cascadia (3): Excalidraw marks them old. On a box or an arrow it applies to the label.' },
               frameId: { type: ['string', 'null'], description: 'ID of the frame (drawing) this element belongs to. The frame must exist or be in the same batch. null takes the element out of its frame.' },
               name: { type: 'string', description: 'For frames: the drawing title shown on the frame' },
+              change: changeProperty,
               colors: colorsProperty,
               link: { type: ['string', 'null'], description: 'Link opened from the element. "?element=<frame id>" points at another drawing and moves the canvas to it on click. null removes the link.' },
               evidence: evidenceProperty,

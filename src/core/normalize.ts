@@ -1,4 +1,6 @@
 import {
+  CHANGE_KINDS,
+  type Change,
   generateId,
   ServerElement,
   normalizeFontFamily,
@@ -7,6 +9,8 @@ import {
   DEFAULT_FONT_FAMILY,
   DEFAULT_FONT_SIZE
 } from '../types.js';
+import { operationIndex } from './annotations.js';
+import { z } from 'zod';
 import { PART_SIZE, type PartKind, withNamedColors } from './parts.js';
 
 // Normalize points to [x, y] tuple format that Excalidraw expects
@@ -39,6 +43,33 @@ export function convertTextToLabel(element: ServerElement): ServerElement {
     } as ServerElement;
   }
   return element;
+}
+
+const kind = z.enum(CHANGE_KINDS);
+export const ChangeSchema = z.union([
+  kind, z.array(z.object({ name: z.string().trim().min(1), kind }).strict()).min(1)
+]).nullable().optional();
+
+export function withChange(el: ServerElement, change: Change | null, label = ''): ServerElement['customData'] {
+  const { change: _old, ...archdraw } = el.customData?.archdraw ?? {};
+  if (change === null) return { ...el.customData, archdraw };
+  if (el.type === 'arrow' && label.trim()) {
+    if (!Array.isArray(change)) throw new Error(`${el.id}: give a change list with the name and kind of each changed operation`);
+    const first = label.split(/\r?\n/, 1)[0]!;
+    const seen = new Set<number>();
+    for (const { name } of change) {
+      const at = operationIndex(first, name);
+      if (at < 0 || seen.has(at)) {
+        throw new Error(`${el.id}: "${name}" must name one whole operation on line 1, without its step number, and occur once in change`);
+      }
+      seen.add(at);
+    }
+  } else {
+    if (Array.isArray(change) || !['rectangle', 'ellipse', 'diamond', 'arrow'].includes(el.type)) {
+      throw new Error(`${el.id}: give a single change kind for a box or an unlabelled horizontal arrow`);
+    }
+  }
+  return { ...el.customData, archdraw: { ...archdraw, change } };
 }
 
 export interface ElementInput {

@@ -224,6 +224,83 @@ async function aBadgeAsTheGuideSaysReportsNothing() {
   assert.deepEqual(got, { grouped: [], loose: [] }, `${BADGE.width}x${BADGE.height} badges, ${BADGE.fontSize}px label: ${JSON.stringify(got)}`);
 }
 
+async function aChangeBadgeReportsItsOwner() {
+  const { json, status } = await create([
+    frame('small', 0, 0, 420, 220),
+    box('orders', 40, 50, { frameId: 'small', change: 'NEW' })
+  ]);
+  assert.equal(status, 200);
+  assert.deepEqual(json.layoutProblems, []);
+  const tight = await syncScene([
+    frame('small', 0, 0, 420, 220),
+    box('orders', 40, 5, { frameId: 'small', customData: { archdraw: { change: 'NEW' } } })
+  ]);
+  assert.equal(tight.status, 200);
+  assert.deepEqual(findLayoutProblems(await all()), [{ kind: 'change_badge_overlap', id: 'orders' }]);
+}
+
+async function changeBadgesAvoidContentWithinADomain() {
+  const result = await create([
+    box('domain', 0, 0, { width: 800, height: 600 }),
+    box('api', 160, 230, { change: 'NEW' }),
+    box('from', 380, 210, { width: 80, height: 80 }), box('to', 640, 470, { width: 80, height: 80 }),
+    { type: 'arrow', id: 'diag', x: 420, y: 250, startElementId: 'from', endElementId: 'to',
+      text: '주문 승인', change: [{ name: '주문 승인', kind: 'NEW' }] }
+  ]);
+  assert.deepEqual(result.json.layoutProblems, []);
+  const badge = async id => (await all()).find(el => el.type === 'rectangle' && el.customData?.archdraw?.annotationOf === id);
+  assert.equal((await badge('api')).y, 200);
+  const diagonal = await badge('diag');
+  assert.ok(diagonal.y + diagonal.height < diagonal.x - 170);
+  await create([{ type: 'arrow', id: 'cross', x: 80, y: 215, points: [[0, 0], [300, 0]] }]);
+  assert.ok((await badge('api')).y + 30 < 215);
+  await create([{ type: 'text', x: 160, y: 185, text: '계약 정보', id: 'note', fontSize: 14 }]);
+  assert.ok((await badge('api')).y + 30 < 185);
+  const blocked = await create([box('cover', 160, 30, { height: 190 })]);
+  assert.ok(blocked.json.layoutProblems.some(p => p.kind === 'change_badge_overlap' && p.id === 'api'));
+  const other = await create([box('different', 900, 440)]);
+  assert.deepEqual(other.json.layoutProblems, []);
+}
+
+async function onlyVisibleBadgesContributeToTheLegend() {
+  await create([
+    frame('f', 0, 0, 800, 500),
+    { id: 'calls', type: 'arrow', frameId: 'f', x: 100, y: 200, points: [[0, 0], [420, 0]],
+      text: '주문 생성 · 주문 취소', change: [{ name: '주문 취소', kind: 'NEW' }] }
+  ]);
+  const original = await all();
+  const legend = els => els.filter(e => e.type === 'text' && e.customData?.archdraw?.legendOf === 'f').map(e => e.text);
+  assert.deepEqual(legend(original), ['added']);
+  const edited = original.map(e => e.id === 'calls' ? { ...e, label: { text: '주문 생성' } } : e);
+  const { json } = await syncScene(edited);
+  assert.deepEqual(json.layoutProblems, [{ kind: 'change_badge_overlap', id: 'calls' }]);
+  assert.deepEqual(legend(await all()), []);
+}
+
+async function changeBadgesLeaveBothArrowheadWingsVisible() {
+  const { json } = await create([
+    box('payments', 520, 580, { change: 'CHANGED' }),
+    { id: 'incoming', type: 'arrow', x: 380, y: 548, points: [[0, 0], [210, 0]], endArrowhead: 'arrow' },
+    box('accounts', 520, 300, { change: 'NEW' }),
+    { id: 'outgoing', type: 'arrow', x: 570, y: 285, points: [[0, 0], [-190, 0]], startArrowhead: 'arrow' }
+  ]);
+  assert.deepEqual(json.layoutProblems, []);
+  const els = await all();
+  for (const [id, y] of [['payments', 548], ['accounts', 285]]) {
+    const badge = els.find(el => el.type === 'rectangle' && el.customData?.archdraw?.annotationOf === id);
+    assert.ok(badge.y + badge.height < y - 9, id);
+  }
+}
+
+async function badgeIdsNeverOverwriteDrawingContent() {
+  const saved = ['api~change~0', 'api~change~0~~text'];
+  await create([box('api', 20, 100), ...saved.map((id, i) => box(id, 400, 100 + 150*i))]);
+  assert.equal((await update('api', { change: 'NEW' })).status, 200);
+  assert.equal((await all()).filter(e => e.customData?.archdraw?.annotationOf === 'api').length, 2);
+  await update('api', { change: null });
+  for (const id of saved) assert.equal((await get(id)).x, 400);
+}
+
 async function aBadgeWithTooLongALabelStillOverflows() {
   const target = box('t', 40, 100, { text: 'Order API', groupIds: ['tg'] });
   const res = await create([target, badgeOn(target, 't-badge', 'RISK · payment adapter', { groupIds: ['tg'] })]);
@@ -657,6 +734,11 @@ const cases = [
   ['a copy (restore, import) reports nothing', copiesReportNothing],
   ['label growth and a member past the frame border are reported', labelGrowthAndFrameClipAreReported],
   ['a badge drawn as the guide says, on a 200x60 box, reports nothing', aBadgeAsTheGuideSaysReportsNothing],
+  ['a change badge reports its owner when no space remains', aChangeBadgeReportsItsOwner],
+  ['badges clear labels and lines inside a domain and report new obstacles', changeBadgesAvoidContentWithinADomain],
+  ['placing and clearing badges preserves user elements with matching IDs', badgeIdsNeverOverwriteDrawingContent],
+  ['the legend drops an operation the user removed in the tab', onlyVisibleBadgesContributeToTheLegend],
+  ['change badges clear both wings of a nearby arrowhead', changeBadgesLeaveBothArrowheadWingsVisible],
   ['a badge-sized box whose label is too long still reports label_overflow', aBadgeWithTooLongALabelStillOverflows],
   ['the synced form is read once, with the grown box', syncedFormIsReadOnce],
   ['one write reports the full check filtered to what it touched', oneWriteMatchesTheFullCheck],

@@ -1,3 +1,4 @@
+import { annotationOf } from './annotations.js';
 import type { CallToolResult } from '@modelcontextprotocol/server';
 import { z } from 'zod';
 import logger from '../utils/logger.js';
@@ -76,6 +77,7 @@ const ElementSchema = z.object({
   // The canvas server checks the shape, so MCP and CLI refuse the same way.
   evidence: z.unknown().optional(),
   colors: z.unknown().optional(),
+  change: z.unknown().optional(),
   // This schema drops customData, so a part's kind comes in as its own field.
   part: z.enum(PART_KINDS).optional(),
   locked: z.boolean().optional(),
@@ -278,7 +280,7 @@ export async function callExcalidrawTool(
               const { elements, revisions } = await getElementsWithRevisions();
               rememberRevisions(revisions);
               // The canvas draws the legend; the agent never writes it.
-              result = { elements: elements.filter(el => legendOf(el) === undefined) };
+              result = { elements: elements.filter(el => legendOf(el) === undefined && annotationOf(el) === undefined) };
             } catch (error) {
               throw new Error(`Failed to get elements: ${(error as Error).message}`);
             }

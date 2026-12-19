@@ -609,6 +609,11 @@ async function theProjectionSeesUserChangesButNotWhatTheTabDerives() {
   assert.equal(of(inTabForm(tab)), of(server), 'the tab deriving again changes nothing');
 
   const change = (what, edit) => assert.notEqual(of(edit(structuredClone(tab))), of(tab), what);
+  change('a box change', els => els.map(el => el.id === 'A' ? { ...el, customData: { archdraw: { change: 'NEW' } } } : el));
+  change('an operation change', els => els.map(el => el.id === 'AB'
+    ? { ...el, customData: { archdraw: { change: [{ name: 'pays', kind: 'REMOVED' }] } } } : el));
+  assert.equal(of([...tab, { id: 'auto', type: 'rectangle', frameId: 'F', x: 100, y: 15,
+    customData: { archdraw: { annotationOf: 'AB' } } }]), of(tab), 'fitting a badge is not a user edit');
   change('a moved box', els => els.map(el => (el.id === 'A' ? { ...el, x: el.x + 10 } : el)));
   change('an edited label', els => els.map(el => (el.containerId === 'B' ? { ...el, text: 'Billing v2', originalText: 'Billing v2' } : el)));
   change('an added element', els => [...els, { id: 'N', type: 'ellipse', x: 40, y: 300, width: 80, height: 40, frameId: 'F' }]);

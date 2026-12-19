@@ -1,3 +1,4 @@
+import { annotationOf } from './annotations.js';
 import fs from 'fs';
 import path from 'path';
 import { generateId, ServerElement } from '../types.js';
@@ -228,7 +229,7 @@ export async function importScene(options: {
     throw new Error('No elements found in the import data');
   }
 
-  const copies = nameCopies(withNewIds(importElements));
+  const copies = nameCopies(withNewIds(importElements.filter(el => annotationOf(el) === undefined)));
   placeBeside(copies, await getElements());
   const now = new Date().toISOString();
   const elementsToCreate = copies.map(el => ({
