@@ -270,6 +270,10 @@ A judgment badge points the reader at something they must judge.
   the left. If the canvas reports `risk_badge_overlap`, make room inside the
   frame or shorten the sentence. Keep the consequence visible. Do not draw
   another badge or repeat the sentence below the diagram.
+  Use `riskDetail` for supporting facts such as the condition, affected fields
+  or code location. The reader can expand these beside the target in the
+  current tab. Keep the consequence in `risk` so it stands alone in shared
+  images. PNG and SVG omit the button and detail, even with the scene embedded.
 - For `AGENT` and `DEFECT`, align the badge's bottom-right corner with the
   target's top-right corner. Give both the same `groupIds` entry. Below the
   diagram, write the badge word, target name and a fact from the code on one
