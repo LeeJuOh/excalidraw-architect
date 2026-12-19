@@ -184,8 +184,9 @@ the skill was installed with `npx skills add`; follow the **CLI fallback** in
   one-sentence point and the info line with the date and commit it was drawn
   from. For a change, use the sentence under the title to say why.
   Set `risk` on the affected box or arrow to a consequence you verified in
-  code. Reserve space for the badge and sentence. The canvas draws both
-  and adds the legend.
+  code. Reserve space for the badge and sentence. Use `riskDetail` for
+  supporting facts the reader can expand on the canvas. Only the sentence
+  and badge appear in shared images. The canvas adds the legend.
 - **Keep the explanation with the decision.** Explain a step on its arrow.
   Keep required contracts and the reasons for other judgment badges.
   Omit general notes unless the reader would decide differently without

@@ -10,8 +10,9 @@ import {
 import type { ExcalidrawElement } from '@excalidraw/excalidraw/element/types'
 import type { ExcalidrawImperativeAPI } from '@excalidraw/excalidraw/types'
 import { convertMermaidToExcalidraw, DEFAULT_MERMAID_CONFIG } from './utils/mermaidConverter'
-import { cleanElementForExcalidraw, prepareServerScene, assertScenePreserved, withLabelFrameIds, withoutBodyHitFill, withDeletedFrames, withoutDeletedFrames, mergeServerElement, fitDerived } from './utils/scene'
-import type { ServerElement } from './utils/scene'
+import { prepareServerScene, assertScenePreserved, withLabelFrameIds, withoutBodyHitFill, withoutDeletedFrames, mergeServerScene, fitDerived } from './utils/scene'
+import type { ServerElement, ServerSceneUpdate } from './utils/scene'
+import { RiskDetails, useRiskDetails } from './RiskDetails'
 import { loadSceneFonts } from './utils/fonts'
 import type { MermaidConfig } from '@excalidraw/mermaid-to-excalidraw'
 
@@ -48,6 +49,7 @@ interface ApiResponse {
   element?: ServerElement;
   files?: Record<string, unknown>;
   count?: number;
+  riskCopies?: Record<string, string | null>;
   error?: string;
   message?: string;
 }
@@ -107,6 +109,7 @@ function App(): JSX.Element {
   const sceneLoadStatusRef = useRef<SceneLoadStatus>('loading')
   const sceneGenerationRef = useRef(0)
   const sceneFontsRef = useRef<Promise<void>>(Promise.resolve())
+  const risks = useRiskDetails()
 
   const pauseSceneSync = (status: SceneLoadStatus = 'loading'): number => {
     sceneGenerationRef.current += 1
@@ -209,31 +212,26 @@ function App(): JSX.Element {
     }
   }
 
-  // `replaces`: the scene takes the place of the tab's, with any unsent edit.
-  const applyServerScene = (
-    incoming: readonly Partial<ExcalidrawElement>[],
-    generation: number,
-    files?: Record<string, unknown>,
-    replaces = false
-  ): void => {
+  const applyServerScene = (update: ServerSceneUpdate, generation: number): void => {
     const api = excalidrawAPIRef.current
     if (!api || generation !== sceneGenerationRef.current) return
     // Prepare everything before replacing the visible scene. restoreElements()
     // can silently filter elements, so both conversion and API readback need checks.
-    const converted = prepareServerScene(incoming)
+    const previous = api.getSceneElementsIncludingDeleted()
+    const converted = prepareServerScene(mergeServerScene(previous, update))
     // The conversion grows a body to fit a label the server cannot measure,
     // and a line the server adds arrives after the tab's elements.
     const prepared = fitDerived(converted) ?? converted
-    const previous = api.getSceneElementsIncludingDeleted()
     try {
-      if (files) api.addFiles(Object.values(files) as Parameters<typeof api.addFiles>[0])
+      if (update.type === 'replace' && update.files) api.addFiles(Object.values(update.files) as Parameters<typeof api.addFiles>[0])
       applySceneUpdateWithoutAutoSync(api, { elements: prepared, captureUpdate: CaptureUpdateAction.NEVER })
       assertScenePreserved(prepared, api.getSceneElementsIncludingDeleted())
     } catch (error) {
       applySceneUpdateWithoutAutoSync(api, { elements: previous, captureUpdate: CaptureUpdateAction.NEVER })
       throw error
     }
-    if (replaces) {
+    risks.receive(update)
+    if (update.type === 'replace') {
       userChangedIdsRef.current = new Set()
       heldSyncRef.current = false
     }
@@ -289,7 +287,7 @@ function App(): JSX.Element {
       }
       await waitForSceneFonts(result.elements)
       if (generation !== sceneGenerationRef.current) return
-      applyServerScene(result.elements.map(cleanElementForExcalidraw), generation, filesResult.files, true)
+      applyServerScene({ type: 'replace', elements: result.elements, files: filesResult.files }, generation)
     } catch (error) {
       failSceneLoad(error, generation)
     }
@@ -383,35 +381,12 @@ function App(): JSX.Element {
     }
 
     try {
-      const currentElements = withDeletedFrames(excalidrawAPI.getSceneElementsIncludingDeleted())
-      const mergeAndApplySceneElements = (incomingElements: Partial<ExcalidrawElement>[]): void => {
-        if (incomingElements.length === 0) return
-
-        const incomingById = new Map<string, Partial<ExcalidrawElement>>()
-        incomingElements.forEach((element) => {
-          if (element.id) {
-            incomingById.set(element.id, element)
-          }
-        })
-
-        const mergedElements: Partial<ExcalidrawElement>[] = currentElements.map((element) => {
-          const incoming = incomingById.get(element.id)
-          if (!incoming) return element
-          incomingById.delete(element.id)
-          return mergeServerElement(element, incoming)
-        })
-
-        mergedElements.push(...incomingById.values())
-
-        applyServerScene(mergedElements, pauseSceneSync())
-      }
-
       switch (data.type) {
         case 'initial_elements':
           {
             const generation = pauseSceneSync()
             if (!Array.isArray(data.elements)) throw new Error('Invalid initial scene')
-            applyServerScene(data.elements.map(cleanElementForExcalidraw), generation, (data as any).files, true)
+            applyServerScene({ type: 'replace', elements: data.elements, files: (data as any).files }, generation)
           }
           break
 
@@ -422,37 +397,19 @@ function App(): JSX.Element {
           break
 
         case 'element_created':
-          if (!data.element) throw new Error('Missing created element')
-          if (data.element) {
-            const cleanedNewElement = cleanElementForExcalidraw(data.element)
-            // Rebuild against full scene so text/container bindings remain intact.
-            mergeAndApplySceneElements([cleanedNewElement])
-          }
-          break
-
         case 'element_updated':
-          if (!data.element) throw new Error('Missing updated element')
-          if (data.element) {
-            const cleanedUpdatedElement = cleanElementForExcalidraw(data.element)
-            // Convert with full scene context so text metrics/container placement can refresh.
-            mergeAndApplySceneElements([cleanedUpdatedElement])
-          }
+          if (!data.element) throw new Error('Missing element')
+          applyServerScene({ type: 'merge', elements: [data.element] }, pauseSceneSync())
           break
 
         case 'element_deleted':
           if (!data.elementId) throw new Error('Missing deleted element ID')
-          if (data.elementId) {
-            const filteredElements = currentElements.filter(el => el.id !== data.elementId)
-            applyServerScene(filteredElements, pauseSceneSync())
-          }
+          applyServerScene({ type: 'delete', id: data.elementId }, pauseSceneSync())
           break
 
         case 'elements_batch_created':
           if (!Array.isArray(data.elements)) throw new Error('Invalid element batch')
-          if (data.elements) {
-            const cleanedBatchElements = data.elements.map(cleanElementForExcalidraw)
-            mergeAndApplySceneElements(cleanedBatchElements)
-          }
+          if (data.elements.length) applyServerScene({ type: 'merge', elements: data.elements }, pauseSceneSync())
           break
 
         case 'elements_synced':
@@ -468,7 +425,7 @@ function App(): JSX.Element {
 
         case 'canvas_cleared':
           console.log('Canvas cleared by server')
-          applyServerScene([], pauseSceneSync(), undefined, true)
+          applyServerScene({ type: 'replace', elements: [] }, pauseSceneSync())
           break
 
         case 'export_image_request':
@@ -709,13 +666,6 @@ function App(): JSX.Element {
     }
   }
 
-  // Data format conversion for backend
-  const convertToBackendFormat = (element: ExcalidrawElement): ServerElement => {
-    return {
-      ...element
-    } as ServerElement
-  }
-
   // Format sync time display
   const formatSyncTime = (time: Date | null): string => {
     if (!time) return ''
@@ -760,7 +710,8 @@ function App(): JSX.Element {
       console.log(`Syncing ${activeElements.length} elements to backend`)
 
       // 3. Convert to backend format
-      const backendElements = withoutBodyHitFill(withLabelFrameIds(activeElements)).map(convertToBackendFormat)
+      const backendElements = withoutBodyHitFill(withLabelFrameIds(activeElements))
+      const riskSources = risks.sourcesForSync(activeElements)
       collectUserChanges(api)
       const userChangedIds = [...userChangedIdsRef.current]
       const sentNonces = noncesOf(api.getSceneElementsIncludingDeleted())
@@ -775,6 +726,7 @@ function App(): JSX.Element {
         },
         body: JSON.stringify({
           elements: backendElements,
+          riskSources,
           timestamp: new Date().toISOString(),
           userChangedIds,
           syncId
@@ -792,6 +744,7 @@ function App(): JSX.Element {
           if (now.get(id) === serverNoncesRef.current.get(id)) userChangedIdsRef.current.delete(id)
         }
         const result: ApiResponse = await response.json()
+        risks.confirmCopies(result.riskCopies)
         setLastSyncTime(new Date())
         console.log(`Sync successful: ${result.count} elements synced`)
 
@@ -923,6 +876,7 @@ function App(): JSX.Element {
         >
           <Excalidraw
             viewModeEnabled={sceneLoadStatus !== 'ready'}
+            onDuplicate={risks.duplicate}
             excalidrawAPI={(api: ExcalidrawAPIRefValue) => setExcalidrawAPI(api)}
             onChange={(_elements, appState) => {
               if (appState?.theme && appState.theme !== theme) {
@@ -965,6 +919,7 @@ function App(): JSX.Element {
             }}
           />
         </div>
+        {excalidrawAPI && risks.details.size > 0 && <RiskDetails api={excalidrawAPI} details={risks.details} />}
       </div>
     </div>
   )

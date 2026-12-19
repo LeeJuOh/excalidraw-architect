@@ -22,6 +22,8 @@ export interface ExpandOptions {
   // of an unchanged scene are byte-identical (keeps committed .excalidraw
   // files diff-clean).
   deterministic?: boolean;
+  // Editable archdraw files keep the detail. The public share URL omits it.
+  includeRiskDetails?: boolean;
 }
 
 // Canonical key order for exported elements: identity/geometry first, the
@@ -104,11 +106,12 @@ export function expandElementsForExport(
     const {
       createdAt, updatedAt, syncedAt, source: _src,
       syncTimestamp, label, start, end, text,
-      version: _ver,
+      version: _ver, riskDetail,
       ...rest
     } = el as any;
 
     const base = makeBaseElement(el, rest);
+    if (options.includeRiskDetails && riskDetail !== undefined) base.riskDetail = riskDetail;
 
     // Standalone text elements: keep text directly
     if (el.type === 'text') {

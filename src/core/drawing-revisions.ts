@@ -71,7 +71,7 @@ function labelsOf(store: ReadonlyMap<string, ServerElement>): Map<string, string
 function recordOf(store: ReadonlyMap<string, ServerElement>, el: ServerElement, labels: ReadonlyMap<string, string>): string {
   const change = el.customData?.archdraw?.change;
   const risk = el.customData?.archdraw?.risk;
-  const mark = change || risk ? FIELD + JSON.stringify({ change, risk }) : '';
+  const mark = change || risk ? FIELD + JSON.stringify({ change, risk, riskDetail: el.riskDetail }) : '';
   const label = el.label ? plain(el.label.text) : labels.get(el.id);
   if (el.type === 'frame') {
     return `${el.id}${FIELD}frame${FIELD}${int(el.x)}${FIELD}${int(el.y)}${FIELD}${int(el.width)}${FIELD}${int(el.height)}${FIELD}${el.name ?? ''}`;

@@ -90,8 +90,15 @@ Both interfaces take the same agent-friendly shape and normalise it:
   Update the target with `"change": null` to clear them.
 - **Risk**. Set `"risk": "기존 카드 값은 복구할 수 없습니다"` on a box or
   arrow when you create, batch create or update it. Give one nonblank line.
-  The canvas places the badge and sentence together. Update the target with
-  `"risk": null` to remove both. This leaves `change` intact.
+  The canvas places the badge and sentence together. Add `riskDetail` on the
+  same target for facts the reader can expand in the current tab, for example
+  `"riskDetail": "토큰 발급에 성공하면 카드 번호와 만료일을 지웁니다."`.
+  Drawings saved with `export_scene` and snapshots keep the detail. PNG,
+  SVG and share links omit the button and detail even when expanded.
+  Use `"riskDetail": null` to clear only the
+  detail. Changing the sentence clears the old detail unless you supply a new
+  one. Use `"risk": null` to clear the badge, sentence and detail together.
+  This leaves `change` intact.
 - **Legend** — the canvas draws each drawing's legend from the fills its
   frame's `colors` name and the marks the drawing uses, and redraws it after
   every change. Never draw one. A write aimed at a legend element is refused

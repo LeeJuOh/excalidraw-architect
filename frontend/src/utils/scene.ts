@@ -24,6 +24,8 @@ export interface ServerElement {
     fontSize?: number;
     strokeColor?: string;
   };
+  riskDetail?: string;
+  customData?: ExcalidrawElement['customData'];
   createdAt?: string;
   updatedAt?: string;
   version?: number;
@@ -49,17 +51,29 @@ export interface ServerElement {
   name?: string | null;
 }
 
-// Helper function to clean elements for Excalidraw
-export const cleanElementForExcalidraw = (element: ServerElement): Partial<ExcalidrawElement> => {
+// Duplication copies customData. A symbol survives that in-memory copy,
+// but JSON omits it from embedded scenes and the clipboard.
+export const markRiskSource = <T extends Pick<ExcalidrawElement, 'id' | 'customData'>>(el: T): T => ({
+  ...el,
+  customData: { ...el.customData, archdraw: { ...el.customData?.archdraw, riskSource: Symbol(el.id) } }
+})
+
+export const riskSourceOf = (el: ExcalidrawElement): string | undefined => {
+  const source = el.customData?.archdraw?.riskSource
+  return typeof source === 'symbol' ? source.description : undefined
+}
+
+const cleanElementForExcalidraw = (element: ServerElement): Partial<ExcalidrawElement> => {
   const {
     createdAt,
     updatedAt,
     syncedAt,
     source,
     syncTimestamp,
+    riskDetail,
     ...cleanElement
   } = element;
-  return cleanElement as Partial<ExcalidrawElement>;
+  return (riskDetail ? markRiskSource(cleanElement) : cleanElement) as Partial<ExcalidrawElement>;
 }
 
 // Helper function to validate and fix element binding data
@@ -137,7 +151,7 @@ const atAlignmentPoint = (element: Partial<ExcalidrawElement>): Partial<Excalidr
 // with no size has its x, y at its alignment point, so the tab's size, which
 // goes with the tab's x, y, is left out. A frame the tab deleted comes back
 // as the server holds it.
-export const mergeServerElement = (
+const mergeServerElement = (
   element: Partial<ExcalidrawElement>,
   incoming: Partial<ExcalidrawElement>
 ): Partial<ExcalidrawElement> => {
@@ -146,6 +160,27 @@ export const mergeServerElement = (
   if (incoming.type !== 'text' || incoming.width) return { ...previous, ...incoming }
   const { width: _width, height: _height, ...unsized } = previous
   return { ...unsized, ...incoming }
+}
+
+export type ServerSceneUpdate =
+  | { type: 'replace'; elements: ServerElement[]; files?: Record<string, unknown> }
+  | { type: 'merge'; elements: ServerElement[] }
+  | { type: 'delete'; id: string }
+
+export const mergeServerScene = (
+  scene: readonly ExcalidrawElement[], update: ServerSceneUpdate
+): Partial<ExcalidrawElement>[] => {
+  if (update.type === 'replace') return update.elements.map(cleanElementForExcalidraw)
+  const current = withDeletedFrames(scene)
+  if (update.type === 'delete') return current.filter(el => el.id !== update.id)
+  const incoming = new Map(update.elements.map(el => [el.id, cleanElementForExcalidraw(el)]))
+  const merged = current.map(el => {
+    const next = incoming.get(el.id)
+    if (!next) return el
+    incoming.delete(el.id)
+    return mergeServerElement(el, next)
+  })
+  return merged.concat([...incoming.values()])
 }
 
 const isShapeContainerType = (type: string | undefined): boolean => {
@@ -260,6 +295,8 @@ const restoreBindings = (
     if (!orig) return el;
 
     const patched = { ...el };
+    // The skeleton converter also round-trips customData through JSON.
+    if (riskSourceOf(orig)) patched.customData = orig.customData;
 
     if (orig.startBinding && !el.startBinding) {
       patched.startBinding = orig.startBinding;

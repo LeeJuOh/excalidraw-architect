@@ -204,6 +204,8 @@ async function checkDirectCallWithoutInitialization() {
     assert(change.oneOf.some(option => option.type === 'null'), `${name} must allow clearing changes`);
     const risk = (props.elements?.items.properties ?? props).risk;
     assert(risk?.type.includes('string') && risk.type.includes('null'), `${name} must accept and clear a risk sentence`);
+    const detail = (props.elements?.items.properties ?? props).riskDetail;
+    assert(detail?.type.includes('string') && detail.type.includes('null'), `${name} must accept and clear risk details`);
   }
   assertModernResult(listResult, 'tools/list');
   assertCacheFields(listResult, 'tools/list');

@@ -68,6 +68,7 @@ export function describeScene(sceneElements: ServerElement[]): string {
     if (change) parts.push(`change: ${onOneLine(change)}`);
     const risk = el.customData?.archdraw?.risk;
     if (risk) parts.push(`risk: ${onOneLine(risk)}`);
+    if (el.riskDetail) parts.push(`riskDetail: ${onOneLine(el.riskDetail)}`);
     const part = partOf(el);
     if (part) parts.push(`part: ${part}`);
     parts.push(`at (${Math.round(el.x)}, ${Math.round(el.y)})`);

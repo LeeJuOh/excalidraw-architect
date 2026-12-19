@@ -731,6 +731,28 @@ async function changingAnElementOfASavedDrawingMarksItModified() {
   assert.equal(drawingOf(await screenshotOf(key), 'fa').state, 'modified', 'moving a box is a change');
 }
 
+async function riskDetailsStayInEditableFilesAndTrackChangesToTheirOwnDrawing() {
+  const key = start();
+  const risk = '카드 번호를 복구할 수 없습니다';
+  const riskDetail = '토큰 발급 후에만 지웁니다.\nBilling.ts:42';
+  addAll(key, [scene[0], { ...scene[1], risk, riskDetail }]);
+  const file = join(outside, 'risk.excalidraw');
+  onCanvas(key, ['export', '--frame', 'fa', '--out', file]);
+  assert.equal(byId(readScene(file).elements, 'a1').riskDetail, riskDetail);
+  const { expandElementsForExport } = await import('../dist/core/expand-elements.js');
+  const shared = expandElementsForExport(await canvasElements(key));
+  assert.equal(byId(shared, 'a1').riskDetail, undefined, 'the shared scene leaves out the detail');
+  assert.equal(byId(shared, 'a1').customData.archdraw.risk, risk);
+  const { frames } = onCanvas(key, ['import', file]);
+  const copy = (await canvasElements(key)).find(el => el.frameId === frames[0].id && el.customData?.archdraw?.risk === risk);
+  assert.equal(copy.riskDetail, riskDetail);
+  onCanvas(key, ['update', 'a1', '--set', '{"riskDetail":"수정한 조건"}']);
+  const shot = await screenshotOf(key);
+  assert.equal(drawingOf(shot, 'fa').state, 'modified');
+  assert.equal(drawingOf(shot, frames[0].id).state, 'saved');
+  assert.equal(byId(await canvasElements(key), copy.id).riskDetail, riskDetail);
+}
+
 async function deletingTheSavedFileMarksTheDrawingMissing() {
   const key = start();
   const file = exportA(key);
@@ -940,6 +962,7 @@ async function anEditBetweenWritingAndRecordingLeavesTheDrawingModified() {
 }
 
 const cases = [
+  riskDetailsStayInEditableFilesAndTrackChangesToTheirOwnDrawing,
   sessionListCountsDrawingsThatAreNotSaved,
   anEditBetweenWritingAndRecordingLeavesTheDrawingModified,
   aFailedSaveRecordOnlyWarnsAndLeavesTheDrawingUnsaved,

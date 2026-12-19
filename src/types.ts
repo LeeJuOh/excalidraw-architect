@@ -156,6 +156,7 @@ export interface ServerElement extends Omit<ExcalidrawElementBase, 'id'> {
   start?: { id: string };
   end?: { id: string };
   evidence?: Evidence | null;
+  riskDetail?: string;
 }
 
 // API Response types

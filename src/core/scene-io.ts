@@ -87,7 +87,7 @@ export interface ExportedScene {
 // deterministic ids/seeds so re-exporting an unchanged scene is byte-stable.
 export async function buildSceneFile(options: { frame?: string } = {}): Promise<ExportedScene> {
   const { elements: sceneElements, revisions } = await getElementsWithRevisions();
-  const expanded = expandElementsForExport(sceneElements, { deterministic: true });
+  const expanded = expandElementsForExport(sceneElements, { deterministic: true, includeRiskDetails: true });
   const frameId = options.frame ? findFrame(expanded, options.frame).id : undefined;
   const exportElements = frameId ? onlyFrame(expanded, frameId) : expanded;
 
