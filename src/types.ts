@@ -1,5 +1,9 @@
 import type { Evidence } from './core/evidence.js';
 
+export const CHANGE_KINDS = ['NEW', 'CHANGED', 'REMOVED'] as const;
+export type ChangeKind = typeof CHANGE_KINDS[number];
+export type Change = ChangeKind | { name: string; kind: ChangeKind }[];
+
 export interface ExcalidrawElementBase {
   id: string;
   type: ExcalidrawElementType;

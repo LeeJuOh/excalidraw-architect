@@ -80,6 +80,14 @@ Both interfaces take the same agent-friendly shape and normalise it:
   the bars as a locked line and redraws it when the part changes; never draw
   or address that line. To turn a part into another type, delete it and
   create it again.
+- **Change badges**. Set `change` on the target when you create, batch
+  create or update it. For a box or an unlabelled horizontal arrow, give
+  one mark from "Change marks" in `guide://canvas`. For a labelled arrow,
+  give a list such as `"change": [{"name": "주문 취소", "kind": "NEW"}]`.
+  Use each changed operation's full name from line 1 once, without its
+  step number. Keep the other operations and contracts in the label.
+  The canvas places the badges.
+  Update the target with `"change": null` to clear them.
 - **Legend** — the canvas draws each drawing's legend from the fills its
   frame's `colors` name and the marks the drawing uses, and redraws it after
   every change. Never draw one. A write aimed at a legend element is refused

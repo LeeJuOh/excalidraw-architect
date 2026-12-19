@@ -97,7 +97,7 @@ card — and for the badge reasons.
   operations. Two bound arrows between the same boxes overlap. For two
   synchronous calls from the same caller to the same service, use one
   arrow with both contracts (see Contracts):
-  `"주문 생성·취소\nPOST /orders\nDELETE /orders/:id"`.
+  `"주문 생성 · 주문 취소\nPOST /orders\nDELETE /orders/:id"`.
   - When separate roles of a shared resource have different connections,
     enclose the role boxes in one group named for the resource (see Groups).
     For a single Redis used as both cache and queue, put `cache · Redis`
@@ -120,7 +120,8 @@ card — and for the badge reasons.
   `idempotent`, `at-least-once`, `exactly-once`, `ordered` or `retry`:
   `async · idempotent`. One word, never a sentence. A sequence writes `async`
   its own way (its entry under Notation per diagram kind).
-- A change mark is the last word of line 1: `결제 승인 NEW`.
+- Keep change marks out of the label. Give each operation its full name on
+  line 1, separated by ` · `. See Change marks.
 - A step number starts line 1 (`1. 결제 요청`) and a contract number starts
   the contract's line (`① orders`).
 - `unknown: <what>` and `no test: <what>` are the label's last line. An arrow
@@ -224,15 +225,26 @@ not pick one status for a whole diagram.
 These marks are fixed strings: write them exactly as shown, in English,
 whatever language the conversation is in.
 
-- A changed box keeps its black border, its fill and its label. A change
-  badge on its top-left corner says the change: a box 72x30 for `NEW` and
-  92x30 for `CHANGED` and `REMOVED`, bordered in the change color, filled with
-  the badge fill, with the mark alone as its 14px label. Its bottom edge is on
-  the box's top edge and its left edge on the box's left edge, and it shares a
-  `groupIds` entry with the box. A judgment badge (below) takes the top-right
-  corner, so one box can carry both.
-- An arrow has no corner: its line takes the change color and the mark ends
-  the first line of its label (`결제 요청 NEW`).
+- Set `change` on every changed box and arrow. The canvas draws a locked
+  badge for each change and keeps it in place when the target moves or
+  changes size. Never draw a change badge by hand or omit one to save space.
+  Each badge has a 14px label, the change border and the badge fill. Leave
+  72x30 for `NEW` and 92x30 for `CHANGED` or `REMOVED`.
+- A box keeps its black border, fill and label. Give it one mark, such as
+  `"change": "CHANGED"`. Its badge sits above the top-left corner. Leave
+  the top-right corner for a judgment badge.
+- For an arrow with a label, list only the operations that changed. For
+  `주문 생성 · 주문 취소`, if only cancellation is new, give
+  `"change": [{"name": "주문 취소", "kind": "NEW"}]`. Each name must occur
+  once on line 1. Omit the step number from the name. Keep the contract
+  lines. The badge sits above that name.
+  Leave room for the full names, badges and arrowheads. If the user moves
+  boxes closer, only the badge moves up. If a badge cannot fit or its name
+  breaks across lines, check the reported target and adjust that label or
+  the space around it.
+- Give an unlabelled horizontal arrow one mark. Its badge sits above the
+  middle of the line. Use the change color on a line that changes as a
+  whole. Keep the usual line color for a mix of operations.
 - A removed element stays on the canvas, so the reader sees what goes away.
   A removed box has a black dashed border (`strokeStyle: "dashed"`) at
   `opacity: 60` and a `REMOVED` badge at full opacity. A removed arrow is

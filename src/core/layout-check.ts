@@ -1,7 +1,9 @@
+import { annotationOf, planAnnotations } from './annotations.js';
 import { ServerElement, DEFAULT_FONT_SIZE, defaultLabelFontSize } from '../types.js';
 import { Box, grownContainerHeight, layoutArrowLabel, layoutBoxLabel, lineHeightOf, measureLines } from './text-layout.js';
 import logger from '../utils/logger.js';
-import { absolutePoints, curveSegments, isCurved, labelAnchor, onCubic, type Point } from './arrow-path.js';
+import { absolutePoints, isCurved, labelAnchor, pathSegments, type Point } from './arrow-path.js';
+import { containsBox, findRegions, holds } from './regions.js';
 import { legendOf } from './legend.js';
 import { decorationOf } from './parts.js';
 
@@ -15,6 +17,7 @@ import { decorationOf } from './parts.js';
 // Every id is an element id the agent can pass to update_element. A box label
 // is reported by its container, an arrow label by its arrow.
 export type LayoutProblem =
+  | { kind: 'change_badge_overlap'; id: string }
   | { kind: 'overlap'; ids: [string, string] }
   | { kind: 'label_overflow'; id: string }
   | { kind: 'outside_frame'; id: string; frameId: string }
@@ -188,11 +191,7 @@ function arrowModel(el: ServerElement, get: Lookup): ElementModel {
     return { arrow: { id: el.id, points: P, line: null, ends, startBound, endBound, groups, label: null }, member, extent: member };
   }
   const curved = isCurved(linear, P);
-  let line = P;
-  if (curved) {
-    line = [P[0]!];
-    for (const seg of curveSegments(P)) for (let i = 1; i <= 12; i++) line.push(onCubic(seg, i / 12));
-  }
+  const line = pathSegments(P, curved);
   const anchor = labelAnchor(P, curved);
   let label: Text | null = null;
   const stored = labelOf(el, get);
@@ -251,7 +250,7 @@ function freeTextModel(el: ServerElement): ElementModel {
 function elementModel(el: ServerElement, get: Lookup): ElementModel {
   // A part's line lies inside its body, which the checks already see. The
   // server lays the legend out under the drawing itself.
-  if (decorationOf(el) !== undefined || legendOf(el) !== undefined) return { extent: null };
+  if (annotationOf(el) !== undefined || decorationOf(el) !== undefined || legendOf(el) !== undefined) return { extent: null };
   if (el.type === 'frame') {
     const frame = { id: el.id, x: el.x, y: el.y, w: el.width ?? 0, h: el.height ?? 0 };
     return { frame, extent: frame };
@@ -269,26 +268,6 @@ function elementModel(el: ServerElement, get: Lookup): ElementModel {
     return { member, extent: member };
   }
   return { extent: null };
-}
-
-const containsBox = (o: Box, i: Box, tol = 0.5): boolean =>
-  i.x >= o.x - tol && i.y >= o.y - tol && i.x + i.w <= o.x + o.w + tol && i.y + i.h <= o.y + o.h + tol;
-const holds = (o: Shape, i: Shape): boolean => i !== o && i.w * i.h < o.w * o.h && containsBox(o, i);
-
-// Shapes that fully hold another shape, by a sweep over x.
-function findRegions(shapes: Shape[]): Set<string> {
-  const byX = [...shapes].sort((a, b) => a.x - b.x);
-  const regions = new Set<string>();
-  for (const o of byX) {
-    let lo = 0, hi = byX.length;
-    while (lo < hi) { const m = (lo + hi) >> 1; if (byX[m]!.x < o.x - 0.5) lo = m + 1; else hi = m; }
-    for (let k = lo; k < byX.length; k++) {
-      const i = byX[k]!;
-      if (i.x > o.x + o.w) break;
-      if (holds(o, i)) { regions.add(o.id); break; }
-    }
-  }
-  return regions;
 }
 
 function buildModel(models: ElementModel[], isRegion: (shape: Shape) => boolean, get: Lookup): SceneModel {
@@ -665,13 +644,14 @@ const CHECKS: Check[] = [
 ];
 
 const KIND_ORDER: LayoutProblem['kind'][] = [
-  'overlap', 'label_overflow', 'outside_frame', 'text_overlap',
+  'change_badge_overlap', 'overlap', 'label_overflow', 'outside_frame', 'text_overlap',
   'arrow_label_overlap', 'arrow_label_hides_line', 'arrow_through_shape', 'arrow_through_text', 'arrow_unchecked'
 ];
 
 export function layoutProblemIds(p: LayoutProblem): string[] {
   switch (p.kind) {
     case 'overlap': return p.ids;
+    case 'change_badge_overlap':
     case 'label_overflow': return [p.id];
     case 'outside_frame': return [p.id, p.frameId];
     case 'text_overlap': return [p.textId, p.otherId];
@@ -701,6 +681,13 @@ function runChecks(model: SceneModel): LayoutProblem[] {
   return CHECKS.flatMap(check => check(model));
 }
 
+function badgeProblems(elements: Iterable<ServerElement>, written?: ReadonlyMap<string, ServerElement>): LayoutProblem[] {
+  const { problems, blockers } = planAnnotations(elements);
+  return problems
+    .filter(id => !written || written.has(id) || [...blockers.get(id) ?? []].some(other => written.has(other)))
+    .map(id => ({ kind: 'change_badge_overlap', id }));
+}
+
 // Every problem in the given elements, drawing by drawing.
 export function findLayoutProblems(elements: ServerElement[]): LayoutProblem[] {
   const byId = new Map(elements.map(el => [el.id, el]));
@@ -713,7 +700,7 @@ export function findLayoutProblems(elements: ServerElement[]): LayoutProblem[] {
     list.push(elementModel(el, get));
     drawings.set(key, list);
   }
-  const problems: LayoutProblem[] = [];
+  const problems = badgeProblems(elements);
   for (const models of drawings.values()) {
     const regions = findRegions(models.flatMap(m => (m.shape ? [m.shape] : [])));
     problems.push(...runChecks(buildModel(models, shape => regions.has(shape.id), get)));
@@ -807,7 +794,7 @@ function problemsNear(frameId: string, drawing: ServerElement[], written: Server
   const isRegion = (o: Shape): boolean => {
     let region = regions.get(o);
     if (region === undefined) {
-      region = drawing.some(el => SHAPE_TYPES.has(el.type) && !el.isDeleted &&
+      region = drawing.some(el => SHAPE_TYPES.has(el.type) && !el.isDeleted && !annotationOf(el) && !legendOf(el) &&
         el.x >= o.x - 0.5 && el.x + (el.width ?? 0) <= o.x + o.w + 0.5 &&
         el.y >= o.y - 0.5 && el.y + (el.height ?? 0) <= o.y + o.h + 0.5 &&
         holds(o, modelOf(el).shape!));
@@ -861,9 +848,14 @@ function problemsOfWrite(writtenIds: Iterable<string>, store: Map<string, Server
     else if (unframed && el.type !== 'frame') unframed.push(el);
   });
   const problems: LayoutProblem[] = [];
-  for (const [key, drawing] of members) problems.push(...problemsNear(key, drawing, byDrawing.get(key)!, get));
   const ids = new Set(written.keys());
-  return finish(problems.filter(p => involves(p, ids)));
+  for (const [key, drawing] of members) {
+    problems.push(...problemsNear(key, drawing, byDrawing.get(key)!, get).filter(p => involves(p, ids)));
+    const frame = store.get(key);
+    if (frame) drawing.push(frame);
+    problems.push(...badgeProblems(drawing, written));
+  }
+  return finish(problems);
 }
 
 // ---- agent text ----
@@ -871,6 +863,7 @@ function problemsOfWrite(writtenIds: Iterable<string>, store: Map<string, Server
 function describeProblem(p: LayoutProblem): string {
   switch (p.kind) {
     case 'overlap': return `- ${p.ids[0]} and ${p.ids[1]} overlap`;
+    case 'change_badge_overlap': return `- cannot place a change badge unambiguously on ${p.id}: check the full operation name on line 1 and leave room above it`;
     case 'label_overflow': return `- the label of ${p.id} does not fit its box: the canvas grows the box or breaks a word mid-word`;
     case 'outside_frame': return `- ${p.id} sticks out of frame ${p.frameId}; the canvas cuts it off at the frame border`;
     case 'text_overlap': return `- the text of ${p.textId} overlaps ${p.otherId}`;

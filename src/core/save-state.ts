@@ -1,3 +1,4 @@
+import { annotationOf } from './annotations.js';
 import crypto from 'crypto';
 import fs from 'fs';
 import { ServerElement } from '../types.js';
@@ -36,7 +37,7 @@ function canonical(value: unknown): unknown {
 }
 
 function contentHash(group: ServerElement[]): string {
-  const stripped = [...group]
+  const stripped = group.filter(el => annotationOf(el) === undefined)
     .sort((a, b) => a.id.localeCompare(b.id))
     .map(el => Object.fromEntries(Object.entries(el).filter(([key]) => !STAMP_FIELDS.has(key))));
   return crypto.createHash('sha256').update(JSON.stringify(canonical(stripped))).digest('hex');

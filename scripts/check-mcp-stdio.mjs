@@ -194,6 +194,15 @@ async function checkDirectCallWithoutInitialization() {
     !listResult.tools.some(tool => tool.name === 'read_diagram_guide'),
     'tools/list: read_diagram_guide was deleted and must not be advertised'
   );
+  for (const name of ['create_element', 'update_element', 'batch_create_elements']) {
+    const props = listResult.tools.find(tool => tool.name === name).inputSchema.properties;
+    const change = (props.elements?.items.properties ?? props).change;
+    assert(change?.oneOf.some(option => option.type === 'array' && option.items.properties.name),
+      `${name} must accept per-operation changes`);
+    assert(change.oneOf.some(option => option.type === 'string' && option.enum.includes('REMOVED')),
+      `${name} must accept a box change`);
+    assert(change.oneOf.some(option => option.type === 'null'), `${name} must allow clearing changes`);
+  }
   assertModernResult(listResult, 'tools/list');
   assertCacheFields(listResult, 'tools/list');
 

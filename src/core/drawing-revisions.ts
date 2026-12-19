@@ -1,3 +1,4 @@
+import { annotationOf } from './annotations.js';
 import type { ServerElement } from '../types.js';
 import { legendOf } from './legend.js';
 import { partColors } from './parts.js';
@@ -39,10 +40,7 @@ const int = (n: unknown): number | '' => (typeof n === 'number' ? Math.round(n) 
 const plain = (t: unknown): string => (typeof t !== 'string' ? '' : t.includes('\r') ? t.replace(/\r\n?/g, '\n') : t);
 // A label whose box is gone is detached by the tab and leaves the drawing.
 const isLabel = (el: ServerElement): boolean => el.type === 'text' && !!el.containerId;
-// The server draws the legend from the rest of the drawing and redraws it
-// over any change, so it holds nothing the user decided. Unlike a part's
-// line, its records would carry positions.
-const isLegend = (el: ServerElement): boolean => legendOf(el) !== undefined;
+const isDerived = (el: ServerElement): boolean => legendOf(el) !== undefined || annotationOf(el) !== undefined;
 
 // What the user can change in a drawing and the tab never derives by itself.
 // On every scene the server sends, the tab turns a label into a bound text
@@ -55,7 +53,7 @@ export function projectDrawings(store: ReadonlyMap<string, ServerElement>): Map<
   const labels = labelsOf(store);
   for (const el of store.values()) {
     const drawing = records.get(frameOf(el) as string);
-    if (drawing && !el.isDeleted && !isLabel(el) && !isLegend(el)) drawing.push(recordOf(store, el, labels));
+    if (drawing && !el.isDeleted && !isLabel(el) && !isDerived(el)) drawing.push(recordOf(store, el, labels));
   }
   const drawings = new Map<string, string>();
   for (const [frameId, list] of records) drawings.set(frameId, list.join(RECORD));
@@ -71,6 +69,8 @@ function labelsOf(store: ReadonlyMap<string, ServerElement>): Map<string, string
 
 // One element's part of its drawing's projection.
 function recordOf(store: ReadonlyMap<string, ServerElement>, el: ServerElement, labels: ReadonlyMap<string, string>): string {
+  const change = el.customData?.archdraw?.change;
+  const mark = change ? FIELD + JSON.stringify(change) : '';
   const label = el.label ? plain(el.label.text) : labels.get(el.id);
   if (el.type === 'frame') {
     return `${el.id}${FIELD}frame${FIELD}${int(el.x)}${FIELD}${int(el.y)}${FIELD}${int(el.width)}${FIELD}${int(el.height)}${FIELD}${el.name ?? ''}`;
@@ -86,13 +86,13 @@ function recordOf(store: ReadonlyMap<string, ServerElement>, el: ServerElement, 
     // The tab unbinds an end whose element is gone.
     const start = line.start?.id ?? line.startBinding?.elementId;
     const end = line.end?.id ?? line.endBinding?.elementId;
-    return `${el.id}${FIELD}${el.type}${FIELD}${start && store.has(start) ? start : ''}${FIELD}${end && store.has(end) ? end : ''}${FIELD}${label ?? ''}${FIELD}${el.strokeColor ?? '#1e1e1e'}${FIELD}${el.strokeStyle ?? 'solid'}`;
+    return `${el.id}${FIELD}${el.type}${FIELD}${start && store.has(start) ? start : ''}${FIELD}${end && store.has(end) ? end : ''}${FIELD}${label ?? ''}${FIELD}${el.strokeColor ?? '#1e1e1e'}${FIELD}${el.strokeStyle ?? 'solid'}${mark}`;
   }
   // A label wraps inside its box, so the tab decides the height.
   const height = label === undefined ? int(el.height) : '';
   // A part's colours are the ones its line draws in.
   const { strokeColor, backgroundColor } = partColors(el);
-  return `${el.id}${FIELD}${el.type}${FIELD}${int(el.x)}${FIELD}${int(el.y)}${FIELD}${int(el.width)}${FIELD}${height}${FIELD}${label ?? ''}${FIELD}${strokeColor}${FIELD}${backgroundColor}${FIELD}${el.strokeStyle ?? 'solid'}${FIELD}${el.angle ?? 0}`;
+  return `${el.id}${FIELD}${el.type}${FIELD}${int(el.x)}${FIELD}${int(el.y)}${FIELD}${int(el.width)}${FIELD}${height}${FIELD}${label ?? ''}${FIELD}${strokeColor}${FIELD}${backgroundColor}${FIELD}${el.strokeStyle ?? 'solid'}${mark}${FIELD}${el.angle ?? 0}`;
 }
 
 // The elements whose records hold what happened to `ids`: a label is part
@@ -119,7 +119,7 @@ export function recordsOf(store: ReadonlyMap<string, ServerElement>, ids: readon
   for (const id of ids) {
     const found = store.get(id);
     const el = found && isLabel(found) ? store.get(found.containerId!) : found;
-    const frameId = el && !el.isDeleted && !isLegend(el) ? frameOf(el) : undefined;
+    const frameId = el && !el.isDeleted && !isDerived(el) ? frameOf(el) : undefined;
     records.set(id, el && frameId && store.get(frameId)?.type === 'frame' ? { frameId, record: recordOf(store, el, labels) } : undefined);
   }
   return records;

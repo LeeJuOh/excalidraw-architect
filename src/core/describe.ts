@@ -1,3 +1,4 @@
+import { annotationOf } from './annotations.js';
 import { ServerElement } from '../types.js';
 import { EVIDENCE_TAGS, type Evidence } from './evidence.js';
 import { legendOf, meaningsOf } from './legend.js';
@@ -30,7 +31,7 @@ function isShapedEvidence(evidence: unknown): evidence is Evidence {
 export function describeScene(sceneElements: ServerElement[]): string {
   // A part's line is drawn from its body; the body stands for the whole part.
   // The server draws each legend from its drawing.
-  const allElements = sceneElements.filter(el => decorationOf(el) === undefined && legendOf(el) === undefined);
+  const allElements = sceneElements.filter(el => annotationOf(el) === undefined && decorationOf(el) === undefined && legendOf(el) === undefined);
   if (allElements.length === 0) {
     return 'The canvas is empty. No elements to describe.';
   }
@@ -63,6 +64,8 @@ export function describeScene(sceneElements: ServerElement[]): string {
   const describeElement = (el: ServerElement): string => {
     const parts: string[] = [];
     parts.push(`[${el.id}] ${el.type}`);
+    const change = el.customData?.archdraw?.change;
+    if (change) parts.push(`change: ${onOneLine(change)}`);
     const part = partOf(el);
     if (part) parts.push(`part: ${part}`);
     parts.push(`at (${Math.round(el.x)}, ${Math.round(el.y)})`);
