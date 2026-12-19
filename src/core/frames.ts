@@ -1,4 +1,5 @@
 import { ServerElement } from '../types.js';
+import { planAnnotations } from './annotations.js';
 import { measureLines } from './text-layout.js';
 
 // Frame rules for the server path (issue 05, ADR-0008): one drawing = one
@@ -133,7 +134,8 @@ export function findFrame(elements: Record<string, any>[], nameOrId: string): Re
 // changed through the server. A frame without a size takes the children's
 // range plus the margin. Returns whether it changed.
 export function fitFrame(frame: ServerElement, children: ServerElement[]): boolean {
-  const range = union(children.map(elementBounds));
+  const members = hasSize(frame) ? children : [...children, ...planAnnotations(children).elements];
+  const range = union(members.map(elementBounds));
   if (!range) return false;
   if (!hasSize(frame)) {
     frame.x = range.minX - FRAME_MARGIN;

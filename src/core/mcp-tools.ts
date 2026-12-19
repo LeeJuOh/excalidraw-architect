@@ -16,6 +16,12 @@ const changeProperty: NonNullable<Tool['inputSchema']['properties']>[string] = {
   ]
 };
 
+const riskProperty = {
+  type: ['string', 'null'],
+  minLength: 1,
+  description: 'One line stating what the code makes risky or hard to undo. Set it on a box or arrow. The canvas keeps this line beside a RISK badge, even when the target also has change badges. null clears only the risk.'
+};
+
 const partProperty = {
   type: 'string',
   enum: [...PART_KINDS],
@@ -109,6 +115,7 @@ export const tools: Tool[] = [
         frameId: { type: ['string', 'null'], description: 'ID of the frame (drawing) this element belongs to. The frame must exist or be in the same batch. null takes the element out of its frame.' },
         name: { type: 'string', description: 'For frames: the drawing title shown on the frame' },
         change: changeProperty,
+        risk: riskProperty,
         colors: colorsProperty,
         link: { type: ['string', 'null'], description: 'Link opened from the element. "?element=<frame id>" points at another drawing and moves the canvas to it on click. null removes the link.' },
         evidence: evidenceProperty,
@@ -148,6 +155,7 @@ export const tools: Tool[] = [
         frameId: { type: ['string', 'null'], description: 'ID of the frame (drawing) this element belongs to. The frame must exist or be in the same batch. null takes the element out of its frame.' },
         name: { type: 'string', description: 'For frames: the drawing title shown on the frame' },
         change: changeProperty,
+        risk: riskProperty,
         colors: colorsProperty,
         link: { type: ['string', 'null'], description: 'Link opened from the element. "?element=<frame id>" points at another drawing and moves the canvas to it on click. null removes the link.' },
         evidence: evidenceProperty
@@ -363,6 +371,7 @@ export const tools: Tool[] = [
               frameId: { type: ['string', 'null'], description: 'ID of the frame (drawing) this element belongs to. The frame must exist or be in the same batch. null takes the element out of its frame.' },
               name: { type: 'string', description: 'For frames: the drawing title shown on the frame' },
               change: changeProperty,
+              risk: riskProperty,
               colors: colorsProperty,
               link: { type: ['string', 'null'], description: 'Link opened from the element. "?element=<frame id>" points at another drawing and moves the canvas to it on click. null removes the link.' },
               evidence: evidenceProperty,

@@ -612,6 +612,13 @@ async function theProjectionSeesUserChangesButNotWhatTheTabDerives() {
   change('a box change', els => els.map(el => el.id === 'A' ? { ...el, customData: { archdraw: { change: 'NEW' } } } : el));
   change('an operation change', els => els.map(el => el.id === 'AB'
     ? { ...el, customData: { archdraw: { change: [{ name: 'pays', kind: 'REMOVED' }] } } } : el));
+  const marked = (field, value) => of(tab.map(el => el.id === 'A' ? { ...el, customData: { archdraw: { [field]: value } } } : el));
+  assert.notEqual(marked('risk', 'NEW'), marked('change', 'NEW'), 'a reason and a change can use the same word');
+  assert.notEqual(marked('risk', '카드 삭제'), marked('risk', '카드 복구 불가'), 'editing only the reason changes the drawing');
+  change('a risk on an arrow', els => els.map(el => el.id === 'AB'
+    ? { ...el, customData: { archdraw: { risk: '승인은 취소할 수 없다' } } } : el));
+  assert.equal(of([...tab, { id: 'summary', type: 'text', text: '복구 불가', frameId: 'F', x: 100, y: 15,
+    customData: { archdraw: { annotationOf: 'A' } } }]), of(tab), 'placing a risk sentence is not a user edit');
   assert.equal(of([...tab, { id: 'auto', type: 'rectangle', frameId: 'F', x: 100, y: 15,
     customData: { archdraw: { annotationOf: 'AB' } } }]), of(tab), 'fitting a badge is not a user edit');
   change('a moved box', els => els.map(el => (el.id === 'A' ? { ...el, x: el.x + 10 } : el)));

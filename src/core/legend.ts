@@ -6,7 +6,7 @@
 // the elements it is given.
 
 import { annotationOf } from './annotations.js';
-import { defaultLabelFontSize, normalizeFontFamily, type ServerElement } from '../types.js';
+import { defaultLabelFontSize, LINE_BREAK, normalizeFontFamily, type ServerElement } from '../types.js';
 import { absolutePoints, isCurved, labelAnchor, type Point } from './arrow-path.js';
 import { fitFrame, FRAME_MARGIN } from './frames.js';
 import { partColors, partOf } from './parts.js';
@@ -121,8 +121,6 @@ const MARK_COLORS: ReadonlyMap<string, string> = new Map([
 ]);
 
 const MEANING_MAX = 40;
-// Excalidraw breaks a line at each of these.
-const LINE_BREAK = /[\n\r\v\f\u0085\u2028\u2029]/;
 
 // What each fill means in one drawing: [fill, words] in legend order. Kept as
 // a list, because a saved file sorts the keys of every object.
@@ -360,7 +358,9 @@ function readDrawings(elements: Iterable<ServerElement>, get: Lookup, scope?: Re
     }
     if (el.isDeleted) continue;
     if (annotationOf(el) !== undefined) {
-      if (read(el.frameId) && el.type === 'text') drawing(el.frameId).marks |= marksOf('shape', false, el.text);
+      if (read(el.frameId) && el.type === 'text' && el.id.endsWith('~text')) {
+        drawing(el.frameId).marks |= marksOf('shape', false, el.text);
+      }
       continue;
     }
     const owner = legendOf(el);

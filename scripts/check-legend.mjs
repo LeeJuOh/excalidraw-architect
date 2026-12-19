@@ -1334,7 +1334,111 @@ async function operationBadgesFollowTheirTarget() {
   assert.equal(badges(els, 'loose').length, 0);
 }
 
+async function riskStaysOnItsTarget() {
+  const reason = '기존 카드 값은 복구할 수 없습니다';
+  const words = (els, id) => els.filter(el => el.type === 'text' && el.customData?.archdraw?.annotationOf === id)
+    .map(el => el.text).sort();
+  await mcp.callOk('batch_create_elements', { elements: [
+    frame('f', 0), box('db', 'f', 240, '카드 저장소', { part: 'cylinder', height: 80, change: 'CHANGED', risk: ` ${reason} ` })
+  ] });
+  let els = await all();
+  assert.deepEqual(words(els, 'db'), ['CHANGED', 'RISK', reason]);
+  assert.deepEqual(entries(els, 'f'), ['changed', 'risk']);
+  assert.equal(els.find(el => el.id === 'db').customData.archdraw.risk, reason);
+  assert.ok((await mcp.callOk('describe_scene', {})).includes(`risk: "${reason}"`));
+  await mcp.callOk('update_element', { id: 'db', risk: 'NEW' });
+  els = await all();
+  assert.deepEqual(words(els, 'db'), ['CHANGED', 'NEW', 'RISK']);
+  assert.deepEqual(entries(els, 'f'), ['changed', 'risk'], 'a risk sentence cannot create a legend entry');
+  await mcp.callOk('update_element', { id: 'db', change: null });
+  assert.deepEqual(entries(await all(), 'f'), ['risk']);
+
+  cliOk(['apply', '--session', session, '-'], JSON.stringify({ update: [{ id: 'db', change: 'REMOVED', risk: reason }] }));
+  await mcp.callOk('snapshot_scene', { name: 'risks' });
+  await clear();
+  await mcp.callOk('restore_snapshot', { name: 'risks' });
+  assert.deepEqual(words(await all(), 'db'), ['REMOVED', 'RISK', reason]);
+  await mcp.callOk('export_scene', { filePath: 'risks.excalidraw' });
+  await mcp.callOk('import_scene', { filePath: 'risks.excalidraw' });
+  els = await all();
+  const copy = els.find(el => el.id !== 'db' && el.customData?.archdraw?.part === 'cylinder');
+  assert.deepEqual(words(els, copy.id), ['REMOVED', 'RISK', reason]);
+  assert.deepEqual(entries(els, copy.frameId), ['removed', 'risk']);
+  await mcp.callOk('update_element', { id: 'db', risk: null });
+  els = await all();
+  assert.equal(els.find(el => el.id === 'db').customData.archdraw.part, 'cylinder');
+  assert.deepEqual(words(els, 'db'), ['REMOVED']);
+  assert.deepEqual(entries(els, 'f'), ['removed']);
+  await mcp.callOk('delete_element', { id: copy.id });
+  assert.deepEqual(words(await all(), copy.id), []);
+}
+
+async function importingALooseRiskLeavesRoomForItsSentence() {
+  const risk = '기존 카드 값은 복구할 수 없습니다';
+  await mcp.callOk('create_element', box('db', null, 400, '결제수단 저장소', { risk, change: 'CHANGED' }));
+  await mcp.callOk('export_scene', { filePath: 'loose-risk.excalidraw' });
+  await mcp.callOk('import_scene', { filePath: 'loose-risk.excalidraw' });
+  const els = await all();
+  const copy = els.find(el => el.id !== 'db' && el.customData?.archdraw?.risk === risk);
+  const note = els.find(el => el.text === risk && el.frameId === copy.frameId);
+  assert.ok(copy.frameId && note.x >= copy.x + copy.width);
+  assert.deepEqual(findLayoutProblems(els), []);
+}
+
+async function riskOnADuplicatedArrowKeepsOneLabel() {
+  const risk = '환불은 되돌릴 수 없습니다';
+  const label = '환불 처리\nPOST /refunds';
+  await mcp.callOk('create_element', {
+    id: 'refund', type: 'arrow', x: 100, y: 180, points: [[0, 0], [460, 0]], text: label, risk
+  });
+  assert.ok((await all()).some(el => el.text === risk));
+  const tab = inTabForm(await all());
+  const bound = tab.find(el => el.containerId === 'refund');
+  tab.find(el => el.id === 'refund').boundElements = [{ id: bound.id, type: 'text' }];
+  await sync(tab, []);
+  await mcp.callOk('duplicate_elements', { elementIds: [bound.id, 'refund'], offsetX: 0, offsetY: 180 });
+  const els = await all();
+  assert.deepEqual(els.filter(el => el.containerId === 'refund').map(el => el.id), [bound.id]);
+  const copy = els.find(el => el.type === 'arrow' && el.id !== 'refund');
+  assert.equal(copy.label.text, label);
+  for (const id of ['refund', copy.id]) {
+    assert.equal(els.filter(el => el.text === risk && el.customData?.archdraw?.annotationOf === id).length, 1);
+  }
+}
+
+async function invalidRisksLeaveTheDrawingAlone() {
+  const risk = '삭제한 값은 복구할 수 없습니다';
+  await mcp.callOk('batch_create_elements', { elements: [
+    frame('f', 0), box('a', 'f', 40, '주문', { risk })
+  ] });
+  const before = await all();
+  for (const bad of ['', '  ', 'a\nb', 'a\r', 'a\u2028b', 1, { summary: risk }]) {
+    assert.equal((await mcp.call('update_element', { id: 'a', risk: bad })).isError, true);
+  }
+  const raw = { customData: { archdraw: { risk } } };
+  const create = [box('b', 'f', 480, '결제', { risk })];
+  const note = before.find(el => el.text === risk);
+  for (const [method, suffix, body] of [
+    ['POST', '', { ...create[0], ...raw }],
+    ['PUT', '/a', raw],
+    ['PUT', '/a', { type: 'text' }],
+    ['PUT', '/' + note.id, { text: '다른 내용' }],
+    ['DELETE', '/' + note.id],
+    ['POST', '/batch', { elements: [...create, { id: 't', type: 'text', x: 0, y: 0, text: '메모', risk }] }],
+    ['POST', '/apply', { create, update: [{ id: 'f', risk }] }],
+    ['POST', '/apply', { create, update: [{ id: 'a', containerId: 'b~risk~0~summary' }] }]
+  ]) {
+    const refused = await api(method, '/api/elements' + suffix, body);
+    assert.equal(refused.status, 400, JSON.stringify(refused.json));
+    assert.deepEqual(await all(), before);
+  }
+}
+
 const cases = [
+  ['risk follows the target independently of changes and survives restore and import', riskStaysOnItsTarget],
+  ['an imported loose risk has room in its new frame', importingALooseRiskLeavesRoomForItsSentence],
+  ['risk and the bound label follow a duplicated arrow', riskOnADuplicatedArrowKeepsOneLabel],
+  ['invalid risks and writes to generated text are refused before storage', invalidRisksLeaveTheDrawingAlone],
   ['change badges use the renamed bound label in apply', changeBadgesUseTheRenamedBoundLabel],
   ['change badges reject direct metadata', changeBadgesRejectDirectMetadata],
   ['change badges check the routed arrow before writing', changeBadgesCheckTheRoutedArrowBeforeWriting],

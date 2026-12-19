@@ -18,6 +18,7 @@ import { decorationOf } from './parts.js';
 // is reported by its container, an arrow label by its arrow.
 export type LayoutProblem =
   | { kind: 'change_badge_overlap'; id: string }
+  | { kind: 'risk_badge_overlap'; id: string }
   | { kind: 'overlap'; ids: [string, string] }
   | { kind: 'label_overflow'; id: string }
   | { kind: 'outside_frame'; id: string; frameId: string }
@@ -644,7 +645,7 @@ const CHECKS: Check[] = [
 ];
 
 const KIND_ORDER: LayoutProblem['kind'][] = [
-  'change_badge_overlap', 'overlap', 'label_overflow', 'outside_frame', 'text_overlap',
+  'change_badge_overlap', 'risk_badge_overlap', 'overlap', 'label_overflow', 'outside_frame', 'text_overlap',
   'arrow_label_overlap', 'arrow_label_hides_line', 'arrow_through_shape', 'arrow_through_text', 'arrow_unchecked'
 ];
 
@@ -652,6 +653,7 @@ export function layoutProblemIds(p: LayoutProblem): string[] {
   switch (p.kind) {
     case 'overlap': return p.ids;
     case 'change_badge_overlap':
+    case 'risk_badge_overlap':
     case 'label_overflow': return [p.id];
     case 'outside_frame': return [p.id, p.frameId];
     case 'text_overlap': return [p.textId, p.otherId];
@@ -681,11 +683,12 @@ function runChecks(model: SceneModel): LayoutProblem[] {
   return CHECKS.flatMap(check => check(model));
 }
 
-function badgeProblems(elements: Iterable<ServerElement>, written?: ReadonlyMap<string, ServerElement>): LayoutProblem[] {
-  const { problems, blockers } = planAnnotations(elements);
-  return problems
-    .filter(id => !written || written.has(id) || [...blockers.get(id) ?? []].some(other => written.has(other)))
-    .map(id => ({ kind: 'change_badge_overlap', id }));
+export function badgeProblems(plan: ReturnType<typeof planAnnotations>, written?: ReadonlySet<string>): LayoutProblem[] {
+  const involved = (id: string) => !written || written.has(id) || [...plan.blockers.get(id) ?? []].some(other => written.has(other));
+  return [
+    ...plan.problems.filter(involved).map(id => ({ kind: 'change_badge_overlap' as const, id })),
+    ...plan.riskProblems.filter(involved).map(id => ({ kind: 'risk_badge_overlap' as const, id }))
+  ];
 }
 
 // Every problem in the given elements, drawing by drawing.
@@ -700,7 +703,7 @@ export function findLayoutProblems(elements: ServerElement[]): LayoutProblem[] {
     list.push(elementModel(el, get));
     drawings.set(key, list);
   }
-  const problems = badgeProblems(elements);
+  const problems = badgeProblems(planAnnotations(elements));
   for (const models of drawings.values()) {
     const regions = findRegions(models.flatMap(m => (m.shape ? [m.shape] : [])));
     problems.push(...runChecks(buildModel(models, shape => regions.has(shape.id), get)));
@@ -849,11 +852,16 @@ function problemsOfWrite(writtenIds: Iterable<string>, store: Map<string, Server
   });
   const problems: LayoutProblem[] = [];
   const ids = new Set(written.keys());
+  const badgeTargets = new Set(ids);
+  for (const el of written.values()) {
+    const target = annotationOf(el);
+    if (target !== undefined) badgeTargets.add(target);
+  }
   for (const [key, drawing] of members) {
     problems.push(...problemsNear(key, drawing, byDrawing.get(key)!, get).filter(p => involves(p, ids)));
     const frame = store.get(key);
     if (frame) drawing.push(frame);
-    problems.push(...badgeProblems(drawing, written));
+    problems.push(...badgeProblems(planAnnotations(drawing), badgeTargets));
   }
   return finish(problems);
 }
@@ -864,6 +872,7 @@ function describeProblem(p: LayoutProblem): string {
   switch (p.kind) {
     case 'overlap': return `- ${p.ids[0]} and ${p.ids[1]} overlap`;
     case 'change_badge_overlap': return `- cannot place a change badge unambiguously on ${p.id}: check the full operation name on line 1 and leave room above it`;
+    case 'risk_badge_overlap': return `- the RISK badge and its reason need more room on ${p.id}: leave space beside or above the target or shorten the reason`;
     case 'label_overflow': return `- the label of ${p.id} does not fit its box: the canvas grows the box or breaks a word mid-word`;
     case 'outside_frame': return `- ${p.id} sticks out of frame ${p.frameId}; the canvas cuts it off at the frame border`;
     case 'text_overlap': return `- the text of ${p.textId} overlaps ${p.otherId}`;

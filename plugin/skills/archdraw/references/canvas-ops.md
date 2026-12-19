@@ -88,6 +88,10 @@ Both interfaces take the same agent-friendly shape and normalise it:
   step number. Keep the other operations and contracts in the label.
   The canvas places the badges.
   Update the target with `"change": null` to clear them.
+- **Risk**. Set `"risk": "기존 카드 값은 복구할 수 없습니다"` on a box or
+  arrow when you create, batch create or update it. Give one nonblank line.
+  The canvas places the badge and sentence together. Update the target with
+  `"risk": null` to remove both. This leaves `change` intact.
 - **Legend** — the canvas draws each drawing's legend from the fills its
   frame's `colors` name and the marks the drawing uses, and redraws it after
   every change. Never draw one. A write aimed at a legend element is refused

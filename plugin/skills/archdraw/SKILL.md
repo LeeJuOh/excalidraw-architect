@@ -182,8 +182,15 @@ the skill was installed with `npx skills add`; follow the **CLI fallback** in
 - **Draw** with `batch_create_elements`: shapes with their labels, then the
   arrows bound to them, then free text. Every drawing opens with a title, a
   one-sentence point and the info line with the date and commit it was drawn
-  from. The canvas adds the legend for the marks a drawing uses;
-  never draw a legend.
+  from. For a change, use the sentence under the title to say why.
+  Set `risk` on the affected box or arrow to a consequence you verified in
+  code. Reserve space for the badge and sentence. The canvas draws both
+  and adds the legend.
+- **Keep the explanation with the decision.** Explain a step on its arrow.
+  Keep required contracts and the reasons for other judgment badges.
+  Omit general notes unless the reader would decide differently without
+  them. Do not repeat the diagram or its contract cards. Use the same
+  diagram in a pull request and put extra context in the body.
 - **Fix what the write reports.** A write's response lists the layout
   problems it left — overlaps, clipped labels, arrows through boxes or text.
   Fix each, and read the response to the fix as well. A write reports only

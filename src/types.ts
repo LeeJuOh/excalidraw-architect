@@ -4,6 +4,8 @@ export const CHANGE_KINDS = ['NEW', 'CHANGED', 'REMOVED'] as const;
 export type ChangeKind = typeof CHANGE_KINDS[number];
 export type Change = ChangeKind | { name: string; kind: ChangeKind }[];
 
+export const LINE_BREAK = /[\n\r\v\f\u0085\u2028\u2029]/;
+
 export interface ExcalidrawElementBase {
   id: string;
   type: ExcalidrawElementType;

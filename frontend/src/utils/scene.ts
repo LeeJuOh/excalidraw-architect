@@ -142,8 +142,9 @@ export const mergeServerElement = (
   incoming: Partial<ExcalidrawElement>
 ): Partial<ExcalidrawElement> => {
   if (element.isDeleted) return incoming
-  if (incoming.type !== 'text' || incoming.width) return { ...element, ...incoming }
-  const { width: _width, height: _height, ...unsized } = element
+  const { customData: _previousData, ...previous } = element
+  if (incoming.type !== 'text' || incoming.width) return { ...previous, ...incoming }
+  const { width: _width, height: _height, ...unsized } = previous
   return { ...unsized, ...incoming }
 }
 
@@ -477,7 +478,10 @@ const fitParts = (scene: readonly ExcalidrawElement[]): ExcalidrawElement[] | nu
 export const fitDerived = (scene: readonly ExcalidrawElement[]): ExcalidrawElement[] | null => {
   const parts = fitParts(scene)
   const current = parts ?? scene
-  const plan = planAnnotations(current)
+  const plan = planAnnotations(current, (text, fontSize, fontFamily) => {
+    const [note] = convertToExcalidrawElements([{ type: 'text', text, x: 0, y: 0, fontSize, fontFamily }])
+    return { width: note!.width, height: note!.height }
+  })
   if (!plan.remove.length && !plan.elements.length) return parts
 
   const updates = new Map(plan.elements.map(el => [el.id, el]))
