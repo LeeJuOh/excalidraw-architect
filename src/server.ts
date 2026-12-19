@@ -57,7 +57,7 @@ import {
 import { recordSave, recordSnapshot, saveStateReport } from './core/save-state.js';
 import { assertEvidence, findEvidenceProblems } from './core/evidence.js';
 import { annotationOf, isAnnotationId, isHorizontal, planAnnotations } from './core/annotations.js';
-import { ChangeSchema, RiskSchema, withChange, withRisk } from './core/normalize.js';
+import { ChangeSchema, RiskSchema, RiskDetailSchema, withChange, applyRisk } from './core/normalize.js';
 import { badgeProblems, layoutProblemsFor, type LayoutProblem } from './core/layout-check.js';
 import { DrawingRevisions, Revisions, changedDrawings, frameOf, ownersOf, recordsOf } from './core/drawing-revisions.js';
 import { BODY_HIT_FILL, partOf, planIsEmpty, planParts, withNamedColors } from './core/parts.js';
@@ -109,6 +109,9 @@ app.use('/assets/fonts', express.static(
 
 // Browser tabs. Broadcasts, screenshots and the "tab open" check use these.
 const clients = new Set<WebSocket>();
+// A tab can undo a deletion after its sync removed the target from elements.
+// Keep only the removed risk, outside the drawing, until undo or ID reuse.
+const deletedRisks = new Map<string, { summary: string; detail: string }>();
 // MCP processes attached to this canvas session. They only keep the canvas
 // alive: the socket closes when the process dies, even on kill -9.
 const agentSockets = new Set<WebSocket>();
@@ -178,6 +181,7 @@ wss.on('connection', (ws: WebSocket, req: IncomingMessage) => {
 
   ws.on('close', () => {
     clients.delete(ws);
+    if (!clients.size) deletedRisks.clear();
     logger.info('WebSocket connection closed');
     updateIdleTimer();
   });
@@ -229,6 +233,7 @@ const CopiedElementSchema = z.object({
   name: z.string().nullable().optional(),
   change: ChangeSchema,
   risk: RiskSchema,
+  riskDetail: RiskDetailSchema,
   // A frame's: what each fill means in the drawing (parseColorMeanings).
   colors: z.unknown().optional(),
   locked: z.boolean().optional(),
@@ -310,6 +315,7 @@ const UpdateElementSchema = z.object({
   name: z.string().nullable().optional(),
   change: ChangeSchema,
   risk: RiskSchema,
+  riskDetail: RiskDetailSchema,
   colors: z.unknown().optional(),
   locked: z.boolean().optional(),
   roundness: z.object({ type: z.number(), value: z.number().optional() }).nullable().optional(),
@@ -621,7 +627,7 @@ function writeUpdate(existingElement: ServerElement, { id, body, updates }: Elem
     throw new Error(`${id} is a ${part}, drawn on a rectangle; delete the element and create it again to change its type`);
   }
   // An update never changes an element's id: the store keys it by that id.
-  const { label: labelUpdate, change, risk, colors, id: _id, ...otherUpdates } = updates;
+  const { label: labelUpdate, change, risk, riskDetail, colors, id: _id, ...otherUpdates } = updates;
   const touches = (keys: string[]): boolean =>
     keys.some(key => Object.prototype.hasOwnProperty.call(body, key));
   const updatedElement: ServerElement = withNamedColors({
@@ -650,7 +656,7 @@ function writeUpdate(existingElement: ServerElement, { id, body, updates }: Elem
     updatedElement.customData = withChange(updatedElement, change, updatedElement.label?.text ?? storedLabelOf(existingElement)?.text);
     assertHorizontalChange(updatedElement);
   }
-  if (risk !== undefined || updates.type !== undefined) updatedElement.customData = withRisk(updatedElement, risk);
+  applyRisk(updatedElement, risk, riskDetail);
   const labelChanged = Boolean(labelChange && updatedElement.label);
   if (touches(['frameId']) || updatedElement.type === 'frame') {
     assertFrameMembership([updatedElement], elements);
@@ -726,6 +732,7 @@ function writeUpdate(existingElement: ServerElement, { id, body, updates }: Elem
 // Clear all elements (must be before /:id route)
 function clearElements(): void {
   elements.clear();
+  deletedRisks.clear();
   drawingRevisions.afterAgentWrite(elements, new Set());
   broadcast({
     type: 'canvas_cleared',
@@ -1060,7 +1067,7 @@ function fitAfterUpdate(
   return { moved, grown: growFramesOf(resized, store) };
 }
 
-function buildCreatedElement({ change, risk, colors, ...params }: z.infer<typeof CreateElementSchema>): ServerElement {
+function buildCreatedElement({ change, risk, riskDetail, colors, ...params }: z.infer<typeof CreateElementSchema>): ServerElement {
   const element = {
     id: params.id || generateId(),
     ...(params.type === 'frame' ? { name: null } : {}),
@@ -1075,7 +1082,7 @@ function buildCreatedElement({ change, risk, colors, ...params }: z.infer<typeof
   } as ServerElement;
   if (element.label && element.label.strokeColor === undefined) delete element.label.strokeColor;
   if (change !== undefined) element.customData = withChange(element, change, element.label?.text);
-  if (risk !== undefined) element.customData = withRisk(element, risk);
+  applyRisk(element, risk, riskDetail);
   if (colors !== undefined) element.customData = withColorMeanings(element, colors);
   return element;
 }
@@ -1112,7 +1119,10 @@ function storeCreatedElements(
   // Resolve arrow bindings (computes positions, startBinding, endBinding, boundElements)
   resolveArrowBindings(created);
   if (!options.copy) created.forEach(assertHorizontalChange);
-  created.forEach(el => elements.set(el.id, el));
+  for (const el of created) {
+    deletedRisks.delete(el.id);
+    elements.set(el.id, el);
+  }
   const grownFrames = fitAfterCreate(elements, created);
   return { grownFrames, derived: fitDerived(touched) };
 }
@@ -1453,7 +1463,7 @@ app.post('/api/elements/apply', (req: Request, res: Response) => {
     }
     for (const u of updates) {
       const previous = preview.get(u.id) ?? target(u.id)!;
-      const { label, change, risk, ...fields } = u.updates;
+      const { label, change, risk, riskDetail, ...fields } = u.updates;
       const el = { ...previous, ...fields } as ServerElement;
       syncOriginalText(previous, el, u.updates);
       if (label) el.label = mergeLabel(el, previous.label ?? storedLabelOf(previous, preview), label);
@@ -1461,7 +1471,7 @@ app.post('/api/elements/apply', (req: Request, res: Response) => {
         el.customData = withChange(el, change, el.label?.text ?? storedLabelOf(el, preview)?.text);
         assertHorizontalChange(el);
       }
-      if (risk !== undefined || u.updates.type !== undefined) el.customData = withRisk(el, risk);
+      applyRisk(el, risk, riskDetail);
       preview.set(u.id, el);
       if (needsHorizontalArrowCheck) fitAfterUpdate(preview, previous, el, u.updates);
       if (Object.prototype.hasOwnProperty.call(u.body, 'colors')) withColorMeanings(el, u.updates.colors);
@@ -1558,6 +1568,32 @@ app.post('/api/elements/from-mermaid', (req: Request, res: Response) => {
   }
 });
 
+function syncRisk(target: ServerElement, sourceId: string | null | undefined, previous: ReadonlyMap<string, ServerElement>): void {
+  const annotation = target.customData?.archdraw;
+  delete annotation?.riskDetail;
+  const removed = deletedRisks.get(target.id);
+  deletedRisks.delete(target.id);
+  if (!annotation?.risk || sourceId === null) return;
+
+  const original = previous.get(target.id);
+  if (sourceId === target.id) {
+    if (!original) {
+      if (removed && removed.summary === annotation.risk) target.riskDetail = removed.detail;
+      return;
+    }
+    // A drag can arrive after the agent rewrote the risk. The linked tab
+    // edits geometry, never the server's summary or detail.
+    const current = original.customData?.archdraw?.risk;
+    if (current) annotation.risk = current;
+    else delete annotation.risk;
+  }
+  // Only a new ID may inherit a different target's detail.
+  const source = original ?? (sourceId ? previous.get(sourceId) : undefined);
+  if (source?.riskDetail && source.customData?.archdraw?.risk === annotation.risk) {
+    target.riskDetail = source.riskDetail;
+  }
+}
+
 // Sync elements from frontend (overwrite sync)
 app.post('/api/elements/sync', (req: Request, res: Response) => {
   try {
@@ -1584,12 +1620,16 @@ app.post('/api/elements/sync', (req: Request, res: Response) => {
       ownersOf(userChangedIds, [elements, new Map(frontendElements.map((el: ServerElement) => [el.id, el]))]);
     const userRecordsBefore = userOwners && recordsOf(elements, userOwners);
 
-    // Record element count before sync
-    const beforeCount = elements.size;
-    const evidenceById = new Map<string, ServerElement['evidence']>();
-    for (const [id, element] of elements) {
-      if (element.evidence !== undefined) evidenceById.set(id, element.evidence);
+    // A tab sends source IDs, never detail text. null breaks the link when
+    // opening an embedded image with the same IDs as the editable drawing.
+    const sources = z.record(z.string().nullable()).optional().safeParse(req.body.riskSources);
+    if (!sources.success) {
+      return res.status(400).json({ success: false, error: 'Expected riskSources to map IDs to source IDs or null' });
     }
+    const riskSources = new Map(Object.entries(sources.data ?? {}));
+    const riskCopies: [string, string | null][] = [];
+    const previous = new Map(elements);
+    const beforeCount = previous.size;
 
     // 1. Clear existing memory storage
     elements.clear();
@@ -1606,7 +1646,7 @@ app.post('/api/elements/sync', (req: Request, res: Response) => {
         const elementId = element.id || generateId();
 
         // Add server metadata
-        const { evidence: _browserEvidence, ...browserElement } = element;
+        const { evidence: _browserEvidence, riskDetail: _browserDetail, ...browserElement } = element;
         const processedElement: ServerElement = {
           ...browserElement,
           id: elementId,
@@ -1615,7 +1655,13 @@ app.post('/api/elements/sync', (req: Request, res: Response) => {
           syncTimestamp: timestamp,
           version: 1
         };
-        if (evidenceById.has(elementId)) processedElement.evidence = evidenceById.get(elementId);
+        const original = previous.get(elementId);
+        if (original?.evidence !== undefined) processedElement.evidence = original.evidence;
+        const sourceId = riskSources.get(elementId);
+        syncRisk(processedElement, sourceId, previous);
+        if (sourceId && sourceId !== elementId) {
+          riskCopies.push([elementId, processedElement.riskDetail ?? null]);
+        }
 
         // Store to memory
         elements.set(elementId, processedElement);
@@ -1625,6 +1671,13 @@ app.post('/api/elements/sync', (req: Request, res: Response) => {
         logger.warn(`Failed to process element ${index}:`, elementError);
       }
     });
+
+    for (const id of userChangedIds ?? []) {
+      const removed = previous.get(id);
+      if (!elements.has(id) && removed?.riskDetail) {
+        deletedRisks.set(id, { summary: removed.customData?.archdraw?.risk, detail: removed.riskDetail });
+      }
+    }
 
     // The tab fits parts as the user edits; this catches a tab that did not.
     // Parts are fitted before the user's change is read, so a line the server
@@ -1656,6 +1709,7 @@ app.post('/api/elements/sync', (req: Request, res: Response) => {
       syncedAt: new Date().toISOString(),
       beforeCount,
       afterCount: elements.size,
+      ...(riskCopies.length && { riskCopies: Object.fromEntries(riskCopies) }),
       layoutProblems
     });
 

@@ -158,6 +158,24 @@ async function snapshotSurvivesServerRestart() {
   end(second);
 }
 
+async function riskDetailsSurviveRestoreAndCanBeCleared() {
+  const first = start(repoA);
+  const risk = '환불은 되돌릴 수 없습니다';
+  const riskDetail = '승인 후에만 환불합니다.\nRefund.ts:42';
+  addAll(first, [{ id: 'refund', type: 'arrow', x: 30, y: 120, points: [[0, 0], [360, 0]], risk, riskDetail }]);
+  onCanvas(first, ['snapshot', 'save', 'refund']);
+  end(first);
+
+  const second = start(repoA);
+  onCanvas(second, ['snapshot', 'restore', 'refund']);
+  const after = onCanvas(second, ['query']);
+  assert.equal(byId(after, 'refund').riskDetail, riskDetail);
+  assert.equal(after.filter(el => el.text === risk).length, 1);
+  onCanvas(second, ['update', 'refund', '--set', '{"risk":null}']);
+  assert.equal(byId(onCanvas(second, ['query']), 'refund').riskDetail, undefined);
+  end(second);
+}
+
 async function saveCreatesDataFolderAndReportsPath() {
   fs.rmSync(dataDir, { recursive: true, force: true });
   const key = start(repoA);
@@ -326,6 +344,7 @@ async function mcpSavesWithPathAndForce() {
 
 const cases = [
   snapshotSurvivesServerRestart,
+  riskDetailsSurviveRestoreAndCanBeCleared,
   saveCreatesDataFolderAndReportsPath,
   eachProjectSeesOnlyItsOwnSnapshots,
   sessionsOfOneProjectShareSnapshots,

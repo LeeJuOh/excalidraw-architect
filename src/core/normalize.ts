@@ -51,18 +51,26 @@ export const ChangeSchema = z.union([
   kind, z.array(z.object({ name: z.string().trim().min(1), kind }).strict()).min(1)
 ]).nullable().optional();
 
-export const RiskSchema = z.string()
+const RiskLine = z.string()
   .refine(text => !LINE_BREAK.test(text) && text.trim().length > 0, 'risk must be one nonblank line')
-  .transform(text => text.trim()).nullable().optional();
+  .transform(text => text.trim());
+export const RiskSchema = RiskLine.nullable().optional();
+export const RiskDetailSchema = z.string().trim().min(1).nullable().optional();
 
 const badgeTargets = ['rectangle', 'ellipse', 'diamond', 'arrow'];
 
-export function withRisk(el: ServerElement, risk: string | null | undefined): ServerElement['customData'] {
-  const value = risk === undefined ? el.customData?.archdraw?.risk : risk;
+export function applyRisk(el: ServerElement, risk: string | null | undefined, detail: string | null | undefined): void {
+  const data = el.customData?.archdraw;
+  if (data?.riskDetail !== undefined) throw new Error(`${el.id}: set riskDetail on the target, outside customData`);
+  const value = risk === undefined ? data?.risk : risk;
   if (value && !badgeTargets.includes(el.type)) throw new Error(`${el.id}: set risk on a box or arrow`);
-  if (risk === undefined) return el.customData;
-  const { risk: _old, ...archdraw } = el.customData?.archdraw ?? {};
-  return { ...el.customData, archdraw: risk === null ? archdraw : { ...archdraw, risk } };
+  if (detail && !RiskLine.safeParse(value).success) throw new Error(`${el.id}: riskDetail requires a risk`);
+  if (risk !== undefined) {
+    const { risk: _old, ...archdraw } = data ?? {};
+    el.customData = { ...el.customData, archdraw: risk === null ? archdraw : { ...archdraw, risk } };
+  }
+  if (detail) el.riskDetail = detail;
+  else if (detail === null || !value || value !== data?.risk) delete el.riskDetail;
 }
 
 export function withChange(el: ServerElement, change: Change | null, label = ''): ServerElement['customData'] {

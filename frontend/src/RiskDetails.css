@@ -1,0 +1,72 @@
+.risk-overlay {
+  --edge: #e8b24a;
+  --ink: #8d470d;
+  --surface: #fffaf0;
+  --active: #ffedbb;
+  --body: #412b15;
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  pointer-events: none;
+  z-index: var(--zIndex-canvasButtons);
+}
+
+.app[data-theme="dark"] .risk-overlay {
+  --edge: #a77234;
+  --ink: #ffd480;
+  --surface: #30271d;
+  --active: #554020;
+  --body: #ffeac5;
+}
+
+.risk-disclosure button,
+.risk-note {
+  position: absolute;
+  pointer-events: auto;
+  border: 1px solid var(--edge);
+  background: var(--surface);
+  border-radius: 7px;
+  box-sizing: border-box;
+}
+
+.risk-disclosure button {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  stroke: var(--ink);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
+}
+
+.risk-disclosure button:hover,
+.risk-disclosure button[aria-expanded="true"] {
+  background: var(--active);
+}
+
+.risk-disclosure button[aria-expanded="true"] svg {
+  transform: rotate(90deg);
+}
+
+.risk-disclosure button:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.risk-note {
+  z-index: 1;
+  color: var(--body);
+  box-shadow: 0 4px 16px #341c081a;
+  padding: 10px 14px;
+  font-size: 14px;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  word-break: keep-all;
+  text-wrap: pretty;
+  overflow-wrap: anywhere;
+  overflow: auto;
+  overscroll-behavior: contain;
+}

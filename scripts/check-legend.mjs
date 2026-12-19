@@ -1406,6 +1406,39 @@ async function riskOnADuplicatedArrowKeepsOneLabel() {
   }
 }
 
+async function riskDetailsRequireASummaryBeforeWriting() {
+  const risk = '같은 주문이 두 번 결제될 수 있습니다';
+  const riskDetail = '재시도할 때만 발생합니다.\nPayments.ts:42';
+  const store = box('store', null, 240, '저장소');
+  const invalid = await mcp.call('create_element', { ...store, riskDetail });
+  assert.equal(invalid.isError, true);
+  assert.deepEqual(await all(), []);
+  await mcp.callOk('batch_create_elements', { elements: [{ ...store, risk, riskDetail }] });
+  assert.ok((await mcp.callOk('describe_scene', {})).includes(`riskDetail: ${JSON.stringify(riskDetail)}`));
+  const before = await all();
+  for (const update of [
+    { riskDetail: '  \n ' }, { riskDetail: 7 }, { risk: null, riskDetail },
+    { customData: { archdraw: { riskDetail } } }
+  ]) {
+    assert.equal((await api('PUT', '/api/elements/store', update)).status, 400);
+  }
+  const refused = await api('POST', '/api/elements/apply', {
+    create: [{ ...store, id: 'other' }], update: [{ id: 'store', risk: null }, { id: 'store', riskDetail }]
+  });
+  assert.equal(refused.status, 400);
+  const imported = await api('POST', '/api/elements/batch', {
+    copy: true, elements: [{ ...store, id: 'other', customData: { archdraw: { risk: ' ' } }, riskDetail }]
+  });
+  assert.equal(imported.status, 400, 'a detail needs a visible summary in an imported file too');
+  assert.deepEqual(await all(), before);
+  await mcp.callOk('duplicate_elements', { elementIds: ['store'], offsetX: 500, offsetY: 0 });
+  const next = '중복 처리 조건을 확인합니다.';
+  cliOk(['apply', '--session', session, '-'], JSON.stringify({ update: [{ id: 'store', riskDetail: next }] }));
+  const targets = (await all()).filter(el => el.customData?.archdraw?.risk === risk);
+  assert.equal(targets.find(el => el.id === 'store').riskDetail, next);
+  assert.equal(targets.find(el => el.id !== 'store').riskDetail, riskDetail);
+}
+
 async function invalidRisksLeaveTheDrawingAlone() {
   const risk = '삭제한 값은 복구할 수 없습니다';
   await mcp.callOk('batch_create_elements', { elements: [
@@ -1435,6 +1468,7 @@ async function invalidRisksLeaveTheDrawingAlone() {
 }
 
 const cases = [
+  ['risk details require a summary before writing', riskDetailsRequireASummaryBeforeWriting],
   ['risk follows the target independently of changes and survives restore and import', riskStaysOnItsTarget],
   ['an imported loose risk has room in its new frame', importingALooseRiskLeavesRoomForItsSentence],
   ['risk and the bound label follow a duplicated arrow', riskOnADuplicatedArrowKeepsOneLabel],

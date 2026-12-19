@@ -79,6 +79,7 @@ const ElementSchema = z.object({
   colors: z.unknown().optional(),
   change: z.unknown().optional(),
   risk: z.unknown().optional(),
+  riskDetail: z.unknown().optional(),
   // This schema drops customData, so a part's kind comes in as its own field.
   part: z.enum(PART_KINDS).optional(),
   locked: z.boolean().optional(),

@@ -591,6 +591,57 @@ async function aWriteToADrawingTheUserChangedIsRefusedBeforeAMissingElement() {
   }
 }
 
+async function riskDetailsStayWithTheSameRiskThroughSync() {
+  await withMcp(async (mcp, key) => {
+    const risk = '삭제한 값은 복구할 수 없습니다';
+    const riskDetail = '토큰이 있으면 카드 번호를 지웁니다.\nBilling.ts:42';
+    await mcp.callOk('create_element', { id: 'db', type: 'rectangle', x: 120, y: 160, width: 200, height: 80, risk, riskDetail });
+    const original = byId(await elementsOf(key), 'db');
+    assert.equal(original.riskDetail, riskDetail);
+    const { riskDetail: _detail, ...box } = original;
+    const sync = async (elements, riskSources, userChangedIds) => {
+      const result = await api(key, 'POST', '/api/elements/sync', { elements, riskSources, userChangedIds });
+      assert.equal(result.status, 200, JSON.stringify(result.json));
+      return elementsOf(key);
+    };
+    const copy = { ...box, id: 'copy', x: 640 };
+    const moved = { ...box, y: 240 };
+    const synced = await sync([
+      moved, copy, { ...box, id: 'other', x: 1120, riskDetail: 'from the tab' },
+      { ...box, id: 'different', y: 420, customData: { archdraw: { risk: '다른 위험' } } }
+    ], { copy: 'db', different: 'db' });
+    assert.equal(byId(synced, 'db').riskDetail, riskDetail, 'moving keeps the detail');
+    assert.equal(byId(synced, 'copy').riskDetail, riskDetail, 'a copy gets its own detail');
+    assert.equal(byId(synced, 'other').riskDetail, undefined, 'a matching sentence alone is not a copy');
+    assert.equal(byId(synced, 'different').riskDetail, undefined, 'a different risk cannot inherit the detail');
+
+    await sync([box], {}, ['copy']);
+    const undone = await sync([box, copy], { copy: 'copy' }, ['copy']);
+    assert.equal(byId(undone, 'copy').riskDetail, riskDetail, 'undo after a deletion sync');
+    const opened = await sync([box, copy], { copy: null });
+    assert.equal(byId(opened, 'copy').riskDetail, undefined, 'an image replaces the original even with the same id');
+    await mcp.callOk('update_element', { id: 'copy', riskDetail });
+    await mcp.callOk('update_element', { id: 'db', riskDetail: null });
+    const replayed = await sync([original, copy], { db: 'copy' });
+    assert.equal(byId(replayed, 'db').riskDetail, undefined, 'an old tab cannot restore a cleared detail');
+    assert.equal(byId(replayed, 'db').customData.archdraw.risk, risk);
+    assert.equal(byId(replayed, 'copy').riskDetail, riskDetail);
+    await mcp.callOk('update_element', { id: 'copy', risk: '새 위험' });
+    assert.equal(byId(await elementsOf(key), 'copy').riskDetail, undefined);
+    await mcp.callOk('update_element', { id: 'copy', riskDetail: '새 근거' });
+    await mcp.callOk('update_element', { id: 'db', riskDetail });
+    await mcp.callOk('update_element', { id: 'db', risk: null });
+    const delayed = await sync([original, copy], { db: 'db', copy: 'copy' });
+    assert.equal(byId(delayed, 'db').customData.archdraw.risk, undefined, 'a delayed drag cannot undo a cleared risk');
+    assert.equal(byId(delayed, 'copy').customData.archdraw.risk, '새 위험');
+    assert.equal(byId(delayed, 'copy').riskDetail, '새 근거', 'a delayed drag cannot drop a newer detail');
+    const stale = await sync([{ ...original, customData: { archdraw: { risk, riskDetail } } }, copy]);
+    assert.equal(byId(stale, 'db').riskDetail, undefined, 'clearing the whole risk also clears the detail');
+    assert.equal(byId(stale, 'db').customData.archdraw.riskDetail, undefined, 'no hidden detail in image metadata');
+    assert.equal(byId(stale, 'copy').riskDetail, undefined, 'the same id now has a different risk');
+  });
+}
+
 // --- the projection, without a server -------------------------------------
 
 async function theProjectionSeesUserChangesButNotWhatTheTabDerives() {
@@ -615,6 +666,9 @@ async function theProjectionSeesUserChangesButNotWhatTheTabDerives() {
   const marked = (field, value) => of(tab.map(el => el.id === 'A' ? { ...el, customData: { archdraw: { [field]: value } } } : el));
   assert.notEqual(marked('risk', 'NEW'), marked('change', 'NEW'), 'a reason and a change can use the same word');
   assert.notEqual(marked('risk', '카드 삭제'), marked('risk', '카드 복구 불가'), 'editing only the reason changes the drawing');
+  const detailed = riskDetail => of(tab.map(el => el.id === 'A'
+    ? { ...el, riskDetail, customData: { archdraw: { risk: '카드 복구 불가' } } } : el));
+  assert.notEqual(detailed('이전 조건'), detailed('새 조건'), 'editing only the risk detail changes the drawing');
   change('a risk on an arrow', els => els.map(el => el.id === 'AB'
     ? { ...el, customData: { archdraw: { risk: '승인은 취소할 수 없다' } } } : el));
   assert.equal(of([...tab, { id: 'summary', type: 'text', text: '복구 불가', frameId: 'F', x: 100, y: 15,
@@ -633,6 +687,7 @@ async function theProjectionSeesUserChangesButNotWhatTheTabDerives() {
 }
 
 const cases = [
+  riskDetailsStayWithTheSameRiskThroughSync,
   theProjectionSeesUserChangesButNotWhatTheTabDerives,
   mcpRefusesAWriteToADrawingTheUserChangedUntilItIsReadAgain,
   readingSomeElementsIsNotReadingTheDrawing,

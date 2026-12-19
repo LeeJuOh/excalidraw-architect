@@ -137,6 +137,186 @@ test('the risk sentence follows the store and stays in the exported drawing', as
   expect(data).toContain('payment_methods');
 });
 
+const riskStore = {
+  ...style, id: 'store', type: 'rectangle', x: 220, y: 380, width: 200, height: 80,
+  risk: '기존 카드 값은 복구할 수 없습니다', riskDetail: '토큰 발급이 끝나면\npayment_methods에서 카드 번호를 삭제합니다.'
+};
+const showDetails = page => page.getByRole('button', { name: 'Show risk details' });
+const hideDetails = page => page.getByRole('button', { name: 'Hide risk details' });
+
+test('expanding a risk is local to the tab and follows the summary through a drag and zoom', async ({ page, request, context }) => {
+  const origin = await open(page, request, [riskStore]);
+  const other = await context.newPage();
+  await other.goto('/');
+  await expect(showDetails(other)).toHaveAttribute('aria-expanded', 'false');
+  await showDetails(page).press('Enter');
+  await expect(hideDetails(page)).toHaveAttribute('aria-expanded', 'true');
+  await expect(page.getByText(riskStore.riskDetail)).toBeVisible();
+  await expect(other.getByText(riskStore.riskDetail)).toBeHidden();
+  await expect(showDetails(other)).toHaveAttribute('aria-expanded', 'false');
+  await hideDetails(page).press('Escape');
+  await showDetails(page).click();
+
+  const sent = page.waitForRequest(r => r.url().endsWith('/api/elements/sync'));
+  await sync(page).click();
+  const post = await sent;
+  expect(post.postDataJSON().userChangedIds).toEqual([]);
+  expect(post.postData()).not.toContain('payment_methods');
+  expect((await post.response()).ok()).toBeTruthy();
+  const start = await hideDetails(page).boundingBox();
+  await page.mouse.move(origin.x + 320, origin.y + 420);
+  await page.mouse.down();
+  await page.mouse.move(origin.x + 420, origin.y + 470, { steps: 10 });
+  await page.mouse.up();
+  const moved = await tabScene(page);
+  const summary = moved.find(el => el.text === riskStore.risk);
+  const after = await hideDetails(page).boundingBox();
+  expect(after.x - start.x).toBeCloseTo(100, 0);
+  expect(after.y - start.y).toBeCloseTo(50, 0);
+  expect(after.x).toBeGreaterThan(origin.x + summary.x + summary.width);
+  expect((await request.post('/api/viewport', { data: { zoom: 1.25 } })).ok()).toBeTruthy();
+  await expect.poll(async () => (await hideDetails(page).boundingBox()).x - after.x)
+    .toBeCloseTo((summary.x + summary.width) * 0.25, 0);
+  await other.reload();
+  await showDetails(other).click();
+  await expect(other.getByText(riskStore.riskDetail)).toBeVisible();
+});
+
+test('changing or clearing a risk detail updates the current box or arrow without a reload', async ({ page, request }) => {
+  const risk = riskStore.risk;
+  await open(page, request, [
+    { id: 'erase', type: 'arrow', x: 200, y: 260, points: [[0, 0], [280, 0]], risk },
+    riskStore
+  ]);
+  await showDetails(page).click();
+  await expect(page.getByText(riskStore.riskDetail)).toBeVisible();
+  const put = async (id, riskDetail) => {
+    expect((await request.put('/api/elements/' + id, { data: { riskDetail } })).ok()).toBeTruthy();
+  };
+  await put('store', '저장소에서 삭제');
+  await expect(page.getByText('저장소에서 삭제')).toBeVisible();
+  await put('store', null);
+  await expect(page.getByText('저장소에서 삭제')).toBeHidden();
+  await expect(hideDetails(page)).toHaveCount(0);
+  await expect(showDetails(page)).toHaveCount(0);
+  await put('erase', '데이터 삭제 요청');
+  await showDetails(page).click();
+  await expect(page.getByText('데이터 삭제 요청')).toBeVisible();
+  expect((await request.delete('/api/elements/erase')).ok()).toBeTruthy();
+  await expect(page.getByText('데이터 삭제 요청')).toBeHidden();
+  await expect(hideDetails(page)).toHaveCount(0);
+});
+
+test('Alt-dragged stores keep independent details, including after sync and reload', async ({ page, request }) => {
+  const origin = await open(page, request, [riskStore]);
+  await showDetails(page).click();
+  await page.mouse.move(origin.x + 320, origin.y + 420);
+  await page.keyboard.down('Alt');
+  await page.mouse.down();
+  await page.mouse.move(origin.x + 320, origin.y + 630, { steps: 10 });
+  await page.mouse.up();
+  await page.keyboard.up('Alt');
+  await expect(hideDetails(page)).toHaveCount(1);
+  await showDetails(page).click();
+  await expect(page.getByText(riskStore.riskDetail)).toHaveCount(2);
+  const moved = await tabScene(page);
+  expect(JSON.stringify(moved)).not.toContain('payment_methods');
+  expect(JSON.stringify(moved)).not.toContain('riskSource');
+  expect((await request.put('/api/elements/store', { data: { riskDetail: null } })).ok()).toBeTruthy();
+  await expect(page.getByText(riskStore.riskDetail)).toHaveCount(1);
+  await page.reload();
+  await showDetails(page).click();
+  await expect(page.getByText(riskStore.riskDetail)).toBeVisible();
+});
+
+test('keyboard copies can be copied again and undo restores the disclosure', async ({ page, request }) => {
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  const origin = await open(page, request, [riskStore]);
+  await page.mouse.click(origin.x + 320, origin.y + 420);
+  for (const [key, count] of [['ControlOrMeta+d', 2], ['ControlOrMeta+d', 3]]) {
+    await page.keyboard.press(key);
+    await expect(showDetails(page)).toHaveCount(count);
+  }
+  await tabScene(page);
+  await page.mouse.click(origin.x + 340, origin.y + 440);
+  await undoSyncedDeletion(page, 3);
+  await page.reload();
+  await expect(showDetails(page)).toHaveCount(3);
+  expect(errors).toEqual([]);
+});
+
+async function undoSyncedDeletion(page, total) {
+  for (const [key, count] of [['Delete', total - 1], ['ControlOrMeta+z', total]]) {
+    const synced = page.waitForResponse(res => res.url().endsWith('/api/elements/sync') && res.request().method() === 'POST');
+    await page.keyboard.press(key);
+    expect((await synced).ok()).toBeTruthy();
+    await expect(showDetails(page)).toHaveCount(count);
+  }
+}
+
+test('undoing a synced deletion restores the detail when another tab opens the drawing', async ({ page, request, context }) => {
+  const origin = await open(page, request, [riskStore]);
+  await page.mouse.click(origin.x + 320, origin.y + 420);
+  await undoSyncedDeletion(page, 1);
+  const fresh = await context.newPage();
+  await fresh.goto('/');
+  await showDetails(fresh).click();
+  await expect(fresh.getByText(riskStore.riskDetail)).toBeVisible();
+});
+
+test('a pending duplicate shows the detail the server actually copied', async ({ page, request }) => {
+  const origin = await open(page, request, [riskStore]);
+  let release;
+  const held = new Promise(resolve => { release = resolve; });
+  await page.route('**/api/elements/sync', async route => {
+    await held;
+    await route.continue();
+  }, { times: 1 });
+  await page.mouse.click(origin.x + 320, origin.y + 420);
+  const pending = page.waitForRequest(r => r.url().endsWith('/api/elements/sync') && r.method() === 'POST');
+  await page.keyboard.press('ControlOrMeta+d');
+  await expect(showDetails(page)).toHaveCount(2);
+  await showDetails(page).last().press('Enter');
+  await showDetails(page).press('Enter');
+  await expect(page.getByText(riskStore.riskDetail)).toHaveCount(2);
+  const post = await pending;
+  const updated = '유효기간도 함께 삭제합니다.';
+  try {
+    expect((await request.put('/api/elements/store', { data: { riskDetail: updated } })).ok()).toBeTruthy();
+    await expect(page.getByText(updated)).toHaveCount(1);
+  } finally {
+    release();
+  }
+  expect((await post.response()).ok()).toBeTruthy();
+  await expect(page.getByText(updated)).toHaveCount(2);
+  await expect(page.getByText(riskStore.riskDetail)).toHaveCount(0);
+});
+
+test('a disclosure stays clear of the badge, zoomed summary and viewport edges', async ({ page, request }) => {
+  const origin = await open(page, request, [
+    { type: 'frame', id: 'f', x: 120, y: 280, width: 680, height: 340 },
+    { ...riskStore, frameId: 'f', x: 570, y: 315 }
+  ]);
+  const elements = await tabScene(page);
+  const note = elements.find(el => el.text === riskStore.risk);
+  const badge = boxes(elements, 'store')[0];
+  expect(note.x + note.width).toBeLessThan(badge.x);
+  const button = await showDetails(page).boundingBox();
+  expect(button.x + button.width).toBeLessThan(origin.x + note.x);
+  await showDetails(page).click();
+  const detail = page.getByText(riskStore.riskDetail);
+  const viewport = async offsetX => {
+    expect((await request.post('/api/viewport', { data: { zoom: 3, offsetX, offsetY: 130 - note.y } })).ok()).toBeTruthy();
+  };
+  await viewport(-1800);
+  await expect(detail).toBeHidden();
+  await viewport(75 - note.x);
+  await expect(detail).toBeVisible();
+  const panel = await detail.boundingBox();
+  expect(panel.y + panel.height).toBeLessThan(origin.y + 390);
+});
+
 test('a risk fits the frame at the width the tab actually draws and clears on replacement', async ({ page, request }) => {
   const risk = '🚨🚨 이 정보는 복구할 수 없습니다';
   const box = { ...style, id: 'customer', type: 'rectangle', x: 140, y: 300, width: 200, height: 80, frameId: 'f' };
