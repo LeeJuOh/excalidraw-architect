@@ -57,8 +57,8 @@ import {
 import { recordSave, recordSnapshot, saveStateReport } from './core/save-state.js';
 import { assertEvidence, findEvidenceProblems } from './core/evidence.js';
 import { annotationOf, isAnnotationId, isHorizontal, planAnnotations } from './core/annotations.js';
-import { ChangeSchema, withChange } from './core/normalize.js';
-import { layoutProblemsFor } from './core/layout-check.js';
+import { ChangeSchema, RiskSchema, withChange, withRisk } from './core/normalize.js';
+import { badgeProblems, layoutProblemsFor, type LayoutProblem } from './core/layout-check.js';
 import { DrawingRevisions, Revisions, changedDrawings, frameOf, ownersOf, recordsOf } from './core/drawing-revisions.js';
 import { BODY_HIT_FILL, partOf, planIsEmpty, planParts, withNamedColors } from './core/parts.js';
 import { isLegendId, legendOf, legendPlanIsEmpty, parseColorMeanings, planLegends } from './core/legend.js';
@@ -228,6 +228,7 @@ const CopiedElementSchema = z.object({
   frameId: z.string().nullable().optional(),
   name: z.string().nullable().optional(),
   change: ChangeSchema,
+  risk: RiskSchema,
   // A frame's: what each fill means in the drawing (parseColorMeanings).
   colors: z.unknown().optional(),
   locked: z.boolean().optional(),
@@ -265,10 +266,15 @@ const CopiedElementSchema = z.object({
   scale: z.tuple([z.number(), z.number()]).optional(),
 }).passthrough();
 
-const noStoredChange = (input: Record<string, unknown>) =>
-  (input.customData as ServerElement['customData'])?.archdraw?.change === undefined;
-const changeInputError = 'Set change on the target instead of customData.archdraw.change';
-const CreateElementSchema = CopiedElementSchema.refine(noStoredChange, changeInputError);
+function noStoredAnnotations(input: Record<string, unknown>, ctx: z.RefinementCtx): void {
+  const data = (input.customData as ServerElement['customData'])?.archdraw;
+  for (const field of ['change', 'risk']) {
+    if (data?.[field] !== undefined) {
+      ctx.addIssue({ code: 'custom', message: `Set ${field} on the target instead of customData.archdraw.${field}` });
+    }
+  }
+}
+const CreateElementSchema = CopiedElementSchema.superRefine(noStoredAnnotations);
 
 const UpdateElementSchema = z.object({
   id: z.string(),
@@ -303,6 +309,7 @@ const UpdateElementSchema = z.object({
   frameId: z.string().nullable().optional(),
   name: z.string().nullable().optional(),
   change: ChangeSchema,
+  risk: RiskSchema,
   colors: z.unknown().optional(),
   locked: z.boolean().optional(),
   roundness: z.object({ type: z.number(), value: z.number().optional() }).nullable().optional(),
@@ -339,7 +346,7 @@ const UpdateElementSchema = z.object({
   fileId: z.string().optional(),
   status: z.string().optional(),
   scale: z.tuple([z.number(), z.number()]).optional(),
-}).passthrough().refine(noStoredChange, changeInputError);
+}).passthrough().superRefine(noStoredAnnotations);
 
 const drawingRevisions = new DrawingRevisions();
 const BaseRevisionsSchema = z.record(z.number()).optional();
@@ -403,7 +410,7 @@ function refuseDerivedWrite(res: Response, write: ElementWrite): boolean {
   const targets = [...(write.created ?? []), ...(write.updates ?? []).map(u => u.updates)];
   const marked = targets.find(el => annotationOf(el as Pick<ServerElement, 'customData'>) !== undefined);
   if (marked) {
-    res.status(400).json({ success: false, error: `${marked.id} cannot be marked as a change badge. Set change on the target instead.` });
+    res.status(400).json({ success: false, error: `${marked.id} cannot be marked as a change badge or risk annotation. Set change or risk on the target instead.` });
     return true;
   }
   const createdIds = new Set(write.created?.map(el => el.id));
@@ -413,11 +420,11 @@ function refuseDerivedWrite(res: Response, write: ElementWrite): boolean {
     const el = elements.get(id);
     const owner = el && annotationOf(el);
     if (owner !== undefined) {
-      res.status(400).json({ success: false, error: `${id} is a change badge. Update change on ${owner} instead.` });
+      res.status(400).json({ success: false, error: `${id} belongs to a change badge or risk annotation. Update change or risk on ${owner} instead.` });
       return true;
     }
     if (!el && !createdIds.has(id) && isAnnotationId(id)) {
-      res.status(400).json({ success: false, error: `${id} is a change badge id. Refer to its target instead.` });
+      res.status(400).json({ success: false, error: `${id} is a change badge or risk annotation id. Refer to its target instead.` });
       return true;
     }
   }
@@ -511,7 +518,7 @@ app.post('/api/elements', (req: Request, res: Response) => {
     res.json({
       success: true,
       element: elements.get(element.id),
-      layoutProblems: layoutProblemsFor([element.id], elements),
+      layoutProblems: layoutProblemsFor([element.id, ...movedAnnotationIds(derived)], elements),
       revisions
     });
   } catch (error) {
@@ -614,7 +621,7 @@ function writeUpdate(existingElement: ServerElement, { id, body, updates }: Elem
     throw new Error(`${id} is a ${part}, drawn on a rectangle; delete the element and create it again to change its type`);
   }
   // An update never changes an element's id: the store keys it by that id.
-  const { label: labelUpdate, change, colors, id: _id, ...otherUpdates } = updates;
+  const { label: labelUpdate, change, risk, colors, id: _id, ...otherUpdates } = updates;
   const touches = (keys: string[]): boolean =>
     keys.some(key => Object.prototype.hasOwnProperty.call(body, key));
   const updatedElement: ServerElement = withNamedColors({
@@ -643,6 +650,7 @@ function writeUpdate(existingElement: ServerElement, { id, body, updates }: Elem
     updatedElement.customData = withChange(updatedElement, change, updatedElement.label?.text ?? storedLabelOf(existingElement)?.text);
     assertHorizontalChange(updatedElement);
   }
+  if (risk !== undefined || updates.type !== undefined) updatedElement.customData = withRisk(updatedElement, risk);
   const labelChanged = Boolean(labelChange && updatedElement.label);
   if (touches(['frameId']) || updatedElement.type === 'frame') {
     assertFrameMembership([updatedElement], elements);
@@ -712,7 +720,7 @@ function writeUpdate(existingElement: ServerElement, { id, body, updates }: Elem
   broadcastUpdated([...moved.keys(), ...grown.map(frame => frame.id)]
     .filter(movedId => !sent.has(movedId))
     .flatMap(movedId => elements.get(movedId) ?? []));
-  return { element: stored, movedIds: [...moved.keys()] };
+  return { element: stored, movedIds: [...moved.keys(), ...movedAnnotationIds(derived)] };
 }
 
 // Clear all elements (must be before /:id route)
@@ -770,7 +778,7 @@ app.delete('/api/elements/:id', (req: Request, res: Response) => {
     const touched = framesOf([target]);
     if (refuseStaleWrite(res, base, touched)) return;
 
-    const deletedIds = writeDelete(target);
+    const { deletedIds, movedIds } = writeDelete(target);
     const children = deletedIds.length - 1;
 
     res.json({
@@ -779,6 +787,7 @@ app.delete('/api/elements/:id', (req: Request, res: Response) => {
         ? `Element ${id} and its ${children} children deleted successfully`
         : `Element ${id} deleted successfully`,
       deletedIds,
+      layoutProblems: layoutProblemsFor(movedIds, elements),
       revisions: revisionsAfterWrite(touched)
     });
   } catch (error) {
@@ -791,7 +800,7 @@ app.delete('/api/elements/:id', (req: Request, res: Response) => {
 });
 
 // Removes an element and announces it. Returns the removed ids.
-function writeDelete(target: ServerElement): string[] {
+function writeDelete(target: ServerElement) {
   // A frame takes its drawing with it. Children go first: a child announced
   // after its frame would point at a missing frame in the browser. Labels
   // go before their containers for the same reason.
@@ -809,8 +818,9 @@ function writeDelete(target: ServerElement): string[] {
   }
   // A part's line goes with its body; a deleted line alone comes back, and
   // so does a legend element.
-  broadcastWrite([], fitDerived(touched));
-  return deletedIds;
+  const derived = fitDerived(touched);
+  broadcastWrite([], derived);
+  return { deletedIds, movedIds: movedAnnotationIds(derived) };
 }
 
 // Query elements with filters
@@ -1050,7 +1060,7 @@ function fitAfterUpdate(
   return { moved, grown: growFramesOf(resized, store) };
 }
 
-function buildCreatedElement({ change, colors, ...params }: z.infer<typeof CreateElementSchema>): ServerElement {
+function buildCreatedElement({ change, risk, colors, ...params }: z.infer<typeof CreateElementSchema>): ServerElement {
   const element = {
     id: params.id || generateId(),
     ...(params.type === 'frame' ? { name: null } : {}),
@@ -1065,6 +1075,7 @@ function buildCreatedElement({ change, colors, ...params }: z.infer<typeof Creat
   } as ServerElement;
   if (element.label && element.label.strokeColor === undefined) delete element.label.strokeColor;
   if (change !== undefined) element.customData = withChange(element, change, element.label?.text);
+  if (risk !== undefined) element.customData = withRisk(element, risk);
   if (colors !== undefined) element.customData = withColorMeanings(element, colors);
   return element;
 }
@@ -1122,12 +1133,12 @@ function framesOfCreated(created: ServerElement[]): Set<string> {
 // Stores new elements and announces them with the frames that grew to fit.
 // Returns them as stored: a copied part line whose body got a new id is
 // replaced, not kept.
-function writeCreated(created: ServerElement[], options: { copy?: boolean } = {}): ServerElement[] {
+function writeCreated(created: ServerElement[], options: { copy?: boolean } = {}) {
   const { grownFrames, derived } = storeCreatedElements(created, options);
   const createdIds = created.map(el => el.id);
   broadcastWrite(createdIds, derived);
   broadcastUpdated(grownFrames.filter(frame => !derived.changed.includes(frame)));
-  return createdIds.flatMap(id => elements.get(id) ?? []);
+  return { stored: createdIds.flatMap(id => elements.get(id) ?? []), movedIds: movedAnnotationIds(derived) };
 }
 
 // Changing any of these on a child may push it past its frame's border.
@@ -1218,6 +1229,10 @@ interface DerivedChange {
 
 const noChange = (): DerivedChange => ({ added: new Set(), changed: [], removed: [] });
 
+function movedAnnotationIds(change: DerivedChange): string[] {
+  return change.changed.filter(el => annotationOf(el) !== undefined).map(el => el.id);
+}
+
 // Everything the server derives from the drawings, after every write and
 // sync: each part's line and each drawing's legend. Every write path calls
 // this, so none can leave one of them stale. `scope` names the drawings a
@@ -1226,28 +1241,29 @@ const noChange = (): DerivedChange => ({ added: new Set(), changed: [], removed:
 function fitDerived(scope: ReadonlySet<string>): DerivedChange {
   const change = noChange();
   fitParts(change);
-  fitAnnotations(change);
-  fitLegends(change, scope);
+  fitAnnotationsAndLegends(change, scope);
   return change;
 }
 
-function fitAnnotations(change: DerivedChange): string[] {
+function fitAnnotations(change: DerivedChange): LayoutProblem[] {
   const plan = planAnnotations(elements.values());
   if (plan.remove.length || plan.elements.length) applyDerived(plan, change);
-  return plan.problems;
+  return badgeProblems(plan);
 }
 
 // Draws each drawing's legend (core/legend.ts): new legend elements go last,
 // a frame grows in place to hold its legend.
-function fitLegends(change: DerivedChange, scope?: ReadonlySet<string>): void {
+function fitAnnotationsAndLegends(change: DerivedChange, scope?: ReadonlySet<string>): LayoutProblem[] {
+  const problems = fitAnnotations(change);
   const plan = planLegends(elements, scope);
-  if (legendPlanIsEmpty(plan)) return;
+  if (legendPlanIsEmpty(plan)) return problems;
   applyDerived(plan, change);
   for (const [id, geometry] of plan.frames) {
     const frame = elements.get(id)!;
     Object.assign(frame, geometry, { updatedAt: new Date().toISOString(), version: (frame.version || 0) + 1 });
     change.changed.push(frame);
   }
+  return plan.frames.size ? fitAnnotations(change) : problems;
 }
 
 function applyDerived(plan: { remove: string[]; elements: ServerElement[] }, change: DerivedChange): void {
@@ -1362,7 +1378,7 @@ app.post('/api/elements/batch', (req: Request, res: Response) => {
     const staleEvidence = copy === true ? findEvidenceProblems(createdElements, PROJECT_ROOT!) : [];
     // Only now, so a restore refused above leaves the canvas as it was.
     if (replace === true) clearElements();
-    const stored = writeCreated(createdElements, { copy: copy === true });
+    const { stored, movedIds } = writeCreated(createdElements, { copy: copy === true });
     const revisions = revisionsAfterWrite(touched);
 
     // Restore, import and copy put back a drawing as it was; they draw nothing.
@@ -1371,7 +1387,7 @@ app.post('/api/elements/batch', (req: Request, res: Response) => {
       elements: stored,
       count: stored.length,
       staleEvidence,
-      layoutProblems: copy === true ? [] : layoutProblemsFor(createdElements.map(el => el.id), elements),
+      layoutProblems: copy === true ? [] : layoutProblemsFor([...createdElements.map(el => el.id), ...movedIds], elements),
       revisions
     });
   } catch (error) {
@@ -1437,7 +1453,7 @@ app.post('/api/elements/apply', (req: Request, res: Response) => {
     }
     for (const u of updates) {
       const previous = preview.get(u.id) ?? target(u.id)!;
-      const { label, change, ...fields } = u.updates;
+      const { label, change, risk, ...fields } = u.updates;
       const el = { ...previous, ...fields } as ServerElement;
       syncOriginalText(previous, el, u.updates);
       if (label) el.label = mergeLabel(el, previous.label ?? storedLabelOf(previous, preview), label);
@@ -1445,6 +1461,7 @@ app.post('/api/elements/apply', (req: Request, res: Response) => {
         el.customData = withChange(el, change, el.label?.text ?? storedLabelOf(el, preview)?.text);
         assertHorizontalChange(el);
       }
+      if (risk !== undefined || u.updates.type !== undefined) el.customData = withRisk(el, risk);
       preview.set(u.id, el);
       if (needsHorizontalArrowCheck) fitAfterUpdate(preview, previous, el, u.updates);
       if (Object.prototype.hasOwnProperty.call(u.body, 'colors')) withColorMeanings(el, u.updates.colors);
@@ -1455,7 +1472,11 @@ app.post('/api/elements/apply', (req: Request, res: Response) => {
     const deletedIds: string[] = [];
     const writtenIds = created.map(el => el.id);
     try {
-      if (created.length > 0) stored.push(...writeCreated(created));
+      if (created.length > 0) {
+        const result = writeCreated(created);
+        stored.push(...result.stored);
+        writtenIds.push(...result.movedIds);
+      }
       for (const u of updates) {
         const existing = elements.get(u.id);
         if (!existing) throw new Error(`Element with ID ${u.id} not found`);
@@ -1466,7 +1487,11 @@ app.post('/api/elements/apply', (req: Request, res: Response) => {
       for (const id of deleteIds) {
         const existing = elements.get(id);
         // Gone already: an earlier part of this write removed it, as a frame takes its members.
-        if (existing) deletedIds.push(...writeDelete(existing));
+        if (existing) {
+          const result = writeDelete(existing);
+          deletedIds.push(...result.deletedIds);
+          writtenIds.push(...result.movedIds);
+        }
       }
     } catch (error) {
       // What was stored before the error is the agent's write, not the user's.
@@ -1607,9 +1632,8 @@ app.post('/api/elements/sync', (req: Request, res: Response) => {
     // neither is a legend nor the size its frame grows to.
     const derived = noChange();
     fitParts(derived);
-    const badgeProblems = fitAnnotations(derived);
     const userFrames = userRecordsBefore && changedDrawings(userRecordsBefore, recordsOf(elements, userOwners!));
-    fitLegends(derived);
+    const layoutProblems = fitAnnotationsAndLegends(derived);
     drawingRevisions.afterSync(elements, userFrames);
     logger.info(`Sync completed: ${successCount}/${frontendElements.length} elements synced`);
 
@@ -1632,7 +1656,7 @@ app.post('/api/elements/sync', (req: Request, res: Response) => {
       syncedAt: new Date().toISOString(),
       beforeCount,
       afterCount: elements.size,
-      layoutProblems: badgeProblems.map(id => ({ kind: 'change_badge_overlap', id }))
+      layoutProblems
     });
 
   } catch (error) {

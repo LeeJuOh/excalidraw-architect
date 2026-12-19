@@ -1,7 +1,7 @@
 import { CHANGE_KINDS, DEFAULT_FONT_FAMILY, DEFAULT_FONT_SIZE, type Change, type ChangeKind, type ServerElement } from '../types.js';
 import { absolutePoints, isCurved, labelAnchor, pathSegments, type Point } from './arrow-path.js';
 import { containsBox, findRegions } from './regions.js';
-import { type Box, lineHeightOf, measureLines, wrapText } from './text-layout.js';
+import { type Box, layoutBoxLabel, lineHeightOf, measureLines, wrapText } from './text-layout.js';
 
 interface Element {
   id: string;
@@ -34,14 +34,15 @@ export function annotationOf(el: Pick<Element, 'customData'>): string | undefine
 }
 
 export function isAnnotationId(id: string): boolean {
-  return /~change~\d+~*(?:~text)?$/.test(id);
+  return /~change~\d+~*(?:~text)?$|~risk~0~*(?:~(?:text|summary))?$/.test(id);
 }
 
 export function isHorizontal(points: readonly (readonly [number, number])[]): boolean {
   return points.length >= 2 && points.every(p => Math.abs(p[1] - points[0]![1]) < 0.001);
 }
 
-const colors: Record<ChangeKind, [string, string]> = {
+const colors: Record<Target['kind'], [string, string]> = {
+  RISK: ['#e67700', '#fff3bf'],
   NEW: ['#2f9e44', '#d3f9d8'],
   CHANGED: ['#1971c2', '#d0ebff'],
   REMOVED: ['#e03131', '#ffe3e3']
@@ -73,8 +74,11 @@ function operationLine(first: string, lines: string[], name: string) {
   }
 }
 
-interface Target { el: Element; kind: ChangeKind; x: number; bottom: number; slot: number }
-interface Obstacle extends Box { id: string; badge?: boolean }
+type Target = { el: Element; x: number; bottom: number } & (
+  | { kind: ChangeKind; slot: number }
+  | { kind: 'RISK'; summary: string }
+);
+interface Obstacle extends Box { id: string; region?: boolean; badge?: boolean }
 interface Line { id: string; points: Point[] }
 
 function arrowhead(el: Element, tip: Point, next: Point, kind: string | null | undefined): Obstacle[] {
@@ -110,7 +114,19 @@ function lineObstacles(lines: Line[], left: number, right: number): Obstacle[] {
 function intersects(a: Box, b: Box) {
   return a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
 }
-const badgeWidth = (kind: ChangeKind) => kind === 'NEW' ? 72 : 92;
+const badgeWidth = (kind: Target['kind']) => kind === 'NEW' || kind === 'RISK' ? 72 : 92;
+
+function summarySlots(badge: Box, w: number, h: number, frame: Box | undefined): Box[] {
+  const gap = 8;
+  const y = badge.y + (badge.h - h) / 2;
+  const centered = badge.x + (badge.w - w) / 2;
+  const x = frame ? Math.max(frame.x, Math.min(centered, frame.x + frame.w - w)) : centered;
+  return [
+    { x: badge.x + badge.w + gap, y, w, h },
+    { x, y: badge.y - gap - h, w, h },
+    { x: badge.x - gap - w, y, w, h }
+  ];
+}
 
 function arrowLabel(el: Element, bound: Element | undefined) {
   const path = absolutePoints(el);
@@ -137,9 +153,12 @@ function same(el: Element | undefined, want: ServerElement) {
       el.backgroundColor === want.backgroundColor && el.width === want.width && el.height === want.height);
 }
 
-export function planAnnotations(input: Iterable<Element>) {
+type MeasureText = (text: string, fontSize: number, fontFamily: number) => { width: number; height: number };
+
+export function planAnnotations(input: Iterable<Element>, measureNewText?: MeasureText) {
   const elements: ServerElement[] = [];
   const problems = new Set<string>();
+  const riskProblems = new Set<string>();
   const blockers = new Map<string, Set<string>>();
   const occupied = new Set<string>();
   const current = new Map<string, Element>();
@@ -155,7 +174,7 @@ export function planAnnotations(input: Iterable<Element>) {
     else if (el.type === 'text' && el.containerId) labels.set(el.containerId, el);
     else {
       live.push(el);
-      if (el.customData?.archdraw?.change) drawings.set(el.frameId ?? '', []);
+      if (el.customData?.archdraw?.change || el.customData?.archdraw?.risk) drawings.set(el.frameId ?? '', []);
     }
   }
   const put = (next: ServerElement) => {
@@ -165,6 +184,7 @@ export function planAnnotations(input: Iterable<Element>) {
   if (drawings.size) for (const el of live) drawings.get(el.frameId ?? '')?.push(el);
   for (const [key, scene] of drawings) {
     const frame = frames.get(key);
+    const bounds = frame && { x: frame.x, y: frame.y, w: frame.width ?? 0, h: frame.height ?? 0 };
     const obstacles: Obstacle[] = [];
     const shapes: Obstacle[] = [];
     const paths: Line[] = [];
@@ -172,6 +192,8 @@ export function planAnnotations(input: Iterable<Element>) {
     for (const el of scene) {
       if (el.customData?.archdraw?.legendOf || el.customData?.archdraw?.decorationOf) continue;
       const change: Change | undefined = el.customData?.archdraw?.change;
+      const risk = el.customData?.archdraw?.risk;
+      const summary = typeof risk === 'string' && risk.trim();
       if (el.type === 'line') {
         const path = absolutePoints(el);
         paths.push({ id: el.id, points: pathSegments(path, isCurved(el, path)) });
@@ -184,18 +206,32 @@ export function planAnnotations(input: Iterable<Element>) {
       }
       if (el.type !== 'arrow') {
         shapes.push({ id: el.id, x: el.x, y: el.y, w: el.width ?? 0, h: el.height ?? 0 });
+        if (summary) {
+          targets.push({ el, kind: 'RISK', summary, x: el.x + (el.width ?? 0) - badgeWidth('RISK')/2, bottom: el.y });
+        }
         if (typeof change === 'string' && CHANGE_KINDS.includes(change)) {
           targets.push({ el, kind: change, x: el.x + badgeWidth(change)/2, bottom: el.y, slot: 0 });
         }
         continue;
       }
       const layout = arrowLabel(el, labels.get(el.id));
-      if (!layout) { if (change) problems.add(el.id); continue; }
+      if (!layout) {
+        if (change) problems.add(el.id);
+        if (summary) {
+          targets.push({ el, kind: 'RISK', summary, x: el.x, bottom: el.y - 6 });
+          riskProblems.add(el.id);
+        }
+        continue;
+      }
       const { x, y, top, path, source, lines, size, family, box } = layout;
       paths.push({ id: el.id, points: pathSegments(path, isCurved(el, path)) });
       obstacles.push(...arrowhead(el, path[0]!, path[1]!, el.startArrowhead),
         ...arrowhead(el, path.at(-1)!, path.at(-2)!, el.endArrowhead === undefined ? 'arrow' : el.endArrowhead));
       if (source) obstacles.push(box);
+      if (summary) {
+        const half = badgeWidth('RISK')/2;
+        targets.push({ el, kind: 'RISK', summary, x: x + Math.max(isHorizontal(path) ? 0 : half + 8, box.w/2 - half), bottom: top - 6 });
+      }
       if (!change) continue;
       if (typeof change === 'string' && CHANGE_KINDS.includes(change) && !source.trim()) {
         targets.push({ el, kind: change, x, bottom: y - 6, slot: 0 });
@@ -216,45 +252,102 @@ export function planAnnotations(input: Iterable<Element>) {
       }
     }
     const regions = findRegions(shapes);
+    for (const shape of shapes) if (regions.has(shape.id)) shape.region = true;
+    if (regions.size) for (const el of scene) {
+      if (!regions.has(el.id)) continue;
+      const label = labels.get(el.id);
+      if (label?.width && label.height) {
+        obstacles.push({ id: el.id, x: label.x, y: label.y, w: label.width, h: label.height });
+      } else if (el.label?.text) {
+        const { text, fontSize = DEFAULT_FONT_SIZE, fontFamily } = el.label;
+        const container = { ...el, width: el.width ?? 0, height: el.height ?? 0 };
+        obstacles.push({ id: el.id, ...layoutBoxLabel(container, text, fontSize, fontFamily).box });
+      }
+    }
     obstacles.push(...shapes);
-    targets.sort((a,b) => Number(a.el.type === 'arrow') - Number(b.el.type === 'arrow'));
-    for (const { el, kind, x, bottom, slot } of targets) {
+    const across = (pos: Box) => {
+      const nearby = obstacles.filter(b => b.x < pos.x + pos.w && b.x + b.w > pos.x);
+      nearby.push(...lineObstacles(paths, pos.x, pos.x + pos.w));
+      return nearby;
+    };
+    const blocks = (pos: Box, b: Obstacle) => intersects(pos, b) && !(b.region && containsBox(b, pos));
+    const record = (id: string, encountered: Set<string>) => {
+      for (const previous of blockers.get(id) ?? []) encountered.add(previous);
+      blockers.set(id, encountered);
+    };
+    const summaries: { badge: Obstacle; id: string; summary: string; encountered: Set<string> }[] = [];
+    const locked = (owner: string) => ({ frameId: key || null, locked: true, opacity: 100, roughness: 0,
+      customData: { archdraw: { annotationOf: owner } } });
+    const order = (t: Target) => t.kind === 'RISK' ? 2 : Number(t.el.type === 'arrow');
+    targets.sort((a,b) => order(a) - order(b));
+    for (const target of targets) {
+      const { el, kind, x, bottom } = target;
       const w = badgeWidth(kind);
       const pos: Obstacle = { id: el.id, x: x - w/2, y: bottom - 30, w, h: 30, badge: true };
-      const nearby = obstacles.filter(b => b.x < pos.x + w && b.x + b.w > pos.x);
-      nearby.push(...lineObstacles(paths, pos.x, pos.x + w));
-      const blocked = () => nearby.filter(b => intersects(pos, b) && !(regions.has(b.id) && containsBox(b, pos)));
+      if (kind === 'RISK' && bounds) {
+        pos.x = Math.max(bounds.x, Math.min(pos.x, bounds.x + bounds.w - w));
+        pos.y = Math.max(bounds.y, Math.min(pos.y, bounds.y + bounds.h - pos.h));
+      }
+      const nearby = across(pos);
+      const blocked = () => nearby.filter(b => blocks(pos, b));
       const encountered = new Set<string>();
       for (let n = 0; n < 5; n++) {
         const hits = blocked();
         if (!hits.length) break;
         for (const hit of hits) {
           encountered.add(hit.id);
-          if (hit.badge && hit.id === el.id && Math.abs(hit.x + hit.w/2 - x) < Math.max(hit.w, w)/2) problems.add(el.id);
+          if (kind !== 'RISK' && hit.badge && hit.id === el.id && Math.abs(hit.x + hit.w/2 - x) < Math.max(hit.w, w)/2) problems.add(el.id);
         }
         const y = Math.min(...hits.map(b => b.y)) - 34;
         if (bottom - 30 - y > 120 || (frame && y < frame.y)) break;
         pos.y = y;
       }
-      if (blocked().length || frame && !containsBox({ x: frame.x, y: frame.y, w: frame.width ?? 0, h: frame.height ?? 0 }, pos)) {
-        problems.add(el.id);
+      const remaining = blocked();
+      if (remaining.length || bounds && !containsBox(bounds, pos)) {
+        (kind === 'RISK' ? riskProblems : problems).add(el.id);
         if (frame) encountered.add(frame.id);
-        for (const id of blockers.get(el.id) ?? []) encountered.add(id);
-        blockers.set(el.id, encountered);
+        for (const hit of remaining) encountered.add(hit.id);
+        record(el.id, encountered);
       }
       obstacles.push(pos);
-      let id = el.id + '~change~' + slot;
-      while (occupied.has(id) || occupied.has(id + '~text')) id += '~';
-      const base = { frameId: el.frameId ?? null, locked: true, opacity: 100, roughness: 0,
-        customData: { archdraw: { annotationOf: el.id } } };
+      let id = el.id + (kind === 'RISK' ? '~risk~0' : '~change~' + target.slot);
+      while (occupied.has(id) || occupied.has(id + '~text') || kind === 'RISK' && occupied.has(id + '~summary')) id += '~';
+      const base = locked(el.id);
       const [strokeColor, backgroundColor] = colors[kind];
       put({ ...base, id, type: 'rectangle', x: pos.x, y: pos.y, width: w, height: 30, strokeColor, backgroundColor,
         fillStyle: 'solid', strokeStyle: 'solid', strokeWidth: 1 });
       const size = measureLines([kind], 14, DEFAULT_FONT_FAMILY);
       put({ ...base, id: id + '~text', type: 'text', text: kind, originalText: kind,
-        x: x - size.width/2, y: pos.y + 15 - size.height/2, ...size,
+        x: pos.x + (w - size.width)/2, y: pos.y + 15 - size.height/2, ...size,
+        fontFamily: DEFAULT_FONT_FAMILY, fontSize: 14, strokeColor: '#1e1e1e' });
+      if (kind === 'RISK') summaries.push({ badge: pos, id: id + '~summary', summary: target.summary, encountered });
+    }
+    for (const { badge, id, summary, encountered } of summaries) {
+      const drawn = current.get(id);
+      const size = drawn?.text === summary && drawn.fontSize === 14 && drawn.fontFamily === DEFAULT_FONT_FAMILY && drawn.width && drawn.height
+        ? { width: drawn.width, height: drawn.height }
+        : measureNewText?.(summary, 14, DEFAULT_FONT_FAMILY) ?? measureLines([summary], 14, DEFAULT_FONT_FAMILY);
+      const slots = summarySlots(badge, size.width, size.height, bounds);
+      const inside = (slot: Box) => !bounds || containsBox(bounds, slot);
+      let pos = slots.find(slot => {
+        if (!inside(slot)) {
+          if (frame) encountered.add(frame.id);
+          return false;
+        }
+        const hits = across(slot).filter(b => blocks(slot, b));
+        for (const hit of hits) encountered.add(hit.id);
+        return !hits.length;
+      });
+      if (!pos) {
+        riskProblems.add(badge.id);
+        record(badge.id, encountered);
+        pos = slots.find(inside) ?? slots[1]!;
+        if (bounds && pos.y < bounds.y) pos.y = Math.min(badge.y + badge.h + 8, bounds.y + bounds.h - pos.h);
+      }
+      obstacles.push({ id: badge.id, ...pos });
+      put({ ...locked(badge.id), id, type: 'text', text: summary, originalText: summary, x: pos.x, y: pos.y, ...size,
         fontFamily: DEFAULT_FONT_FAMILY, fontSize: 14, strokeColor: '#1e1e1e' });
     }
   }
-  return { elements, remove: [...current.keys()], problems: [...problems], blockers };
+  return { elements, remove: [...current.keys()], problems: [...problems], riskProblems: [...riskProblems], blockers };
 }

@@ -78,6 +78,7 @@ const ElementSchema = z.object({
   evidence: z.unknown().optional(),
   colors: z.unknown().optional(),
   change: z.unknown().optional(),
+  risk: z.unknown().optional(),
   // This schema drops customData, so a part's kind comes in as its own field.
   part: z.enum(PART_KINDS).optional(),
   locked: z.boolean().optional(),
@@ -223,7 +224,7 @@ export async function callExcalidrawTool(
         return {
           content: [{
             type: 'text',
-            text: `Element deleted successfully!\n\n${JSON.stringify(result, null, 2)}\n\n✅ Synced to canvas`
+            text: `${describeLayoutProblems(canvasResult.layoutProblems ?? [])}Element deleted successfully!\n\n${JSON.stringify(result, null, 2)}\n\n✅ Synced to canvas`
           }]
         };
       }

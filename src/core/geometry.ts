@@ -225,6 +225,7 @@ export async function duplicateElements(
 }> {
   const duplicates: ServerElement[] = [];
   const originals = new Map((await existingElements(elementIds)).map(el => [el.id, el]));
+  const annotated = (el?: ServerElement) => el?.customData?.archdraw?.change || el?.customData?.archdraw?.risk;
   for (const id of elementIds) {
     const original = originals.get(id);
     if (!original) {
@@ -233,9 +234,9 @@ export async function duplicateElements(
     }
 
     if (annotationOf(original) !== undefined) continue;
-    if (original.containerId && originals.get(original.containerId)?.customData?.archdraw?.change) continue;
+    if (original.containerId && annotated(originals.get(original.containerId))) continue;
     const { createdAt, updatedAt, version, syncedAt, source, syncTimestamp, ...rest } = original;
-    if (original.customData?.archdraw?.change && !original.label) {
+    if (annotated(original) && !original.label) {
       const ref = original.boundElements?.find(binding => binding.type === 'text');
       const label = ref && (originals.get(ref.id) ?? await getElementFromCanvas(ref.id));
       if (label?.containerId === original.id) {

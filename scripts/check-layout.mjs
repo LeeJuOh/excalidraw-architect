@@ -262,6 +262,119 @@ async function changeBadgesAvoidContentWithinADomain() {
   assert.deepEqual(other.json.layoutProblems, []);
 }
 
+async function riskStaysWithItsBadge() {
+  const risk = '기존 카드 값은 복구할 수 없습니다';
+  const read = async () => {
+    const marks = (await all()).filter(e => e.customData?.archdraw?.annotationOf === 'cards');
+    const badge = marks.find(e => e.backgroundColor === '#fff3bf');
+    const note = marks.find(e => e.text === risk);
+    assert.ok(badge && note, 'show both the risk badge and the full sentence');
+    assert.equal(marks.filter(e => e.text === 'RISK').length, 1);
+    assert.equal(marks.filter(e => e.text === 'CHANGED').length, 1);
+    assert.ok(marks.every(e => e.locked && e.frameId === 'pay'));
+    return { badge, note };
+  };
+  const first = await create([
+    frame('pay', 0, 0, 1000, 500),
+    box('cards', 300, 200, { part: 'cylinder', frameId: 'pay', change: 'CHANGED', risk }),
+    frame('other', 500, 120, 400, 300),
+    box('elsewhere', 550, 160, { frameId: 'other' })
+  ]);
+  assert.equal(first.status, 200, JSON.stringify(first.json));
+  const { badge, note } = await read();
+  assert.equal(badge.x + badge.width, 500);
+  assert.ok(note.x >= 500, 'another drawing does not take the space on the right');
+  const across = await create([{
+    id: 'refund', type: 'arrow', x: 515, y: 199, points: [[0, 0], [300, 0]], frameId: 'pay',
+    text: '환불 승인\nPOST /refunds', fontSize: 14
+  }]);
+  assert.deepEqual(across.json.layoutProblems, []);
+  const above = await read();
+  assert.ok(above.note.y + above.note.height <= above.badge.y, 'avoid the neighbouring arrow label');
+  assert.ok(above.note.x + above.note.width <= 1000);
+  const restored = await syncScene(await all());
+  assert.deepEqual(restored.json.layoutProblems, []);
+  const again = await read();
+  assert.deepEqual([again.note.x, again.note.y], [above.note.x, above.note.y]);
+}
+
+async function riskUsesTheFinalFrameAndAvoidsDomainLabels() {
+  const { json } = await create([
+    { type: 'frame', id: 'auto', name: '결제', x: 0, y: 0 },
+    box('automatic', 1500, 200, { frameId: 'auto', change: 'CHANGED', risk: '기존 결제 정보는 복구할 수 없습니다' }),
+    frame('small', 0, 0, 150, 400),
+    box('narrow', 10, 36, { frameId: 'small', width: 120, risk: '삭제 불가' }),
+    frame('large', 400, 0, 1000, 600),
+    box('domain', 430, 40, { frameId: 'large', width: 780, height: 360, text: '결제 도메인' }),
+    box('db', 555, 235, { frameId: 'large', risk: '기존 카드 값은 복구할 수 없습니다' })
+  ]);
+  assert.deepEqual(json.layoutProblems, []);
+  const els = await all();
+  const auto = els.find(e => e.id === 'auto');
+  const summary = els.find(e => e.text === '기존 결제 정보는 복구할 수 없습니다');
+  assert.ok(summary.x >= 1700 && summary.x + summary.width <= auto.x + auto.width);
+  const short = els.find(e => e.text === '삭제 불가');
+  assert.ok(short.x >= 130 && short.x + short.width <= els.find(e => e.id === 'small').width);
+  const long = els.find(e => e.text === '기존 카드 값은 복구할 수 없습니다');
+  assert.ok(long.y + long.height <= 205, 'the sentence leaves the domain name visible');
+}
+
+async function movingOneRiskCanBlockAnother() {
+  const initial = await create([
+    frame('f', 68, 335, 830, 480),
+    box('cards', 300, 400, { frameId: 'f', risk: '기존 카드 값은 복구할 수 없습니다' }),
+    box('accounts', 150, 368, { frameId: 'f', width: 120, risk: '기존 계좌 값은 복구할 수 없습니다' })
+  ]);
+  assert.deepEqual(initial.json.layoutProblems, []);
+  const added = await create([{ id: 'memo', type: 'text', frameId: 'f', x: 580, y: 372, text: '문서 변경', fontSize: 14 }]);
+  assert.deepEqual(added.json.layoutProblems, [{ kind: 'risk_badge_overlap', id: 'accounts' }]);
+  assert.deepEqual((await create([box('unrelated', 600, 570, { frameId: 'f' })])).json.layoutProblems, []);
+}
+
+async function freeingSpaceCanMoveARiskIntoAnother() {
+  const initial = await create([
+    frame('f', 68, 300, 780, 480),
+    box('cards', 300, 400, { frameId: 'f', risk: '기존 카드 값은 복구할 수 없습니다' }),
+    box('accounts', 565, 430, { frameId: 'f', width: 120, risk: '기존 계좌 값은 복구할 수 없습니다' }),
+    { id: 'memo', type: 'text', frameId: 'f', x: 520, y: 372, text: '확인', fontSize: 14 }
+  ]);
+  assert.deepEqual(initial.json.layoutProblems, []);
+  const moved = await update('memo', { y: 530 });
+  assert.deepEqual(moved.json.layoutProblems, [{ kind: 'risk_badge_overlap', id: 'accounts' }]);
+  assert.deepEqual((await update('memo', { y: 550 })).json.layoutProblems, []);
+  assert.deepEqual((await update('memo', { y: 372 })).json.layoutProblems, []);
+  const removed = await api('POST', '/api/elements/apply', { delete: ['memo'] });
+  assert.deepEqual(removed.json.layoutProblems, moved.json.layoutProblems);
+}
+
+async function movingOnlyTheSentenceLeavesOldBoxProblemsAlone() {
+  const original = await create([
+    box('store', 200, 200, { risk: '복구할 수 없습니다', height: 80 }),
+    box('overlap', 130, 210, { width: 90 })
+  ]);
+  assert.deepEqual(original.json.layoutProblems, [{ kind: 'overlap', ids: ['overlap', 'store'] }]);
+  const added = await create([{ id: 'memo', type: 'text', text: '새로운 메모', x: 420, y: 178 }]);
+  assert.deepEqual(added.json.layoutProblems, []);
+}
+
+async function riskReportsCrowdingWithoutHidingTheReason() {
+  const risk = '이전 값을 복원할 수 없습니다';
+  const result = await create([
+    frame('tight', 0, 0, 300, 300),
+    box('store', 40, 32, { frameId: 'tight', change: 'NEW', risk })
+  ]);
+  const warning = { kind: 'risk_badge_overlap', id: 'store' };
+  assert.deepEqual(result.json.layoutProblems, [warning]);
+  const elements = await all();
+  assert.equal(elements.filter(e => e.text === risk).length, 1);
+  assert.equal(elements.filter(e => e.text === 'RISK').length, 1);
+  assert.deepEqual(findLayoutProblems(elements), [warning]);
+  assert.deepEqual((await syncScene(elements)).json.layoutProblems, [warning]);
+  assert.deepEqual((await update('store', { y: 150 })).json.layoutProblems, []);
+  const note = (await all()).find(e => e.text === risk);
+  assert.ok(note.x >= 0 && note.x + note.width <= 300 && note.y >= 0);
+}
+
 async function onlyVisibleBadgesContributeToTheLegend() {
   await create([
     frame('f', 0, 0, 800, 500),
@@ -735,6 +848,12 @@ const cases = [
   ['label growth and a member past the frame border are reported', labelGrowthAndFrameClipAreReported],
   ['a badge drawn as the guide says, on a 200x60 box, reports nothing', aBadgeAsTheGuideSaysReportsNothing],
   ['a change badge reports its owner when no space remains', aChangeBadgeReportsItsOwner],
+  ['a risk sentence avoids arrow labels in its own drawing and survives sync', riskStaysWithItsBadge],
+  ['a risk sentence respects the final frame size and domain labels', riskUsesTheFinalFrameAndAvoidsDomainLabels],
+  ['a new obstacle can push a risk sentence into another one', movingOneRiskCanBlockAnother],
+  ['moving or removing an obstacle reports risks that move into another one', freeingSpaceCanMoveARiskIntoAnother],
+  ['moving only a risk sentence does not repeat an old overlap of the box', movingOnlyTheSentenceLeavesOldBoxProblemsAlone],
+  ['a crowded frame reports the risk target and keeps its sentence', riskReportsCrowdingWithoutHidingTheReason],
   ['badges clear labels and lines inside a domain and report new obstacles', changeBadgesAvoidContentWithinADomain],
   ['placing and clearing badges preserves user elements with matching IDs', badgeIdsNeverOverwriteDrawingContent],
   ['the legend drops an operation the user removed in the tab', onlyVisibleBadgesContributeToTheLegend],

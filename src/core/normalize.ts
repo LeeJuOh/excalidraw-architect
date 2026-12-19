@@ -1,5 +1,6 @@
 import {
   CHANGE_KINDS,
+  LINE_BREAK,
   type Change,
   generateId,
   ServerElement,
@@ -50,6 +51,20 @@ export const ChangeSchema = z.union([
   kind, z.array(z.object({ name: z.string().trim().min(1), kind }).strict()).min(1)
 ]).nullable().optional();
 
+export const RiskSchema = z.string()
+  .refine(text => !LINE_BREAK.test(text) && text.trim().length > 0, 'risk must be one nonblank line')
+  .transform(text => text.trim()).nullable().optional();
+
+const badgeTargets = ['rectangle', 'ellipse', 'diamond', 'arrow'];
+
+export function withRisk(el: ServerElement, risk: string | null | undefined): ServerElement['customData'] {
+  const value = risk === undefined ? el.customData?.archdraw?.risk : risk;
+  if (value && !badgeTargets.includes(el.type)) throw new Error(`${el.id}: set risk on a box or arrow`);
+  if (risk === undefined) return el.customData;
+  const { risk: _old, ...archdraw } = el.customData?.archdraw ?? {};
+  return { ...el.customData, archdraw: risk === null ? archdraw : { ...archdraw, risk } };
+}
+
 export function withChange(el: ServerElement, change: Change | null, label = ''): ServerElement['customData'] {
   const { change: _old, ...archdraw } = el.customData?.archdraw ?? {};
   if (change === null) return { ...el.customData, archdraw };
@@ -65,7 +80,7 @@ export function withChange(el: ServerElement, change: Change | null, label = '')
       seen.add(at);
     }
   } else {
-    if (Array.isArray(change) || !['rectangle', 'ellipse', 'diamond', 'arrow'].includes(el.type)) {
+    if (Array.isArray(change) || !badgeTargets.includes(el.type)) {
       throw new Error(`${el.id}: give a single change kind for a box or an unlabelled horizontal arrow`);
     }
   }
