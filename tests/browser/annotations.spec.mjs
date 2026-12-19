@@ -15,8 +15,9 @@ const sync = page => page.getByRole('button', { name: 'Sync to Backend', exact: 
 const boxes = (els, id) => els.filter(e => e.type === 'rectangle' && e.customData?.archdraw?.annotationOf === id);
 const byId = (els, id) => els.find(e => e.id === id);
 
-async function open(page, request, elements) {
+async function open(page, request, elements, wrapAfter) {
   expect((await request.post('/api/elements/sync', { data: { elements: [] } })).ok()).toBeTruthy();
+  if (wrapAfter) await fitWrappedArrow(page, elements.find(el => el.label?.text.startsWith(wrapAfter)), wrapAfter);
   const response = await request.post('/api/elements/batch', { data: { elements } });
   expect(response.ok(), await response.text()).toBeTruthy();
   await page.goto('/');
@@ -146,6 +147,23 @@ function operationArrow(id, y, text, ...names) {
     label: { text, fontSize: 14, fontFamily: 6 }, change: names.map(name => ({ name, kind: 'NEW' })) };
 }
 
+// Hangul uses the system fallback. Leave half a syllable after the intended
+// first line in the 70% of the arrow that Excalidraw gives its label.
+async function fitWrappedArrow(page, arrow, firstLine) {
+  await page.goto('/');
+  await expect(sync(page)).toBeEnabled();
+  const width = await page.evaluate(async line => {
+    const font = '14px Nunito, Segoe UI Emoji';
+    await document.fonts.load(font, line);
+    const ctx = document.createElement('canvas').getContext('2d');
+    ctx.font = font;
+    return (ctx.measureText(line).width + ctx.measureText('주').width / 2) / 0.7;
+  }, firstLine);
+  await page.goto('about:blank');
+  arrow.x = 310 - width / 2;
+  arrow.points[1][0] = width;
+}
+
 test('a change must name one whole operation without its step number', async ({ request }) => {
   for (const arrow of [
     operationArrow('pair', 240, '주문 생성 · 주문 취소', '주문 생성 · 주문 취소'),
@@ -162,7 +180,7 @@ test('an operation keeps its own badge when another name starts with the same wo
   await open(page, request, [
     operationArrow('step', 240, '1. 주문 · 주문 취소', '주문'),
     operationArrow('wrapped', 520, '주문 취소 내역을 확인하기 · 주문', '주문')
-  ]);
+  ], '주문 취소 내역을 확인하기 ·');
   const els = await tabScene(page);
   const [step] = boxes(els, 'step');
   expect(step.x + step.width / 2).toBeCloseTo(286, 0);
@@ -174,7 +192,7 @@ test('an operation keeps its own badge when another name starts with the same wo
 test('a split operation reports its arrow even if the contract repeats its name', async ({ page, request }) => {
   await open(page, request, [
     operationArrow('split', 240, '주문 상태 조회 · 주문 취소하기\n① 주문 취소하기', '주문 취소하기')
-  ]);
+  ], '주문 상태 조회 · 주문 취소');
   const response = page.waitForResponse(r => r.url().endsWith('/api/elements/sync') && r.request().method() === 'POST');
   const els = await tabScene(page);
   expect(els.find(e => e.containerId === 'split').text).toMatch(/주문 취소\n하기\n① 주문 취소하기$/);
@@ -185,7 +203,7 @@ test('a split operation reports its arrow even if the contract repeats its name'
 test('wrapped operations with overlapping badge positions keep both badges and report the arrow', async ({ page, request }) => {
   await open(page, request, [
     operationArrow('both', 240, '주문 취소 내역을 확인하기 · 주문', '주문 취소 내역을 확인하기', '주문')
-  ]);
+  ], '주문 취소 내역을 확인하기 ·');
   const response = page.waitForResponse(r => r.url().endsWith('/api/elements/sync') && r.request().method() === 'POST');
   const els = await tabScene(page);
   expect(els.find(e => e.containerId === 'both').text).toMatch(/\n주문$/);
