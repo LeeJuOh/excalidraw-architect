@@ -29,7 +29,7 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const repo = path.resolve(here, '../../../..');
 const references = path.resolve(repo, '../references');
 const work = path.join(os.tmpdir(), 'archdraw-work');
-const NEW_COMMIT = 'f93069c6';
+const NEW_COMMIT = '4c3dd585';
 const BASE_COMMIT = '8274439';
 const TIMEOUT_MS = Number(process.env.RUN_TIMEOUT_MS ?? 30 * 60 * 1000);
 
