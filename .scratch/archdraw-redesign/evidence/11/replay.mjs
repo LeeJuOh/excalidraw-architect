@@ -85,7 +85,11 @@ try {
       await page.waitForTimeout(250);
     }
     const [tab, server] = [await inTab(), await onServer()];
-    const ends = el => { const p = el.points; return [el.x, el.y, el.x + p.at(-1)[0], el.y + p.at(-1)[1]]; };
+    // An arrow the agent gave only a width and height has no points on the server.
+    const ends = el => {
+      const [first, last] = el.points ? [el.points[0], el.points.at(-1)] : [[0, 0], [el.width, el.height]];
+      return [el.x + first[0], el.y + first[1], el.x + last[0], el.y + last[1]];
+    };
     const pulledIn = server.filter(el => el.type === 'arrow').map(el => {
       const shown = tab.find(t => t.id === el.id);
       return shown ? Math.max(...ends(el).map((v, k) => Math.abs(v - ends(shown)[k]))) : NaN;
