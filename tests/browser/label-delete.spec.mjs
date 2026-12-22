@@ -26,3 +26,35 @@ test('an arrow drawn again after a delete shows only its new label', async ({ pa
   await sync.click();
   await expect.poll(() => words(request)).toEqual(['결제', '승인 요청', '주문'].sort());
 });
+
+// Evaluation 3: the user had not touched the drawing, so the tab had synced
+// none of its labels and the server could not name them when it deleted their
+// boxes.
+const drawing = [
+  { id: 'old', type: 'frame', name: 'Old', x: 40, y: 140, width: 900, height: 200 },
+  ...[box('order', 80, '주문'), box('card', 640, '결제'), arrow('결제 요청')].map(el => ({ ...el, frameId: 'old' }))
+];
+for (const { name, deleted, left } of [
+  { name: 'a drawing', deleted: 'old', left: ['새 주문'] },
+  { name: 'a box', deleted: 'card', left: ['결제 요청', '새 주문', '주문'] },
+  { name: 'an arrow', deleted: 'pay', left: ['결제', '새 주문', '주문'] }
+]) {
+  test(`${name} the agent deletes before the tab syncs takes its labels off the canvas`, async ({ page, request }) => {
+    expect((await request.post('/api/elements/sync', { data: { elements: [] } })).ok()).toBeTruthy();
+    const received = [];
+    page.on('websocket', ws => ws.on('framereceived', frame => received.push(JSON.parse(String(frame.payload)))));
+    await page.goto('/');
+    const sync = page.getByRole('button', { name: 'Sync to Backend', exact: true });
+    await expect(sync).toBeEnabled();
+    expect((await request.post('/api/elements/batch', { data: { elements: drawing } })).ok()).toBeTruthy();
+    expect((await request.delete(`/api/elements/${deleted}`)).ok()).toBeTruthy();
+    expect((await request.post('/api/elements/batch', { data: { elements: [{ ...box('again', 80, '새 주문'), y: 600 }] } })).ok()).toBeTruthy();
+    await expect.poll(() => received.some(m => m.element?.id === 'again')).toBe(true);
+    await page.waitForTimeout(500);
+
+    const synced = page.waitForResponse(r => r.url().endsWith('/api/elements/sync'));
+    await sync.click();
+    expect((await synced).ok()).toBeTruthy();
+    expect(await words(request)).toEqual(left.sort());
+  });
+}
