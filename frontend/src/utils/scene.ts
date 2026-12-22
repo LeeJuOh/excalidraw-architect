@@ -1,6 +1,7 @@
 import { convertToExcalidrawElements, newElementWith, restoreElements } from '@excalidraw/excalidraw'
 import type { ExcalidrawElement } from '@excalidraw/excalidraw/element/types'
 import { planAnnotations } from '../../../src/core/annotations'
+import { absolutePoints, isCurved, labelAnchor } from '../../../src/core/arrow-path'
 import { BODY_HIT_FILL, partOf, planIsEmpty, planParts, tabBodyFill, type Decoration } from '../../../src/core/parts'
 
 export interface ServerElement {
@@ -191,7 +192,7 @@ const isShapeContainerType = (type: string | undefined): boolean => {
   return type === 'rectangle' || type === 'ellipse' || type === 'diamond'
 }
 
-const recenterBoundShapeTextElements = (
+const recenterBoundTextElements = (
   elements: Partial<ExcalidrawElement>[]
 ): Partial<ExcalidrawElement>[] => {
   const elementMap = new Map(elements.map((el) => [el.id, el]))
@@ -203,6 +204,15 @@ const recenterBoundShapeTextElements = (
 
     const textElement = element as ExcalidrawElement & { type: 'text'; containerId: string; autoResize?: boolean }
     const container = elementMap.get(textElement.containerId) as (ExcalidrawElement & { x: number; y: number; width: number; height: number }) | undefined
+    // The canvas draws an arrow's label at the arrow's middle whatever the
+    // label's x, y are, but exports and syncs read them. The server moves an
+    // arrow without the label only this tab has.
+    if (container?.type === 'arrow' && textElement.width && textElement.height) {
+      const points = absolutePoints(container)
+      if (points.length < 2) return element
+      const [x, y] = labelAnchor(points, isCurved(container, points))
+      return { ...element, x: x - textElement.width / 2, y: y - textElement.height / 2 }
+    }
     if (!container || !isShapeContainerType(container.type)) {
       return element
     }
@@ -467,7 +477,7 @@ export const prepareServerScene = (
     return [next, ...(generatedText.get(element.id!) || [])]
   })
   const restored = restoreElements(
-    recenterBoundShapeTextElements(ordered) as ExcalidrawElement[],
+    recenterBoundTextElements(ordered) as ExcalidrawElement[],
     null,
     { repairBindings: true }
   )
