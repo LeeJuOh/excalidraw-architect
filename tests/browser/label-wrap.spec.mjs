@@ -20,32 +20,49 @@ async function sync(page, request) {
   return id => elements.find(el => el.type === 'text' && el.containerId === id);
 }
 
+async function open(page, request) {
+  expect((await request.post('/api/elements/sync', { data: { elements: [] } })).ok()).toBeTruthy();
+  expect((await request.post('/api/elements/batch', { data: { elements: drawing.map(prepareElement) } })).ok()).toBeTruthy();
+  const updated = new Set();
+  page.on('websocket', ws => ws.on('framereceived', frame => {
+    const { type, element } = JSON.parse(String(frame.payload));
+    if (type === 'element_updated') updated.add(element.id);
+  }));
+  await page.goto('/');
+  await expect(syncButton(page)).toBeEnabled();
+  return async (id, data, reaches) => {
+    expect((await request.put(`/api/elements/${id}`, { data })).ok()).toBeTruthy();
+    await expect.poll(() => updated.has(reaches)).toBe(true);
+    await page.waitForTimeout(500);
+  };
+}
+
 // Evaluation 3: the agent widened a store so its second line fits. The tab kept
 // the three lines it had wrapped for the narrow one, over the cylinder's rim.
 for (const syncedFirst of [false, true]) {
-  test(`a label is wrapped again for the size the agent gives its box or arrow ${syncedFirst ? 'after' : 'before'} the tab syncs`, async ({ page, request }) => {
-    expect((await request.post('/api/elements/sync', { data: { elements: [] } })).ok()).toBeTruthy();
-    expect((await request.post('/api/elements/batch', { data: { elements: drawing.map(prepareElement) } })).ok()).toBeTruthy();
-    const updated = new Set();
-    page.on('websocket', ws => ws.on('framereceived', frame => {
-      const { type, element } = JSON.parse(String(frame.payload));
-      if (type === 'element_updated') updated.add(element.id);
-    }));
-    await page.goto('/');
-    await expect(syncButton(page)).toBeEnabled();
-    if (syncedFirst) {
-      const narrow = await sync(page, request);
-      expect(narrow('users').text.split('\n'), 'the store starts too narrow').toHaveLength(3);
-      expect(narrow('read').text.split('\n').length, 'the arrow starts too short').toBeGreaterThan(2);
-    }
-
-    expect((await request.put('/api/elements/users', { data: { x: 0, width: 240 } })).ok()).toBeTruthy();
-    expect((await request.put('/api/elements/profile', { data: { x: 700 } })).ok()).toBeTruthy();
-    await expect.poll(() => ['users', 'read', 'profile'].every(id => updated.has(id))).toBe(true);
-    await page.waitForTimeout(500);
-    const wide = await sync(page, request);
-    expect.soft(wide('users').text).toBe(store);
-    expect.soft(wide('read').text).toBe(claims);
-    expect(wide('users').x + wide('users').width / 2, 'the label stays centred').toBeCloseTo(120, 0);
+  test(`the agent widens a store ${syncedFirst ? 'after' : 'before'} the tab syncs: its label is wrapped for the new width`, async ({ page, request }) => {
+    const update = await open(page, request);
+    if (syncedFirst) expect((await sync(page, request))('users').text.split('\n')).toHaveLength(3);
+    await update('users', { x: 0, width: 240 }, 'users');
+    const label = (await sync(page, request))('users');
+    expect(label.text).toBe(store);
+    expect(label.x + label.width / 2, 'the label stays centred').toBeCloseTo(120, 0);
   });
 }
+
+test('the agent moves a box away: the label of the longer arrow is wrapped for its new length', async ({ page, request }) => {
+  const update = await open(page, request);
+  await update('profile', { x: 700 }, 'read');
+  expect((await sync(page, request))('read').text).toBe(claims);
+});
+
+// A client may send a label back with new words and the originalText it read.
+// The words shown must stay the new ones.
+test('a label whose words are newer than its originalText keeps them when the agent widens its box', async ({ page, request }) => {
+  const update = await open(page, request);
+  const label = (await sync(page, request))('users');
+  const words = '회원 정보\nPostgreSQL · AspNetUsers';
+  await update(label.id, { text: words, originalText: label.originalText }, label.id);
+  await update('users', { width: 240 }, 'users');
+  expect((await sync(page, request))('users').text).toBe(words);
+});

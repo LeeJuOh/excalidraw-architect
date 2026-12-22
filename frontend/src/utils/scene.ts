@@ -163,6 +163,57 @@ const mergeServerElement = (
   return { ...unsized, ...incoming }
 }
 
+// Whether the server's box or arrow is another size than the tab's. The server
+// gives an arrow by its points.
+const isResized = (element: Partial<ExcalidrawElement>, incoming: Partial<ExcalidrawElement>): boolean => {
+  if (element.type !== 'arrow') return element.width !== incoming.width || element.height !== incoming.height
+  const span = (el: Partial<ExcalidrawElement>) => {
+    const xs = ((el as { points?: readonly (readonly number[])[] }).points ?? []).map(point => point[0]!)
+    return Math.max(...xs) - Math.min(...xs)
+  }
+  return span(element) !== span(incoming)
+}
+
+// Excalidraw's space between a label and the edge of its box.
+const LABEL_PADDING = 5
+
+type BoundText = Extract<ExcalidrawElement, { type: 'text' }>
+
+const asLabel = (text: BoundText) => ({ ...text, text: text.originalText })
+
+// Whether a label's lines are its originalText wrapped, tried at the label's
+// own width. The words may be newer than originalText, and then wrapping
+// originalText again would bring the old words back.
+const isWrapOfOriginal = (text: BoundText): boolean => {
+  if (!text.autoResize || !text.originalText) return false
+  const [, label] = convertToExcalidrawElements([{
+    type: 'rectangle', x: 0, y: 0, width: text.width + 2 * LABEL_PADDING + 0.01, height: text.height, label: asLabel(text)
+  }] as Parameters<typeof convertToExcalidrawElements>[0])
+  return (label as BoundText).text === text.text
+}
+
+// The converter wraps only a `label`, so a box or arrow of a new size takes its
+// text back as one. Without this the lines stay as wrapped for the old size.
+const withLabelsToWrap = (
+  elements: Partial<ExcalidrawElement>[], resized: ReadonlySet<string>
+): Partial<ExcalidrawElement>[] => {
+  const texts = new Map<string, BoundText>()
+  for (const el of elements as BoundText[]) {
+    if (el.type === 'text' && el.containerId && resized.has(el.containerId) && isWrapOfOriginal(el)) texts.set(el.containerId, el)
+  }
+  if (!texts.size) return elements
+  return elements.flatMap(el => {
+    if (el.type === 'text' && el.containerId && texts.get(el.containerId) === el) return []
+    const text = texts.get(el.id!)
+    if (!text) return [el]
+    return [{
+      ...el,
+      label: { ...asLabel(text), ...(el as { label?: object }).label },
+      boundElements: (el.boundElements ?? []).filter(bound => bound.id !== text.id)
+    }]
+  })
+}
+
 export type ServerSceneUpdate =
   | { type: 'replace'; elements: ServerElement[]; files?: Record<string, unknown> }
   | { type: 'merge'; elements: ServerElement[] }
@@ -179,13 +230,18 @@ export const mergeServerScene = (
     return current.filter(el => el.id !== update.id && !(el.type === 'text' && el.containerId === update.id))
   }
   const incoming = new Map(update.elements.map(el => [el.id, cleanElementForExcalidraw(el)]))
+  const resized = new Set<string>()
   const merged = current.map(el => {
     const next = incoming.get(el.id)
     if (!next) return el
     incoming.delete(el.id)
+    // Excalidraw does not wrap in a shape too narrow for the padding. A diamond
+    // has half its width for its label.
+    const hasRoom = next.type === 'arrow' || (next.width ?? 0) > 4 * LABEL_PADDING
+    if (hasRoom && isResized(el, next)) resized.add(el.id)
     return mergeServerElement(el, next)
   })
-  return merged.concat([...incoming.values()])
+  return withLabelsToWrap(merged, resized).concat([...incoming.values()])
 }
 
 const isShapeContainerType = (type: string | undefined): boolean => {
