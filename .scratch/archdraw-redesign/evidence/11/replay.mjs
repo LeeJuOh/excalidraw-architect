@@ -7,7 +7,8 @@
 //
 // Writes scene.json (the server's elements), tab.json (the tab's), final.png
 // and steps.json: after each call, how far the tab's arrows are from the
-// server's, and the texts only the tab holds.
+// server's, the texts only the tab holds, and the labels whose words in the tab
+// are not the ones the agent wrote last.
 
 import { spawn, execFileSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -95,7 +96,13 @@ try {
       seen = messages;
       await page.waitForTimeout(250);
     }
-    const [tab, server] = [await inTab(), await onServer()];
+    // The tab loads the fonts of the first texts before it shows them.
+    const server = await onServer();
+    let tab = await inTab();
+    for (let tries = 0; tries < 20 && server.some(el => !tab.some(t => t.id === el.id)); tries++) {
+      await page.waitForTimeout(250);
+      tab = await inTab();
+    }
     // An arrow the agent gave only a width and height has no points on the server.
     const ends = el => {
       const [first, last] = el.points ? [el.points[0], el.points.at(-1)] : [[0, 0], [el.width ?? 0, el.height ?? 0]];
@@ -107,13 +114,19 @@ try {
     });
     const known = new Set(server.flatMap(el => [el.id, ...(el.label ? [`label of ${el.id}`] : [])]));
     const stray = tab.filter(el => el.type === 'text' && !known.has(el.id) && !known.has(`label of ${el.containerId}`));
+    const oldWords = server.filter(el => el.label).filter(el => {
+      const shown = tab.find(t => t.containerId === el.id);
+      const words = text => text.replace(/\s/g, '');
+      return !shown || words(shown.text) !== words(el.label.text);
+    });
     steps.push({
       step: i + 1, call: call.name, target: call.input.id ?? `${call.input.elements?.length} elements`, messages,
       arrowEndsOff: pulledIn.length ? Math.round(Math.max(...pulledIn) * 10) / 10 : 0,
-      strayTexts: stray.map(el => el.text.split('\n')[0])
+      strayTexts: stray.map(el => el.text.split('\n')[0]),
+      oldWords: oldWords.map(el => el.id)
     });
     const { strayTexts, ...rest } = steps.at(-1);
-    console.log(JSON.stringify(rest), 'stray', strayTexts.length);
+    console.log(JSON.stringify(rest), 'stray', strayTexts.length, 'old words', oldWords.length);
   }
   fs.writeFileSync(path.join(out, 'steps.json'), JSON.stringify(steps, null, 1));
   fs.writeFileSync(path.join(out, 'scene.json'), JSON.stringify(await onServer(), null, 1));
