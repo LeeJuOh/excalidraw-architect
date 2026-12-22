@@ -5,9 +5,9 @@ const style = { strokeColor: '#1e1e1e', strokeWidth: 1, roughness: 0 };
 const store = '사용자 프로필\nPostgreSQL · AspNetUsers';
 const claims = '카드 정보\nGET /connect/userinfo claims';
 const drawing = [
-  { ...style, id: 'users', type: 'rectangle', part: 'cylinder', x: 40, y: 190, width: 200, height: 80, label: { text: store } },
-  { ...style, id: 'profile', type: 'rectangle', x: 420, y: 200, width: 200, height: 60, label: { text: 'ProfileService' } },
-  { ...style, id: 'read', type: 'arrow', x: 0, y: 0, startElementId: 'users', endElementId: 'profile', label: { text: claims } }
+  { ...style, id: 'users', type: 'rectangle', part: 'cylinder', x: 40, y: 190, width: 200, height: 80, text: store },
+  { ...style, id: 'profile', type: 'rectangle', x: 420, y: 200, width: 200, height: 60, text: 'ProfileService' },
+  { ...style, id: 'read', type: 'arrow', x: 0, y: 0, startElementId: 'users', endElementId: 'profile', text: claims }
 ];
 
 const syncButton = page => page.getByRole('button', { name: 'Sync to Backend', exact: true });
@@ -65,4 +65,13 @@ test('a label whose words are newer than its originalText keeps them when the ag
   await update(label.id, { text: words, originalText: label.originalText }, label.id);
   await update('users', { width: 240 }, 'users');
   expect((await sync(page, request))('users').text).toBe(words);
+});
+
+// The tab grows a box for a long label, so the server's box is another size
+// each time it names the box.
+test('the agent shortens the label of a box the tab had grown: the box shows the new words', async ({ page, request }) => {
+  const update = await open(page, request);
+  await update('profile', { label: { text: '구매자 결제수단 확인\nhandler · ValidateOrAddBuyer…' } }, 'profile');
+  await update('profile', { label: { text: '구매자 결제수단 확인\nValidateOrAddBuyer…' } }, 'profile');
+  expect((await sync(page, request))('profile').text).toBe('구매자 결제수단 확인\nValidateOrAddBuyer…');
 });

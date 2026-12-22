@@ -179,7 +179,8 @@ const LABEL_PADDING = 5
 
 type BoundText = Extract<ExcalidrawElement, { type: 'text' }>
 
-const asLabel = (text: BoundText) => ({ ...text, text: text.originalText })
+// Without originalText, which the converter would show instead of new words.
+const asLabel = ({ originalText, ...text }: BoundText) => ({ ...text, text: originalText })
 
 // Whether a label's lines are its originalText wrapped, tried at the label's
 // own width. The words may be newer than originalText, and then wrapping
