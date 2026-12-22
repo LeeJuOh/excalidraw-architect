@@ -790,7 +790,7 @@ app.delete('/api/elements/:id', (req: Request, res: Response) => {
 
     res.json({
       success: true,
-      message: children > 0
+      message: target.type === 'frame' && children > 0
         ? `Element ${id} and its ${children} children deleted successfully`
         : `Element ${id} deleted successfully`,
       deletedIds,
@@ -808,10 +808,13 @@ app.delete('/api/elements/:id', (req: Request, res: Response) => {
 
 // Removes an element and announces it. Returns the removed ids.
 function writeDelete(target: ServerElement) {
-  // A frame takes its drawing with it. Children go first: a child announced
-  // after its frame would point at a missing frame in the browser. Labels
-  // go before their containers for the same reason.
-  const members = target.type === 'frame' ? frameMembers(target.id, elements).reverse() : [];
+  // A frame takes its drawing with it, and any other element its label.
+  // Children go first: a child announced after its frame would point at a
+  // missing frame in the browser. Labels go before their containers for the
+  // same reason.
+  const members = target.type === 'frame'
+    ? frameMembers(target.id, elements).reverse()
+    : [...elements.values()].filter(el => el.type === 'text' && el.containerId === target.id);
   const deletedIds = [...members.map(el => el.id), target.id];
   // A label a frame takes along may belong to a box in another drawing.
   const touched = framesOf([target, ...members]);

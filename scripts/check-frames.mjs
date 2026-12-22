@@ -184,6 +184,32 @@ async function serverUpdatesKeepOneLabel() {
   assert.deepEqual(deleted, ['c-text', 'c', 'f']);
 }
 
+// After a tab synced, a label is a text of its own. Left behind, it lies under
+// the label of the arrow the agent draws in its place.
+async function deletingAnElementDeletesItsLabel() {
+  const labelled = async () => {
+    await batch([{ id: 'f', type: 'frame', name: 'F', x: 0, y: 0, width: 900, height: 300 },
+      box('a', 40, 40, 'f'), box('b', 600, 40, 'f', { label: { text: 'B' } }),
+      { id: 'ab', type: 'arrow', x: 240, y: 70, startElementId: 'a', endElementId: 'b', frameId: 'f', label: { text: 'pays' } }]);
+    const text = (id, containerId, words) => ({ id, type: 'text', x: 400, y: 60, width: 30, height: 20, text: words, originalText: words, containerId, frameId: 'f' });
+    await syncScene([
+      ...(await all()).map(el => ['b', 'ab'].includes(el.id) ? { ...el, label: undefined, boundElements: [{ id: el.id + '-text', type: 'text' }] } : el),
+      text('b-text', 'b', 'B'), text('ab-text', 'ab', 'pays')
+    ]);
+  };
+  await labelled();
+  const one = await api('DELETE', '/api/elements/ab');
+  assert.deepEqual(one.json.deletedIds, ['ab-text', 'ab']);
+  assert.equal((await all()).find(el => el.id === 'ab-text'), undefined);
+  await api('DELETE', '/api/elements/f');
+
+  await labelled();
+  const patch = await api('POST', '/api/elements/apply', { delete: ['b', 'b-text'] });
+  assert.equal(patch.status, 200, JSON.stringify(patch.json));
+  assert.deepEqual((await all()).filter(el => /-text$/.test(el.id)).map(el => el.id), ['ab-text']);
+  await api('DELETE', '/api/elements/f');
+}
+
 async function growsOnlyWhenChildIsOutside() {
   await batch([{ id: 'f', type: 'frame', name: 'F', x: 0, y: 0, width: 400, height: 300 }, box('in', 20, 20, 'f')]);
   // Already inside but closer than 40 to the border: no change.
@@ -402,6 +428,7 @@ const cases = [
   ['a child the user dragged out does not grow the frame on a sibling write', ignoresMemberDraggedOut],
   ['a text update grows the frame by the new text, not the old measurement', textUpdateGrowsByEstimate],
   ['server updates keep one label; delete announces labels before boxes', serverUpdatesKeepOneLabel],
+  ['deleting an element deletes its label', deletingAnElementDeletesItsLabel],
   ['unmeasured text and arrow bends are estimated', estimatesUnmeasuredText],
   ['moving a frame carries children; resize stops at children range', frameMoveCarriesChildren],
   ['deleting a frame deletes its children, frame announced last', deletingFrameDeletesChildrenLast],

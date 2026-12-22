@@ -37,7 +37,7 @@ const partProperty = {
 const colorsProperty = {
   type: ['object', 'null'],
   additionalProperties: { type: 'string' },
-  description: 'For frames: what each box fill means in this drawing, in legend order, e.g. {"#dbe4ff": "주문", "#c3fae8": "결제"}. Choose the meaning for what the user wants to tell apart in this drawing. The canvas lists a fill in the legend only while a shape in the drawing has it. Give a drawing linked to this one the same map. Change and badge colours are refused. null removes it.'
+  description: 'For frames: what each box fill means in this drawing, in legend order, e.g. {"#dbe4ff": "조회", "#c3fae8": "저장"}. Choose the meaning for what the user wants to tell apart in this drawing; a domain or a service is a group, not a fill. The canvas lists a fill in the legend only while a shape in the drawing has it. Give a drawing linked to this one the same map. Change and badge colours are refused. null removes it.'
 };
 
 const evidenceProperty = {

@@ -13,10 +13,8 @@ How does this concept work?
 ## Notation only this kind uses
 
 - No fixed shape: draw a shape that moves the way the concept does — a ring
-  for a hash ring, a log for a write-ahead log, lanes for a race. See the
-  **Concept** entry under "Notation per diagram kind" in `guide://canvas`.
+  for a hash ring, a log for a write-ahead log, lanes for a race.
 - Use this system's real names and values, not textbook ones.
-- One concept per drawing.
 
 ## Limits
 

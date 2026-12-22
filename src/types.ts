@@ -352,6 +352,9 @@ export const DEFAULT_FONT_FAMILY = 6;
 export const DEFAULT_FONT_SIZE = 16;
 export const DEFAULT_ARROW_LABEL_FONT_SIZE = 14;
 
+// Between a frame's edge and what the frame holds.
+export const FRAME_MARGIN = 40;
+
 export function defaultLabelFontSize(containerType: string | undefined): number {
   return containerType === 'arrow' || containerType === 'line'
     ? DEFAULT_ARROW_LABEL_FONT_SIZE

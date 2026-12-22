@@ -15,13 +15,13 @@ Where does each part run, how many copies, and by what path is it reached?
 
 ## Notation only this kind uses
 
-- Draw it as the **Deployment** entry under "Notation per diagram kind" in
-  `guide://canvas` says: how zones are named, what a box's second line says,
-  and what an arrow's second line says.
-- One drawing per environment. Name the environment in the title.
+- An arrow is a network path; its second line is `protocol:port`.
+- A zone is a group named `kind · name` (`subnet · private`). A box's second
+  line is `kind ×replicas · technology` (`pod ×3 · EKS`).
+- One drawing per environment, named in the title.
 - A single point of failure gets the risk badge.
-- Read the counts from the deployment files (manifests, charts, infrastructure
-  code); a count you cannot find is not confirmed.
+- Read the counts from the deployment files; a count you cannot find is not
+  confirmed.
 
 ## Limits
 

@@ -299,8 +299,8 @@ async function aSyncOfTheAgentsOwnWritesInTabFormIsNotAUserChange() {
       await tab.edit(inTabForm);
       await mcp.callOk('update_element', { id: 'B', backgroundColor: '#b2f2bb' });
 
-      // Deleting a labelled box leaves its label behind; the tab detaches it
-      // from the drawing and unbinds the arrow.
+      // Deleting a labelled box deletes its label too; the tab unbinds the
+      // arrow, and detaches a label an older server left behind.
       await mcp.callOk('delete_element', { id: 'A' });
       await tab.edit(elements => elements.map(el => {
         if (el.containerId === 'A') return { ...el, containerId: null, frameId: null };

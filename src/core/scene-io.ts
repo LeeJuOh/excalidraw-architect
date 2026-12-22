@@ -1,7 +1,7 @@
 import { annotationOf } from './annotations.js';
 import fs from 'fs';
 import path from 'path';
-import { generateId, ServerElement } from '../types.js';
+import { FRAME_MARGIN, generateId, ServerElement } from '../types.js';
 import {
   getElements,
   getElementsWithRevisions,
@@ -12,7 +12,7 @@ import {
 } from './canvas-client.js';
 import { isObsidianExcalidrawMd, extractSceneJsonFromObsidianMd } from './obsidian-md.js';
 import { expandElementsForExport } from './expand-elements.js';
-import { FRAME_MARGIN, elementBounds, findFrame, fitFrame, frameMembers, union } from './frames.js';
+import { elementBounds, findFrame, fitFrame, frameMembers, union } from './frames.js';
 import type { EvidenceProblem } from './evidence.js';
 import { revisionsFor, type Revisions } from './drawing-revisions.js';
 

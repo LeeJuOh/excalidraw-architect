@@ -14,12 +14,12 @@ Who uses this system, and for what?
 
 ## Notation only this kind uses
 
-- Draw it as the **Use case** entry under "Notation per diagram kind" in
-  `guide://canvas` says: the shape of a job, and how a person differs from
-  an actor that is a system or a scheduler. A job is named with a verb
-  phrase, by what the system does for the actor.
-- An arrow goes from the actor who starts a job to the job.
-- No include or extend relationships: a shared step is not a job of its own.
+UML notation. An arrow goes from the actor who starts a job to the job.
+
+- A job is an ellipse, named with a verb phrase by what the system does for
+  the actor. An external system or a scheduler stays a box. No include or
+  extend: a shared step is not a job of its own.
+- A person is a stick figure with the name under it.
 
 ## Limits
 

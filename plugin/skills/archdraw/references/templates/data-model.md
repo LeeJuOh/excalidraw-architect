@@ -14,13 +14,12 @@ What shape is the data, and how is it connected?
 
 ## Notation only this kind uses
 
-- Draw it as the **Data model** entry under "Notation per diagram kind" in
-  `guide://canvas` says: tables are table cards, relationship lines carry the
-  counts at both ends and the delete rule, and a reference the database does
-  not enforce is told apart.
-- No arrows: relationships are lines.
-- A NOT NULL column being added says how existing rows get a value.
-- Never put the DDL or the entity code on the canvas.
+- Tables are contract cards with their fields. No arrows: a relationship is a
+  line with the counts at both ends (`crowfoot_one`, `crowfoot_many`,
+  `crowfoot_one_or_many`) and the delete rule as its label. A reference the
+  database does not enforce is dashed and labelled `no FK`.
+- A NOT NULL column being added says in the constraints how existing rows get
+  a value.
 
 ## Limits
 

@@ -1,12 +1,10 @@
-import { ServerElement } from '../types.js';
+import { FRAME_MARGIN, ServerElement } from '../types.js';
 import { planAnnotations } from './annotations.js';
 import { measureLines } from './text-layout.js';
 
 // Frame rules for the server path (issue 05, ADR-0008): one drawing = one
 // frame. The REST layer calls these so MCP, CLI and the geometry helpers all
 // follow the same rules.
-
-export const FRAME_MARGIN = 40;
 
 export interface Bounds {
   minX: number;

@@ -18,25 +18,33 @@ Who calls whom, and in what order?
 
 ## Notation only this kind uses
 
-- Draw it as the **Sequence** entry under "Notation per diagram kind" in
-  `guide://canvas` says: what a participant's box holds, how to reuse a
-  lifeline across calls, how the three kinds of message look,
-  where a contract's number goes on an asynchronous message, which responses
-  to draw, and how a branch or a loop is framed.
-- Which contracts get a number and a card is under "Contracts" there. The
-  number and the name of a contract stay on one line of the message.
-- When the user asks how it behaves, number the messages (guide, "Step
-  numbers"). What explains one message goes on its label. The notes under a
-  sequence hold only what belongs to no single message, such as where a
+UML notation, all in black.
+
+- A participant stands at the top of its lifeline in the shape of its kind,
+  with the two lines of any box. Every call to it uses that one lifeline, a
+  thin gray line. Nothing binds to a line, so messages are unbound
+  horizontal arrows, each in its own time slot.
+- A call the sender waits on: solid, filled arrowhead
+  (`endArrowhead: "triangle"`).
+- An asynchronous message: solid, open arrowhead, and `async` before its
+  contract on line 2: `async · ② payment.paid`. When that does not fit, or a
+  delivery property follows `async`, the number and the name go together on
+  line 3.
+- A response: dashed, open arrowhead, `return · 200 paymentId`. Draw only the
+  last one back to the starter, one that causes a failure or a branch, and
+  one that returns a value a later step uses.
+- A branch or a loop is an unfilled frame around its messages with `opt`,
+  `alt` or `loop` and the condition, inside its top-left corner
+  (`opt [결제가 실패하면]`, `loop [최대 3회, 2초 간격]`). Each later section
+  of an `alt` starts under a dashed divider with its own condition. Draw the
+  frame as a closed `line` of five points. No activation bars.
+- When the user asks how it behaves, number the messages. A note under the
+  sequence holds only what belongs to no single message, such as where a
   transaction begins and ends.
-- Start at the entry point. When a change is under discussion, keep the
-  existing steps from the entry point up to the one before the change.
-- Do not stop at the HTTP response: carry on through the asynchronous work
-  that follows it.
-- Replace a stretch the question does not need with `…`, so the reader sees
-  that something was left out.
-- Never a function-level call tree. Pseudocode goes in a note beside the
-  participant.
+- Start at the entry point, carry on past the HTTP response through the
+  asynchronous work, and say who triggers each step that starts by itself.
+  Replace a stretch the question does not need with `…`.
+- A function inside a participant is a message to itself, never a participant.
 
 ## Limits
 

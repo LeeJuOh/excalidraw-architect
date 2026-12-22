@@ -13,13 +13,14 @@ Who holds what for how long, and who waits for whom?
 
 ## Notation only this kind uses
 
-- Draw it as the **Timeline** entry under "Notation per diagram kind" in
-  `guide://canvas` says: one lane per actor, working and waiting bars, and
-  how a changed bar keeps its old place.
-- Time runs left to right and there are no arrows: who waits for whom shows
-  as a waiting bar beside the bar it waits for.
+- Time runs left to right, one lane per actor, no arrows: who waits for whom
+  shows as a waiting bar beside the bar it waits for.
+- A span is a bar with its length written on it, an instant a dot. Working
+  spans are white, waiting spans hatched (`fillStyle: "hachure"`).
+- A changed bar is drawn at its new place with the changed mark, and its old
+  place stays on the row below as removed.
 - Lengths come from logs, traces or measurements, with a source line. Made-up
-  lengths take the made-up-values mark on the info line (guide, "Marks").
+  lengths take the made-up-values mark on the info line.
 - For an incident, every event carries its time and the `log` evidence tag
   (`../canvas-ops.md`, "Evidence").
 

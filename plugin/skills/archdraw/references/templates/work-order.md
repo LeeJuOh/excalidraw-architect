@@ -14,13 +14,17 @@ What comes first, and which jobs are risky?
 
 ## Notation only this kind uses
 
-- Draw it as the **Work order** entry under "Notation per diagram kind" in
-  `guide://canvas` says: what a job's second line holds, which column a job
-  goes in, and what the change marks mean here.
-- Draw from the plan's own text: the jobs and their order are the plan's,
-  not yours. A job the plan does not order is not confirmed.
+- An arrow means the earlier job must finish first. No labels, dates or
+  durations.
+- A job is a box whose second line says where it changes code
+  (`order-service · OrderService`). A job with nothing before it goes in the
+  leftmost column, every other one column right of the rightmost job it waits
+  for, so jobs in one column can run in parallel.
+- The jobs and their order are the plan's, not yours. A job the plan does not
+  order is not confirmed.
 - When the jobs form one chain, do not draw; answer with a numbered list.
-- How each job is checked stays in the plan's text, not on the drawing.
+- Mark only what changed since the plan the user last saw. How each job is
+  checked stays in the plan's text.
 
 ## Limits
 

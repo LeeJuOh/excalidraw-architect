@@ -3,6 +3,8 @@
 // conditions. This script holds the ones that can drift silently:
 //
 //   - SKILL.md stays under its line budget (spec 7-4)
+//   - the text an agent reads for one drawing stays under its byte budget, and
+//     so does canvas-ops.md, where text cut from it could hide
 //   - the host may pick the skill by itself: the entry point does not turn
 //     model invocation off and openai.yaml allows implicit invocation
 //     (redesign spec, Testing Decisions 2)
@@ -29,6 +31,11 @@ const skillDir = join(repoRoot, 'plugin', 'skills', 'archdraw');
 const read = (...parts) => fs.readFileSync(join(skillDir, ...parts), 'utf-8');
 
 const SKILL_MAX_LINES = 500;
+// One drawing costs the agent SKILL.md, the canvas guide and one template. That
+// text once grew back past its size before the redesign, one fix at a time. To
+// add a rule, take one out or move it into code.
+const DRAWING_MAX_BYTES = 24_000;
+const OPS_MAX_BYTES = 18_000;
 // The redesign spec fixes twelve diagram kinds. The count lives here once; the
 // prose in the skill is checked against it rather than repeating it.
 const TEMPLATE_COUNT = 12;
@@ -77,6 +84,22 @@ const skillLines = skill.split('\n').length - (skill.endsWith('\n') ? 1 : 0);
 assert.ok(
   skillLines <= SKILL_MAX_LINES,
   `SKILL.md is ${skillLines} lines, over the ${SKILL_MAX_LINES}-line budget`
+);
+
+const bytes = (text) => Buffer.byteLength(text, 'utf-8');
+const canvasGuide = fs.readFileSync(join(repoRoot, 'docs', 'canvas-guide.md'), 'utf-8');
+const [largestTemplate, largestTemplateBytes] = templateFiles
+  .map((file) => [file, bytes(read('references', 'templates', file))])
+  .sort((a, b) => b[1] - a[1])[0] ?? ['none', 0];
+const drawingBytes = bytes(skill) + bytes(canvasGuide) + largestTemplateBytes;
+assert.ok(
+  drawingBytes <= DRAWING_MAX_BYTES,
+  `one drawing reads ${drawingBytes} bytes (SKILL.md ${bytes(skill)}, canvas-guide.md ${bytes(canvasGuide)}, ` +
+    `${largestTemplate} ${largestTemplateBytes}), over the ${DRAWING_MAX_BYTES}-byte budget`
+);
+assert.ok(
+  bytes(ops) <= OPS_MAX_BYTES,
+  `canvas-ops.md is ${bytes(ops)} bytes, over the ${OPS_MAX_BYTES}-byte budget`
 );
 
 // The skill steps in when the work turns on structure or flow, without being
@@ -293,4 +316,7 @@ assert.ok(
   'src/cli/commands/install-skill.ts is back'
 );
 
-console.log(`skill-docs: all assertions passed (SKILL.md ${skillLines} lines, ${kinds.length} templates)`);
+console.log(
+  `skill-docs: all assertions passed (SKILL.md ${skillLines} lines, ${kinds.length} templates, ` +
+    `${drawingBytes} bytes per drawing)`
+);

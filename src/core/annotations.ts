@@ -1,4 +1,4 @@
-import { CHANGE_KINDS, DEFAULT_FONT_FAMILY, DEFAULT_FONT_SIZE, type Change, type ChangeKind, type ServerElement } from '../types.js';
+import { CHANGE_KINDS, DEFAULT_FONT_FAMILY, DEFAULT_FONT_SIZE, FRAME_MARGIN, type Change, type ChangeKind, type ServerElement } from '../types.js';
 import { absolutePoints, isCurved, labelAnchor, pathSegments, type Point } from './arrow-path.js';
 import { containsBox, findRegions } from './regions.js';
 import { type Box, layoutBoxLabel, lineHeightOf, measureLines, wrapText } from './text-layout.js';
@@ -116,11 +116,16 @@ function intersects(a: Box, b: Box) {
 }
 const badgeWidth = (kind: Target['kind']) => kind === 'NEW' || kind === 'RISK' ? 72 : 92;
 
-function summarySlots(badge: Box, w: number, h: number, frame: Box | undefined): Box[] {
+// Above the badge, a box's sentence ends where the box ends, or starts where
+// the box starts when it is the wider one. An arrow's is centred on the badge.
+function summarySlots(badge: Box, w: number, h: number, frame: Box | undefined, boxX: number | undefined): Box[] {
   const gap = 8;
   const y = badge.y + (badge.h - h) / 2;
-  const centered = badge.x + (badge.w - w) / 2;
-  const x = frame ? Math.max(frame.x, Math.min(centered, frame.x + frame.w - w)) : centered;
+  let x = boxX === undefined ? badge.x + (badge.w - w) / 2 : Math.max(boxX, badge.x + badge.w - w);
+  if (frame) {
+    const margin = Math.max(0, Math.min(FRAME_MARGIN, (frame.w - w) / 2));
+    x = Math.max(frame.x + margin, Math.min(x, frame.x + frame.w - margin - w));
+  }
   return [
     { x: badge.x + badge.w + gap, y, w, h },
     { x, y: badge.y - gap - h, w, h },
@@ -275,7 +280,7 @@ export function planAnnotations(input: Iterable<Element>, measureNewText?: Measu
       for (const previous of blockers.get(id) ?? []) encountered.add(previous);
       blockers.set(id, encountered);
     };
-    const summaries: { badge: Obstacle; id: string; summary: string; encountered: Set<string> }[] = [];
+    const summaries: { badge: Obstacle; id: string; summary: string; boxX: number | undefined; encountered: Set<string> }[] = [];
     const locked = (owner: string) => ({ frameId: key || null, locked: true, opacity: 100, roughness: 0,
       customData: { archdraw: { annotationOf: owner } } });
     const order = (t: Target) => t.kind === 'RISK' ? 2 : Number(t.el.type === 'arrow');
@@ -320,14 +325,15 @@ export function planAnnotations(input: Iterable<Element>, measureNewText?: Measu
       put({ ...base, id: id + '~text', type: 'text', text: kind, originalText: kind,
         x: pos.x + (w - size.width)/2, y: pos.y + 15 - size.height/2, ...size,
         fontFamily: DEFAULT_FONT_FAMILY, fontSize: 14, strokeColor: '#1e1e1e' });
-      if (kind === 'RISK') summaries.push({ badge: pos, id: id + '~summary', summary: target.summary, encountered });
+      if (kind === 'RISK') summaries.push({ badge: pos, id: id + '~summary', summary: target.summary,
+        boxX: el.type === 'arrow' ? undefined : el.x, encountered });
     }
-    for (const { badge, id, summary, encountered } of summaries) {
+    for (const { badge, id, summary, boxX, encountered } of summaries) {
       const drawn = current.get(id);
       const size = drawn?.text === summary && drawn.fontSize === 14 && drawn.fontFamily === DEFAULT_FONT_FAMILY && drawn.width && drawn.height
         ? { width: drawn.width, height: drawn.height }
         : measureNewText?.(summary, 14, DEFAULT_FONT_FAMILY) ?? measureLines([summary], 14, DEFAULT_FONT_FAMILY);
-      const slots = summarySlots(badge, size.width, size.height, bounds);
+      const slots = summarySlots(badge, size.width, size.height, bounds, boxX);
       const inside = (slot: Box) => !bounds || containsBox(bounds, slot);
       let pos = slots.find(slot => {
         if (!inside(slot)) {

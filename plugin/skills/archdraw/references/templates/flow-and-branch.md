@@ -14,13 +14,15 @@ Under which conditions does it go where?
 
 ## Notation only this kind uses
 
-- Draw it as the **Flow and branch** entry under "Notation per diagram kind"
-  in `guide://canvas` says: steps, branches and their exits, the start and
-  the ends, and lanes when two or more actors take part.
+UML activity notation. An arrow leads to the next step.
+
+- A step is a rounded box (`roundness: { "type": 3 }`). A branch is a diamond
+  with a question short enough for one line (`PG 승인?`) and a condition on
+  each of at most three exits.
+- The start is a filled dot. An end is a filled dot in a ring.
+- Two or more actors get lanes.
 - A retry loop says how many times, how far apart, and where it goes after
   the last try.
-- When the user asks whether tests cover it, mark the untested branches the
-  way the guide's "Marks" section says — only for implemented behaviour.
 
 ## Limits
 

@@ -1,4 +1,4 @@
-// The legend of a drawing (docs/canvas-guide.md, "Legend"): under a thin
+// The legend of a drawing: under a thin
 // line, one row of a sample and one or two words for each fill the drawing
 // gives a meaning and uses, then for each mark it uses. The canvas server
 // derives it from the drawing after every write and sync, so the agent never
@@ -6,9 +6,9 @@
 // the elements it is given.
 
 import { annotationOf } from './annotations.js';
-import { defaultLabelFontSize, LINE_BREAK, normalizeFontFamily, type ServerElement } from '../types.js';
+import { defaultLabelFontSize, FRAME_MARGIN, LINE_BREAK, normalizeFontFamily, type ServerElement } from '../types.js';
 import { absolutePoints, isCurved, labelAnchor, type Point } from './arrow-path.js';
-import { fitFrame, FRAME_MARGIN } from './frames.js';
+import { fitFrame } from './frames.js';
 import { partColors, partOf } from './parts.js';
 import { layoutArrowLabel, layoutBoxLabel, lineHeightOf, measureLines } from './text-layout.js';
 
@@ -69,41 +69,31 @@ const badge = (word: string) => (lines: readonly string[]): boolean =>
 const MARKS: readonly Mark[] = [
   { kind: 'new', words: 'added', on: DRAWN, hint: 'NEW', finds: ends('NEW'),
     sample: { shape: 'box', strokeColor: '#2f9e44', backgroundColor: '#d3f9d8' } },
-  // "| Changed | `#1971c2` | `#d0ebff` | `CHANGED` | `~` |"
   { kind: 'changed', words: 'changed', on: DRAWN, hint: 'CHANGED', finds: ends('CHANGED'),
     sample: { shape: 'box', strokeColor: '#1971c2', backgroundColor: '#d0ebff' } },
-  // "| Removed | `#e03131` | `#ffe3e3` | `REMOVED` | `−` |"
   { kind: 'removed', words: 'removed', on: DRAWN, hint: 'REMOVED', finds: removed,
     sample: { shape: 'box', strokeColor: '#e03131', backgroundColor: '#ffe3e3' } },
-  // "| The sender does not wait (asynchronous) — to and from a queue too | dashed | what it does, then `async`, then the contract |"
   // A removed line is dashed for being removed.
   { kind: 'async', words: 'async', on: ['line'], dashed: true, hint: 'async',
     finds: lines => saysAsync(lines) && !removed(lines), sample: { shape: 'line', strokeStyle: 'dashed' } },
-  // "| A line the diagram kind's standard draws dashed | dashed | the label says what it is (`implements`, `batch`, `no FK`, `return`) |"
-  // "`async`, `return` and the frame words get no legend entry."
   { kind: 'dashed', words: 'see label', on: ['line'], dashed: true,
     finds: lines => hasWords(lines) && !saysAsync(lines) && !saysReturn(lines) && !removed(lines), sample: { shape: 'line', strokeStyle: 'dashed' } },
-  // "| `unknown: <what>` | A relationship you could not confirm in code | last line of that arrow's label |"
   { kind: 'unknown', words: 'not confirmed', on: ANY, hint: 'unknown:', finds: lineStarts('unknown:'),
     sample: { shape: 'text', text: 'unknown:' } },
-  // "| `example: <situation>` | A diagram with made-up values | the info line |" — joined by ` · `.
+  // On the info line, joined by ` · `.
   { kind: 'example', words: 'made-up values', on: ['text'], hint: 'example:', finds: hasPart(part => part.startsWith('example:')),
     sample: { shape: 'text', text: 'example:' } },
-  // "| `no test: <what>` | ... | last line of the label of the transition or branch with no test |"
   { kind: 'no-test', words: 'untested', on: ANY, hint: 'no test:', finds: lineStarts('no test:'),
     sample: { shape: 'text', text: 'no test:' } },
-  // "A badge is a 72x30 box with the badge as its 14px label, the word alone (`RISK`)." The reason lines under
-  // the drawing repeat the badge word in free text, so only a box's label counts. A drawing made before
-  // the letters were dropped still says `AGENT · A`.
+  // The reason lines under the drawing repeat the badge word in free text, so only a box's label counts.
+  // A drawing made before the letters were dropped still says `AGENT · A`.
   { kind: 'agent', words: 'agent decided', on: ['shape'], hint: 'AGENT', finds: badge('AGENT'),
     sample: { shape: 'box', strokeColor: '#7048e8', backgroundColor: '#e5dbff' } },
-  // "| `RISK` | Costly if wrong or hard to undo; the user should check the code | `#e67700` | `#fff3bf` |"
   { kind: 'risk', words: 'check the code', on: ['shape'], hint: 'RISK', finds: badge('RISK'),
     sample: { shape: 'box', strokeColor: '#e67700', backgroundColor: '#fff3bf' } },
-  // "| `DEFECT` | A defect you found while reading the code | `#c2255c` | `#ffdeeb` |"
   { kind: 'defect', words: 'defect found', on: ['shape'], hint: 'DEFECT', finds: badge('DEFECT'),
     sample: { shape: 'box', strokeColor: '#c2255c', backgroundColor: '#ffdeeb' } },
-  // "| `proposed` | A design not in the code yet | the info line |" — joined by ` · `.
+  // On the info line, joined by ` · `.
   { kind: 'proposed', words: 'not in code', on: ['text'], hint: 'proposed', finds: hasPart(part => part === 'proposed'),
     sample: { shape: 'text', text: 'proposed' } }
 ];
@@ -136,13 +126,13 @@ function meaningProblem(color: string, words: string): string | undefined {
   return undefined;
 }
 
-// The meanings as the agent writes them on the frame, `{"#dbe4ff": "주문"}`
+// The meanings as the agent writes them on the frame, `{"#dbe4ff": "조회"}`
 // in legend order, as they are stored. null removes them. Throws, saying what
 // to fix, when a fill may not mean its words.
 export function parseColorMeanings(input: unknown): ColorMeanings | null {
   if (input === null) return null;
   if (typeof input !== 'object' || Array.isArray(input)) {
-    throw new Error('colors maps each fill to what it means: {"#dbe4ff": "주문"}');
+    throw new Error('colors maps each fill to what it means: {"#dbe4ff": "조회"}');
   }
   const out: ColorMeanings = [];
   for (const [key, value] of Object.entries(input as Record<string, unknown>)) {

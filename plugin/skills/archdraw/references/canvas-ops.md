@@ -99,14 +99,11 @@ Both interfaces take the same agent-friendly shape and normalise it:
   detail. Changing the sentence clears the old detail unless you supply a new
   one. Use `"risk": null` to clear the badge, sentence and detail together.
   This leaves `change` intact.
-- **Legend** — the canvas draws each drawing's legend from the fills its
-  frame's `colors` name and the marks the drawing uses, and redraws it after
-  every change. Never draw one. A write aimed at a legend element is refused
-  and writes nothing; `describe_scene` and the `elements` resource leave the
-  legend out. To change the legend, change the marks in the drawing or the
-  frame's `colors`.
-- **Colors** — `"colors": {"<fill>": "주문"}` on a frame says what each fill
-  means in that drawing (`guide://canvas`, "Fills"); `describe_scene` shows
+- **Legend** — the canvas draws each drawing's legend and redraws it after
+  every change. A write aimed at a legend element is refused; to change the
+  legend, change the marks in the drawing or the frame's `colors`.
+- **Colors** — `"colors": {"<fill>": "조회"}` on a frame says what each fill
+  means in that drawing (`guide://canvas`, "Colors"); `describe_scene` shows
   it. It is refused on any other element and for the ink, the group fill or a
   change or badge color.
 - **Diagram reference** — a box that zooms into another diagram carries
@@ -124,8 +121,6 @@ Both interfaces take the same agent-friendly shape and normalise it:
 - **Patch updates** — in `apply`, an update entry uses either direct fields
   (`{"id":"a","x":120}`) or a `set` object (`{"id":"a","set":{"x":120}}`),
   never both in one entry.
-
-Send them in the order `guide://canvas` sets out.
 
 ## What a write tells you
 
@@ -164,8 +159,7 @@ call them only when the user asked.
    update cannot turn an arrow round or bind it elsewhere. It answers with
    success and the line stays as it was. Delete the arrow, then create it
    again in a second call: one `apply` patch that does both ends with no
-   arrow. A deleted arrow can leave its label behind as a loose text; when
-   the screenshot shows one, delete that text too.
+   arrow. A deleted box or arrow takes its label with it.
 3. Fix the layout problems the write reports, then `get_canvas_screenshot`
    (`screenshot`) and look at the image.
 
@@ -276,6 +270,10 @@ echo '[{"type":"rectangle","x":100,"y":100,"text":"Order API"}]' | scripts/archd
 scripts/archdraw screenshot --session <key>
 ```
 
+When the first command fails, tell the user the likely cause instead of
+retrying: there is no internet, or Codex's sandbox blocks the network and
+writes outside the workspace.
+
 PNG screenshots land in the OS temp folder unless `--out` is given.
 
 Exit codes: 0 ok, 1 error, 2 usage, 3 canvas unreachable, 4 browser tab
@@ -295,8 +293,6 @@ required.
   canvas URL, then retry.
 - **The user changed the drawing (refused write).** See "A refused write"
   above: read it again, then redo the change.
-- **A write to a legend element was refused.** Change the drawing's marks
-  instead.
 - **Elements not visible.** Check `describe` — they may be off screen. Move the
   camera with `set_viewport` (`scrollToContent`, or `scrollToElementIds` with
   an optional zoom factor).

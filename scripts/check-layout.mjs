@@ -319,6 +319,27 @@ async function riskUsesTheFinalFrameAndAvoidsDomainLabels() {
   assert.ok(long.y + long.height <= 205, 'the sentence leaves the domain name visible');
 }
 
+// Evaluation 3: centred on its badge, one sentence hung off the left of its box
+// and the other touched the right edge of the drawing.
+async function aRiskAboveItsBadgeLinesUpWithItsBox() {
+  const member = '카드 열 5개를 지워 기존 카드 값은 되돌릴 수 없습니다';
+  const order = '기존 카드 값은 지워져 되돌릴 수 없습니다';
+  const { json } = await create([
+    frame('f', 0, 0, 1000, 500),
+    box('member', 80, 150, { frameId: 'f', risk: member }),
+    box('order', 760, 300, { frameId: 'f', risk: order }),
+    { id: 'beside', type: 'text', frameId: 'f', x: 300, y: 125, text: 'REMOVED', fontSize: 14 }
+  ]);
+  assert.deepEqual(json.layoutProblems, []);
+  const els = await all();
+  const wide = els.find(e => e.text === member);
+  assert.ok(wide.width > 200 && wide.y + wide.height <= 120, 'the sentence is above the badge');
+  assert.equal(wide.x, 80, 'a sentence wider than its box starts at the left edge of the box');
+  const last = els.find(e => e.text === order);
+  assert.ok(last.x + last.width <= 960, 'the sentence keeps the margin of the drawing');
+  assert.ok(last.x <= 760 && last.x + last.width >= 960 - 1);
+}
+
 async function movingOneRiskCanBlockAnother() {
   const initial = await create([
     frame('f', 68, 335, 830, 480),
@@ -850,6 +871,7 @@ const cases = [
   ['a change badge reports its owner when no space remains', aChangeBadgeReportsItsOwner],
   ['a risk sentence avoids arrow labels in its own drawing and survives sync', riskStaysWithItsBadge],
   ['a risk sentence respects the final frame size and domain labels', riskUsesTheFinalFrameAndAvoidsDomainLabels],
+  ['a risk sentence above its badge lines up with its box', aRiskAboveItsBadgeLinesUpWithItsBox],
   ['a new obstacle can push a risk sentence into another one', movingOneRiskCanBlockAnother],
   ['moving or removing an obstacle reports risks that move into another one', freeingSpaceCanMoveARiskIntoAnother],
   ['moving only a risk sentence does not repeat an old overlap of the box', movingOnlyTheSentenceLeavesOldBoxProblemsAlone],

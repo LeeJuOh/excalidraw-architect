@@ -20,28 +20,23 @@ What is there, and how is it connected?
 
 ## Notation only this kind uses
 
-- Name each box and each contract as `guide://canvas` says under "Labels"
-  and "Contracts". Follow "System structure" under "Labels" for repeated
-  calls to one service and for roles that share a resource.
-  A table and a topic with one name are two numbers and two cards. An HTTP
-  API that did not change has no card, unless its contract has to be stated
-  as "Contracts" says.
-- Arrows point where a request or a message goes. A queue's arrow to its
-  consumer points at the consumer too and says it delivers. Draw no
-  responses.
-- Where two domain groups meet, say in words which side is upstream (its
-  change forces the other to change) and which is downstream. Add the
-  integration pattern when the code shows it: open host service (OHS),
-  published language (PL), anticorruption layer (ACL), conformist (CF).
-  Only what the code shows — a translation layer, the other side's types
-  used as they are, a published API or schema; otherwise only upstream and
-  downstream, or nothing. Never team relationships.
-- One such mark per pair of domains. When one pair has several integration
-  points with different patterns, put the pattern beside each arrow. Mark
-  the edge to an external system the same way.
+- An arrow points where a request or a message goes. A queue's arrow to its
+  consumer points at the consumer and says it delivers. Draw no responses.
+- Draw each service once. Two calls from one caller to it share one arrow:
+  `"주문 생성 · 주문 취소\nPOST /orders\nDELETE /orders/:id"`.
+- One resource with several roles is a group named for it with a box per
+  role: `cache · Redis` and `queue · Redis` inside `공유 Redis`. Separate
+  resources carry their own names. When the code does not say, keep them
+  apart and write below that sharing is unconfirmed.
+- Where two domain groups meet, say which side is upstream (its change forces
+  the other to change) and which is downstream. Add the pattern only when the
+  code shows it: open host service (OHS), published language (PL),
+  anticorruption layer (ACL), conformist (CF). One mark per pair of domains,
+  or one beside each arrow when the patterns differ; the same for an external
+  system. Never team relationships.
 - A box that belongs to two domains sits inside the boundary, outside the
-  groups. A topic or a queue sits in its publisher's group, or outside the
-  groups when two domains publish to it.
+  groups. A topic or a queue sits in its publisher's group, or outside when
+  two domains publish to it.
 
 ## Limits
 
@@ -70,7 +65,7 @@ Orders call payments and wait; shipping hears about payment through a queue.
                           │ │ Shipping worker ◀─┼─ async ─────┘              │
                           │ └───────────────────┘  ② paid                    │
                           └──────────────────────────────────────────────────┘
-second lines: Order API "service · order-api" · Orders DB "DB · PostgreSQL"
+second lines: Order API "service · order-api" · Orders DB "PostgreSQL · orders"
               paid events "queue · Kafka" · PG "external"
 cards: [① orders   table] [② paid   topic]
 ```
