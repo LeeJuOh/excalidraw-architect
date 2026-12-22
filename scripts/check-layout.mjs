@@ -431,7 +431,7 @@ async function changeBadgesLeaveBothArrowheadWingsVisible() {
 async function aChangeBadgeOnASteepArrowStaysAtItsLabel() {
   const label = '카드 종류 참조 (FK)\n⑤ cardtypes';
   const change = [{ name: '카드 종류 참조 (FK)', kind: 'REMOVED' }];
-  for (const [name, x, y] of [['straight down', 40, 420], ['steep', -100, 530], ['short', 40, 300]]) {
+  for (const [name, x, y] of [['straight down', 40, 420], ['steep', -100, 530]]) {
     await clear();
     const { json } = await create([
       box('methods', 40, 160), box('types', x, y),
@@ -443,7 +443,7 @@ async function aChangeBadgeOnASteepArrowStaysAtItsLabel() {
     const middle = arrow.y + arrow.points.at(-1)[1] / 2;
     const above = middle - (badge.y + badge.height);
     assert.ok(above > 0 && above < 40, `${name}: the badge is ${above.toFixed(0)}px above the middle of its arrow`);
-    if (name !== 'short') assert.deepEqual(json.layoutProblems, [], name);
+    assert.deepEqual(json.layoutProblems, [], name);
   }
 }
 

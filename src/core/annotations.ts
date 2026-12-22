@@ -270,10 +270,16 @@ export function planAnnotations(input: Iterable<Element>, measureNewText?: Measu
       }
     }
     obstacles.push(...shapes);
-    const across = (pos: Box) => {
+    const across = (pos: Box, lines = paths) => {
       const nearby = obstacles.filter(b => b.x < pos.x + pos.w && b.x + b.w > pos.x);
-      nearby.push(...lineObstacles(paths, pos.x, pos.x + pos.w));
+      nearby.push(...lineObstacles(lines, pos.x, pos.x + pos.w));
       return nearby;
+    };
+    // A badge cannot step over an arrow that goes on above it: it would climb
+    // the arrow onto the box it comes from. It covers its arrow instead.
+    const linesToClear = (id: string, pos: Box) => {
+      const own = lineObstacles(paths.filter(line => line.id === id), pos.x, pos.x + pos.w);
+      return own.some(b => intersects(pos, b) && b.y < pos.y) ? paths.filter(line => line.id !== id) : paths;
     };
     const blocks = (pos: Box, b: Obstacle) => intersects(pos, b) && !(b.region && containsBox(b, pos));
     const record = (id: string, encountered: Set<string>) => {
@@ -293,7 +299,7 @@ export function planAnnotations(input: Iterable<Element>, measureNewText?: Measu
         pos.x = Math.max(bounds.x, Math.min(pos.x, bounds.x + bounds.w - w));
         pos.y = Math.max(bounds.y, Math.min(pos.y, bounds.y + bounds.h - pos.h));
       }
-      const nearby = across(pos);
+      const nearby = across(pos, linesToClear(el.id, pos));
       const blocked = () => nearby.filter(b => blocks(pos, b));
       const encountered = new Set<string>();
       for (let n = 0; n < 5; n++) {
