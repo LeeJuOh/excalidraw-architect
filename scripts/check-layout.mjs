@@ -426,6 +426,27 @@ async function changeBadgesLeaveBothArrowheadWingsVisible() {
   }
 }
 
+// Evaluation 3: a REMOVED badge that kept off its own steep arrow ended on the
+// store above it, which then read as removed.
+async function aChangeBadgeOnASteepArrowStaysAtItsLabel() {
+  const label = '카드 종류 참조 (FK)\n⑤ cardtypes';
+  const change = [{ name: '카드 종류 참조 (FK)', kind: 'REMOVED' }];
+  for (const [name, x, y] of [['straight down', 40, 420], ['steep', -100, 530], ['short', 40, 300]]) {
+    await clear();
+    const { json } = await create([
+      box('methods', 40, 160), box('types', x, y),
+      { type: 'arrow', id: 'fk', x: 0, y: 0, startElementId: 'methods', endElementId: 'types', text: label, change }
+    ]);
+    const els = await all();
+    const arrow = els.find(el => el.id === 'fk');
+    const badge = els.find(el => el.type === 'rectangle' && el.customData?.archdraw?.annotationOf === 'fk');
+    const middle = arrow.y + arrow.points.at(-1)[1] / 2;
+    const above = middle - (badge.y + badge.height);
+    assert.ok(above > 0 && above < 40, `${name}: the badge is ${above.toFixed(0)}px above the middle of its arrow`);
+    if (name !== 'short') assert.deepEqual(json.layoutProblems, [], name);
+  }
+}
+
 async function badgeIdsNeverOverwriteDrawingContent() {
   const saved = ['api~change~0', 'api~change~0~~text'];
   await create([box('api', 20, 100), ...saved.map((id, i) => box(id, 400, 100 + 150*i))]);
@@ -877,6 +898,7 @@ const cases = [
   ['moving only a risk sentence does not repeat an old overlap of the box', movingOnlyTheSentenceLeavesOldBoxProblemsAlone],
   ['a crowded frame reports the risk target and keeps its sentence', riskReportsCrowdingWithoutHidingTheReason],
   ['badges clear labels and lines inside a domain and report new obstacles', changeBadgesAvoidContentWithinADomain],
+  ['a change badge on a steep arrow stays at its label', aChangeBadgeOnASteepArrowStaysAtItsLabel],
   ['placing and clearing badges preserves user elements with matching IDs', badgeIdsNeverOverwriteDrawingContent],
   ['the legend drops an operation the user removed in the tab', onlyVisibleBadgesContributeToTheLegend],
   ['change badges clear both wings of a nearby arrowhead', changeBadgesLeaveBothArrowheadWingsVisible],
