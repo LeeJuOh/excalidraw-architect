@@ -172,7 +172,11 @@ export const mergeServerScene = (
 ): Partial<ExcalidrawElement>[] => {
   if (update.type === 'replace') return update.elements.map(cleanElementForExcalidraw)
   const current = withDeletedFrames(scene)
-  if (update.type === 'delete') return current.filter(el => el.id !== update.id)
+  // A label goes with its box or arrow. The server cannot name a label this
+  // tab made and has not synced.
+  if (update.type === 'delete') {
+    return current.filter(el => el.id !== update.id && !(el.type === 'text' && el.containerId === update.id))
+  }
   const incoming = new Map(update.elements.map(el => [el.id, cleanElementForExcalidraw(el)]))
   const merged = current.map(el => {
     const next = incoming.get(el.id)
@@ -280,7 +284,9 @@ const normalizeFreedrawElement = (element: Partial<ExcalidrawElement>): Partial<
   }
 }
 
-// Helper: restore startBinding/endBinding/boundElements after convertToExcalidrawElements strips them
+// Helper: restore what convertToExcalidrawElements strips or changes. It drops
+// startBinding/endBinding/boundElements, and pulls both ends of every arrow in
+// by half a pixel, which adds up as the tab rebuilds its scene.
 const restoreBindings = (
   convertedElements: readonly any[],
   originalElements: Partial<ExcalidrawElement>[]
@@ -298,6 +304,7 @@ const restoreBindings = (
     // The skeleton converter also round-trips customData through JSON.
     if (riskSourceOf(orig)) patched.customData = orig.customData;
 
+    if (orig.points) patched.points = orig.points;
     if (orig.startBinding && !el.startBinding) {
       patched.startBinding = orig.startBinding;
     }
