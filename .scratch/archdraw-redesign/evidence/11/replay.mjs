@@ -23,13 +23,21 @@ const project = JSON.parse(fs.readFileSync(path.join(run, 'checks.json'), 'utf8'
 const WRITES = new Set(['batch_create_elements', 'create_element', 'update_element', 'delete_element', 'align_elements', 'distribute_elements', 'duplicate_elements', 'group_elements', 'ungroup_elements']);
 fs.mkdirSync(out, { recursive: true });
 
+// The server names an element the agent gave no id, and each run gets other
+// names. The nth name in a call's result stands for the nth one here.
+const idsIn = text => [...new Set([...text.matchAll(/\\*"id\\*": *\\*"([^"\\]+)/g)].map(m => m[1]))];
 const calls = [];
+const byUse = new Map();
 for (const line of fs.readFileSync(path.join(run, 'transcript.jsonl'), 'utf8').split('\n').filter(Boolean)) {
   const content = JSON.parse(line).message?.content;
   for (const part of Array.isArray(content) ? content : []) {
+    if (part.type === 'tool_result' && byUse.has(part.tool_use_id)) byUse.get(part.tool_use_id).ids = idsIn(JSON.stringify(part.content));
     if (part.type !== 'tool_use') continue;
     const name = part.name.split('__').pop();
-    if (WRITES.has(name)) calls.push({ name, input: part.input });
+    if (!WRITES.has(name)) continue;
+    const call = { name, input: part.input, ids: [] };
+    calls.push(call);
+    byUse.set(part.id, call);
   }
 }
 
@@ -77,8 +85,11 @@ try {
   await tool('session_attach', { key: started.session });
 
   const steps = [];
+  const renamed = new Map();
   for (const [i, call] of calls.entries()) {
-    await tool(call.name, call.input);
+    const input = JSON.parse(JSON.stringify(call.input), (_key, value) => renamed.get(value) ?? value);
+    const ids = idsIn(await tool(call.name, input));
+    if (ids.length === call.ids.length) call.ids.forEach((was, k) => { if (was !== ids[k]) renamed.set(was, ids[k]); });
     // Moving a frame sends a message per element; wait until the tab goes quiet.
     for (let seen = -1; seen !== messages;) {
       seen = messages;
@@ -87,7 +98,7 @@ try {
     const [tab, server] = [await inTab(), await onServer()];
     // An arrow the agent gave only a width and height has no points on the server.
     const ends = el => {
-      const [first, last] = el.points ? [el.points[0], el.points.at(-1)] : [[0, 0], [el.width, el.height]];
+      const [first, last] = el.points ? [el.points[0], el.points.at(-1)] : [[0, 0], [el.width ?? 0, el.height ?? 0]];
       return [el.x + first[0], el.y + first[1], el.x + last[0], el.y + last[1]];
     };
     const pulledIn = server.filter(el => el.type === 'arrow').map(el => {
