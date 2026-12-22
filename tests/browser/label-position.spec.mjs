@@ -190,3 +190,38 @@ test('the agent rewrites the arrow label and the centred text: the tab measures 
     expect.soft(Math.abs(moved.x) + Math.abs(moved.y), `${name}'s centre moved by (${moved.x.toFixed(1)}, ${moved.y.toFixed(1)})`).toBeLessThan(1);
   }
 });
+
+// The canvas draws an arrow's label at the arrow's middle wherever the label's
+// own x, y are, so a label left behind shows only in exports: the picture is
+// cut to the old place, and a drawing's own picture has no label.
+test('the agent moves a drawing, then a box: the arrow label the tab made goes along', async ({ page, request }) => {
+  expect((await request.post('/api/elements/sync', { data: { elements: [] } })).ok()).toBeTruthy();
+  expect((await request.post('/api/elements/batch', { data: { elements: scene.map(prepareElement) } })).status()).toBe(200);
+  const updated = new Set();
+  page.on('websocket', ws => ws.on('framereceived', frame => {
+    const { type, element } = JSON.parse(String(frame.payload));
+    if (type === 'element_updated') updated.add(element.id);
+  }));
+  await page.goto('/');
+  await expect(syncButton(page)).toBeEnabled();
+
+  expect((await request.put('/api/elements/f', { data: { y: 2100 } })).status()).toBe(200);
+  await expect.poll(() => updated.has('paid')).toBe(true);
+  await page.waitForTimeout(500);
+  const response = await request.post('/api/export/image', { data: { format: 'svg', frame: 'Orders' }, timeout: 40000 });
+  expect(response.ok(), await response.text()).toBeTruthy();
+  expect.soft((await response.json()).data.includes('POST /payments'), 'the drawing\'s picture has the label').toBe(true);
+
+  updated.clear();
+  expect((await request.put('/api/elements/billing', { data: { y: 2400 } })).status()).toBe(200);
+  await expect.poll(() => updated.has('paid')).toBe(true);
+  await page.waitForTimeout(500);
+  const elements = await sync(page, request);
+  const arrow = elements.find(el => el.id === 'paid');
+  const label = texts(elements).arrowLabel;
+  const off = {
+    x: label.x + label.width / 2 - (arrow.x + arrow.points.at(-1)[0] / 2),
+    y: label.y + label.height / 2 - (arrow.y + arrow.points.at(-1)[1] / 2)
+  };
+  expect(Math.abs(off.x) + Math.abs(off.y), `the label is (${off.x.toFixed(1)}, ${off.y.toFixed(1)}) off its arrow`).toBeLessThan(1);
+});

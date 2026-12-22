@@ -79,7 +79,11 @@ try {
   const steps = [];
   for (const [i, call] of calls.entries()) {
     await tool(call.name, call.input);
-    await page.waitForTimeout(400);
+    // Moving a frame sends a message per element; wait until the tab goes quiet.
+    for (let seen = -1; seen !== messages;) {
+      seen = messages;
+      await page.waitForTimeout(250);
+    }
     const [tab, server] = [await inTab(), await onServer()];
     const ends = el => { const p = el.points; return [el.x, el.y, el.x + p.at(-1)[0], el.y + p.at(-1)[1]]; };
     const pulledIn = server.filter(el => el.type === 'arrow').map(el => {
