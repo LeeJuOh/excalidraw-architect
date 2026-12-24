@@ -65,6 +65,15 @@ export function createExcalidrawMcpServer(ctx?: McpRequestContext): McpServer {
     uri => ({ contents: [{ uri: uri.href, mimeType: 'text/markdown', text: guide.text }] })
   );
 
+  for (const [part, text] of guide.parts) {
+    server.registerResource(
+      `canvas-guide-${part}`,
+      `${CANVAS_GUIDE_URI}/${part}`,
+      { title: `Canvas drawing guide: ${part}`, mimeType: 'text/markdown' },
+      uri => ({ contents: [{ uri: uri.href, mimeType: 'text/markdown', text }] })
+    );
+  }
+
   for (const reference of skill.references) {
     server.registerResource(
       reference.path,

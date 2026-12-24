@@ -16,6 +16,7 @@ export interface CanvasGuide {
   readonly text: string;
   /** The marked section, verbatim — what `initialize` returns. */
   readonly summary: string;
+  readonly parts: ReadonlyMap<string, string>;
 }
 
 function readGuide(): CanvasGuide {
@@ -42,7 +43,18 @@ function readGuide(): CanvasGuide {
     throw new Error(`Canvas guide at ${GUIDE_PATH} has an empty ${SUMMARY_START} section.`);
   }
 
-  return { text, summary };
+  const changes = text.indexOf('<!-- guide:changes -->');
+  const contracts = text.indexOf('<!-- guide:contracts -->');
+  if (changes === -1 && contracts === -1) return { text, summary, parts: new Map() };
+  if (changes <= end || contracts <= changes) {
+    throw new Error(`Canvas guide at ${GUIDE_PATH} needs guide:changes then guide:contracts after the summary.`);
+  }
+  const parts = new Map([
+    ['common', text.slice(0, changes)],
+    ['changes', text.slice(changes, contracts)],
+    ['contracts', text.slice(contracts)]
+  ]);
+  return { text, summary, parts };
 }
 
 let cached: CanvasGuide | null = null;

@@ -25,7 +25,7 @@ same things in the same places and only the difference stands out.
 ## What each option changes
 
 - Each drawing marks what its option adds to, changes in and removes from the
-  code as it is now, with the change marks in `guide://canvas`. An option
+  code as it is now, with the change marks in `guide://canvas/changes`. An option
   that is not in the code yet is also marked the way the guide marks such a
   design.
 - An option that keeps the code as it is has no change marks. Say in its
@@ -34,7 +34,7 @@ same things in the same places and only the difference stands out.
   evidence tag for a design, not for code ([canvas-ops.md](canvas-ops.md),
   "Evidence").
 - Use no color, weight or badge to show how the options differ from each
-  other. Color keeps the meanings `guide://canvas` gives it.
+  other. Color keeps the meanings `guide://canvas/common` gives it.
 
 ## Gist, gains and losses
 
@@ -42,7 +42,7 @@ same things in the same places and only the difference stands out.
   one sentence.
 - Below each drawing, inside its frame, write two lines of text: what the
   option gains, and what it loses. One line each, each a fact the drawing or
-  the code shows. `guide://canvas` says where they go ("Placing a new
+  the code shows. `guide://canvas/common` says where they go ("Placing a new
   diagram").
 - Keep your recommendation off the canvas. Say it in chat, with the reason,
   after the drawings are there.

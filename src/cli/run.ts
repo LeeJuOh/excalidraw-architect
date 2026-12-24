@@ -19,7 +19,7 @@ interface Command {
 
 const COMMANDS: Record<string, Command> = {
   session: { handler: session, summary: 'Start, list or end canvas sessions (one canvas server each)', usage: sessionUsage },
-  guide: { handler: guide, summary: 'Print the drawing spec (the guide://canvas resource) — read before drawing', usage: 'guide' },
+  guide: { handler: guide, summary: 'Print the drawing spec or one section', usage: 'guide [common|changes|contracts]' },
   apply: { handler: elements.apply, summary: 'Apply a {create,update,delete} patch in one call', usage: 'apply [patch.json|-] (update entries accept direct fields or {id,set:{...}})', canvas: true },
   add: { handler: elements.add, summary: 'Create elements from a JSON array', usage: 'add [elements.json] (or stdin) | add --one \'{"type":"rectangle",...}\'', canvas: true },
   update: { handler: elements.update, summary: 'Update one element', usage: 'update <id> --set \'{"backgroundColor":"#ffc9c9"}\'', canvas: true },

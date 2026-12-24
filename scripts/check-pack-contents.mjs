@@ -27,6 +27,7 @@ const REQUIRED = [
   'plugin/skills/archdraw/agents/openai.yaml',
   'plugin/skills/archdraw/references/alternatives.md',
   'plugin/skills/archdraw/references/canvas-ops.md',
+  'plugin/skills/archdraw/references/changes.md',
   'plugin/skills/archdraw/references/feedback.md',
   'plugin/skills/archdraw/references/saving.md',
   ...templates

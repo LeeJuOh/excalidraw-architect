@@ -33,11 +33,17 @@ canvas adds each diagram's legend.
 Draw shapes with their labels first, then the arrows bound to them, then free
 text.
 
-For colors, sizes, marks and notation, see `guide://canvas`.
+Start with `guide://canvas/common`. The full guide is `guide://canvas`.
 <!-- instructions:end -->
 
-How each kind of diagram is drawn is in that kind's template,
-`guide://references/templates/<kind>.md`.
+Read the chosen `guide://references/templates/<kind>.md`. For each drawing,
+add the parts that apply. On the CLI use `scripts/archdraw guide <part>`.
+
+- `guide://canvas/changes` for changes, including proposals and removals.
+- `guide://canvas/contracts` for tables, topics, settings and names that
+  hide the kind of contract, such as a WebSocket event or gRPC method.
+  Read it for any new or changed contract and whenever the user asks about
+  one or needs its fields. Otherwise an HTTP method and path need no card.
 
 ## Placing a new diagram
 
@@ -129,24 +135,8 @@ ordinary arrows. Leave boxes without a color meaning white.
 Name each light box fill and highlighted arrow stroke on the frame in
 legend order, e.g. `"colors": {"#dbe4ff": "저장소", "#0c8599": "탭 알림"}`.
 Use one meaning per color across linked drawings. Reserve change and
-judgment colors for their marks. The canvas lists only colors in use.
-
-## Change marks
-
-Set `change` on every box and arrow that changes, and on nothing else: `NEW`,
-`CHANGED` or `REMOVED`. A removed element stays on the canvas, dashed at
-`opacity: 60`. An arrow that changes as a whole takes its change color:
-`#2f9e44` new, `#1971c2` changed, `#e03131` removed. A box keeps its black
-border.
-
-- An arrow whose label names several operations lists only the changed ones:
-  for `주문 생성 · 주문 취소`,
-  `"change": [{"name": "주문 취소", "kind": "NEW"}]`.
-- An arrow that carries a different value than before is one change: line 1
-  says `카드 정보 → 결제 토큰` and gets one `CHANGED`.
-- A changed type reads `amount: int → long`.
-- A design not in the code yet uses the same marks and `proposed` on the info
-  line, and its arrows keep the line they will have.
+judgment colors for their marks. Change colors are `#2f9e44` new,
+`#1971c2` changed and `#e03131` removed. The canvas lists only colors in use.
 
 ## Judgment badges
 
@@ -187,6 +177,24 @@ border.
 
 Write the marks and badge words exactly as shown, in English.
 
+<!-- guide:changes -->
+## Change marks
+
+Set `change` on every box and arrow that changes, and on nothing else: `NEW`,
+`CHANGED` or `REMOVED`. A removed element stays on the canvas, dashed at
+`opacity: 60`. Use the change color for a whole-arrow change. Keep box
+borders black.
+
+- An arrow whose label names several operations lists only the changed ones:
+  for `주문 생성 · 주문 취소`,
+  `"change": [{"name": "주문 취소", "kind": "NEW"}]`.
+- An arrow that carries a different value than before is one change: line 1
+  says `카드 정보 → 결제 토큰` and gets one `CHANGED`.
+- A changed type reads `amount: int → long`.
+- A design not in the code yet uses the same marks and `proposed` on the info
+  line, and its arrows keep the line they will have.
+
+<!-- guide:contracts -->
 ## Contracts
 
 A contract is the shape of something that crosses a boundary: an API, a

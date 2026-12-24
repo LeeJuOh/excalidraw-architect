@@ -11,9 +11,7 @@
 //   - SKILL.md lists the twelve diagram kinds, each with its own template that
 //     has the five sections in order, the must-draw section among them
 //     (redesign spec, Testing Decisions 2)
-//   - SKILL.md links the two documents for comparing alternatives and for the
-//     feedback round trip, and says when to read each (redesign spec,
-//     Implementation Decisions)
+//   - SKILL.md says when to read each conditional reference
 //   - the skill never copies the canvas spec: no hex colors, no px, no
 //     dimensions — it points at the resource guide://canvas (ADR-0006)
 //   - the skill never copies the fixed canvas label strings (ADR-0006)
@@ -31,9 +29,7 @@ const skillDir = join(repoRoot, 'plugin', 'skills', 'archdraw');
 const read = (...parts) => fs.readFileSync(join(skillDir, ...parts), 'utf-8');
 
 const SKILL_MAX_LINES = 500;
-// One drawing costs the agent SKILL.md, the canvas guide and one template. That
-// text once grew back past its size before the redesign, one fix at a time. To
-// add a rule, take one out or move it into code.
+// Count the full guide and the Git checks even when only a PR needs both.
 const DRAWING_MAX_BYTES = 24_000;
 const OPS_MAX_BYTES = 18_000;
 // The redesign spec fixes twelve diagram kinds. The count lives here once; the
@@ -91,10 +87,11 @@ const canvasGuide = fs.readFileSync(join(repoRoot, 'docs', 'canvas-guide.md'), '
 const [largestTemplate, largestTemplateBytes] = templateFiles
   .map((file) => [file, bytes(read('references', 'templates', file))])
   .sort((a, b) => b[1] - a[1])[0] ?? ['none', 0];
-const drawingBytes = bytes(skill) + bytes(canvasGuide) + largestTemplateBytes;
+const gitChecks = read('references', 'changes.md');
+const drawingBytes = bytes(skill) + bytes(canvasGuide) + largestTemplateBytes + bytes(gitChecks);
 assert.ok(
   drawingBytes <= DRAWING_MAX_BYTES,
-  `one drawing reads ${drawingBytes} bytes (SKILL.md ${bytes(skill)}, canvas-guide.md ${bytes(canvasGuide)}, ` +
+  `PR drawing reads ${drawingBytes} bytes (SKILL.md ${bytes(skill)}, changes.md ${bytes(gitChecks)}, canvas-guide.md ${bytes(canvasGuide)}, ` +
     `${largestTemplate} ${largestTemplateBytes}), over the ${DRAWING_MAX_BYTES}-byte budget`
 );
 assert.ok(
@@ -155,15 +152,15 @@ for (const name of DRAWING_FILES) {
   const text = FILES[name];
   assert.match(
     text,
-    /guide:\/\/canvas/,
-    `${name} does not point at the guide://canvas resource`
+    /guide:\/\/canvas\/common\b/,
+    `${name} does not point at the guide://canvas/common resource`
   );
   // A skill-only install has no MCP server to read that resource from; the
   // CLI command is its way to the same text (issue 09).
   assert.match(
     text,
-    /scripts\/archdraw guide\b/,
-    `${name} does not name the CLI \`guide\` command for installs without the MCP server`
+    /scripts\/archdraw guide common\b/,
+    `${name} does not name the CLI \`guide common\` command for installs without the MCP server`
   );
 }
 
@@ -247,11 +244,10 @@ for (const [name, text] of Object.entries(FILES)) {
 
 // --- Documents read only when their situation comes up --------------------
 
-// The agent opens these only when SKILL.md's reading order says so, so each
-// needs a line there that links it and says when (redesign spec,
-// Implementation Decisions: one document each for comparing alternatives and
-// for the feedback round trip, read when that comes up).
-const SITUATION_DOCS = ['references/alternatives.md', 'references/feedback.md'];
+const SITUATION_DOCS = [
+  'references/alternatives.md', 'references/feedback.md', 'references/changes.md',
+  'references/saving.md', 'references/canvas-ops.md'
+];
 const readingOrder = skill.match(/^## 3\. Read in this order\n([\s\S]*?)(?=^## |(?![\s\S]))/m)?.[1];
 assert.ok(readingOrder, 'SKILL.md has no "## 3. Read in this order" section');
 // One entry per numbered item, up to the first blank line. Line breaks inside
@@ -318,5 +314,5 @@ assert.ok(
 
 console.log(
   `skill-docs: all assertions passed (SKILL.md ${skillLines} lines, ${kinds.length} templates, ` +
-    `${drawingBytes} bytes per drawing)`
+    `${drawingBytes} bytes with Git checks, full guide and largest template)`
 );

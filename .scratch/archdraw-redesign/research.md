@@ -369,13 +369,13 @@ sketchy는 2026-11-19에 사용자 결정으로 더했다. 복제본 HEAD가 원
 
 ### 다음 행동
 
-**12-24 멈춤. 다음 작업은 archdraw 스킬 아키텍처 개편이다. 방향은 사용자가 정했고 개편은 아직 시작하지 않았다.** 사용자가 “그렇게하자 추천대로”라고 답한 뒤 다음 세션에서 개편하기로 했다. 아래 색상 논의는 끝났다.
+**12-24 사용자 요청으로 스킬 구조 개편을 로컬에 저장하고 중단했다.** 재개하면 먼저 이 커밋을 빌드하고 [평가 1번](evidence/11/prompts.json)을 새 지침으로 직접 그린다. 모델이 실제로 읽은 문서와 그림에서 빠진 내용을 확인한 뒤 2·3번을 비교한다. [검증 결과와 재개 방법](evaluation.md#스킬-구조-개편-12월-24일)을 참고한다.
 
-1. 먼저 [스킬 진입점](../../plugin/skills/archdraw/SKILL.md)의 PR 검수 절차를 확인한다. 기존 [참고 문서](../../plugin/skills/archdraw/references/)와 대조해 이미 분리된 절차는 재사용한다. 첫 변경은 PR 검수 절차를 PR을 그릴 때만 읽게 하고, 진입점에 읽을 조건을 남기는 것이다.
-2. 다음으로 [캔버스 규격](../../docs/canvas-guide.md)의 공통 규칙과 계약·변경 표시 등 조건부 규칙을 나눈다. [ADR-0006](../../docs/adr/0006-canvas-guide-single-source-via-mcp.md)의 원본 한 벌 원칙을 유지한다. MCP와 CLI에서 필요한 규칙을 빠짐없이 읽을 수 있어야 한다. 파일 구성과 제공 방식은 아직 정하지 않았다.
-3. 단계별로 이 멈춤 커밋과 같은 질문으로 비교한다. [검사](../../scripts/check-skill-docs.mjs)는 현재 진입점, 가장 긴 템플릿, 규격 전체를 합산한다. 실제로 읽은 자료와 빠진 내용, 그림만 보고 답을 찾을 수 있는지도 확인한다. 기존 검사나 ADR을 바꿔야 한다면 먼저 알린다.
+1. [스킬 진입점](../../plugin/skills/archdraw/SKILL.md)은 그림 12종 중 하나를 고른다. PR·브랜치·커밋 범위를 그릴 때만 [Git 대조 절차](../../plugin/skills/archdraw/references/changes.md)를 읽는다. 대안 비교, 피드백, 저장과 복원은 기존 문서를 쓴다.
+2. [캔버스 규격](../../docs/canvas-guide.md) 원본에서 공통 규칙을 먼저 읽는다. 변경 표시와 계약은 각각 필요할 때 더 읽는다. 서버가 MCP와 CLI에 같은 내용을 제공한다. 전문 경로도 유지했다.
+3. [분량 검사](../../scripts/check-skill-docs.mjs)는 진입점, 가장 긴 템플릿, 규격 전체에 Git 대조 절차까지 포함한다. 한도와 [ADR-0006](../../docs/adr/0006-canvas-guide-single-source-via-mcp.md)은 그대로다. 평가 1~3번의 저장된 그림을 재생했다. 사용자 이해도는 미확인이다.
 
-**현재 상태.** 이 멈춤 커밋에는 색상 정책과 로컬 구현이 함께 있다. 당시 에이전트가 정책 동의를 구현 승인으로 잘못 해석했다. 이번 저장은 작업 보존 목적이다. 색상 작업에서 진입점은 그대로 두고 도구 사용법, 시퀀스 템플릿, 캔버스 규격, 서버 범례와 검사를 바꿨다. [검증 기록](evaluation.md#화살표-강조색-범례-12월-24일)에 빌드와 검사 결과가 있다. 평가 1~3번은 저장된 호출을 재생했다. 새 지침을 읽은 모델이 스스로 고른 색과 사람의 이해도는 미검증이다. 파선 강조색도 범례에서는 굵은 실선으로 나오고 파선의 뜻은 별도 항목에 나온다. 푸시·PR·배포는 하지 않았다.
+**개편 전 상태.** 기준 커밋 `c3b92665`에는 색상 정책과 로컬 구현이 함께 있다. 당시 에이전트가 정책 동의를 구현 승인으로 잘못 해석했다. 이번 저장은 작업 보존 목적이다. 색상 작업에서 진입점은 그대로 두고 도구 사용법, 시퀀스 템플릿, 캔버스 규격, 서버 범례와 검사를 바꿨다. [검증 기록](evaluation.md#화살표-강조색-범례-12월-24일)에 빌드와 검사 결과가 있다. 평가 1~3번은 저장된 호출을 재생했다. 새 지침을 읽은 모델이 스스로 고른 색과 사람의 이해도는 미검증이다. 파선 강조색도 범례에서는 굵은 실선으로 나오고 파선의 뜻은 별도 항목에 나온다. 푸시·PR·배포는 하지 않았다.
 
 **근거.** [pstack의 작업 분기](../../references/pstack/skills/poteto-mode/SKILL.md#playbooks) `f905b88`, [Matt Pocock의 지침 배치](../../references/mattpocock-skills/skills/productivity/writing-for-agents/SKILL.md#information-hierarchy) `5beb35b`, [Anthropic의 단계별 읽기](../../references/anthropics-skills/skills/skill-creator/SKILL.md#progressive-disclosure) `dbd4588`를 읽었다. [GPT-6.3](https://developers.openai.com/api/docs/guides/latest-model?model=gpt-6.3-astra)과 [Opus 5.6](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5-6) 공식 가이드는 색상 구현 뒤에 확인했다. 한 번에 한 부분씩 바꾸고 같은 요청으로 결과를 비교하는 근거다. 아래는 이전 세션 기록이다.
 

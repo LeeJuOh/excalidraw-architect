@@ -5,10 +5,9 @@ element looks like on the way in. The **CLI fallback** section near the end is
 for one case only — the skill was installed with `npx skills add`, so no MCP
 server was registered and there are no archdraw tools in your list.
 
-Sizes, colors, placement, drawing order and line notation are **not** here.
-They live in the resource `guide://canvas`, which the server serves. Read that
-before drawing. On the CLI fallback there is no resource to read:
-`scripts/archdraw guide` prints the same text.
+Read `guide://canvas/common` or `scripts/archdraw guide common` for sizes,
+colors, placement, drawing order and line notation. Follow its links for
+changes and contracts when they apply.
 
 ## Tools and their CLI equivalents
 
@@ -22,7 +21,7 @@ because the MCP process stays attached to one canvas session.
 
 | What you want | MCP tool | CLI |
 |---|---|---|
-| Read the drawing spec | resource `guide://canvas` | `guide` |
+| Read a drawing rule | `guide://canvas/<part>` | `guide <part>` |
 | Create many elements at once | `batch_create_elements` | `add` (file, `-`, or piped stdin) |
 | Create one element | `create_element` | `add --one '{...}'` |
 | Create, update and delete in one call | — | `apply` |
@@ -60,7 +59,7 @@ Both interfaces take the same agent-friendly shape and normalise it:
 - **Labels** — put `"text": "My Label"` on any shape; it becomes Excalidraw's
   bound-label form for you.
 - **Arrow binding** — `"startElementId"` and `"endElementId"`, as
-  `guide://canvas` requires.
+  `guide://canvas/common` requires.
 - **Custom ids** — give shapes your own `"id"` (`"auth-svc"`) so you can bind
   arrows to them in the same call and update them later. An id names one
   element on the whole canvas. Never give a new element an id that is
@@ -82,7 +81,7 @@ Both interfaces take the same agent-friendly shape and normalise it:
   create it again.
 - **Change badges**. Set `change` on the target when you create, batch
   create or update it. For a box or an unlabelled horizontal arrow, give
-  one mark from "Change marks" in `guide://canvas`. For a labelled arrow,
+  one mark from `guide://canvas/changes`. For a labelled arrow,
   give a list such as `"change": [{"name": "주문 취소", "kind": "NEW"}]`.
   Use each changed operation's full name from line 1 once, without its
   step number. Keep the other operations and contracts in the label.
@@ -104,7 +103,7 @@ Both interfaces take the same agent-friendly shape and normalise it:
   legend, change the marks in the drawing or the frame's `colors`.
 - **Colors** — Set `"colors": {"<color>": "조회"}` on the frame for box fills
   and highlighted arrow strokes. `describe_scene` shows the meanings.
-  See `guide://canvas` for reserved colors.
+  See `guide://canvas/common` for reserved colors.
 - **Diagram reference** — a box that zooms into another diagram carries
   `"link": "?element=<target frame id>"` (see **Diagram references** below).
 - **Evidence** — `"evidence": {"tag": "code"|"design"|"log", "path": ..., "quote": ...}`.
@@ -189,7 +188,7 @@ and `describe` read them; the user sees only the lines and labels.
   wrong; nothing is created or changed. Then correct the quote — when it
   appears more than once, add the text right next to it — or, if you cannot
   confirm the relationship in code, drop the `code` evidence and mark the line
-  as not confirmed, the way `guide://canvas` says. The server checks only that
+  as not confirmed, the way `guide://canvas/common` says. The server checks only that
   the text is there, never whether it proves the relationship; that judgement
   is yours.
 
@@ -254,9 +253,7 @@ compacted), run `session list` and pick the canvas sessions whose project root
 is this project — one means go back to it, several mean ask the user which,
 reading the key from the browser tab title.
 
-Run `scripts/archdraw guide` before you draw the first elements of a
-conversation. It prints the drawing spec — the text MCP hosts read as
-`guide://canvas` — and it needs no canvas session.
+The `guide` command needs no canvas session. Omit the part for the full guide.
 
 Before the **first** command of a conversation, tell the user in one line, in their
 language, that the canvas server is starting and that it may take a while if

@@ -36,6 +36,7 @@ const CANVAS_FREE_TOOL = 'get_resource';
 const CANVAS_FREE_ARGS = { resource: 'scene' };
 
 const GUIDE_URI = 'guide://canvas';
+const GUIDE_PARTS = ['common', 'changes', 'contracts'];
 const GUIDE_PATH = join(repoRoot, 'docs', 'canvas-guide.md');
 const GUIDE_TEXT = readFileSync(GUIDE_PATH, 'utf-8');
 const INSTRUCTIONS_LIMIT_BYTES = 2048;
@@ -351,6 +352,36 @@ async function checkGuideResource() {
   );
 }
 
+async function checkGuideParts() {
+  const { responses } = await exchange(GUIDE_PARTS.map((part, id) => ({
+    jsonrpc: '2.0', id, method: 'resources/read',
+    params: { uri: `${GUIDE_URI}/${part}`, _meta: envelope() }
+  })), GUIDE_PARTS.length);
+
+  const parts = GUIDE_PARTS.map((part, id) => {
+    const uri = `${GUIDE_URI}/${part}`;
+    const result = resultOf(responses.find(r => r.id === id), uri);
+    const [content] = result.contents;
+    assertEqual(content.uri, uri, 'guide part uri');
+    assertEqual(content.mimeType, 'text/markdown', uri);
+    const cli = spawnSync(runtime, [...argsFor(binPath), 'guide', part], { cwd: repoRoot });
+    assertEqual(cli.status, 0, `guide ${part}: ${cli.stderr}`);
+    assertEqual(cli.stdout.toString(), content.text, `guide ${part}: CLI and MCP differ`);
+    return content.text;
+  });
+  const [common, changes, contracts] = parts;
+  assert(common.includes('## Colors') && common.includes('## Lines and marks'), 'common drawing rules');
+  assert(changes.includes('## Change marks') && changes.includes('REMOVED'), 'change notation');
+  assert(contracts.includes('## Contracts') && contracts.includes('REQUEST'), 'contract cards');
+  assert(!common.includes('## Change marks') && !common.includes('## Contracts'), 'common excludes optional rules');
+  assert(common.includes(`${GUIDE_URI}/changes`) && common.includes(`${GUIDE_URI}/contracts`), 'common links both parts');
+  assertEqual(parts.join(''), GUIDE_TEXT, 'guide parts must cover the original exactly once');
+
+  const bad = spawnSync(runtime, [...argsFor(binPath), 'guide', 'typo'], { cwd: repoRoot });
+  assertEqual(bad.status, 2, 'unknown section is a usage error');
+  assertEqual(bad.stdout.length, 0, 'a typo must not silently return the full guide');
+}
+
 async function checkSkillPrompt() {
   const { responses } = await exchange([
     { jsonrpc: '2.0', id: 1, method: 'prompts/list', params: { _meta: envelope() } },
@@ -394,7 +425,11 @@ async function checkReferenceResources() {
 
   const listResult = resultOf(responses.find(r => r.id === 0), 'resources/list');
   const listed = listResult.resources.map(resource => resource.uri).sort();
-  const expected = [GUIDE_URI, ...files.map(file => `guide://${file}`)].sort();
+  const expected = [
+    GUIDE_URI,
+    ...GUIDE_PARTS.map(part => `${GUIDE_URI}/${part}`),
+    ...files.map(file => `guide://${file}`)
+  ].sort();
   assertEqual(JSON.stringify(listed), JSON.stringify(expected), 'resources/list: uris');
 
   files.forEach((file, index) => {
@@ -493,6 +528,7 @@ const checks = [
   ['initialize carries the canvas guide summary', checkGuideInstructions],
   [`${GUIDE_URI} serves the guide verbatim`, checkGuideResource],
   ['the CLI guide command prints the guide verbatim', checkGuideCommand],
+  ['MCP and CLI serve the same parts of the complete guide', checkGuideParts],
   [`prompt ${SKILL_PROMPT} serves the skill body`, checkSkillPrompt],
   ['the skill references are resources named guide:// plus their path', checkReferenceResources],
   ['a resource name outside the list is refused', checkUnlistedResourceRefused],

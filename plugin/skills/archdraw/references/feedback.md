@@ -28,7 +28,7 @@ or editing the drawing itself. All of it counts, and none of it may get lost.
      new coordinates: look at the picture.
    - **Restyled.** A line made dashed or solid, an arrowhead added or
      removed, a color changed, an element made faint. Each of these has a
-     meaning in `guide://canvas`.
+     meaning in `guide://canvas/common`.
 
    The tab fills in defaults and measures again when it first loads a
    drawing. A stroke color that appeared on every element, a text that
@@ -51,7 +51,7 @@ what they changed.
   code agrees with the user, fix the drawing and its evidence. If the code
   still says otherwise, leave their change, tell them what the code shows
   with its file and line, and ask which they mean: you misread them, or they
-  want the code changed. A wanted change is drawn the way `guide://canvas`
+  want the code changed. A wanted change is drawn the way `guide://canvas/changes`
   draws a design that is not in the code yet, with the evidence tag for a
   design. What the user puts on the canvas says what they think or want. It
   is never a fact about the code.

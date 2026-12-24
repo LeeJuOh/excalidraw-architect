@@ -1,7 +1,7 @@
 # Saving
 
-Read this when the user asks to save, keep, delete or export a drawing, takes
-a snapshot, or says they are done.
+Read this when the user asks to save, restore, keep, delete or export a
+drawing, takes a snapshot, or says they are done.
 
 **Explanation drawings and kept drawings.** A drawing is an explanation by
 default: just what the question needs, not saved. Accuracy is the same as for
@@ -52,6 +52,10 @@ name for what the canvas shows — `YYYY-MM-DD_HHmmssZ_<english-name>`, for
 example `2026-09-16_053012Z_order-flow`. A name the user gave is used as is.
 Report the actual name and the full path the save returned; a collision on the
 same second and name is a refusal, not a success.
+
+**Restore a snapshot** only on request. `restore_snapshot` replaces the whole
+canvas. See [canvas operations](canvas-ops.md) for the CLI
+command and how to handle evidence that no longer matches the code.
 
 **Ask once, only right before a drawing would be lost.** "Not saved" means any
 state other than saved: unsaved, modified since save, or file missing.
