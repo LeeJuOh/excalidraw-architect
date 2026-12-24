@@ -369,11 +369,11 @@ sketchy는 2026-11-19에 사용자 결정으로 더했다. 복제본 HEAD가 원
 
 ### 다음 행동
 
-**12-24 사용자 요청으로 스킬 구조 개편을 로컬에 저장하고 중단했다.** 재개하면 먼저 이 커밋을 빌드하고 [평가 1번](evidence/11/prompts.json)을 새 지침으로 직접 그린다. 모델이 실제로 읽은 문서와 그림에서 빠진 내용을 확인한 뒤 2·3번을 비교한다. [검증 결과와 재개 방법](evaluation.md#스킬-구조-개편-12월-24일)을 참고한다.
+**12-24 [0.6.0](https://github.com/LeeJuOh/excalidraw-architect/releases/tag/v0.6.0) 배포와 플러그인 업데이트를 마치고 사용자 요청으로 중단했다.** 다음은 [평가 1번](evidence/11/prompts.json)을 새로 그리는 일이다. 저장소 루트에서 `npm run build && NEW_COMMIT=v0.6.0 node .scratch/archdraw-redesign/evidence/11/run.mjs new 1`을 실행한다. 실행기 기본값은 0.5.0이다. `checks.json`에서 모델이 읽은 문서를 확인하고, 그림만 보고 탭 알림과 에이전트 성공 응답을 구별할 수 있는지 본다. 이어서 2·3번을 다시 평가하고, 남은 그림 문제를 다룬 뒤 4~7번을 평가한다. [이전 검증](evaluation.md#스킬-구조-개편-12월-24일)은 저장된 호출을 재생했다.
 
 1. [스킬 진입점](../../plugin/skills/archdraw/SKILL.md)은 그림 12종 중 하나를 고른다. PR·브랜치·커밋 범위를 그릴 때만 [Git 대조 절차](../../plugin/skills/archdraw/references/changes.md)를 읽는다. 대안 비교, 피드백, 저장과 복원은 기존 문서를 쓴다.
-2. [캔버스 규격](../../docs/canvas-guide.md) 원본에서 공통 규칙을 먼저 읽는다. 변경 표시와 계약은 각각 필요할 때 더 읽는다. 서버가 MCP와 CLI에 같은 내용을 제공한다. 전문 경로도 유지했다.
-3. [분량 검사](../../scripts/check-skill-docs.mjs)는 진입점, 가장 긴 템플릿, 규격 전체에 Git 대조 절차까지 포함한다. 한도와 [ADR-0006](../../docs/adr/0006-canvas-guide-single-source-via-mcp.md)은 그대로다. 평가 1~3번의 저장된 그림을 재생했다. 사용자 이해도는 미확인이다.
+2. [캔버스 규격](../../docs/canvas-guide.md)은 공통 규칙을 먼저 읽고 변경 표시와 계약은 필요할 때 읽는다. MCP와 CLI에서 같은 원문과 각 부분을 제공한다. [분량 검사](../../scripts/check-skill-docs.mjs)는 진입점, 가장 긴 템플릿, 규격 전체와 Git 대조 절차를 포함한다. 한도와 [ADR-0006](../../docs/adr/0006-canvas-guide-single-source-via-mcp.md)은 그대로다.
+3. 색상과 스킬 개편을 포함한 `fb455bcc`를 PR 없이 원격 `main`에 반영했다. 타입 검사, 빌드, `npm test`, 패키지 검사와 브라우저 검사 125개가 통과했다. [npm 게시](https://github.com/LeeJuOh/excalidraw-architect/actions/runs/51557892600) 후 Claude Code와 Agy를 업데이트했다. Codex는 이미 0.6.0이었다. 설치된 플러그인 세 곳에서 서버를 실행해 모두 0.6.0임을 확인했다. Claude Code의 기존 세션은 재시작해야 한다.
 
 **개편 전 상태.** 기준 커밋 `c3b92665`에는 색상 정책과 로컬 구현이 함께 있다. 당시 에이전트가 정책 동의를 구현 승인으로 잘못 해석했다. 이번 저장은 작업 보존 목적이다. 색상 작업에서 진입점은 그대로 두고 도구 사용법, 시퀀스 템플릿, 캔버스 규격, 서버 범례와 검사를 바꿨다. [검증 기록](evaluation.md#화살표-강조색-범례-12월-24일)에 빌드와 검사 결과가 있다. 평가 1~3번은 저장된 호출을 재생했다. 새 지침을 읽은 모델이 스스로 고른 색과 사람의 이해도는 미검증이다. 파선 강조색도 범례에서는 굵은 실선으로 나오고 파선의 뜻은 별도 항목에 나온다. 푸시·PR·배포는 하지 않았다.
 
