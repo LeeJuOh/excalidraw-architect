@@ -18,7 +18,7 @@ Who calls whom, and in what order?
 
 ## Notation only this kind uses
 
-UML notation, all in black.
+Use UML notation. Keep the arrowhead and line style when highlighting a path.
 
 - A participant stands at the top of its lifeline in the shape of its kind,
   with the two lines of any box. Every call to it uses that one lifeline, a

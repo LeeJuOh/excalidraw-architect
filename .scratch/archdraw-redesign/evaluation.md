@@ -288,7 +288,7 @@
 
 **사용자의 반응(차례대로).** 첫 질문을 다섯 칸으로 길게 쓰자 "머라는거야 장황해 다시"라고 했다. 줄여서 다시 묻자 색 정책이 무엇인지 물었고("색 정책이 어떻게 되는건데 같은색 쓰는"), 추천과 근거와 출처를 물었다. 에이전트는 "박스가 두 종류 이상이면 분류 색을 꼭 쓴다"를 추천했다. 사용자는 영역(바운디드 컨텍스트)을 가르는 정책인지 물었고, 그다음 이렇게 말했다. `[사용자]` "내말이 그거인데 억지로 칠하면 알록달록이고 아예 색이없으면 파악이 힘들고 왜 파악이힘든지 어떻게하면 파악이쉬운지 고민안해? 분석안해? 참고안해? 우리 프로젝트 목표가먼데". 분류 색을 꼭 쓰자는 추천은 받아들여지지 않았다.
 
-**그 뒤의 분석(에이전트 추론, 사용자 시험은 하지 않았다).** 세 그림 모두 먼저 볼 곳이 없다. 1번은 본 흐름 여섯 단계, 예외 둘, 응답 셋이 같은 굵기의 검은 선이다. 3번은 박스 열하나 중 열에 `CHANGED`가 붙어 색이 있어도 튀는 것이 없다. 2번은 박스 하나만 색이 있고 그 박스가 질문의 답(주문 취소)이다.
+**그 뒤의 분석(에이전트 추론, 사용자 시험은 하지 않았다).** 1번은 본 흐름과 예외, 응답이 모두 검은 선이다. 3번은 박스 열하나 중 열에 변경 배지가 있다. 12월 24일에 원본을 다시 확인했다. 수정 여덟, 삭제 둘이다. 2번은 박스 하나만 색이 있고 그 박스가 질문의 답인 주문 취소다.
 
 **참고(12월 23일에 에이전트가 원문을 열어 읽었다).**
 
@@ -302,3 +302,55 @@
 **새 추천(에이전트, 답 없음).** 색의 첫 쓰임은 그림의 요점을 짚는 것이다. 그림마다 요점 문장이 말하는 길 하나나 박스 한둘에만 강조색을 쓴다. 분류 색은 필요할 때만 옅게 쓰고 의무로 두지 않는다. `focal-1-r6`을 보이고 "이 방향이 맞습니까?"라고 물었다. 사용자는 답하지 않고 멈춤을 요청했다.
 
 **정하지 않은 것.** 강조색의 값(청록 `#0c8599`와 `#c5f6fa`는 임시다. 변경 표시 셋과 판단 배지 셋이 이미 여섯 색을 쓴다). 지금 규칙의 "강조가 필요하면 굵은 선"(`notation.md` 4.5, 권장안)과의 관계. 변경 표시가 많은 PR 그림에서 요점을 어떻게 짚는지. 요점을 에이전트가 어떻게 고르는지. 분류 색을 남길지.
+
+## 색으로 어떤 판단을 도울까 (12월 24일)
+
+[목표](research.md#해결하려는-문제)는 개발자가 구조와 동작을 이해하고 다음 설계에 참여하도록 돕는 것이다. 사용자는 질문에 따라 동작 경로를 강조하거나 역할을 구별하고, PR에서 핵심 변경을 선 굵기로 구분하기로 했다. 사용자가 일반 화살표는 굵기 2, 핵심 화살표는 4로 정했다. 강조색은 그림의 목적에 맞게 에이전트가 고른다.
+
+### 평가 그림에서 확인한 것
+
+- **1번. 그린 요소는 언제 탭에 보이나?** [원본](evidence/11-runs-local/replay/final-1-r6/final.png)에서 서버는 오른쪽 탭에 알림을 보내고 왼쪽 호출자에게 성공을 알린다. [참여자별 색](evidence/11-runs-local/replay/color/color-1-r6/final.png)은 세로줄 위에 이미 적힌 소속을 반복한다. [경로 강조](evidence/11-runs-local/replay/color/focal-1-r6/final.png)는 탭 알림과 그 뒤의 화면 갱신을 이어 준다. 질문이 성공 응답 시점에 관한 것이면 강조할 선도 달라진다.
+- **2번. 결제가 실패하면 주문은 어떻게 되나?** [기존 그림](evidence/11-runs-local/replay/final-2-r5/final.png)의 주문 취소 박스만 파랗다. 결과를 묻는 질문에는 이 한 곳으로 충분할 수 있다. 취소 조건을 물으면 분기와 조건도 따라갈 수 있어야 한다.
+- **3번. 카드 정보 대신 무엇이 흐르나?** [PR 그림](evidence/11-runs-local/replay/final-3-r8/final.png)에서 수정과 삭제는 이미 색으로 보인다. 모바일과 웹에서 주문 생성 API로 들어가는 두 요청에 공통으로 결제 토큰이 실린다. [강조판](evidence/11-runs-local/replay/color/focal-3-r8/final.png)은 두 요청만 굵게 그렸다. 기존 실행을 `fills.mjs`와 `replay.mjs`로 재생했다. 원본과 강조판의 `tab.json`을 대조하니 `a3`, `a4`의 `strokeWidth`만 2에서 4로 바뀌었다. 나머지 화살표의 굵기와 모든 화살표의 색은 같았다.
+
+기존 그림과 저장한 데이터를 대조했다. 1번의 강조판은 선 굵기와 색을 함께 바꿨다. 색만의 효과나 사용자의 이해 속도는 측정하지 않았다. 3번의 수정과 삭제는 저장한 데이터에서 다음 명령으로 구분했다.
+
+```sh
+node -e 'const d=require("./.scratch/archdraw-redesign/evidence/11-runs-local/replay/final-3-r8/scene.json"); console.table(d.filter(e=>/^n_[a-z]+$/.test(e.id)).map(e=>[e.id,e.customData?.archdraw?.change]))'
+```
+
+### 참고 레포가 색으로 구분하는 것
+
+[기존 조사표](surveys/2026-12-12-component-colors.md)에서 아래 자료를 골라 다시 읽었다. 외부 레포는 실행하지 않았다.
+
+| 판단할 것 | 자료와 확인 범위 | archdraw에 적용할 때 |
+|---|---|---|
+| 어느 경로를 따라가나 | visual-explainer `9d5f880` [그림 지침](../../references/visual-explainer/plugins/visual-explainer/references/diagrams.md#L31), stack-diagram `9175bde` [연결선 지침](../../references/stack-diagram/skills/stack-diagram/SKILL.md#L35)은 주 경로를 색으로 구별한다. diagram-design `f6db0de` [색 지침](../../references/diagram-design/skills/diagram-design/references/style-guide.md#L27)은 강조 대상을 한두 곳으로 좁힌다. | 실패를 물으면 실패 경로를 강조한다. 정상 경로가 항상 요점인 것은 아니다. |
+| 무엇끼리 같은가 | archify `e3784882` [설계 지침](../../references/archify/DESIGN.md#L100)은 구성요소의 역할에 색을 고정한다. Atlas `67528a0` [구현](../../references/atlas/skills/atlas/viewer.html#L208)은 상위 묶음에 따라 색을 배정한다. | 여러 영역에 흩어진 저장소를 찾는 질문이면 같은 역할에 같은 옅은 색을 준다. 이미 회색 묶음으로 드러난 소속은 반복하지 않는다. |
+| 무엇이 바뀌고 어디가 핵심인가 | pr-lens `d94e0b0` [연결선 구현](../../references/pr-lens/packages/renderer/src/svg/architecture.ts#L204)과 [스타일 구현](../../references/pr-lens/packages/renderer/src/svg/styles.ts#L90)은 변경 상태로 선 색을 정하고 강조할 선을 굵게 한다. | 변경 표시와 판단 배지의 뜻을 보존한다. 변경된 선이 요점이면 굵기로 구별한다. |
+
+### 아티클과 실험에서 얻은 기준
+
+- [Geoffrey Litt의 글](https://www.geoffreylitt.com/2026/07/02/understanding-is-the-new-bottleneck.html)은 사람이 다음 설계에 참여하려면 동작을 이해해야 한다고 주장한다. 색을 평가한 글은 아니다.
+- [Datawrapper의 글](https://www.datawrapper.de/blog/10-ways-to-use-fewer-colors-in-your-data-visualizations)은 전달할 문장을 쓰고, 그 문장을 뒷받침하는 대상을 강조하라고 권한다. [Isaac의 글](https://x.com/isaacdsign/status/2130374365435060500)은 색을 빼도 뜻을 알아볼 수 있게 글과 기호를 함께 쓰라고 권한다. 둘 다 설계 조언이다.
+- [Jianu 등의 그래프 읽기 실험](https://openaccess.city.ac.uk/id/eprint/15379/)에서는 집단 소속을 파악하는 과제와 연결 관계를 읽는 과제에서 유리한 표현이 달랐다. 집단 정보를 더했을 때 연결 관계 판단의 정확도가 떨어졌다. archdraw의 강조색을 시험한 연구는 아니다.
+
+[평가 때 사용한 캔버스 지침](../../docs/canvas-guide.md#colors)은 강조할 선에 굵기 2를 지정했다. 평가 3번의 일반 화살표도 이미 굵기가 2라서 구별되지 않았다. [범례 구현](../../src/core/legend.ts#L404)은 그림마다 지정한 색을 박스 채움 견본으로 보여 준다. 이후 화살표 강조색을 선 견본으로 추가했다.
+
+[1번 강조판](evidence/11-runs-local/replay/color/focal-1-r6/final.png)의 탭 데이터에서 핵심 화살표는 청록색 `#0c8599`에 굵기 4, 나머지는 검정에 굵기 2였다. 저장과 변환 단계의 박스는 `#c5f6fa`였다. [기존 표시의 색](../../src/core/legend.ts#L69)과 값이 겹치지 않는다. 수정 파랑과 청록을 구분하기 어려울 수 있어 바뀐 화살표에는 기존 변경 색을 유지한다. 이 색 조합은 예시다.
+
+**강조색을 역할 구분에도 쓰면 생기는 문제.** Archify `e3784882`는 강조 화살표와 백엔드 박스 테두리에 [어두운 테마](../../references/archify/archify/assets/template.html#L190)와 [밝은 테마](../../references/archify/archify/assets/template.html#L233) 모두 같은 색을 쓴다. Atlas `67528a00`는 [저장소에 민트색을 쓰고](../../references/atlas/skills/atlas/viewer.html#L62), [선택한 박스와 연결된 대상을 따로 찾는다](../../references/atlas/skills/atlas/viewer.html#L440).  사용자는 강조색을 한 가지로 고정하지 않고, 그림과 그에 연결된 그림 안에서 색의 뜻을 유지하기로 했다.
+
+**수정 전 선에만 쓴 색의 범례 확인(12-24).** 로컬 빌드에서 `parseColorMeanings`로 `#0c8599`에 ‘탭 알림’이라는 뜻을 주고 `planLegends`를 실행했다. 같은 색을 박스에 채우면 범례에 ‘탭 알림’이 나왔다. 굵기 4인 화살표에만 쓰면 범례가 비었다. [범례 생성 함수](../../src/core/legend.ts#L386)는 그림마다 지정한 색을 도형의 채움색과만 대조했다. 1번 강조판에 나온 견본도 옅은 박스 채움색이다. 사용자가 화살표 색의 뜻도 범례에 자동으로 표시하기로 했다.
+
+## 화살표 강조색 범례 (12월 24일)
+
+사용자는 에이전트가 화살표 강조색의 뜻을 정하고 도구가 범례에 자동으로 표시하도록 결정했다. [캔버스 규격](../../docs/canvas-guide.md#colors)과 [범례 생성](../../src/core/legend.ts#L378)에 반영했다. 시퀀스 템플릿의 검정 고정과 기존 안내의 강조 굵기 2도 바로잡았다.
+
+- [탭 표시](evidence/11-runs-local/replay/colors-1224-gZZAB0/one/final.png)에서 탭까지의 경로는 선, 저장과 변환은 박스 견본으로 나왔다.
+- [결제 실패](evidence/11-runs-local/replay/colors-1224-gZZAB0/two/final.png)에서 실패 응답과 주문 취소는 서로 다른 선으로 나왔다. 비동기 파선과 위험 표시는 그대로다.
+- [PR 변경](evidence/11-runs-local/replay/colors-1224-gZZAB0/three/final.png)에서 굵게 그린 수정 화살표는 기존 변경 색을 유지했다. 수정 표시는 범례에 한 번만 나왔다.
+
+저장된 그리기 호출에 색과 굵기를 지정해 새 빌드로 재생했다. 각 그림의 서버와 탭에서 범례 문구가 같은지 확인하고 내보낸 그림에서 견본을 확인했다. 새 지침을 읽은 모델의 자율적인 색 선택이나 사용자의 이해 속도는 평가하지 않았다.
+
+[범례 검사](../../scripts/check-legend.mjs)에 색 변경과 숨김, 같은 색의 중복과 삭제를 확인하는 두 사례를 추가했다. 첫 사례는 수정 전 ‘탭 알림’이 빠져 실패했다. 수정 뒤 빌드와 `npm test`의 17단계, 브라우저 검사 125개가 통과했다. 그림 하나에 읽는 글은 23,141바이트에서 23,352바이트로 바뀌었다. 기존 한도는 24,000바이트다.

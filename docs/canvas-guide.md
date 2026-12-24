@@ -116,16 +116,20 @@ text inside its top-left corner.
 
 ## Colors
 
-Borders, arrows and words are `#1e1e1e`. Color goes on a box's fill and on the
-marks below. To make one thing stand out use `strokeWidth: 2`.
+Choose colors for the question. Use `#1e1e1e` for box borders, words and
+ordinary arrows. Leave boxes without a color meaning white.
 
-A domain, a service or a layer is a group, never a fill. A fill tells apart
-what the groups do not, such as what the boxes do. Choose the meanings for
-what the user wants to see and write them on the frame in legend order:
-`{"type": "frame", "name": "주문과 결제", "colors": {"#dbe4ff": "조회", "#c3fae8": "저장"}}`.
-Light fills keep the words readable: `#dbe4ff`, `#c3fae8`, `#e9fac8`,
-`#e9ecef`. A box with none of the meanings stays white. A linked drawing keeps
-the same `colors`.
+- For behavior, highlight the path or outcome that answers the question.
+  Choose distinct colors if comparing paths. Set arrow `strokeWidth` to 4
+  on key steps and 2 elsewhere. Keep dashes and arrowheads. On changed
+  arrows keep the change color and use width alone for emphasis.
+- For structure, group domains, services and layers. Use light fills to
+  distinguish roles when that helps, e.g. `#dbe4ff` and `#c3fae8`.
+
+Name each light box fill and highlighted arrow stroke on the frame in
+legend order, e.g. `"colors": {"#dbe4ff": "저장소", "#0c8599": "탭 알림"}`.
+Use one meaning per color across linked drawings. Reserve change and
+judgment colors for their marks. The canvas lists only colors in use.
 
 ## Change marks
 

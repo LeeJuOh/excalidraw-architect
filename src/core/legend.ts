@@ -1,5 +1,5 @@
 // The legend of a drawing: under a thin
-// line, one row of a sample and one or two words for each fill the drawing
+// line, one row of a sample and one or two words for each color the drawing
 // gives a meaning and uses, then for each mark it uses. The canvas server
 // derives it from the drawing after every write and sync, so the agent never
 // draws it and it follows what the user deletes or adds. Pure: it reads only
@@ -19,6 +19,7 @@ type Carrier = 'shape' | 'line' | 'text';
 type Sample =
   | { shape: 'box'; strokeColor: string; backgroundColor: string; strokeStyle?: 'dashed'; opacity?: number }
   | { shape: 'line'; strokeStyle: 'dashed' }
+  | { shape: 'line'; strokeStyle: 'solid'; strokeColor: string }
   | { shape: 'text'; text: string };
 
 // One entry of the legend row.
@@ -112,15 +113,15 @@ const MARK_COLORS: ReadonlyMap<string, string> = new Map([
 
 const MEANING_MAX = 40;
 
-// What each fill means in one drawing: [fill, words] in legend order. Kept as
+// What each color means in one drawing: [color, words] in legend order. Kept as
 // a list, because a saved file sorts the keys of every object.
 export type ColorMeanings = [string, string][];
 
-// Why a fill may not mean these words, or undefined. The colour is lower case.
+// Why a color may not mean these words, or undefined. The color is lower case.
 function meaningProblem(color: string, words: string): string | undefined {
-  if (!/^#[0-9a-f]{6}$/.test(color)) return `"${color}" is not a fill; write each one as #rrggbb`;
+  if (!/^#[0-9a-f]{6}$/.test(color)) return `Write "${color}" as #rrggbb`;
   const taken = MARK_COLORS.get(color);
-  if (taken) return `${color} is ${taken}; give the fill another light colour`;
+  if (taken) return `${color} is ${taken}. Choose another color`;
   if (!words) return `${color} needs a meaning, one or two words`;
   if (LINE_BREAK.test(words) || words.length > MEANING_MAX) return `the meaning of ${color} is one line of at most ${MEANING_MAX} characters`;
   return undefined;
@@ -128,11 +129,11 @@ function meaningProblem(color: string, words: string): string | undefined {
 
 // The meanings as the agent writes them on the frame, `{"#dbe4ff": "조회"}`
 // in legend order, as they are stored. null removes them. Throws, saying what
-// to fix, when a fill may not mean its words.
+// to fix, when a color may not mean its words.
 export function parseColorMeanings(input: unknown): ColorMeanings | null {
   if (input === null) return null;
   if (typeof input !== 'object' || Array.isArray(input)) {
-    throw new Error('colors maps each fill to what it means: {"#dbe4ff": "조회"}');
+    throw new Error('colors maps each box fill or arrow color to its meaning: {"#dbe4ff": "조회"}');
   }
   const out: ColorMeanings = [];
   for (const [key, value] of Object.entries(input as Record<string, unknown>)) {
@@ -162,19 +163,15 @@ export function meaningsOf(frame: Pick<ServerElement, 'customData'> | undefined)
   return out;
 }
 
-// The fill a reader sees on a shape: a cylinder's is on its line; a shape at
-// opacity 0 shows none. Read on every shape of every sync, so the part test
-// is inlined and the case is folded later, only for a drawing whose frame
-// names fills.
+// A cylinder's visible fill is on its line, not its transparent body.
 const fillOf = (el: ServerElement): unknown =>
-  el.opacity === 0 ? undefined
-    : el.customData?.archdraw?.part === 'cylinder' && partOf(el) ? partColors(el).backgroundColor : el.backgroundColor;
+  el.customData?.archdraw?.part === 'cylinder' && partOf(el) ? partColors(el).backgroundColor : el.backgroundColor;
 
-// One spelling of the colour a fill paints, `#rrggbb` in lower case, for the
+// One spelling of a visible color, `#rrggbb` in lower case, for the
 // spellings an agent or a tab writes: `#rgb`, `#rrggbb`, opaque `#rgbf` and
 // `#rrggbbff`, and opaque `rgb()` or `rgba()`. A colour name stays as it is.
-function paintOf(fill: string): string {
-  const color = fill.trim().toLowerCase();
+function paintOf(value: string): string {
+  const color = value.trim().toLowerCase();
   const short = /^#([0-9a-f]{3})f?$/.exec(color);
   if (short) return `#${[...short[1]!].map(c => c + c).join('')}`;
   const long = /^#([0-9a-f]{6})(?:ff)?$/.exec(color);
@@ -229,8 +226,8 @@ export function legendOf(el: Pick<ServerElement, 'customData'>): string | undefi
 }
 
 // The ids the legend gives its elements (legendId, wordsId, sampleId),
-// whether or not the legend has one now. A fill's entry is `fill-<hex>`.
-export const isLegendId = (id: string): boolean => /~legend(?:~(?:[a-z-]+|fill-[0-9a-f]{6})(?:~sample)?)?$/.test(id);
+// whether or not the legend has one now.
+export const isLegendId = (id: string): boolean => /~legend(?:~(?:[a-z-]+|(?:fill|arrow)-[0-9a-f]{6})(?:~sample)?)?$/.test(id);
 
 const isLine = (type: string): boolean => type === 'arrow' || type === 'line';
 
@@ -304,10 +301,8 @@ function bottomOf(el: ServerElement): number {
 interface Drawing {
   frame?: ServerElement;
   marks: number;
-  // The fills its shapes show, as written, read only when the frame the
-  // store holds under the drawing's id names fills.
-  fills: Set<string>;
-  named: boolean;
+  meanings: ColorMeanings;
+  shown: Map<string, 'fill' | 'arrow'>;
   // The lowest edge of the drawing's own elements, legend and labels aside.
   bottom: number;
   legend: ServerElement[];
@@ -333,7 +328,7 @@ function readDrawings(elements: Iterable<ServerElement>, get: Lookup, scope?: Re
   const drawing = (id: string): Drawing => {
     if (id === lastId) return last!;
     let found = drawings.get(id);
-    if (!found) drawings.set(id, found = { marks: 0, fills: new Set(), bottom: -Infinity, legend: [], named: meaningsOf(get(id)).length > 0 });
+    if (!found) drawings.set(id, found = { marks: 0, shown: new Map(), bottom: -Infinity, legend: [], meanings: meaningsOf(get(id)) });
     lastId = id;
     return last = found;
   };
@@ -383,10 +378,14 @@ function readDrawings(elements: Iterable<ServerElement>, get: Lookup, scope?: Re
     const own = drawing(el.frameId);
     const bottom = bottomOf(el);
     if (bottom > own.bottom) own.bottom = bottom;
-    if (own.named && isShape(el.type)) {
-      // A file can bring a fill that is no string.
-      const fill = fillOf(el);
-      if (typeof fill === 'string') own.fills.add(fill);
+    if (own.meanings.length && el.opacity !== 0) {
+      const paint = el.type === 'arrow' ? el.strokeColor : isShape(el.type) ? fillOf(el) : undefined;
+      if (typeof paint === 'string') {
+        const color = paintOf(paint);
+        // One meaning per color. Prefer a line when a box shares the color.
+        if (el.type === 'arrow') own.shown.set(color, 'arrow');
+        else if (!own.shown.has(color)) own.shown.set(color, 'fill');
+      }
     }
     const words = el.type === 'text' ? el.originalText ?? el.text : el.label?.text;
     if (words) own.marks |= marksOf(carrierOf(el.type), showsDashes(el), words);
@@ -394,16 +393,16 @@ function readDrawings(elements: Iterable<ServerElement>, get: Lookup, scope?: Re
   return drawings;
 }
 
-// A drawing's entries in legend order: the fills its frame gives a meaning
-// that a shape in it shows, in the frame's order, then the marks it uses.
-function entriesOf(frame: ServerElement | undefined, marks: number, fills: ReadonlySet<string>): Entry[] {
+// Used colors in frame order, then marks. Dashes have their own entry.
+function entriesOf({ meanings, shown, marks }: Drawing): Entry[] {
   const out: Entry[] = [];
-  const meanings = fills.size > 0 ? meaningsOf(frame) : [];
-  if (meanings.length > 0) {
-    const shown = new Set([...fills].map(paintOf));
-    for (const [color, words] of meanings) {
-      if (shown.has(color)) out.push({ kind: `fill-${color.slice(1)}`, words, sample: { shape: 'box', strokeColor: INK, backgroundColor: color } });
-    }
+  for (const [color, words] of meanings) {
+    const use = shown.get(color);
+    if (!use) continue;
+    const sample: Sample = use === 'arrow'
+      ? { shape: 'line', strokeStyle: 'solid', strokeColor: color }
+      : { shape: 'box', strokeColor: INK, backgroundColor: color };
+    out.push({ kind: `${use}-${color.slice(1)}`, words, sample });
   }
   for (let i = 0; i < MARKS.length; i++) if (marks & (1 << i)) out.push(MARKS[i]!);
   return out;
@@ -462,7 +461,10 @@ function sampleOf(frameId: string, mark: Entry, x: number, y: number): ServerEle
   const { sample } = mark;
   if (sample.shape === 'text') return text(id, frameId, x, y, sample.text, INK);
   if (sample.shape === 'line') {
-    return line(id, frameId, x, y + Math.round(TEXT_HEIGHT / 2), SAMPLE_W, { strokeColor: INK, strokeWidth: 2, strokeStyle: sample.strokeStyle });
+    const style = sample.strokeStyle === 'solid'
+      ? { strokeColor: sample.strokeColor, strokeWidth: 4, strokeStyle: 'solid' }
+      : { strokeColor: INK, strokeWidth: 2, strokeStyle: 'dashed' };
+    return line(id, frameId, x, y + Math.round(TEXT_HEIGHT / 2), SAMPLE_W, style);
   }
   return {
     ...base(id, frameId, x, y + Math.round((TEXT_HEIGHT - SAMPLE_H) / 2)),
@@ -566,16 +568,17 @@ function planDrawing(plan: LegendPlan, frame: ServerElement | undefined, entries
 
 const emptyPlan = (): LegendPlan => ({ elements: [], remove: [], frames: new Map() });
 
-// What must change so each drawing's legend lists the fills and marks it
+// What must change so each drawing's legend lists the colors and marks it
 // uses, under everything else in it, in one pass over the canvas, and the
 // removal of legend elements whose drawing is gone or that a copy took into
 // another frame. A scope limits it to those drawings: the ones a write
 // touched. Running it on its own result plans nothing.
 export function planLegends(store: ReadonlyMap<string, ServerElement>, scope?: ReadonlySet<string>): LegendPlan {
   const plan = emptyPlan();
-  for (const { frame, marks, fills, bottom, legend } of readDrawings(store.values(), id => store.get(id), scope).values()) {
+  for (const drawing of readDrawings(store.values(), id => store.get(id), scope).values()) {
+    const { frame, bottom, legend } = drawing;
     if (legend.length === 0 && !frame) continue;
-    const entries = entriesOf(frame, marks, fills);
+    const entries = entriesOf(drawing);
     if (legend.length > 0 || entries.length > 0) planDrawing(plan, frame, entries, bottom, legend);
   }
   return plan;

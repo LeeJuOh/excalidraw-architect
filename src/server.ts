@@ -234,7 +234,7 @@ const CopiedElementSchema = z.object({
   change: ChangeSchema,
   risk: RiskSchema,
   riskDetail: RiskDetailSchema,
-  // A frame's: what each fill means in the drawing (parseColorMeanings).
+  // A frame's box fill and arrow color meanings (parseColorMeanings).
   colors: z.unknown().optional(),
   locked: z.boolean().optional(),
   roundness: z.object({ type: z.number(), value: z.number().optional() }).nullable().optional(),
@@ -1090,11 +1090,11 @@ function buildCreatedElement({ change, risk, riskDetail, colors, ...params }: z.
   return element;
 }
 
-// What each fill means belongs to the drawing, so it is kept on the frame,
+// What each color means belongs to the drawing, so it is kept on the frame,
 // in customData: the tab and saved files keep it as they keep the frame.
 function withColorMeanings(element: ServerElement, input: unknown): ServerElement['customData'] {
   if (element.type !== 'frame') {
-    throw new Error(`colors belong to a frame: what each fill means is the drawing's. Set them on the frame${element.frameId ? ` ${element.frameId}` : ''}, not on ${element.id}`);
+    throw new Error(`Set colors on the frame${element.frameId ? ` ${element.frameId}` : ''}, not on ${element.id}`);
   }
   const colors = parseColorMeanings(input);
   const { colors: _old, ...archdraw } = element.customData?.archdraw ?? {};

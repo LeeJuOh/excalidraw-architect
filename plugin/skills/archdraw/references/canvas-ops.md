@@ -102,10 +102,9 @@ Both interfaces take the same agent-friendly shape and normalise it:
 - **Legend** — the canvas draws each drawing's legend and redraws it after
   every change. A write aimed at a legend element is refused; to change the
   legend, change the marks in the drawing or the frame's `colors`.
-- **Colors** — `"colors": {"<fill>": "조회"}` on a frame says what each fill
-  means in that drawing (`guide://canvas`, "Colors"); `describe_scene` shows
-  it. It is refused on any other element and for the ink, the group fill or a
-  change or badge color.
+- **Colors** — Set `"colors": {"<color>": "조회"}` on the frame for box fills
+  and highlighted arrow strokes. `describe_scene` shows the meanings.
+  See `guide://canvas` for reserved colors.
 - **Diagram reference** — a box that zooms into another diagram carries
   `"link": "?element=<target frame id>"` (see **Diagram references** below).
 - **Evidence** — `"evidence": {"tag": "code"|"design"|"log", "path": ..., "quote": ...}`.

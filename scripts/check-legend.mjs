@@ -256,6 +256,42 @@ async function aDrawingsLegendListsTheFillsItGivesAMeaningOnlyWhileUsed() {
   assert.match(await mcp.callOk('describe_scene', {}), /colors: #dbe4ff 주문, #c3fae8 결제, #e9fac8 알림, #ffe8cc 배송/);
 }
 
+async function namedArrowColorsFollowTheVisibleArrows() {
+  const drawing = newAndAsync();
+  drawing[0].colors = { '#0c8599': '탭 알림', '#dbe4ff': '저장소', '#974b11': '재연결' };
+  drawing[2].backgroundColor = '#dbe4ff';
+  Object.assign(drawing[3], { strokeColor: '#0C8599', strokeWidth: 4 });
+  await mcp.callOk('batch_create_elements', { elements: drawing });
+  let elements = await all();
+  const labels = () => entries(elements, 'f').map(kind => wordsOf(elements, 'f', kind));
+  assert.deepEqual(labels(), ['탭 알림', '저장소', 'added', 'async']);
+  const sample = sampleOf(elements, 'f', entries(elements, 'f')[0]);
+  assert.deepEqual([sample.type, sample.strokeColor, sample.strokeWidth], ['line', '#0c8599', 4]);
+  assertLegendPlaced(elements, 'f');
+  await sync(inTabForm(elements), []);
+  const recolored = (await all()).map(el => el.id === 'f-paid' ? { ...el, strokeColor: '#974b11' } : el);
+  await sync(recolored, ['f-paid']);
+  elements = await all();
+  assert.deepEqual(labels(), ['저장소', '재연결', 'added', 'async']);
+  await mcp.callOk('describe_scene', {});
+  await mcp.callOk('update_element', { id: 'f-paid', opacity: 0 });
+  elements = await all();
+  assert.ok(!labels().includes('재연결'));
+}
+
+async function namedArrowColorsSharedWithBoxes() {
+  const drawing = orderAndPayment();
+  Object.assign(drawing.at(-1), { strokeColor: '#dbe4ff', strokeWidth: 4 });
+  await mcp.callOk('batch_create_elements', { elements: drawing });
+  const before = await all();
+  assert.deepEqual(entries(before, 'f').map(kind => wordsOf(before, 'f', kind)), ['주문', '결제', '알림']);
+  assert.equal(sampleOf(before, 'f', entries(before, 'f')[0]).type, 'line');
+  await mcp.callOk('delete_element', { id: 'f-req' });
+  const after = await all();
+  assert.deepEqual(entries(after, 'f'), ['fill-dbe4ff', 'fill-c3fae8', 'fill-e9fac8']);
+  assert.equal(sampleOf(after, 'f', 'fill-dbe4ff').type, 'rectangle');
+}
+
 async function changingWhatAFillMeansRewritesItsEntry() {
   await mcp.callOk('batch_create_elements', { elements: orderAndPayment() });
   await mcp.callOk('update_element', { id: 'f', colors: { '#c3fae8': '결제 영역', '#dbe4ff': '주문 영역' } });
@@ -1468,6 +1504,8 @@ async function invalidRisksLeaveTheDrawingAlone() {
 }
 
 const cases = [
+  ['named arrow colors follow the visible arrows', namedArrowColorsFollowTheVisibleArrows],
+  ['named arrow colors shared with boxes appear once', namedArrowColorsSharedWithBoxes],
   ['risk details require a summary before writing', riskDetailsRequireASummaryBeforeWriting],
   ['risk follows the target independently of changes and survives restore and import', riskStaysOnItsTarget],
   ['an imported loose risk has room in its new frame', importingALooseRiskLeavesRoomForItsSentence],
