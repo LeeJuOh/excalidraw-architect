@@ -9,15 +9,14 @@
 
 ## 이 파일
 
-레포로 알 수 없는 규약과 조건별 문서 위치를 둔다. 상세는 `docs/`에 둔다. 공통 지침은 이 파일에서 고친다. `CLAUDE.md`는 이 파일을 읽는 import 한 줄이다.
+레포로 알 수 없는 규약과 조건별 문서 위치를 둔다. 상세는 `docs/`에 둔다. 공통 지침은 이 파일에서 고친다.
 
 ## 문서 위치
 
 | 언제 | 무엇 | 어디 |
 |---|---|---|
 | 구현 착수 전 | 스펙(PRD)과 구현 계획(`plan.md`) | `.scratch/<feature-slug>/` |
-| archdraw 재개편을 이어서 하거나, 목표·사용 장면·그림 표현·스킬 범위를 정하거나, 참고 레포를 비교할 때 | 다음 행동·정한 것·진행 방식("이어서 하기" 절), 레포별 적용 판단·검수 근거 | `.scratch/archdraw-redesign/research.md` |
-| 업스트림을 머지한 뒤 | 되살아나면 다시 지울 파일·설정 목록 | `docs/agents/upstream-merge.md` |
+| archdraw 재개편을 이어서 하거나, 목표·사용 장면·그림 표현·스킬 범위를 정하거나, 참고 레포를 비교할 때 | 다음 행동과, 정한 것·진행 방식·이전 진행 기록 파일로 가는 안내("이어서 하기" 절), 레포별 적용 판단·검수 근거 | `.scratch/archdraw-redesign/research.md` |
 
 ## Agent skills
 
@@ -55,7 +54,6 @@ references    -> ../references             # 외부 레포 클론 24GB. 최후�
 
 - 파일 생성·수정은 Write/Edit 또는 `apply_patch` 같은 파일 편집 도구로 한다.
 - 플러그인에 들어갈 파일은 `plugin/` 아래에 둔다 — 호스트는 카탈로그가 가리키는 그 폴더만 복사한다(ADR-0011).
-- 매니페스트와 스킬 shim은 **생성물이다.** `package.json`을 고치고 `npm run manifests`로 재생성한다. `npm test`·CI가 드리프트와 shim 실행 권한을 검사한다.
 - `gh`는 기본 레포를 `upstream`(yctimlin)으로 잡는다. 새 클론마다 `gh repo set-default LeeJuOh/excalidraw-architect`. 이슈·라벨 작업 전 `gh repo view`로 확인.
 - 서버 코드 변경 확인은 `npm run build` 후 `ARCHDRAW_BIN=<레포>/dist/bin.js`를 둔 셸에서 호스트(claude/codex)를 시작한다. 비어 있으면 shim이 npm 게시본을 `npx`로 띄워 방금 고친 코드가 돌지 않는다. 스킬 텍스트만 고칠 땐 불필요.
 - npm 게시본은 shim(`plugin/skills/archdraw/scripts/archdraw`)으로 검증한다. 레포 안에서 맨 `npx excalidraw-architect`는 같은 이름의 로컬 패키지로 잡혀 `command not found`가 난다(ADR-0011). README의 MCP 직접 등록 명령을 이 레포에서 시험할 땐 셸에서 `--prefix ~`를 붙인다 — README에는 넣지 않는다(JSON 설정 호스트는 `~`를 풀지 못한다).
@@ -77,4 +75,4 @@ references    -> ../references             # 외부 레포 클론 24GB. 최후�
 
 ## 커밋
 
-영어 1~2문장, 트레일러 없음(`Co-Authored-By` 포함). push는 지시 있을 때만.
+영어 1~2문장, 트레일러 없음(`Co-Authored-By` 포함). 작업 중간에 남기는 커밋은 `wip:`로 시작한다. push는 지시 있을 때만.

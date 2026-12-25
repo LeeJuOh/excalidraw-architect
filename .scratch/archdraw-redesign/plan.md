@@ -128,7 +128,7 @@ PR 그림에서 빠진 변경을 찾고, 삭제한 호출의 근거를 변경 �
   - 1~3문장으로 줄인다(여덟). 0001, 0002, 0003, 0005, 0006(0014를 합침), 0008, 0011, 0013. 줄인 글에는 바뀔 이름(resource 이름, 라벨 글자)을 적지 않는다. 그래야 02와 08이 이 ADR을 다시 고치지 않는다.
   - 번호는 다시 쓰지 않는다. 다음 ADR은 0016이다. 옛 커밋과 `spec.md`가 지운 번호를 옛 뜻으로 가리키기 때문이다.
 - [ ] 용어집. 재개편이 바꾸는 말(점선, 줌 레벨 여섯, 상황, 필수요소, 라우팅 예외, 경로 그림, 개요 그림, "안 그림" 줄, 계약, 변경 상태 색)과 구현의 말(server path, browser edit, frame, frame 밖 요소, label, 세션 키)을 지운다. 나머지는 형식에 맞게 줄인다. 근거 등급처럼 정하기 어려운 말은 notation.md 12절과 대조해 정한다.
-- [ ] 고칠 파일. `docs/adr/` 전부, `GLOSSARY.md`, 지운 ADR을 가리키는 주석과 문서(`scripts/check-skill-docs.mjs`, `scripts/check-snapshots.mjs`, `scripts/check-export.mjs`, `docs/agents/upstream-merge.md`, `src/core/scene-io.ts`의 주석, `docs/agents/domain.md`의 예시 번호). 검사 스크립트는 주석만 고치고 단언은 바꾸지 않는다.
+- [ ] 고칠 파일. `docs/adr/` 전부, `GLOSSARY.md`, 지운 ADR을 가리키는 주석과 문서(`scripts/check-skill-docs.mjs`, `scripts/check-snapshots.mjs`, `scripts/check-export.mjs`, `src/core/scene-io.ts`의 주석, `docs/agents/domain.md`의 예시 번호). 검사 스크립트는 주석만 고치고 단언은 바꾸지 않는다.
 - [ ] 보이는 결과. ADR과 용어집에 지금 코드가 하지 않는 일을 적은 줄이 없다. 남은 ADR은 모두 1~3문장이다.
 - [ ] 단위. 공통 단위 확인이 통과한다. 동작은 바뀌지 않는다. `rg -n 'ADR-00(04|07|09|10|12|14|15)' --glob '!.scratch'`의 결과가 비어 있다.
 - [ ] 실제. 해당 없음. 동작이 바뀌지 않는다. 남길 ADR은 에이전트가 정하고, PR 본문의 표에 ADR마다 근거(세 기준, 코드가 보여 주나)를 적는다. 사용자는 고르지 않는다(12-04, 사용자). PR은 `open-pr`로 올린다.
@@ -389,7 +389,7 @@ declare function decorationFor(body: PartBody): Pick<LineElement, 'x' | 'y' | 'w
 
 12A~12D 뒤에 진행한다. 제품에 기능을 추가하지 않는다.
 
-- [ ] [12월 8일 배지 겹침과 평가 1번](research.md#L467)의 그림을 사용한다. 알고 있는 원인은 판정이 끝날 때까지 가린다.
+- [ ] [12월 8일 배지 겹침과 평가 1번](progress-log.md#L71)의 그림을 사용한다. 알고 있는 원인은 판정이 끝날 때까지 가린다.
 - [ ] 캔버스 세션 키로 해당 프로젝트의 실행 기록을 찾는다. 읽은 지침, 실제 도구 입력과 응답, 그림, 코드 근거를 대조한다. 원인을 가릴 수 없으면 어느 기록이 부족했는지 적는다.
 - [ ] 두 건의 판정과 실제 원인을 각각 비교해 `evaluation.md`에 남긴다. 그림과 대화를 모으는 신고 기능은 별도 결정으로 남겨 둔다.
 
